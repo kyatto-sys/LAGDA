@@ -1,0 +1,21 @@
+{
+  "resources/assets/campus-bg.png": {
+    "file": "assets/campus-bg-DKJVxxio.png",
+    "src": "resources/assets/campus-bg.png"
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-DjKRhRcF.css",
+    "src": "resources/css/app.css",
+    "isEntry": true,
+    "name": "app",
+    "names": [
+      "app.css"
+    ]
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-BBPB1kKK.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true
+  }
+}
