@@ -10,7 +10,7 @@
 
     <!-- Header -->
     <div class="header">
-        <div class="logo">LOGO</div>
+        <div class="logo">logo</div>
         <div class="header-text">
             <h1>Batangas State University</h1>
             <p>Logging Automation for Gate-entry Acquisition System | User Panel</p>
@@ -35,7 +35,7 @@
                 <p class="hint">* Password is case sensitive</p>
 
                 @if ($errors->any())
-                    <p style="color:#ffcccc; text-align:center; font-size:13px; margin-bottom:10px;">
+                    <p style="color:#8B0000; text-align:center; font-size:13px; margin-bottom:10px;">
                         {{ $errors->first() }}
                     </p>
                 @endif
@@ -45,7 +45,7 @@
                 <div class="links">
                     <a href="{{ route('register') }}">Register Vehicle</a>
                     @if (Route::has('password.request'))
-                        <a href="{{ route('password.request') }}">Forgot Password?</a>
+                        <a href="{{ route('password.request') }}" class="underline">Forgot Password?</a>
                     @endif
                 </div>
 
