@@ -79,9 +79,10 @@
                     <select name="department" required>
                         <option value="" disabled selected>Select Department</option>
                         <option value="CICS">CICS</option>
-                        <option value="CABE">CABE</option>
-                        <option value="CEAS">CEAS</option>
-                        <option value="CTHBM">CTHBM</option>
+                        <option value="CABEIHM">CABEIHM</option>
+                        <option value="CIT">CIT</option>
+                        <option value="CTE">CTE</option>
+                        <option value="CAS">CAS</option>
                     </select>
                 </div>
 
