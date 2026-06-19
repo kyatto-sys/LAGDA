@@ -14,8 +14,8 @@
     <div class="header">
         <div class="header-left">
             <div class="logo">
-                <img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo">
-            </div>
+            <img src="{{ Vite::asset('resources/assets/logo.png') }}" alt="BatStateU Logo">
+        </div>
             <div class="header-text">
                 <h1>Batangas State University</h1>
                 <p>Logging Automation for Gate-entry Data Acquisition System | Admin Panel</p>
@@ -28,7 +28,7 @@
             </div>
             <div class="user-info">
                 <div class="user-avatar">
-                    <img src="{{ asset('images/avatar.png') }}" alt="Admin">
+                    <i class="fa-solid fa-circle-user"></i>
                 </div>
                 <span>Hello <strong>Admin!</strong></span>
             </div>

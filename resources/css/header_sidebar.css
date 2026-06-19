@@ -22,7 +22,6 @@
     width: 50px;
     height: 50px;
     border-radius: 50%;
-    background: #8B0000;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -80,18 +79,16 @@
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: #8B0000;
+    background: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
 }
 
-.user-avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 50%;
+.user-avatar i {
+    font-size: 45px;
+    color: #8B0000;
 }
 
 .user-text {
@@ -112,7 +109,7 @@
     color: #333;
     border: none;
     padding: 8px 20px;
-    border-radius: 6px;
+    border-radius: 50px;
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
@@ -120,7 +117,7 @@
 }
 
 .btn-logout:hover {
-    background-color: #cccccc;
+    background-color: #aaa8a8;
 }
 
 /* sidebar.css */
@@ -179,4 +176,5 @@
 .sidebar ul li.active a {
     background-color: #dbd8d3;
     font-weight: 700;
+    border-left: 4px solid #8B0000;
 }
