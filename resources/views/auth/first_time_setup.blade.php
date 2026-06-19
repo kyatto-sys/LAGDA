@@ -4,39 +4,40 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LAGDA - First-Time Setup</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     @vite(['resources\css\first_time_setup.css'])
 </head>
 <body>
 
     <!-- Header -->
-    <div class="topbar">
-        <div class="topbar-left">
-            <div class="logo">logo</div>
+    <div class="header">
+        <div class="header-left">
+            <div class="logo">
+            <img src="{{ Vite::asset('resources/assets/logo.png') }}" alt="BatStateU Logo">
+        </div>
             <div class="header-text">
                 <h1>Batangas State University</h1>
                 <p>Logging Automation for Gate-entry Data Acquisition System | Student Panel</p>
             </div>
         </div>
-
-        <div class="topbar-right">
+        <div class="header-right">
             <div class="datetime">
-                <span>{{ now()->format('l, n/j/Y') }}</span>
-                <span>{{ now()->format('h:i:s A') }}</span>
+                <span id="date"></span><br>
+                <span id="time"></span>
             </div>
-            <div class="divider"></div>
             <div class="user-info">
-                <div class="avatar">👤</div>
+                <div class="user-avatar">
+                    <i class="fa-solid fa-circle-user"></i>
+                </div>
                 <div>
                     Hello<br>
                     <strong>{{ auth()->user()->name ?? 'Student' }}!</strong>
                 </div>
             </div>
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" class="btn-logout">Logout</button>
-            </form>
+            <button class="btn-logout">Logout</button>
         </div>
     </div>
+ 
 
     <!-- Main -->
     <div class="main">
@@ -110,6 +111,15 @@
             }
         });
     });
+
+    function updateDateTime() {
+            const now = new Date();
+            const dateOptions = { weekday: 'long', year: 'numeric', month: 'numeric', day: 'numeric' };
+            document.getElementById('date').textContent = now.toLocaleDateString('en-US', dateOptions);
+            document.getElementById('time').textContent = now.toLocaleTimeString('en-US');
+        }
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
 </script>
 </body>
 </html>

@@ -30,7 +30,10 @@
                 <div class="user-avatar">
                     <i class="fa-solid fa-circle-user"></i>
                 </div>
-                <span>Hello <strong>Admin!</strong></span>
+                <div>
+                    Hello<br>
+                    <strong>Admin!</strong>
+                </div>
             </div>
             <button class="btn-logout">Logout</button>
         </div>

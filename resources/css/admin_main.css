@@ -1,12 +1,10 @@
 /* main.css */
 
-* {
-    box-sizing: border-box;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-}
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
-    margin: 0;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
     background-color: #efefef;
 }
 

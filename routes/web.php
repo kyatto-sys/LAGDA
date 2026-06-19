@@ -11,6 +11,7 @@ Route::get('/', function () {
 Route::get('/admin-login', function () {
     return view('auth.admin_login');
 });
+
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
