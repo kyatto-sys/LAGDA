@@ -10,7 +10,9 @@
 
     <!-- Header -->
     <div class="header">
-        <div class="logo">logo</div>
+        <div class="logo">
+            <img src="{{ Vite::asset('resources/assets/logo.png') }}" alt="BatStateU Logo">
+        </div>
         <div class="header-text">
             <h1>Batangas State University</h1>
             <p>Logging Automation for Gate-entry Acquisition System | Admin Panel</p>
