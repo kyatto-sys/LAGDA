@@ -1,4 +1,5 @@
 import './bootstrap';
+import './philippinesLocations';
 
 import Alpine from 'alpinejs';
 

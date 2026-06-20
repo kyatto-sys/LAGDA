@@ -13,6 +13,13 @@ Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth'])->name('dashboard');
 
+// Student routes
+Route::get('/dashboard', function () {
+    return view('dashboard');
+})->middleware(['auth'])->name('dashboard');
+
+Route::get('/vehicleregistration', fn() => view('auth.vehicleRegistration'))->name('vehicle.register');
+
 // Admin routes
 Route::prefix('admin')->name('admin.')->group(function () {
 
