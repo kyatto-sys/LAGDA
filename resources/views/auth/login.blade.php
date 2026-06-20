@@ -26,6 +26,7 @@
 
             <form method="POST" action="{{ route('login') }}">
                 @csrf
+                <input type="hidden" name="is_admin_login" value="0">
 
                 <div class="input-group">
                     <input type="text" name="email" placeholder="SR-Code (e.g. 23-64458)" value="{{ old('email') }}" required autofocus>

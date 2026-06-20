@@ -44,14 +44,14 @@
         <!-- Sidebar -->
         <div class="sidebar">
             <ul>
-                <li><a href="#"><i class="fa-solid fa-chart-simple"></i><span>Monthly Summary</span></a></li>
-                <li><a href="#"><i class="fa-solid fa-address-card"></i><span>Manage Records</span></a></li>
-                <li><a href="#"><i class="fa-solid fa-flag"></i><span>Flagged Entries</span></a></li>
-                <li><a href="#"><i class="fa-solid fa-users"></i><span>Manage Account</span></a></li>
-                <li><a href="#"><i class="fa-solid fa-file-circle-check"></i><span>Verify Document</span></a></li>
-                <li><a href="#"><i class="fa-solid fa-qrcode"></i><span>Temporary QR Code</span></a></li>
-                <li><a href="#"><i class="fa-solid fa-camera"></i><span>Captured Frames</span></a></li>
-                <li class="active"><a href="#"><i class="fa-solid fa-key"></i><span>Update Password</span></a></li>
+                <li><a href="{{ route('admin.dashboard') }}"><i class="fa-solid fa-chart-simple"></i><span>Monthly Summary</span></a></li>
+                <li><a href="{{ route('admin.manage_records') }}"><i class="fa-solid fa-address-card"></i><span>Manage Records</span></a></li>
+                <li><a href="{{ route('admin.flagged_entries') }}"><i class="fa-solid fa-flag"></i><span>Flagged Entries</span></a></li>
+                <li><a href="{{ route('admin.manage_accounts') }}"><i class="fa-solid fa-users"></i><span>Manage Account</span></a></li>
+                <li><a href="{{ route('admin.verify_document') }}"><i class="fa-solid fa-file-circle-check"></i><span>Verify Document</span></a></li>
+                <li><a href="{{ route('admin.temp_qrcode') }}"><i class="fa-solid fa-qrcode"></i><span>Temporary QR Code</span></a></li>
+                <li><a href="{{ route('admin.captured_frames') }}"><i class="fa-solid fa-camera"></i><span>Captured Frames</span></a></li>
+                <li class="active"><a href="{{ route('admin.update_password') }}"><i class="fa-solid fa-key"></i><span>Update Password</span></a></li>
             </ul>
         </div>
  

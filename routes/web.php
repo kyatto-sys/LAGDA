@@ -8,18 +8,31 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/admin-login', function () {
-    return view('auth.admin_login');
-});
-
+// Student routes
 Route::get('/dashboard', function () {
     return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+})->middleware(['auth'])->name('dashboard');
 
-Route::get('/admin_update_password', function () {
-    return view('auth.admin_update_password');
+// Admin routes
+Route::prefix('admin')->name('admin.')->group(function () {
+
+    // Public (no auth needed)
+    Route::get('/login', fn() => view('auth.admin_login'))->name('login');
+
+    // Protected (must be logged in as admin)
+    Route::middleware(['auth.admin'])->group(function () {
+        Route::get('/dashboard',       fn() => view('auth.admin_dashboard'))->name('dashboard');
+        Route::get('/records',         fn() => view('auth.admin_records'))->name('manage_records');
+        Route::get('/flagged',         fn() => view('auth.admin_flagged'))->name('flagged_entries');
+        Route::get('/accounts',        fn() => view('auth.admin_accounts'))->name('manage_accounts');
+        Route::get('/verify',          fn() => view('auth.admin_verify'))->name('verify_document');
+        Route::get('/qr',              fn() => view('auth.admin_qr'))->name('temp_qrcode');
+        Route::get('/frames',          fn() => view('auth.admin_frames'))->name('captured_frames');
+        Route::get('/update-password', fn() => view('auth.admin_update_password'))->name('update_password');
+    });
 });
 
+// Student protected routes
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -28,5 +41,5 @@ Route::middleware('auth')->group(function () {
     Route::get('/first-time-setup', [SetupController::class, 'show'])->name('setup.show');
     Route::post('/first-time-setup', [SetupController::class, 'complete'])->name('setup.complete');
 });
-    
+
 require __DIR__.'/auth.php';
