@@ -31,7 +31,7 @@
                 </div>
                 <div>
                     Hello<br>
-                    <strong>{{ auth()->user()->name ?? 'Student' }}!</strong>
+                    <strong>Admin!</strong>
                 </div>
             </div>
             <button class="btn-logout">Logout</button>
