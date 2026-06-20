@@ -34,7 +34,10 @@
                     <strong>{{ auth()->user()->name ?? 'Student' }}!</strong>
                 </div>
             </div>
-            <button class="btn-logout">Logout</button>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="btn-logout">Logout</button>
+            </form>
         </div>
     </div>
  
