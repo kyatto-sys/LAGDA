@@ -1,58 +1,35 @@
 /* header.css */
 
 .header {
+    background: #f5f5f5;
+    padding: 14px 24px;
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background-color: #ffffff;
-    padding: 10px 24px;
-    border-bottom: 2px solid #e0e0e0;
-    position: sticky;
-    top: 0;
-    z-index: 100;
+    align-items: center; /* ← make sure this is center */
+    gap: 14px;
 }
 
-.header-left {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.header-left .logo {
-    width: 50px;
-    height: 50px;
+.logo {
+    width: 44px; height: 44px;
     border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 12px; font-weight: bold;
     flex-shrink: 0;
 }
 
-.header-left .logo img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 50%;
+.logo img {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
 }
 
-.header-text h1 {
-    font-size: 16px;
-    font-weight: 800;
-    color: #8B0000;
-    margin: 0;
-}
-
-.header-text p {
-    font-size: 11px;
-    color: #555;
-    margin: 0;
-}
+.header-text h1 { font-size: 19px; color: #2b2b2b; font-weight: bold; }
+.header-text p { font-size: 12px; color: #555; margin-top: 2px; }
 
 .header-right {
     display: flex;
     align-items: center;
     gap: 14px;
+    margin-left: auto;
 }
 
 .datetime {

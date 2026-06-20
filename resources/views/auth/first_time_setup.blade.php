@@ -5,21 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LAGDA - First-Time Setup</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    @vite(['resources\css\header_sidebar.css'])
     @vite(['resources\css\first_time_setup.css'])
 </head>
 <body>
 
     <!-- Header -->
     <div class="header">
-        <div class="header-left">
-            <div class="logo">
+        <div class="logo">
             <img src="{{ Vite::asset('resources/assets/logo.png') }}" alt="BatStateU Logo">
         </div>
-            <div class="header-text">
-                <h1>Batangas State University</h1>
-                <p>Logging Automation for Gate-entry Data Acquisition System | Student Panel</p>
-            </div>
+        <div class="header-text">
+            <h1>Batangas State University</h1>
+            <p>Logging Automation for Gate-entry Acquisition System | Admin Panel</p>
         </div>
+
         <div class="header-right">
             <div class="datetime">
                 <span id="date"></span><br>

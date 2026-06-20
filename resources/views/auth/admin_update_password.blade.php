@@ -12,15 +12,14 @@
  
     <!-- Header -->
     <div class="header">
-        <div class="header-left">
-            <div class="logo">
+        <div class="logo">
             <img src="{{ Vite::asset('resources/assets/logo.png') }}" alt="BatStateU Logo">
         </div>
-            <div class="header-text">
-                <h1>Batangas State University</h1>
-                <p>Logging Automation for Gate-entry Data Acquisition System | Admin Panel</p>
-            </div>
+        <div class="header-text">
+            <h1>Batangas State University</h1>
+            <p>Logging Automation for Gate-entry Acquisition System | Admin Panel</p>
         </div>
+        
         <div class="header-right">
             <div class="datetime">
                 <span id="date"></span><br>
@@ -32,12 +31,13 @@
                 </div>
                 <div>
                     Hello<br>
-                    <strong>Admin!</strong>
+                    <strong>{{ auth()->user()->name ?? 'Student' }}!</strong>
                 </div>
             </div>
             <button class="btn-logout">Logout</button>
         </div>
     </div>
+ 
  
     <div class="layout">
  
