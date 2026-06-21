@@ -46,7 +46,7 @@
                 <button type="submit" class="btn-signin">Sign In</button>
 
                 <div class="links">
-                    <a href="{{ route('register') }}">Register Vehicle</a>
+                    <a href="{{ route('vehicle.register') }}">Register Vehicle</a>
                     @if (Route::has('password.request'))
                         <a href="{{ route('password.request') }}" class="underline">Forgot Password?</a>
                     @endif

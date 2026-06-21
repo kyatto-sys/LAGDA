@@ -7,7 +7,30 @@
 body {
     font-family: 'Segoe UI', Arial, sans-serif;
     background-color: #000;
+    background-image: url('../assets/campus-bg.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
     min-height: 100vh;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 0;
+}
+
+.header {
+    position: relative;
+    z-index: 1;
+}
+
+.main {
+    position: relative;
+    z-index: 1;
 }
 
 .page-wrap {
@@ -19,11 +42,13 @@ body {
 }
 
 .card {
+    z-index: 2;
     background: #fff;
     width: 100%;
     max-width: 900px;
     padding: 40px 50px;
     border-radius: 4px;
+    position: relative;
 }
 
 .form-title {
@@ -89,8 +114,6 @@ body {
 .address-group input:last-child {
     flex: 0 0 30%;
 }
-
-
 
 
 
@@ -363,3 +386,4 @@ select {
     width: 100%;
     min-width: 0;
 }
+
