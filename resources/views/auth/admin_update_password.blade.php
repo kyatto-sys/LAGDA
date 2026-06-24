@@ -13,7 +13,7 @@
     <!-- Header -->
     <div class="header">
         <div class="logo">
-            <img src="{{ Vite::asset('resources/assets/logo.png') }}" alt="BatStateU Logo">
+            <img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo">
         </div>
         <div class="header-text">
             <h1>Batangas State University</h1>
