@@ -24,7 +24,7 @@
         <div class="card">
             <h2>Admin Login</h2>
 
-            <form method="POST" action="{{ route('login') }}">
+            <form method="POST" action="{{ route('admin.login.post') }}">
                 @csrf
                 <input type="hidden" name="is_admin_login" value="1">
 

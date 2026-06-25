@@ -17,44 +17,43 @@ class AuthenticatedSessionController extends Controller
         return view('auth.login');
     }
 
-    public function store(Request $request): RedirectResponse
-    {
-        $isAdminLogin = $request->boolean('is_admin_login');
+        public function store(Request $request): RedirectResponse
+        {
+            $isAdminLogin = $request->boolean('is_admin_login');
 
-        if ($isAdminLogin) {
-            // Admin login
-            $admin = Admin::where('email', $request->email)->first();
+            if ($isAdminLogin) {
+                $admin = Admin::where('email', $request->email)->first();
 
-            if (!$admin || !Hash::check($request->password, $admin->password)) {
-                return back()->withErrors([
-                    'email' => 'Access denied. Invalid admin credentials.',
-                ]);
+                if (!$admin || !Hash::check($request->password, $admin->password)) {
+                    return back()->withErrors([
+                        'email' => 'Access denied. Invalid admin credentials.',
+                    ]);
+                }
+
+                Auth::guard('admin')->login($admin);
+                $request->session()->regenerate();
+                $request->session()->forget('url.intended');
+
+                return redirect()->route('admin.dashboard');
+
+            } else {
+                if (!Auth::guard('web')->attempt($request->only('email', 'password'), $request->boolean('remember'))) {
+                    return back()->withErrors([
+                        'email' => 'These credentials do not match our records.',
+                    ]);
+                }
+
+                $request->session()->regenerate();
+
+                $user = Auth::guard('web')->user();
+
+                if (!$user->setup_completed) {
+                    return redirect()->route('setup.show');
+                }
+
+                return redirect()->intended(route('dashboard', absolute: false));
             }
-
-            Auth::guard('admin')->login($admin);
-            $request->session()->regenerate();
-
-            return redirect()->route('admin.dashboard');
-
-        } else {
-            // Student login
-            if (!Auth::guard('web')->attempt($request->only('email', 'password'), $request->boolean('remember'))) {
-                return back()->withErrors([
-                    'email' => 'These credentials do not match our records.',
-                ]);
-            }
-
-            $request->session()->regenerate();
-
-            $user = Auth::guard('web')->user();
-
-            if (!$user->setup_completed) {
-                return redirect()->route('setup.show');
-            }
-
-            return redirect()->intended(route('dashboard', absolute: false));
         }
-    }
 
     public function destroy(Request $request): RedirectResponse
     {

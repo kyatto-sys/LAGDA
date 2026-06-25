@@ -1,5 +1,5 @@
 <?php
-
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\SetupController;
@@ -17,11 +17,14 @@ Route::get('/vehicleregistration', fn() => view('auth.vehicleRegistration'))->na
 
 // Admin routes
 Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/login', fn() => view('auth.admin_login'))
+        ->middleware('guest:admin')
+        ->name('login');
+    
+    Route::post('/login', [AuthenticatedSessionController::class, 'store'])
+        ->name('login.post');
 
-    // Public (no auth needed)
-    Route::get('/login', fn() => view('auth.admin_login'))->name('login');
-
-    // Protected (must be logged in as admin)
+    // Protected
     Route::middleware(['auth.admin'])->group(function () {
         Route::get('/dashboard',       fn() => view('auth.admin_dashboard'))->name('dashboard');
         Route::get('/records',         fn() => view('auth.admin_records'))->name('manage_records');
