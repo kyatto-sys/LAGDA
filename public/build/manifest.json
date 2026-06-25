@@ -17,7 +17,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-Cf-rfprH.css",
+    "file": "assets/app-DZJ_Fb8a.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -50,6 +50,15 @@
     "name": "login",
     "names": [
       "login.css"
+    ]
+  },
+  "resources/css/student_dashboard.css": {
+    "file": "assets/student_dashboard-CZMfuTmR.css",
+    "src": "resources/css/student_dashboard.css",
+    "isEntry": true,
+    "name": "student_dashboard",
+    "names": [
+      "student_dashboard.css"
     ]
   },
   "resources/css/vehicleRegistration.css": {
