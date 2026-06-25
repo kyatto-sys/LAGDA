@@ -5,15 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LAGDA - First-Time Setup</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    @vite(['resources\css\header_sidebar.css'])
-    @vite(['resources\css\first_time_setup.css'])
+    @vite(['resources/css/header_sidebar.css'])
+    @vite(['resources/css/first_time_setup.css'])
 </head>
 <body>
 
     <!-- Header -->
     <div class="header">
         <div class="logo">
-            <img src="{{ Vite::asset('resources/assets/logo.png') }}" alt="BatStateU Logo">
+            <img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo">
         </div>
         <div class="header-text">
             <h1>Batangas State University</h1>

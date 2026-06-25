@@ -8,15 +8,10 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-// Student routes
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth'])->name('dashboard');
-
-// Student routes
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth'])->name('dashboard');
+// Placeholder routes (to be implemented)
+Route::get('/qr/generate', fn() => back())->name('qr.generate');
+Route::get('/vehicle/renewal', fn() => back())->name('vehicle.renewal');
+Route::get('/vehicle/show', fn() => back())->name('vehicle.show');
 
 Route::get('/vehicleregistration', fn() => view('auth.vehicleRegistration'))->name('vehicle.register');
 
@@ -50,3 +45,11 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/auth.php';
+
+Route::get('/dashboard', function () {
+    return view('student_dashboard', [
+        'vehicle'   => null,
+        'entryLogs' => collect(),
+        'lastEntry' => null,
+    ]);
+})->middleware(['auth'])->name('dashboard');

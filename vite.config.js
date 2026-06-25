@@ -13,6 +13,7 @@ export default defineConfig({
                 'resources/css/header_sidebar.css',
                 'resources/css/login.css',
                 'resources/css/vehicleRegistration.css',
+                'resources/css/student_dashboard.css',
                 'resources/js/app.js',
                 'resources/js/bootstrap.js',
                 'resources/js/philippinesLocations.js',
