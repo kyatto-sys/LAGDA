@@ -10,7 +10,8 @@ Route::get('/', function () {
 
 // Placeholder routes (to be implemented)
 Route::get('/qr/generate', fn() => back())->name('qr.generate');
-Route::get('/vehicle/renewal', fn() => back())->name('vehicle.renewal');
+Route::redirect('/vehicle/renewal', '/vehiclerenewal');
+Route::get('/vehiclerenewal', fn() => view('auth.vehicleRenewal'))->name('vehicle.renewal');
 Route::get('/vehicle/show', fn() => back())->name('vehicle.show');
 
 Route::get('/vehicleregistration', fn() => view('auth.vehicleRegistration'))->name('vehicle.register');
