@@ -5,6 +5,8 @@ export default defineConfig({
     plugins: [
         laravel({
             input: [
+                'resources/assets/campus-bg.png',
+                'resources/assets/logo.png',
                 'resources/css/app.css',
                 'resources/css/admin_main.css',
                 'resources/css/first_time_setup.css',

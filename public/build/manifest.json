@@ -1,4 +1,21 @@
 {
+  "resources/assets/campus-bg.png": {
+    "file": "assets/campus-bg-DKJVxxio.png",
+    "src": "resources/assets/campus-bg.png"
+  },
+  "resources/assets/logo.png": {
+    "file": "assets/logo-B3pm4-1u.png",
+    "src": "resources/assets/logo.png"
+  },
+  "resources/css/admin_main.css": {
+    "file": "assets/admin_main-CCEJYe-j.css",
+    "src": "resources/css/admin_main.css",
+    "isEntry": true,
+    "name": "admin_main",
+    "names": [
+      "admin_main.css"
+    ]
+  },
   "resources/css/app.css": {
     "file": "assets/app-Cf-rfprH.css",
     "src": "resources/css/app.css",
@@ -8,8 +25,35 @@
       "app.css"
     ]
   },
+  "resources/css/first_time_setup.css": {
+    "file": "assets/first_time_setup-DgDWbQ45.css",
+    "src": "resources/css/first_time_setup.css",
+    "isEntry": true,
+    "name": "first_time_setup",
+    "names": [
+      "first_time_setup.css"
+    ]
+  },
+  "resources/css/header_sidebar.css": {
+    "file": "assets/header_sidebar-Bk8RncLY.css",
+    "src": "resources/css/header_sidebar.css",
+    "isEntry": true,
+    "name": "header_sidebar",
+    "names": [
+      "header_sidebar.css"
+    ]
+  },
+  "resources/css/login.css": {
+    "file": "assets/login-C3wv4vCb.css",
+    "src": "resources/css/login.css",
+    "isEntry": true,
+    "name": "login",
+    "names": [
+      "login.css"
+    ]
+  },
   "resources/css/vehicleRegistration.css": {
-    "file": "assets/vehicleRegistration-DLI93dWD.css",
+    "file": "assets/vehicleRegistration-Q66kFia-.css",
     "src": "resources/css/vehicleRegistration.css",
     "isEntry": true,
     "name": "vehicleRegistration",
@@ -18,9 +62,25 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-pDUCVeJT.js",
+    "file": "assets/app-BBXNd6vu.js",
     "name": "app",
     "src": "resources/js/app.js",
+    "isEntry": true,
+    "imports": [
+      "resources/js/bootstrap.js",
+      "resources/js/philippinesLocations.js"
+    ]
+  },
+  "resources/js/bootstrap.js": {
+    "file": "assets/bootstrap-DMRtMKZ6.js",
+    "name": "bootstrap",
+    "src": "resources/js/bootstrap.js",
+    "isEntry": true
+  },
+  "resources/js/philippinesLocations.js": {
+    "file": "assets/philippinesLocations-7R6LDj8D.js",
+    "name": "philippinesLocations",
+    "src": "resources/js/philippinesLocations.js",
     "isEntry": true
   }
 }
