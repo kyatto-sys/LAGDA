@@ -8,29 +8,31 @@
 </head>
 <body>
 
+   
+    
     <!-- Header -->
-    <div class="topbar">
-        <div class="topbar-left">
-            <div class="logo"><img src="{{ asset('images/logo.png') }}" alt="Logo"></div>
-            <div class="header-text">
-                <h1>Batangas State University</h1>
-                <p>Logging Automation for Gate-entry Data Acquisition System | Student Dashboard</p>
-            </div>
+    <div class="header">
+        <div class="logo">
+            <img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo">
         </div>
-        <div class="topbar-right">
-            <div class="datetime" x-data="{ now: new Date() }" x-init="setInterval(() => now = new Date(), 1000)">
-                <span x-text="now.toLocaleDateString('en-US', { weekday: 'long', month: 'numeric', day: 'numeric', year: 'numeric' })"></span>
-                <span x-text="now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true })"></span>
+        <div class="header-text">
+            <h1>Batangas State University</h1>
+            <p>Logging Automation for Gate-entry Acquisition System | Admin Panel</p>
+        </div>
+        
+        <div class="header-right">
+            <div class="datetime">
+                <span id="date"></span><br>
+                <span id="time"></span>
             </div>
-            <div class="divider"></div>
             <div class="user-info">
-                <div class="avatar">
-                    @if(auth()->user()->photo)
-                        <img src="{{ Storage::url(auth()->user()->photo) }}" alt="Photo">
-                    @else
-                        👤
-                    @endif
-                </div>
+                <div class="user-avatar">
+                @if(auth()->user()->photo)
+                    <img src="{{ Storage::url(auth()->user()->photo) }}" alt="Photo">
+                @else
+                    👤
+                @endif
+            </div>
                 <div>Hello<br><strong>{{ auth()->user()->name ?? 'Student' }}!</strong></div>
             </div>
             <form method="POST" action="{{ route('logout') }}">
@@ -175,6 +177,17 @@
         </div>
 
     </div>
+
+     <script>
+        function updateDateTime() {
+            const now = new Date();
+            const dateOptions = { weekday: 'long', year: 'numeric', month: 'numeric', day: 'numeric' };
+            document.getElementById('date').textContent = now.toLocaleDateString('en-US', dateOptions);
+            document.getElementById('time').textContent = now.toLocaleTimeString('en-US');
+        }
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+    </script>
 
 </body>
 </html>

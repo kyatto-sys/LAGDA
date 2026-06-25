@@ -50,7 +50,7 @@ Route::middleware('auth')->group(function () {
 require __DIR__.'/auth.php';
 
 Route::get('/dashboard', function () {
-    return view('student_dashboard', [
+    return view('auth.student_dashboard', [
         'vehicle'   => null,
         'entryLogs' => collect(),
         'lastEntry' => null,

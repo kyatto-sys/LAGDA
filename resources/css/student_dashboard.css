@@ -6,42 +6,111 @@ body {
     min-height: 100vh;
 }
 
-/* ── Topbar ── */
-.topbar {
-    background: #e8e8e8;
-    padding: 12px 24px;
+/* ── Header ── */
+
+.header {
+    background: #f5f5f5;
+    padding: 14px 24px;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    align-items: center; /* ← make sure this is center */
+    gap: 14px;
 }
-.topbar-left { display: flex; align-items: center; gap: 14px; }
+
 .logo {
     width: 44px; height: 44px;
+    border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 12px; font-weight: bold;
     flex-shrink: 0;
 }
-.logo img { width: 100%; height: 100%; object-fit: contain; }
-.header-text h1 { font-size: 18px; color: #2b2b2b; font-weight: bold; }
-.header-text p  { font-size: 11px; color: #555; margin-top: 2px; }
-.topbar-right { display: flex; align-items: center; gap: 16px; }
-.datetime { display: flex; flex-direction: column; font-size: 12px; color: #444; text-align: right; }
-.divider  { width: 1px; height: 30px; background: #999; }
-.user-info { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #333; }
-.avatar {
-    width: 34px; height: 34px; border-radius: 50%;
-    background: #ccc; overflow: hidden;
-    display: flex; align-items: center; justify-content: center; font-size: 16px;
+
+.logo img {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
 }
-.avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.header-text h1 { font-size: 19px; color: #2b2b2b; font-weight: bold; }
+.header-text p { font-size: 12px; color: #555; margin-top: 2px; }
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-left: auto;
+}
+
+.datetime {
+    text-align: right;
+    font-size: 12px;
+    color: #444;
+    line-height: 1.6;
+}
+
+.header-divider {
+    width: 1.5px;
+    height: 38px;
+    background-color: #8B0000;
+    opacity: 0.5;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.user-avatar {
+    width: 45px; 
+    height: 45px; 
+    border-radius: 50%;
+    background: #ccc; 
+    overflow: hidden;
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    font-size: 16px;
+}
+
+.user-avatar img {
+    width: 100%; 
+    height: 100%; 
+    object-fit: cover;
+}
+
+.user-text {
+    font-size: 12px;
+    color: #444;
+    line-height: 1.4;
+}
+
+.user-text strong {
+    color: #222;
+    font-size: 13px;
+    font-weight: 700;
+    display: block;
+}
+
 .btn-logout {
-    background: #c9c9c9; border: none;
-    padding: 8px 18px; border-radius: 50px;
-    font-size: 13px; font-weight: 600; cursor: pointer;
+    background-color: #e0e0e0;
+    color: #333;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
 }
-.btn-logout:hover { background: #b8b8b8; }
+
+.btn-logout:hover {
+    background-color: #aaa8a8;
+}
+
 
 /* ── Hero ── */
 .hero {
+    position: relative;
     display: flex;
     justify-content: space-between;
     align-items: stretch;
@@ -63,7 +132,7 @@ body {
     flex: 1;
 }
 .student-photo {
-    width: 90px; height: 110px;
+    width: 130px; height: 130px;
     border: 3px solid white;
     border-radius: 4px;
     overflow: hidden;
@@ -76,9 +145,9 @@ body {
     display: flex; align-items: center; justify-content: center;
     font-size: 36px; color: #888;
 }
-.student-info h2 { font-size: 20px; color: white; font-weight: bold; margin-bottom: 8px; text-shadow: 1px 1px 3px rgba(0,0,0,0.5); }
+.student-info h2 { font-size: 20px; color: rgb(0, 0, 0); font-weight: bold; margin-bottom: 8px; }
 .student-info ul { list-style: none; padding: 0; }
-.student-info ul li { font-size: 12px; color: white; margin-bottom: 3px; text-shadow: 1px 1px 2px rgba(0,0,0,0.5); }
+.student-info ul li { font-size: 12px; color: rgb(0, 0, 0); margin-bottom: 3px; }
 .status-badge {
     display: inline-block;
     margin-top: 8px;
@@ -91,7 +160,13 @@ body {
 .status-badge.pending    { color: #ffcc00; }
 
 /* QR Panel */
-.hero-right { flex-shrink: 0; }
+.hero-right { 
+    flex-shrink: 0;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(4px);
+    border-radius: 10px;
+    padding: 16px;
+}
 .qr-panel {
     background: white;
     border-radius: 10px;
@@ -107,7 +182,7 @@ body {
 }
 .qr-dropdown { color: #8B0000; font-size: 14px; cursor: pointer; }
 .qr-code-box {
-    width: 120px; height: 120px;
+    width: 80px; height: 80px;
     margin: 0 auto 10px;
     background: #f0f0f0;
     border: 1px solid #ddd;
@@ -125,9 +200,21 @@ body {
     font-weight: bold;
     margin-bottom: 6px;
 }
-.qr-status.valid { background: #00aa00; color: white; }
-.qr-status.expired { background: #cc0000; color: white; }
-.qr-expiry { font-size: 11px; color: #cc0000; }
+.qr-status.valid { 
+    background: #00aa00; 
+    color: white;
+    padding: 6px 24px;
+    font-size: 10px; 
+}
+
+.qr-status.expired { 
+    background: #cc0000; 
+    color: white; 
+}
+
+.qr-expiry { font-size: 11px; 
+    color: #cc0000; 
+}
 
 /* ── Content Row ── */
 .content-row {
