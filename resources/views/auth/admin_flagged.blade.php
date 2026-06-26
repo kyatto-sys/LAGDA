@@ -60,14 +60,13 @@
         </div>
  
         <!-- Main Content -->
-         <!-- Main Content -->
 <div class="main-content">
     <div class="flagged-panel">
 
         <h2 class="page-title">Flagged Entries</h2>
 
         <!-- Toolbar -->
-        <form method="GET" action="{{ route('admin.flagged_entries') }}" class="filters-row">
+        <form method="GET" action="{{ route('admin.flagged_entries') }}" class="filters-row" style="margin-bottom:20px;">
             <div class="filters-left">
                 <div class="search-wrapper">
                     <input type="text" name="search" placeholder="Search" value="{{ request('search') }}">

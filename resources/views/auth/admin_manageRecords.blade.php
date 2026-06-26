@@ -70,53 +70,50 @@
 
     {{-- Main Content --}}
     <div class="main-content">
+        <div class="records-panel">
 
-        <div class="page-title-box">
-            <h2>Logged Entry Records</h2>
-        </div>
+        <h2 class="page-title">Logged Entry Records</h2>
 
         @if(session('success'))
             <div class="alert-success">{{ session('success') }}</div>
         @endif
 
         {{-- Search & Filter --}}
-        <form method="GET" action="{{ route('admin.manage_records') }}" class="filters">
-    <div class="filters-row">
-        <div class="filters-left">
-            <div class="search-wrapper">
-                <input type="text" name="search" placeholder="Search" value="{{ request('search') }}">
-                <i class="fa-solid fa-magnifying-glass"></i>
-            </div>
-            <button type="submit" class="btn-search">Search</button>
-        </div>
-
-        <div class="filters-right">
-            <div class="filter-group">
-                <label>Filter by Date:</label>
-                <div class="select-wrapper">
-                    <i class="fa-solid fa-calendar-days"></i>
-                    <input type="date" name="date" value="{{ request('date') }}">
+        <form method="GET" action="{{ route('admin.manage_records') }}" class="filters-row" style="margin-bottom:20px;">
+            <div class="filters-left">
+                <div class="search-wrapper">
+                    <input type="text" name="search" placeholder="Search" value="{{ request('search') }}">
+                    <i class="fa-solid fa-magnifying-glass"></i>
                 </div>
+                <button type="submit" class="btn-search">Search</button>
             </div>
 
-            {{-- Student / Guest toggle --}}
-            <div class="type-toggle">
-                <button type="submit" name="user_type" value="student"
-                    class="toggle-btn {{ request('user_type', 'student') === 'student' ? 'active' : '' }}">
-                    Student
-                </button>
-                <button type="submit" name="user_type" value="guest"
-                    class="toggle-btn {{ request('user_type') === 'guest' ? 'active' : '' }}">
-                    Guest
-                </button>
-            </div>
+            <div class="filters-right">
+                <div class="filter-group">
+                    <label>Filter by Date:</label>
+                    <div class="select-wrapper">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        <input type="date" name="date" value="{{ request('date') }}">
+                    </div>
+                </div>
 
-            <a href="{{ route('admin.manage_records.export', request()->query()) }}" class="btn-export">
-                <i class="fa-solid fa-file-export"></i> Export CSV
-            </a>
-        </div>
-    </div>
-</form>
+                {{-- Student / Guest toggle --}}
+                <div class="type-toggle">
+                    <button type="submit" name="user_type" value="student"
+                        class="toggle-btn {{ request('user_type', 'student') === 'student' ? 'active' : '' }}">
+                        Student
+                    </button>
+                    <button type="submit" name="user_type" value="guest"
+                        class="toggle-btn {{ request('user_type') === 'guest' ? 'active' : '' }}">
+                        Guest
+                    </button>
+                </div>
+
+                <a href="{{ route('admin.manage_records.export', request()->query()) }}" class="btn-export">
+                    <i class="fa-solid fa-file-export"></i> Export CSV
+                </a>
+            </div>
+        </form>
 
         {{-- Table --}}
         <div class="table-section">
@@ -176,7 +173,7 @@
                 </div>
             </div>
         </div>
-
+            </div>
     </div>
 </div>
 

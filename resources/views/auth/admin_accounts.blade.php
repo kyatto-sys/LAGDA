@@ -64,18 +64,19 @@
     </div>
 
     <div class="main-content">
+        <div class="accounts-panel">
 
         <h2 class="page-title">Manage Account</h2>
 
-        <div class="filters-row">
+        <form method="GET" action="{{ route('admin.manage_accounts') }}" class="filters-row">
             <div class="filters-left">
-                <form method="GET" action="{{ route('admin.manage_accounts') }}" class="search-wrapper">
+                <div class="search-wrapper">
                     <input type="text" name="search" placeholder="Search" value="{{ request('search') }}">
                     <i class="fa-solid fa-magnifying-glass"></i>
-                </form>
+                </div>
                 <button type="submit" class="btn-search">Search</button>
             </div>
-        </div>
+        </form>
 
         <div class="table-section">
             <table class="data-table">
@@ -96,6 +97,7 @@
             </table>
         </div>
 
+            </div>
     </div>
 </div>
 
