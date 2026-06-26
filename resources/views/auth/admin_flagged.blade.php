@@ -71,7 +71,7 @@
 
         {{-- Main Content --}}
         <div class="main-content">
-            <div class="flagged-panel">
+            <div class="records-panel">
 
             <h2 class="page-title">Flagged Entries</h2>
 
