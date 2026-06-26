@@ -102,12 +102,12 @@
                                 @if($user->is_active)
                                     <form method="POST" action="{{ route('admin.manage_accounts.deactivate', $user) }}" style="display:inline;">
                                         @csrf
-                                        <button type="submit" class="btn-deactivate">Deactivate</button>
+                                        <button type="submit" class="btn-deactivate">DEACTIVATE</button>
                                     </form>
                                 @else
                                     <form method="POST" action="{{ route('admin.manage_accounts.activate', $user) }}" style="display:inline;">
                                         @csrf
-                                        <button type="submit" class="btn-activate">Activate</button>
+                                        <button type="submit" class="btn-activate">ACTIVATE</button>
                                     </form>
                                 @endif
                             </td>
