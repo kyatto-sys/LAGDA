@@ -16,10 +16,12 @@ class GuestSlotSeeder extends Seeder
             } while (in_array($code, $codes));
             $codes[] = $code;
 
-            GuestSlot::create([
+            $slot = GuestSlot::create([
                 'slot_code' => $code,
                 'status' => 'EMPTY',
             ]);
         }
+
+        \App\Http\Controllers\Admin\TempQrcodeController::generateAndStoreAll();
     }
 }

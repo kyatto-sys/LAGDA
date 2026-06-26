@@ -87,7 +87,7 @@
         <div class="left-col">
 
             <!-- Back button -->
-            <a href="{{ route('dashboard') }}" class="back-btn">&#8630;</a>
+            <a href="{{ route('dashboard') }}" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
 
             <!-- QR Card -->
             <div class="qr-card" id="qr-card">

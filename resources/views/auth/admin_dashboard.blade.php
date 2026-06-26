@@ -157,7 +157,20 @@
                     </table>
 
                     <div class="pagination-row">
+<<<<<<< HEAD
                         <span class="showing-text">Showing {{ $dailyLogs->count() }} of {{ $daysInMonth ?? 0 }} days</span>
+=======
+                        <span class="showing-text">Showing 1–4 of 8 results</span>
+                        <div class="pagination">
+                            <span class="page-btn disabled">&lt; Previous Page</span>
+                            <span class="page-num active">1</span>
+                            <a href="#" class="page-num">2</a>
+                            <a href="#" class="page-num">3</a>
+                            <span class="page-ellipsis">...</span>
+                            <a href="#" class="page-num">31</a>
+                            <span class="page-btn disabled">Next Page &gt;</span>
+                        </div>
+>>>>>>> 19a01840268b6b71551fcf7d33d457e8053ca8e1
                     </div>
                 </div>
 

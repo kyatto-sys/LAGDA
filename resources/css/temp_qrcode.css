@@ -12,6 +12,7 @@
 /* Top section: form + qr side by side */
 .top-section {
     display: flex;
+    justify-content: center;
     gap: 20px;
     margin-bottom: 22px;
     align-items: stretch;
@@ -167,6 +168,14 @@
     font-weight: 600;
     color: #333;
     margin: 0;
+}
+
+.qr-url {
+    font-size: 11px;
+    color: #8B0000;
+    margin: 4px 0 0;
+    word-break: break-all;
+    text-align: center;
 }
 
 .btn-print {

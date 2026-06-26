@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\GuestSlot;
 use Endroid\QrCode\Builder\Builder;
 use Endroid\QrCode\Writer\SvgWriter;
+use Illuminate\Support\Facades\Storage;
 
 class TempQrcodeController extends Controller
 {
@@ -41,16 +42,20 @@ class TempQrcodeController extends Controller
             'status' => 'OCCUPIED',
         ]);
 
+        $publicUrl = $this->publicUrlForSlot($slot->slot_code);
         $result = (new Builder(
-            data: $slot->slot_code,
+            data: $publicUrl,
             writer: new SvgWriter(),
             size: 200,
         ))->build();
+
+        $this->storeSvgFile($slot->slot_code, $result->getString());
 
         return back()->with([
             'assigned_slot' => $slot->slot_code,
             'assigned_qr' => $result->getDataUri(),
             'assigned_name' => $request->guest_name,
+            'guest_qr_url' => $publicUrl,
         ]);
     }
 
@@ -63,12 +68,48 @@ class TempQrcodeController extends Controller
 
     public function qrSvg($slotCode)
     {
+        $path = 'guest_qr/' . $slotCode . '.svg';
+        if (Storage::disk('public')->exists($path)) {
+            return response(Storage::disk('public')->get($path), 200, ['Content-Type' => 'image/svg+xml']);
+        }
+
+        $publicUrl = $this->publicUrlForSlot($slotCode);
         $result = (new Builder(
-            data: $slotCode,
+            data: $publicUrl,
             writer: new SvgWriter(),
             size: 200,
         ))->build();
 
+        $this->storeSvgFile($slotCode, $result->getString());
+
         return response($result->getString(), 200, ['Content-Type' => 'image/svg+xml']);
+    }
+
+    public static function publicUrlForSlot($slotCode)
+    {
+        return url('/guest-qr/' . $slotCode);
+    }
+
+    public static function storeSvgFile($slotCode, $svgContent)
+    {
+        Storage::disk('public')->put('guest_qr/' . $slotCode . '.svg', $svgContent);
+    }
+
+    public static function generateAndStoreAll()
+    {
+        if (!is_dir(storage_path('app/public/guest_qr'))) {
+            mkdir(storage_path('app/public/guest_qr'), 0755, true);
+        }
+
+        $codes = GuestSlot::pluck('slot_code');
+        foreach ($codes as $code) {
+            $publicUrl = self::publicUrlForSlot($code);
+            $result = (new Builder(
+                data: $publicUrl,
+                writer: new SvgWriter(),
+                size: 200,
+            ))->build();
+            self::storeSvgFile($code, $result->getString());
+        }
     }
 }
