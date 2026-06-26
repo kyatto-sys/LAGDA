@@ -16,6 +16,7 @@ export default defineConfig({
                 'resources/css/vehicleRenewal.css',
                 'resources/css/student_dashboard.css',
                 'resources/css/generate_qr.css',
+                'resources/css/my_vehicle.css',
                 'resources/js/app.js',
                 'resources/js/bootstrap.js',
                 'resources/js/philippinesLocations.js',

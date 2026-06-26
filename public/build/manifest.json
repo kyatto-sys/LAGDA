@@ -61,6 +61,15 @@
       "login.css"
     ]
   },
+  "resources/css/my_vehicle.css": {
+    "file": "assets/my_vehicle-BD7vs76o.css",
+    "src": "resources/css/my_vehicle.css",
+    "isEntry": true,
+    "name": "my_vehicle",
+    "names": [
+      "my_vehicle.css"
+    ]
+  },
   "resources/css/student_dashboard.css": {
     "file": "assets/student_dashboard-CZMfuTmR.css",
     "src": "resources/css/student_dashboard.css",
