@@ -9,22 +9,19 @@
 <body>
 
     <!-- Header -->
-    <div class="topbar">
-        <div class="topbar-left">
-            <div class="logo"><img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo"></div>
-            <div class="header-text">
-                <h1>Batangas State University</h1>
-                <p>Logging Automation for Gate-entry Data Acquisition System | Student Panel</p>
-            </div>
+    <div class="header">
+        <div class="logo"><img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo"></div>
+        <div class="header-text">
+            <h1>Batangas State University</h1>
+            <p>Logging Automation for Gate-entry Data Acquisition System | Student Panel</p>
         </div>
-        <div class="topbar-right">
+        <div class="header-right">
             <div class="datetime">
                 <span id="date"></span>
                 <span id="time"></span>
             </div>
-            <div class="divider"></div>
             <div class="user-info">
-                <div class="avatar">
+                <div class="user-avatar">
                     @if(auth()->user()->photo)
                         <img src="{{ Storage::url(auth()->user()->photo) }}" alt="Photo">
                     @else

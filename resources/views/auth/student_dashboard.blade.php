@@ -17,7 +17,7 @@
         </div>
         <div class="header-text">
             <h1>Batangas State University</h1>
-            <p>Logging Automation for Gate-entry Acquisition System | Student Panel</p>
+            <p>Logging Automation for Gate-entry Data Acquisition System | Student Panel</p>
         </div>
         
         <div class="header-right">
@@ -32,7 +32,7 @@
                 @else
                     👤
                 @endif
-            </div>
+                </div>
                 <div>Hello<br><strong>{{ auth()->user()->name ?? 'Student' }}!</strong></div>
             </div>
             <form method="POST" action="{{ route('logout') }}">
