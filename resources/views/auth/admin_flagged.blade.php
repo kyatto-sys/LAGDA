@@ -67,22 +67,25 @@
         <h2 class="page-title">Flagged Entries</h2>
 
         <!-- Toolbar -->
-        <div class="panel-toolbar">
-            <form method="GET" action="{{ route('admin.flagged_entries') }}" class="search-box">
-                <input type="text" name="search" placeholder="Search" value="{{ request('search') }}">
-                <button type="submit" class="btn-search">
+        <form method="GET" action="{{ route('admin.flagged_entries') }}" class="filters-row">
+            <div class="filters-left">
+                <div class="search-wrapper">
+                    <input type="text" name="search" placeholder="Search" value="{{ request('search') }}">
                     <i class="fa-solid fa-magnifying-glass"></i>
-                </button>
-            </form>
-
-            <div class="filter-date">
-                <span class="filter-label">Filter by Date:</span>
-                <form method="GET" action="{{ route('admin.flagged_entries') }}">
-                    <input type="hidden" name="search" value="{{ request('search') }}">
-                    <input type="date" name="date" class="btn-select-date" value="{{ request('date') }}">
-                </form>
+                </div>
+                <button type="submit" class="btn-search">Search</button>
             </div>
-        </div>
+
+            <div class="filters-right">
+                <div class="filter-group">
+                    <label>Filter by Date:</label>
+                    <div class="select-wrapper">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        <input type="date" name="date" value="{{ request('date') }}">
+                    </div>
+                </div>
+            </div>
+        </form>
 
         <!-- Table -->
         <table class="flagged-table">
