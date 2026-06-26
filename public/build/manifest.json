@@ -34,6 +34,15 @@
       "first_time_setup.css"
     ]
   },
+  "resources/css/generate_qr.css": {
+    "file": "assets/generate_qr-Wg_CU3-4.css",
+    "src": "resources/css/generate_qr.css",
+    "isEntry": true,
+    "name": "generate_qr",
+    "names": [
+      "generate_qr.css"
+    ]
+  },
   "resources/css/header_sidebar.css": {
     "file": "assets/header_sidebar-Bk8RncLY.css",
     "src": "resources/css/header_sidebar.css",
@@ -68,6 +77,15 @@
     "name": "vehicleRegistration",
     "names": [
       "vehicleRegistration.css"
+    ]
+  },
+  "resources/css/vehicleRenewal.css": {
+    "file": "assets/vehicleRenewal-_448IxNh.css",
+    "src": "resources/css/vehicleRenewal.css",
+    "isEntry": true,
+    "name": "vehicleRenewal",
+    "names": [
+      "vehicleRenewal.css"
     ]
   },
   "resources/js/app.js": {

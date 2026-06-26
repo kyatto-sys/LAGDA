@@ -17,7 +17,7 @@
         </div>
         <div class="header-text">
             <h1>Batangas State University</h1>
-            <p>Logging Automation for Gate-entry Acquisition System | Admin Panel</p>
+            <p>Logging Automation for Gate-entry Acquisition System | Student Panel</p>
         </div>
         
         <div class="header-right">

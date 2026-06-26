@@ -9,7 +9,6 @@ Route::get('/', function () {
 });
 
 // Placeholder routes (to be implemented)
-Route::get('/qr/generate', fn() => back())->name('qr.generate');
 Route::redirect('/vehicle/renewal', '/vehiclerenewal');
 Route::get('/vehiclerenewal', fn() => view('auth.vehicleRenewal'))->name('vehicle.renewal');
 Route::get('/vehicle/show', fn() => back())->name('vehicle.show');
@@ -57,3 +56,9 @@ Route::get('/dashboard', function () {
         'lastEntry' => null,
     ]);
 })->middleware(['auth'])->name('dashboard');
+
+Route::middleware('auth')->get('/generate-qr', function () {
+    $vehicle = null;
+    $lastEntry = null;
+    return view('auth.generate_qr', compact('vehicle', 'lastEntry'));
+})->name('qr.generate');

@@ -1,0 +1,53 @@
+# LAGDA — Agent Guide
+
+## Stack
+- Laravel 12 + Breeze (Blade + Tailwind v3 + Alpine.js v3 + Vite)
+- MySQL for dev, SQLite for testing (via phpunit.xml)
+- Database-driven sessions, cache, and queue
+
+## Quick start
+```
+composer run setup
+```
+Runs: `composer install` → copies `.env` → `key:generate` → `migrate` → `npm install` → `npm run build`.
+
+## Dev server
+```
+composer run dev
+```
+Runs concurrently: `php artisan serve`, `queue:listen`, `pail`, `npm run dev` (Vite).
+
+## Testing
+```
+composer run test
+```
+Runs `php artisan config:clear` then `php artisan test` (Pest). Feature tests use `RefreshDatabase` + SQLite in-memory automatically.
+
+Single test: `php artisan test --filter "test name"`
+
+## Commands
+- `php artisan migrate` — run migrations
+- `npm run build` — Vite production build
+- `npm run dev` — Vite dev (already part of `composer run dev`)
+
+## Key routes (`routes/`)
+- `web.php` — main routes (welcome, dashboard, profile, admin-login, setup)
+- `auth.php` — Breeze auth routes (login, register, password reset, email verification, logout)
+- `console.php` — Artisan commands
+
+## Custom code
+- `app/Http/Controllers/SetupController.php` — first-time setup flow (password, photo upload via `student_photos`, department)
+- `database/migrations/2026_06_19_100250_add_setup_fields_to_users_table.php` — adds `department`, `photo`, `setup_completed` to `users`
+- `resources/views/auth/admin_login.blade.php` — separate admin login view
+- `resources/views/auth/first_time_setup.blade.php` — setup form (photo upload, department select: CICS/CABE/CEAS/CTHBM)
+- `User` model has `$fillable`: name, email, password (department/photo/setup_completed are NOT fillable — set directly)
+
+## Config conventions
+- `.env` uses `DB_CONNECTION=mysql` with database `lagda_2026`
+- `.env.example` defaults to `sqlite` — only copy when creating fresh project
+- Photo storage: `student_photos` on `public` disk
+
+## Testing conventions
+- Pest (`it()`, `test()` functions), not PHPUnit classes
+- Feature tests use `RefreshDatabase` trait via `Pest.php`
+- `tests/Feature/` for integration tests, `tests/Unit/` for unit tests
