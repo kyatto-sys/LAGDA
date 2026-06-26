@@ -200,28 +200,6 @@
     background: #fff;
 }
 
-.search-input {
-    flex: 1;
-    border: none;
-    outline: none;
-    padding: 9px 16px;
-    font-size: 13px;
-    background: transparent;
-}
-
-.search-btn {
-    background: none;
-    border: none;
-    padding: 9px 14px;
-    cursor: pointer;
-    color: #555;
-    font-size: 15px;
-}
-
-.search-btn:hover {
-    color: #8B0000;
-}
-
 /* Table */
 .table-wrapper {
     border: 1.5px solid #ddd;

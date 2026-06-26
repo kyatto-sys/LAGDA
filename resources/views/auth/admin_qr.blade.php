@@ -156,20 +156,15 @@
             </div>
 
             <!-- Search Bar -->
-            <div class="search-wrapper">
-                <form method="GET" action="{{ route('admin.temp_qrcode') }}">
-                    <input
-                        type="text"
-                        name="search"
-                        class="search-input"
-                        placeholder="Search"
-                        value="{{ request('search') }}"
-                    >
-                    <button type="submit" class="search-btn">
+            <form method="GET" action="{{ route('admin.temp_qrcode') }}" class="filters-row" style="margin-bottom:20px;">
+                <div class="filters-left">
+                    <div class="search-wrapper">
+                        <input type="text" name="search" placeholder="Search" value="{{ request('search') }}">
                         <i class="fa-solid fa-magnifying-glass"></i>
-                    </button>
-                </form>
-            </div>
+                    </div>
+                    <button type="submit" class="btn-search">Search</button>
+                </div>
+            </form>
 
             <!-- Table -->
             <div class="table-wrapper">
