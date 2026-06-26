@@ -91,3 +91,8 @@ Route::get('/renewal', function () {
     $lastEntry = null;
     return view('auth.renewal', compact('vehicle', 'vehicles', 'lastEntry'));
 })->name('renewal.create');
+
+Route::get('/admin/verify-document', function () {
+    $requests = [];
+    return view('verify_document', compact('requests'));
+})->name('admin.verify_document');

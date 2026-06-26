@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LAGDA - Captured Frames</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<<<<<<< HEAD
     @vite(['resources/css/admin_main.css'])
     @vite(['resources/css/header_sidebar.css'])
     <style>
@@ -287,27 +288,28 @@
 <body>
 
     <!-- Header -->
+=======
+    @vite(['resources/css/admin_main.css', 'resources/css/header_sidebar.css'])
+</head>
+<body>
+
+    {{-- Header --}}
+>>>>>>> 04cf3d3 (Add records-panel wrapper to dashboard and verify, fix pagination, add frames content)
     <div class="header">
         <div class="logo">
-            <img src="{{ Vite::asset('resources/assets/logo.png') }}" alt="BatStateU Logo">
+            <img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo">
         </div>
         <div class="header-text">
             <h1>Batangas State University</h1>
-            <p>Logging Automation for Gate-entry Acquisition System | Admin Panel</p>
+            <p>Logging Automation for Gate-entry Data Acquisition System | Admin Panel</p>
         </div>
         <div class="header-right">
             <div class="datetime">
-                <span id="date"></span><br>
-                <span id="time"></span>
+                <span id="date"></span><br><span id="time"></span>
             </div>
             <div class="user-info">
-                <div class="user-avatar">
-                    <i class="fa-solid fa-circle-user"></i>
-                </div>
-                <div>
-                    Hello<br>
-                    <strong>Admin!</strong>
-                </div>
+                <div class="user-avatar"><i class="fa-solid fa-circle-user"></i></div>
+                <div>Hello<br><strong>Admin!</strong></div>
             </div>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
@@ -318,7 +320,11 @@
 
     <div class="layout">
 
+<<<<<<< HEAD
         <!-- Sidebar -->
+=======
+        {{-- Sidebar --}}
+>>>>>>> 04cf3d3 (Add records-panel wrapper to dashboard and verify, fix pagination, add frames content)
         <div class="sidebar">
             <div class="sidebar-top">
                 <div class="sidebar-group-label">Reports</div>
@@ -352,6 +358,7 @@
             </div>
         </div>
 
+<<<<<<< HEAD
         <!-- Main Content -->
         <main>
             <div class="page-title">Captured Frames</div>
@@ -420,12 +427,42 @@
         </div>
     </div>
 
+=======
+        {{-- Main Content --}}
+        <div class="main-content">
+
+            <h2 class="page-title">Captured Frames</h2>
+
+            <div class="frame-gallery">
+                <div class="frame-card">
+                    <div class="frame-placeholder">
+                        <i class="fa-solid fa-camera"></i>
+                        <span>Camera 1 — Gate Entry</span>
+                    </div>
+                </div>
+                <div class="frame-card">
+                    <div class="frame-placeholder">
+                        <i class="fa-solid fa-camera"></i>
+                        <span>Camera 2 — Gate Exit</span>
+                    </div>
+                </div>
+                <div class="frame-card">
+                    <div class="frame-placeholder">
+                        <i class="fa-solid fa-camera"></i>
+                        <span>Camera 3 — Parking</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+>>>>>>> 04cf3d3 (Add records-panel wrapper to dashboard and verify, fix pagination, add frames content)
     <script>
         /* ── DateTime ── */
         function updateDateTime() {
             const now = new Date();
-            const dateOptions = { weekday: 'long', year: 'numeric', month: 'numeric', day: 'numeric' };
-            document.getElementById('date').textContent = now.toLocaleDateString('en-US', dateOptions);
+            document.getElementById('date').textContent = now.toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'numeric', day:'numeric' });
             document.getElementById('time').textContent = now.toLocaleTimeString('en-US');
         }
         updateDateTime();

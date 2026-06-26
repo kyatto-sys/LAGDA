@@ -80,6 +80,7 @@
 
         <!-- Main Content -->
         <div class="main-content">
+            <div class="records-panel">
 
             <!-- Page Title -->
             <h2 class="page-title">Monthly Vehicle Summary</h2>
@@ -195,6 +196,7 @@
 
             </div>
 
+            </div>
         </div>
     </div>
 
