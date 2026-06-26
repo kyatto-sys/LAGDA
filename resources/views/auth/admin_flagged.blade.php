@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     @vite(['resources/css/admin_main.css'])
     @vite(['resources/css/header_sidebar.css'])
+    @vite(['resources/css/admin_flagged.css'])
 </head>
 <body>
  
@@ -59,6 +60,98 @@
         </div>
  
         <!-- Main Content -->
+         <!-- Main Content -->
+<div class="main-content">
+    <div class="flagged-panel">
+
+        <h2 class="page-title">Flagged Entries</h2>
+
+        <!-- Toolbar -->
+        <div class="panel-toolbar">
+            <form method="GET" action="{{ route('admin.flagged_entries') }}" class="search-box">
+                <input type="text" name="search" placeholder="Search" value="{{ request('search') }}">
+                <button type="submit" class="btn-search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+            </form>
+
+            <div class="filter-date">
+                <span class="filter-label">Filter by Date:</span>
+                <form method="GET" action="{{ route('admin.flagged_entries') }}">
+                    <input type="hidden" name="search" value="{{ request('search') }}">
+                    <input type="date" name="date" class="btn-select-date" value="{{ request('date') }}">
+                </form>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <table class="flagged-table">
+            <thead>
+                <tr>
+                    <th>SR Code</th>
+                    <th>Full Name</th>
+                    <th>Dept.</th>
+                    <th>Vehicle Type</th>
+                    <th>Entry Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($flagged as $entry)
+                <tr>
+                    <td>{{ $entry->sr_code }}</td>
+                    <td>{{ $entry->full_name }}</td>
+                    <td>{{ $entry->department }}</td>
+                    <td>{{ $entry->vehicle_type }}</td>
+                    <td>{{ $entry->flag_reason }}</td>
+                    <td>
+                        <form method="POST" action="{{ route('admin.flagged_entries.unflag', $entry->id) }}">
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit" class="btn-unflag">Unflag</button>
+                        </form>
+                    </td>
+                </tr>
+                @empty
+                <tr>
+                    <td colspan="6" class="no-entries">No flagged entries found.</td>
+                </tr>
+                @endforelse
+            </tbody>
+        </table>
+
+        <!-- Footer -->
+        <div class="table-footer">
+            <span class="results-count">
+                Showing {{ $flagged->firstItem() }}–{{ $flagged->lastItem() }} of {{ $flagged->total() }} results
+            </span>
+            <div class="pagination">
+                @if($flagged->onFirstPage())
+                    <button class="btn-page-nav" disabled>&lt; Previous Page</button>
+                @else
+                    <a href="{{ $flagged->previousPageUrl() }}" class="btn-page-nav">&lt; Previous Page</a>
+                @endif
+
+                @foreach($flagged->getUrlRange(1, $flagged->lastPage()) as $page => $url)
+                    @if($page == $flagged->currentPage())
+                        <button class="btn-page-num active">{{ $page }}</button>
+                    @elseif($page == 1 || $page == $flagged->lastPage() || abs($page - $flagged->currentPage()) <= 1)
+                        <a href="{{ $url }}" class="btn-page-num">{{ $page }}</a>
+                    @elseif(abs($page - $flagged->currentPage()) == 2)
+                        <span class="page-ellipsis">...</span>
+                    @endif
+                @endforeach
+
+                @if($flagged->hasMorePages())
+                    <a href="{{ $flagged->nextPageUrl() }}" class="btn-page-nav">Next Page &gt;</a>
+                @else
+                    <button class="btn-page-nav" disabled>Next Page &gt;</button>
+                @endif
+            </div>
+        </div>
+
+    </div>
+</div>
     
     </div>
  

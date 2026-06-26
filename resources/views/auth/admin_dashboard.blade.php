@@ -82,9 +82,7 @@
         <div class="main-content">
 
             <!-- Page Title -->
-            <div class="page-title-box">
-                <h2>Monthly Vehicle Summary</h2>
-            </div>
+            <h2 class="page-title">Monthly Vehicle Summary</h2>
 
             <!-- Filters -->
             <div class="filters">

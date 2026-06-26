@@ -79,18 +79,12 @@
     overflow-y: auto;
 }
 
-/* Page title box */
-.page-title-box {
-    border: 2px solid #7c5cbf;
-    border-radius: 6px;
-    padding: 10px 18px;
-    display: inline-block;
-    margin-bottom: 20px;
-}
-.page-title-box h2 {
+/* Page title */
+.page-title {
     font-size: 22px;
-    font-weight: bold;
-    color: #2b2b2b;
+    font-weight: 700;
+    color: #8B0000;
+    margin-bottom: 20px;
 }
 
 /* Filters */

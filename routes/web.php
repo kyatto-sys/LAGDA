@@ -4,16 +4,14 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\SetupController;
 use App\Http\Controllers\Admin\TempQrcodeController;
+use App\Http\Controllers\Admin\FlaggedEntriesController;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
-// Placeholder routes (to be implemented)
 Route::redirect('/vehicle/renewal', '/vehiclerenewal');
 Route::get('/vehiclerenewal', fn() => view('auth.vehicleRenewal'))->name('vehicle.renewal');
-
-
 Route::get('/vehicleregistration', fn() => view('auth.vehicleRegistration'))->name('vehicle.register');
 
 // Admin routes
@@ -21,7 +19,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', fn() => view('auth.admin_login'))
         ->middleware('guest:admin')
         ->name('login');
-    
+
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])
         ->name('login.post');
 
@@ -29,10 +27,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware(['auth.admin'])->group(function () {
         Route::get('/dashboard',       fn() => view('auth.admin_dashboard'))->name('dashboard');
         Route::get('/records',         fn() => view('auth.admin_records'))->name('manage_records');
-        Route::get('/flagged',         fn() => view('auth.admin_flagged'))->name('flagged_entries');
         Route::get('/accounts',        fn() => view('auth.admin_accounts'))->name('manage_accounts');
         Route::get('/verify',          fn() => view('auth.admin_verify'))->name('verify_document');
-        
+
+        Route::get('/flagged',                      [FlaggedEntriesController::class, 'index'])->name('flagged_entries');
+        Route::patch('/flagged/{id}/unflag',        [FlaggedEntriesController::class, 'unflag'])->name('flagged_entries.unflag');
+
         Route::get('/qr',                    [TempQrcodeController::class, 'index'])->name('temp_qrcode');
         Route::get('/qr/svg/{slotCode}',     [TempQrcodeController::class, 'qrSvg'])->name('temp_qrcode.svg');
         Route::post('/qr/assign',            [TempQrcodeController::class, 'assign'])->name('temp_qrcode.assign');
@@ -82,17 +82,3 @@ Route::get('/renewal', function () {
     $lastEntry = null;
     return view('auth.renewal', compact('vehicle', 'vehicles', 'lastEntry'));
 })->name('renewal.create');
-
-Route::get('/admin/dashboard', function () {
-    $dailyLogs = [];
-    return view('auth.admin_dashboard', compact('dailyLogs'));
-})->name('admin.dashboard');
-
-// Placeholder routes for sidebar links (pages we'll build next)
-Route::get('/admin/manage-records', fn() => view('auth.admin_dashboard'))->name('admin.manage_records');
-Route::get('/admin/flagged-entries', fn() => view('auth.admin_dashboard'))->name('admin.flagged_entries');
-Route::get('/admin/manage-accounts', fn() => view('auth.admin_dashboard'))->name('admin.manage_accounts');
-Route::get('/admin/verify-document', fn() => view('auth.admin_dashboard'))->name('admin.verify_document');
-Route::get('/admin/temp-qrcode', fn() => view('auth.admin_dashboard'))->name('admin.temp_qrcode');
-Route::get('/admin/captured-frames', fn() => view('auth.admin_dashboard'))->name('admin.captured_frames');
-Route::get('/admin/update-password', fn() => view('auth.admin_dashboard'))->name('admin.update_password');
