@@ -302,14 +302,17 @@
 }
 
 /* Table */
-.table-section { flex: 1; }
+.table-section {
+    flex: 1;
+    border: 1.5px solid #ddd;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
 .data-table {
     width: 100%;
     border-collapse: collapse;
     background: white;
-    border-radius: 10px;
-    overflow: hidden;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
 }
 .data-table thead tr { background: #8B0000; }
 .data-table thead th {
