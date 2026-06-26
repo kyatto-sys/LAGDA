@@ -115,66 +115,83 @@
             </div>
         </form>
 
-        {{-- Table --}}
-        <div class="table-section">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>SR Code</th>
-                        <th>Full Name</th>
-                        <th>Dept.</th>
-                        <th>Vehicle Type</th>
-                        <th>Entry Date</th>
-                        <th>Entry Time</th>
-                        <th>Entry Status</th>
-                        <th>Sticker No. & Validity</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($records as $record)
-                    <tr>
-                        <td>{{ $record->sr_code }}</td>
-                        <td>{{ $record->full_name }}</td>
-                        <td>{{ $record->dept }}</td>
-                        <td>{{ $record->vehicle_type }}</td>
-                        <td>{{ $record->entry_date->format('F d, Y') }}</td>
-                        <td>{{ $record->entry_time }}</td>
-                        <td>{{ $record->entry_status }}</td>
-                        <td>{{ $record->sticker_no }} — {{ $record->sticker_validity }}</td>
-                        <td class="actions">
-                            <a href="{{ route('admin.manage_records.edit', $record) }}" class="btn-edit">
-                                <i class="fa-solid fa-pen"></i>
-                            </a>
-                            <form method="POST" action="{{ route('admin.manage_records.destroy', $record) }}"
-                                  onsubmit="return confirm('Delete this record?')">
-                                @csrf @method('DELETE')
-                                <button type="submit" class="btn-delete">
-                                    <i class="fa-solid fa-trash"></i>
-                                </button>
-                            </form>
-                        </td>
-                    </tr>
-                    @empty
-                    <tr>
-                        <td colspan="9" style="text-align:center; padding: 24px; color: #999;">No records found.</td>
-                    </tr>
-                    @endforelse
-                </tbody>
-            </table>
+       {{-- Table --}}
+<div class="table-section">
+    <table class="data-table">
+        <thead>
+            <tr>
+                @if($userType === 'guest')
+                    <th>Full Name</th>
+                    <th>QR Code</th>
+                    <th>Entry Date</th>
+                    <th>Entry Time</th>
+                @else
+                    <th>SR Code</th>
+                    <th>Full Name</th>
+                    <th>Dept.</th>
+                    <th>Vehicle Type</th>
+                    <th>Entry Date</th>
+                    <th>Entry Time</th>
+                    <th>Entry Status</th>
+                    <th>Sticker No. & Validity</th>
+                    <th>Actions</th>
+                @endif
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($records as $record)
+            <tr>
+                @if($userType === 'guest')
+                    <td>{{ $record->full_name }}</td>
+                    <td>{{ $record->qr_code }}</td>
+                    <td>{{ $record->entry_date->format('F d, Y') }}</td>
+                    <td>{{ $record->entry_time }}</td>
+                @else
+                    <td>{{ $record->sr_code }}</td>
+                    <td>{{ $record->full_name }}</td>
+                    <td>{{ $record->dept }}</td>
+                    <td>{{ $record->vehicle_type }}</td>
+                    <td>{{ $record->entry_date->format('F d, Y') }}</td>
+                    <td>{{ $record->entry_time }}</td>
+                    <td>{{ $record->entry_status }}</td>
+                    <td>{{ $record->sticker_no }} — {{ $record->sticker_validity }}</td>
+                    <td class="actions">
+                        <a href="{{ route('admin.manage_records.edit', $record) }}" class="btn-edit">
+                            <i class="fa-solid fa-pen"></i>
+                        </a>
+                        <form method="POST" action="{{ route('admin.manage_records.destroy', $record) }}"
+                              onsubmit="return confirm('Delete this record?')">
+                            @csrf @method('DELETE')
+                            <button type="submit" class="btn-delete">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                @endif
+            </tr>
+            @empty
+            <tr>
+                <td colspan="{{ $userType === 'guest' ? 4 : 9 }}"
+                    style="text-align:center; padding: 24px; color: #999;">
+                    No records found.
+                </td>
+            </tr>
+            @endforelse
+        </tbody>
+    </table>
 
-            {{-- Pagination --}}
-            <div class="pagination-row">
-                <span class="showing-text">
-                    Showing {{ $records->firstItem() }}–{{ $records->lastItem() }} of {{ $records->total() }} results
-                </span>
-                <div class="pagination">
-                    {{ $records->links() }}
-                </div>
-            </div>
+    {{-- Pagination --}}
+    <div class="pagination-row">
+        <span class="showing-text">
+            Showing {{ $records->firstItem() ?? 0 }}–{{ $records->lastItem() ?? 0 }} of {{ $records->total() }} results
+        </span>
+        <div class="pagination">
+            {{ $records->links() }}
         </div>
-            </div>
     </div>
+</div>
+
+</div>
 </div>
 
 <script>

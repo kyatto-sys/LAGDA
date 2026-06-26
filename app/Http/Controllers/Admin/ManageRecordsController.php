@@ -10,6 +10,24 @@ class ManageRecordsController extends Controller
 {
     public function index(Request $request)
     {
+        $userType = $request->input('user_type', 'student');
+
+        if ($userType === 'guest') {
+            $query = \App\Models\GuestRecord::query();
+
+            if ($request->filled('search')) {
+                $search = $request->search;
+                $query->where('full_name', 'like', "%$search%");
+            }
+            if ($request->filled('date')) {
+                $query->whereDate('entry_date', $request->date);
+            }
+
+            $records = $query->latest('entry_date')->paginate(10)->withQueryString();
+            return view('auth.admin_manageRecords', compact('records', 'userType'));
+        }
+
+        // Student (default)
         $query = EntryRecord::query();
 
         if ($request->filled('search')) {
@@ -20,24 +38,12 @@ class ManageRecordsController extends Controller
                   ->orWhere('dept', 'like', "%$search%");
             });
         }
-
         if ($request->filled('date')) {
             $query->whereDate('entry_date', $request->date);
         }
 
-        if ($request->filled('type')) {
-            $query->where('vehicle_type', $request->type);
-        }
-        // defaults to 'student' if nothing is selected
-        $userType = $request->input('user_type', 'student');
-
-        if ($userType === 'guest') {
-            $query->where('id', null); // empty for now, replace later with guest logic
-        }
-
         $records = $query->latest('entry_date')->paginate(10)->withQueryString();
-
-        return view('auth.admin_manageRecords', compact('records'));
+        return view('auth.admin_manageRecords', compact('records', 'userType'));
     }
 
     public function destroy(EntryRecord $entryRecord)
