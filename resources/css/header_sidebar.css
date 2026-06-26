@@ -55,10 +55,13 @@ body {
 .sidebar {
     width: 190px;
     background: white;
-    min-height: calc(100vh - 70px);
+    height: calc(100vh - 70px);
+    position: sticky;
+    top: 70px;
     padding: 16px 0;
     box-shadow: 2px 0 6px rgba(0,0,0,0.06);
     flex-shrink: 0;
+    align-self: flex-start;
 }
 .sidebar ul { list-style: none; }
 .sidebar ul li a {
