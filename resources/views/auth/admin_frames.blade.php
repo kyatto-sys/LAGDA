@@ -75,24 +75,21 @@
 
                 <h2 class="page-title">Captured Frames</h2>
 
-                <!-- Toolbar -->
-                <div class="filters-row">
+                <div class="filters-row" style="margin-bottom:20px;">
                     <div class="filters-left">
-                        <div class="search-wrap">
+                        <div class="search-wrapper">
                             <input type="text" id="searchInput" placeholder="Search" oninput="filterTable()">
-                            <div class="search-icon" onclick="filterTable()">
-                                <i class="fa-solid fa-magnifying-glass"></i>
-                            </div>
+                            <i class="fa-solid fa-magnifying-glass" onclick="filterTable()"></i>
                         </div>
+                        <button class="btn-search" onclick="filterTable()">Search</button>
                     </div>
                     <div class="filters-right">
-                        <div class="filter-wrap">
-                            <span class="filter-label">Filter by Date:</span>
-                            <button class="btn-date" onclick="openDateModal()">
-                                <i class="fa-solid fa-calendar"></i>
-                                <span id="filterDateLabel">Select Date</span>
-                                <i class="fa-solid fa-chevron-down" style="font-size:10px;"></i>
-                            </button>
+                        <div class="filter-group">
+                            <label>Filter by Date:</label>
+                            <div class="select-wrapper">
+                                <i class="fa-solid fa-calendar-days"></i>
+                                <input type="date" id="dateInput" onchange="applyDateFilter()">
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -117,18 +114,6 @@
                     </div>
                 </div>
 
-            </div>
-        </div>
-    </div>
-
-    <!-- Date Filter Modal -->
-    <div class="modal-overlay" id="dateModal">
-        <div class="modal-box">
-            <h3>Filter by Date</h3>
-            <input type="date" id="dateInput">
-            <div class="modal-actions">
-                <button class="btn-cancel" onclick="closeDateModal()">Cancel</button>
-                <button class="btn-apply" onclick="applyDateFilter()">Apply</button>
             </div>
         </div>
     </div>
@@ -263,20 +248,15 @@
             renderTable();
         }
 
-        function openDateModal()  { document.getElementById('dateModal').classList.add('open'); }
-        function closeDateModal() { document.getElementById('dateModal').classList.remove('open'); }
         function applyDateFilter() {
             const raw = document.getElementById('dateInput').value;
             if (!raw) {
                 activeDateFilter = null;
-                document.getElementById('filterDateLabel').textContent = 'Select Date';
             } else {
                 const d     = new Date(raw + 'T00:00:00');
                 const label = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
                 activeDateFilter = label;
-                document.getElementById('filterDateLabel').textContent = label;
             }
-            closeDateModal();
             filterTable();
         }
 
@@ -287,10 +267,8 @@
         }
         function closeImgModal() { document.getElementById('imgModal').classList.remove('open'); }
 
-        ['dateModal', 'imgModal'].forEach(id => {
-            document.getElementById(id).addEventListener('click', function(e) {
-                if (e.target === this) this.classList.remove('open');
-            });
+        document.getElementById('imgModal').addEventListener('click', function(e) {
+            if (e.target === this) this.classList.remove('open');
         });
 
         renderTable();

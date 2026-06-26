@@ -8,7 +8,7 @@
     "src": "resources/assets/logo.png"
   },
   "resources/css/admin_main.css": {
-    "file": "assets/admin_main-C5et7mOl.css",
+    "file": "assets/admin_main-BeyPdtYp.css",
     "src": "resources/css/admin_main.css",
     "isEntry": true,
     "name": "admin_main",
@@ -44,7 +44,7 @@
     ]
   },
   "resources/css/header_sidebar.css": {
-    "file": "assets/header_sidebar-CJENaLZr.css",
+    "file": "assets/header_sidebar-DtUX-FrZ.css",
     "src": "resources/css/header_sidebar.css",
     "isEntry": true,
     "name": "header_sidebar",
@@ -89,7 +89,7 @@
     ]
   },
   "resources/css/temp_qrcode.css": {
-    "file": "assets/temp_qrcode-BRhW6n7s.css",
+    "file": "assets/temp_qrcode-rw_QM_kl.css",
     "src": "resources/css/temp_qrcode.css",
     "isEntry": true,
     "name": "temp_qrcode",
