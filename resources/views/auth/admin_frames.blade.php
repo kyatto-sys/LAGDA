@@ -5,296 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LAGDA - Captured Frames</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-<<<<<<< HEAD
-    @vite(['resources/css/admin_main.css'])
-    @vite(['resources/css/header_sidebar.css'])
-    <style>
-        /* ── Page-level content styles only ── */
-
-        main {
-            flex: 1;
-            padding: 28px 32px;
-            overflow-y: auto;
-        }
-
-        .page-title {
-            font-size: 22px;
-            font-weight: 700;
-            color: #222;
-            margin-bottom: 18px;
-        }
-
-        /* ── Toolbar ── */
-        .toolbar {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            margin-bottom: 16px;
-        }
-
-        .search-wrap {
-            position: relative;
-            flex: 0 0 260px;
-        }
-        .search-wrap input {
-            width: 100%;
-            padding: 7px 38px 7px 12px;
-            border: 1.5px solid #ccc;
-            border-radius: 6px;
-            font-size: 13px;
-            outline: none;
-            transition: border-color .15s;
-            font-family: inherit;
-        }
-        .search-wrap input:focus { border-color: #7B1D1D; }
-        .search-icon {
-            position: absolute;
-            right: 0; top: 0; bottom: 0;
-            width: 36px;
-            background: #7B1D1D;
-            border-radius: 0 6px 6px 0;
-            display: flex; align-items: center; justify-content: center;
-            cursor: pointer;
-        }
-        .search-icon i { color: #fff; font-size: 13px; }
-
-        .filter-wrap {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 3px;
-        }
-        .filter-label {
-            font-size: 11px;
-            font-weight: 600;
-            color: #555;
-        }
-        .btn-date {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            background: #7B1D1D;
-            color: #fff;
-            border: none;
-            border-radius: 6px;
-            padding: 6px 13px;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background .15s;
-            font-family: inherit;
-        }
-        .btn-date:hover { background: #5A1414; }
-        .btn-date i { font-size: 12px; }
-
-        /* ── Table Card ── */
-        .table-card {
-            background: #fff;
-            border-radius: 6px;
-            overflow: hidden;
-            box-shadow: 0 1px 4px rgba(0,0,0,.08);
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13px;
-        }
-
-        thead tr {
-            background: #7B1D1D;
-            color: #fff;
-        }
-        thead th {
-            padding: 11px 16px;
-            text-align: center;
-            font-weight: 600;
-            font-size: 13px;
-            letter-spacing: .3px;
-        }
-
-        tbody tr {
-            border-bottom: 1px solid #e8e8e8;
-            transition: background .1s;
-        }
-        tbody tr:nth-child(even) { background: #fafafa; }
-        tbody tr:hover { background: #f0e0e0; }
-
-        tbody td {
-            padding: 11px 16px;
-            text-align: center;
-            color: #222;
-        }
-
-        .view-link {
-            color: #1a56a0;
-            font-weight: 600;
-            cursor: pointer;
-            text-decoration: none;
-            font-size: 13px;
-        }
-        .view-link:hover { text-decoration: underline; }
-
-        /* ── Footer / Pagination ── */
-        .table-footer {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 10px 16px;
-            background: #7B1D1D;
-            color: #fff;
-            font-size: 12.5px;
-        }
-
-        .pagination {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-
-        .page-btn {
-            background: none;
-            border: 1px solid rgba(255,255,255,.4);
-            color: #fff;
-            border-radius: 4px;
-            padding: 3px 9px;
-            font-size: 12px;
-            cursor: pointer;
-            transition: background .12s;
-            font-family: inherit;
-        }
-        .page-btn:hover { background: rgba(255,255,255,.2); }
-        .page-btn.active {
-            background: #fff;
-            color: #5A1414;
-            font-weight: 700;
-            border-color: #fff;
-        }
-        .page-btn.arrow {
-            font-size: 11px;
-            padding: 3px 10px;
-        }
-        .page-btn:disabled {
-            opacity: .4;
-            cursor: default;
-        }
-        .page-ellipsis {
-            color: rgba(255,255,255,.7);
-            padding: 0 2px;
-            font-size: 12px;
-        }
-
-        /* ── Modals ── */
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,.3);
-            z-index: 200;
-            align-items: center;
-            justify-content: center;
-        }
-        .modal-overlay.open { display: flex; }
-
-        /* Date picker */
-        .modal-box {
-            background: #fff;
-            border-radius: 8px;
-            padding: 22px 26px;
-            box-shadow: 0 4px 24px rgba(0,0,0,.2);
-            min-width: 240px;
-        }
-        .modal-box h3 {
-            font-size: 14px;
-            font-weight: 700;
-            color: #7B1D1D;
-            margin-bottom: 12px;
-        }
-        .modal-box input[type="date"] {
-            width: 100%;
-            padding: 7px 10px;
-            border: 1.5px solid #ccc;
-            border-radius: 5px;
-            font-size: 13px;
-            outline: none;
-            margin-bottom: 12px;
-            font-family: inherit;
-        }
-        .modal-box input[type="date"]:focus { border-color: #7B1D1D; }
-        .modal-actions {
-            display: flex;
-            gap: 8px;
-            justify-content: flex-end;
-        }
-        .modal-actions button {
-            padding: 6px 14px;
-            border-radius: 5px;
-            border: none;
-            font-size: 12.5px;
-            font-weight: 600;
-            cursor: pointer;
-            font-family: inherit;
-        }
-        .btn-apply  { background: #7B1D1D; color: #fff; }
-        .btn-apply:hover  { background: #5A1414; }
-        .btn-cancel { background: #e0e0e0; color: #333; }
-        .btn-cancel:hover { background: #bbb; }
-
-        /* Image modal */
-        .img-modal-box {
-            background: #fff;
-            border-radius: 8px;
-            padding: 20px;
-            box-shadow: 0 6px 32px rgba(0,0,0,.3);
-            max-width: 90vw;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 12px;
-        }
-        .img-modal-box h3 {
-            font-size: 14px;
-            font-weight: 700;
-            color: #7B1D1D;
-            align-self: flex-start;
-        }
-        .img-placeholder {
-            width: 480px;
-            max-width: 80vw;
-            height: 280px;
-            background: #f5e8e8;
-            border-radius: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #7B1D1D;
-            font-size: 52px;
-        }
-        .btn-close-img {
-            background: #7B1D1D;
-            color: #fff;
-            border: none;
-            border-radius: 5px;
-            padding: 7px 22px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            align-self: flex-end;
-            font-family: inherit;
-        }
-        .btn-close-img:hover { background: #5A1414; }
-    </style>
-</head>
-<body>
-
-    <!-- Header -->
-=======
     @vite(['resources/css/admin_main.css', 'resources/css/header_sidebar.css'])
 </head>
 <body>
 
-    {{-- Header --}}
->>>>>>> 04cf3d3 (Add records-panel wrapper to dashboard and verify, fix pagination, add frames content)
+    <!-- Header -->
     <div class="header">
         <div class="logo">
             <img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo">
@@ -320,11 +35,7 @@
 
     <div class="layout">
 
-<<<<<<< HEAD
         <!-- Sidebar -->
-=======
-        {{-- Sidebar --}}
->>>>>>> 04cf3d3 (Add records-panel wrapper to dashboard and verify, fix pagination, add frames content)
         <div class="sidebar">
             <div class="sidebar-top">
                 <div class="sidebar-group-label">Reports</div>
@@ -358,50 +69,56 @@
             </div>
         </div>
 
-<<<<<<< HEAD
         <!-- Main Content -->
-        <main>
-            <div class="page-title">Captured Frames</div>
+        <div class="main-content">
+            <div class="records-panel">
 
-            <!-- Toolbar -->
-            <div class="toolbar">
-                <div class="search-wrap">
-                    <input type="text" id="searchInput" placeholder="Search" oninput="filterTable()">
-                    <div class="search-icon" onclick="filterTable()">
-                        <i class="fa-solid fa-magnifying-glass"></i>
+                <h2 class="page-title">Captured Frames</h2>
+
+                <!-- Toolbar -->
+                <div class="filters-row">
+                    <div class="filters-left">
+                        <div class="search-wrap">
+                            <input type="text" id="searchInput" placeholder="Search" oninput="filterTable()">
+                            <div class="search-icon" onclick="filterTable()">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="filters-right">
+                        <div class="filter-wrap">
+                            <span class="filter-label">Filter by Date:</span>
+                            <button class="btn-date" onclick="openDateModal()">
+                                <i class="fa-solid fa-calendar"></i>
+                                <span id="filterDateLabel">Select Date</span>
+                                <i class="fa-solid fa-chevron-down" style="font-size:10px;"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
-                <div class="filter-wrap">
-                    <span class="filter-label">Filter by Date:</span>
-                    <button class="btn-date" onclick="openDateModal()">
-                        <i class="fa-solid fa-calendar"></i>
-                        <span id="filterDateLabel">Select Date</span>
-                        <i class="fa-solid fa-chevron-down" style="font-size:10px;"></i>
-                    </button>
+
+                <!-- Table -->
+                <div class="table-section">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Date</th>
+                                <th>Timestamp</th>
+                                <th>Image</th>
+                            </tr>
+                        </thead>
+                        <tbody id="framesBody"></tbody>
+                    </table>
+
+                    <div class="pagination-row">
+                        <span id="showingText" class="showing-text">Showing 1–4 of 24 results</span>
+                        <div class="pagination" id="pagination"></div>
+                    </div>
                 </div>
+
             </div>
-
-            <!-- Table Card -->
-            <div class="table-card">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Date</th>
-                            <th>Timestamp</th>
-                            <th>Image</th>
-                        </tr>
-                    </thead>
-                    <tbody id="framesBody"></tbody>
-                </table>
-
-                <div class="table-footer">
-                    <span id="showingText">Showing 1–4 of 24 results</span>
-                    <div class="pagination" id="pagination"></div>
-                </div>
-            </div>
-        </main>
-
+        </div>
     </div>
 
     <!-- Date Filter Modal -->
@@ -427,39 +144,7 @@
         </div>
     </div>
 
-=======
-        {{-- Main Content --}}
-        <div class="main-content">
-
-            <h2 class="page-title">Captured Frames</h2>
-
-            <div class="frame-gallery">
-                <div class="frame-card">
-                    <div class="frame-placeholder">
-                        <i class="fa-solid fa-camera"></i>
-                        <span>Camera 1 — Gate Entry</span>
-                    </div>
-                </div>
-                <div class="frame-card">
-                    <div class="frame-placeholder">
-                        <i class="fa-solid fa-camera"></i>
-                        <span>Camera 2 — Gate Exit</span>
-                    </div>
-                </div>
-                <div class="frame-card">
-                    <div class="frame-placeholder">
-                        <i class="fa-solid fa-camera"></i>
-                        <span>Camera 3 — Parking</span>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-    </div>
-
->>>>>>> 04cf3d3 (Add records-panel wrapper to dashboard and verify, fix pagination, add frames content)
     <script>
-        /* ── DateTime ── */
         function updateDateTime() {
             const now = new Date();
             document.getElementById('date').textContent = now.toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'numeric', day:'numeric' });
@@ -468,7 +153,6 @@
         updateDateTime();
         setInterval(updateDateTime, 1000);
 
-        /* ── Data — replace with @@json($frames) from your controller ── */
         const allData = [
             { id: 4,  date: 'April 15, 2026',     timestamp: '11:30:59 AM' },
             { id: 3,  date: 'April 1, 2026',      timestamp: '07:21:31 AM' },
@@ -501,7 +185,6 @@
         let filteredData = [...allData];
         let activeDateFilter = null;
 
-        /* ── Render Table ── */
         function renderTable() {
             const start    = (currentPage - 1) * PER_PAGE;
             const pageRows = filteredData.slice(start, start + PER_PAGE);
@@ -525,7 +208,6 @@
             renderPagination();
         }
 
-        /* ── Pagination ── */
         function renderPagination() {
             const totalPages = Math.max(1, Math.ceil(filteredData.length / PER_PAGE));
             const pag        = document.getElementById('pagination');
@@ -570,7 +252,6 @@
             return result;
         }
 
-        /* ── Search ── */
         function filterTable() {
             const q = document.getElementById('searchInput').value.toLowerCase().trim();
             filteredData = allData.filter(r => {
@@ -582,7 +263,6 @@
             renderTable();
         }
 
-        /* ── Date Modal ── */
         function openDateModal()  { document.getElementById('dateModal').classList.add('open'); }
         function closeDateModal() { document.getElementById('dateModal').classList.remove('open'); }
         function applyDateFilter() {
@@ -600,7 +280,6 @@
             filterTable();
         }
 
-        /* ── Image Modal ── */
         function openImgModal(id, date, e) {
             e.preventDefault();
             document.getElementById('imgModalTitle').textContent = `Captured Frame — ID ${id} | ${date}`;
@@ -608,14 +287,12 @@
         }
         function closeImgModal() { document.getElementById('imgModal').classList.remove('open'); }
 
-        // Close on backdrop click
         ['dateModal', 'imgModal'].forEach(id => {
             document.getElementById(id).addEventListener('click', function(e) {
                 if (e.target === this) this.classList.remove('open');
             });
         });
 
-        /* ── Init ── */
         renderTable();
     </script>
 
