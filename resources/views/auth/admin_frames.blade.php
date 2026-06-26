@@ -6,21 +6,137 @@
     <title>LAGDA - Captured Frames</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     @vite(['resources/css/admin_main.css', 'resources/css/header_sidebar.css'])
+    <style>
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #8B0000;
+            margin-bottom: 18px;
+        }
+
+        .view-link {
+            color: #1a56a0;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 13px;
+        }
+        .view-link:hover { text-decoration: underline; }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.3);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.open { display: flex; }
+
+        .modal-box {
+            background: #fff;
+            border-radius: 8px;
+            padding: 22px 26px;
+            box-shadow: 0 4px 24px rgba(0,0,0,.2);
+            min-width: 240px;
+        }
+        .modal-box h3 {
+            font-size: 14px;
+            font-weight: 700;
+            color: #8B0000;
+            margin-bottom: 12px;
+        }
+        .modal-box input[type="date"] {
+            width: 100%;
+            padding: 7px 10px;
+            border: 1.5px solid #ccc;
+            border-radius: 5px;
+            font-size: 13px;
+            outline: none;
+            margin-bottom: 12px;
+            font-family: inherit;
+        }
+        .modal-box input[type="date"]:focus { border-color: #8B0000; }
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+        .modal-actions button {
+            padding: 6px 14px;
+            border-radius: 5px;
+            border: none;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .btn-apply  { background: #8B0000; color: #fff; }
+        .btn-apply:hover  { background: #6e0000; }
+        .btn-cancel { background: #e0e0e0; color: #333; }
+        .btn-cancel:hover { background: #bbb; }
+
+        .img-modal-box {
+            background: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 6px 32px rgba(0,0,0,.3);
+            max-width: 90vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        .img-modal-box h3 {
+            font-size: 14px;
+            font-weight: 700;
+            color: #8B0000;
+            align-self: flex-start;
+        }
+        .img-placeholder {
+            width: 480px;
+            max-width: 80vw;
+            height: 280px;
+            background: #f5e8e8;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #8B0000;
+            font-size: 52px;
+        }
+        .btn-close-img {
+            background: #8B0000;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            padding: 7px 22px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            align-self: flex-end;
+            font-family: inherit;
+        }
+        .btn-close-img:hover { background: #6e0000; }
+
+        .filters-row { margin-bottom: 20px; }
+    </style>
 </head>
 <body>
 
-    <!-- Header -->
     <div class="header">
         <div class="logo">
             <img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo">
         </div>
         <div class="header-text">
             <h1>Batangas State University</h1>
-            <p>Logging Automation for Gate-entry Data Acquisition System | Admin Panel</p>
+            <p>Logging Automation for Gate-entry Acquisition System | Admin Panel</p>
         </div>
         <div class="header-right">
             <div class="datetime">
-                <span id="date"></span><br><span id="time"></span>
+                <span id="date"></span><br>
+                <span id="time"></span>
             </div>
             <div class="user-info">
                 <div class="user-avatar"><i class="fa-solid fa-circle-user"></i></div>
@@ -35,7 +151,6 @@
 
     <div class="layout">
 
-        <!-- Sidebar -->
         <div class="sidebar">
             <div class="sidebar-top">
                 <div class="sidebar-group-label">Reports</div>
@@ -69,32 +184,25 @@
             </div>
         </div>
 
-        <!-- Main Content -->
         <div class="main-content">
             <div class="records-panel">
 
                 <h2 class="page-title">Captured Frames</h2>
 
-                <div class="filters-row" style="margin-bottom:20px;">
+                <form method="GET" action="{{ route('admin.captured_frames') }}" class="filters-row">
                     <div class="filters-left">
                         <div class="search-wrapper">
                             <input type="text" id="searchInput" placeholder="Search" oninput="filterTable()">
-                            <i class="fa-solid fa-magnifying-glass" onclick="filterTable()"></i>
+                            <i class="fa-solid fa-magnifying-glass"></i>
                         </div>
-                        <button class="btn-search" onclick="filterTable()">Search</button>
-                    </div>
-                    <div class="filters-right">
-                        <div class="filter-group">
-                            <label>Filter by Date:</label>
-                            <div class="select-wrapper">
-                                <i class="fa-solid fa-calendar-days"></i>
-                                <input type="date" id="dateInput" onchange="applyDateFilter()">
-                            </div>
+                        <div class="filter-wrap" style="display:flex;align-items:center;gap:8px;">
+                            <button class="btn-search" type="button" onclick="openDateModal()">
+                                <i class="fa-solid fa-calendar"></i> <span id="filterDateLabel">Select Date</span>
+                            </button>
                         </div>
                     </div>
-                </div>
+                </form>
 
-                <!-- Table -->
                 <div class="table-section">
                     <table class="data-table">
                         <thead>
@@ -109,7 +217,7 @@
                     </table>
 
                     <div class="pagination-row">
-                        <span id="showingText" class="showing-text">Showing 1–4 of 24 results</span>
+                        <span class="showing-text" id="showingText">Showing 0–0 of 0 results</span>
                         <div class="pagination" id="pagination"></div>
                     </div>
                 </div>
@@ -118,7 +226,17 @@
         </div>
     </div>
 
-    <!-- Image Modal -->
+    <div class="modal-overlay" id="dateModal">
+        <div class="modal-box">
+            <h3>Filter by Date</h3>
+            <input type="date" id="dateInput">
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeDateModal()">Cancel</button>
+                <button class="btn-apply" onclick="applyDateFilter()">Apply</button>
+            </div>
+        </div>
+    </div>
+
     <div class="modal-overlay" id="imgModal">
         <div class="img-modal-box">
             <h3 id="imgModalTitle">Captured Frame</h3>
@@ -132,7 +250,8 @@
     <script>
         function updateDateTime() {
             const now = new Date();
-            document.getElementById('date').textContent = now.toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'numeric', day:'numeric' });
+            const dateOptions = { weekday: 'long', year: 'numeric', month: 'numeric', day: 'numeric' };
+            document.getElementById('date').textContent = now.toLocaleDateString('en-US', dateOptions);
             document.getElementById('time').textContent = now.toLocaleTimeString('en-US');
         }
         updateDateTime();
@@ -198,31 +317,54 @@
             const pag        = document.getElementById('pagination');
             pag.innerHTML    = '';
 
-            const prev = makeBtn('◀ Previous Page', 'arrow', currentPage === 1, () => { currentPage--; renderTable(); });
-            pag.appendChild(prev);
+            if (currentPage <= 1) {
+                const s = document.createElement('span');
+                s.className = 'page-btn disabled';
+                s.textContent = '< Previous Page';
+                pag.appendChild(s);
+            } else {
+                const a = document.createElement('a');
+                a.className = 'page-btn';
+                a.href = '#';
+                a.textContent = '< Previous Page';
+                a.onclick = e => { e.preventDefault(); currentPage--; renderTable(); };
+                pag.appendChild(a);
+            }
 
             buildPageList(currentPage, totalPages).forEach(p => {
                 if (p === '...') {
                     const el = document.createElement('span');
-                    el.className   = 'page-ellipsis';
-                    el.textContent = '…';
+                    el.className = 'page-ellipsis';
+                    el.textContent = '...';
                     pag.appendChild(el);
+                } else if (p === currentPage) {
+                    const s = document.createElement('span');
+                    s.className = 'page-num active';
+                    s.textContent = p;
+                    pag.appendChild(s);
                 } else {
-                    pag.appendChild(makeBtn(p, p === currentPage ? 'active' : '', false, () => { currentPage = p; renderTable(); }));
+                    const a = document.createElement('a');
+                    a.className = 'page-num';
+                    a.href = '#';
+                    a.textContent = p;
+                    a.onclick = e => { e.preventDefault(); currentPage = p; renderTable(); };
+                    pag.appendChild(a);
                 }
             });
 
-            const next = makeBtn('Next Page ▶', 'arrow', currentPage === totalPages, () => { currentPage++; renderTable(); });
-            pag.appendChild(next);
-        }
-
-        function makeBtn(label, extraClass, disabled, onClick) {
-            const b = document.createElement('button');
-            b.className   = ('page-btn ' + extraClass).trim();
-            b.textContent = label;
-            b.disabled    = disabled;
-            if (!disabled) b.onclick = onClick;
-            return b;
+            if (currentPage >= totalPages) {
+                const s = document.createElement('span');
+                s.className = 'page-btn disabled';
+                s.textContent = 'Next Page >';
+                pag.appendChild(s);
+            } else {
+                const a = document.createElement('a');
+                a.className = 'page-btn';
+                a.href = '#';
+                a.textContent = 'Next Page >';
+                a.onclick = e => { e.preventDefault(); currentPage++; renderTable(); };
+                pag.appendChild(a);
+            }
         }
 
         function buildPageList(cur, total) {
@@ -248,15 +390,20 @@
             renderTable();
         }
 
+        function openDateModal()  { document.getElementById('dateModal').classList.add('open'); }
+        function closeDateModal() { document.getElementById('dateModal').classList.remove('open'); }
         function applyDateFilter() {
             const raw = document.getElementById('dateInput').value;
             if (!raw) {
                 activeDateFilter = null;
+                document.getElementById('filterDateLabel').textContent = 'Select Date';
             } else {
                 const d     = new Date(raw + 'T00:00:00');
                 const label = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
                 activeDateFilter = label;
+                document.getElementById('filterDateLabel').textContent = label;
             }
+            closeDateModal();
             filterTable();
         }
 
@@ -267,8 +414,10 @@
         }
         function closeImgModal() { document.getElementById('imgModal').classList.remove('open'); }
 
-        document.getElementById('imgModal').addEventListener('click', function(e) {
-            if (e.target === this) this.classList.remove('open');
+        ['dateModal', 'imgModal'].forEach(id => {
+            document.getElementById(id).addEventListener('click', function(e) {
+                if (e.target === this) this.classList.remove('open');
+            });
         });
 
         renderTable();

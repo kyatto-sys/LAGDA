@@ -40,7 +40,7 @@ body {
 /* ── Hero ── */
 .hero {
     display: flex; justify-content: space-between; align-items: stretch;
-    background-image: url('/images/campus-bg.png');
+    background-image: url('../assets/campus-bg.png');
     background-size: cover; background-position: center;
     padding: 20px 24px; gap: 16px; min-height: 160px;
 }
