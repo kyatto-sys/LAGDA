@@ -3,6 +3,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\SetupController;
+use App\Http\Controllers\Admin\TempQrcodeController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -32,7 +33,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/flagged',         fn() => view('auth.admin_flagged'))->name('flagged_entries');
         Route::get('/accounts',        fn() => view('auth.admin_accounts'))->name('manage_accounts');
         Route::get('/verify',          fn() => view('auth.admin_verify'))->name('verify_document');
-        Route::get('/qr',              fn() => view('auth.admin_qr'))->name('temp_qrcode');
+        
+        Route::get('/qr',                    [TempQrcodeController::class, 'index'])->name('temp_qrcode');
+        Route::get('/qr/svg/{slotCode}',     [TempQrcodeController::class, 'qrSvg'])->name('temp_qrcode.svg');
+        Route::post('/qr/assign',            [TempQrcodeController::class, 'assign'])->name('temp_qrcode.assign');
+        Route::delete('/qr/{id}',            [TempQrcodeController::class, 'destroy'])->name('temp_qrcode.delete');
+
         Route::get('/frames',          fn() => view('auth.admin_frames'))->name('captured_frames');
         Route::get('/update-password', fn() => view('auth.admin_update_password'))->name('update_password');
     });
