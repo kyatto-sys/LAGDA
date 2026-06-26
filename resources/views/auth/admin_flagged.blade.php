@@ -71,6 +71,7 @@
 
         {{-- Main Content --}}
         <div class="main-content">
+            <div class="flagged-panel">
 
             <h2 class="page-title">Flagged Entries</h2>
 
@@ -168,6 +169,7 @@
                         @endif
                     </div>
                 </div>
+            </div>
             </div>
 
         </div>
