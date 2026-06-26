@@ -83,7 +83,8 @@
             <div class="card">
                 <h2>Update Admin Account</h2>
  
-                <form method="POST" action="#">
+                <form method="POST" action="{{ route('admin.update_password.post') }}">
+                    @csrf
                     @csrf
  
                     <div class="input-group">

@@ -73,31 +73,66 @@
 
                 <h2 class="page-title">Captured Frames</h2>
 
-                <div class="filters-row" style="margin-bottom:20px;">
+                <form method="GET" action="{{ route('admin.captured_frames') }}" class="filters-row" style="margin-bottom:20px;">
                     <div class="filters-left">
                         <div class="search-wrapper">
-                            <input type="text" id="searchInput" placeholder="Search" oninput="filterTable()">
+                            <input type="text" name="search" placeholder="Search" value="{{ request('search') }}">
                             <i class="fa-solid fa-magnifying-glass"></i>
                         </div>
-                        <button class="btn-search" onclick="filterTable()">Search</button>
+                        <button type="submit" class="btn-search">Search</button>
                     </div>
                     <div class="filters-right">
                         <div class="filter-group">
                             <label>Filter by Date:</label>
                             <div class="select-wrapper">
                                 <i class="fa-solid fa-calendar-days"></i>
-                                <input type="date" id="dateInput" onchange="applyDateFilter()">
+                                <input type="date" name="date" value="{{ request('date') }}" onchange="this.form.submit()">
                             </div>
                         </div>
                     </div>
-                </div>
+                </form>
 
                 <div class="table-section">
-                    <div class="frame-gallery" id="frameGallery"></div>
+                    <div class="frame-gallery">
+                        @forelse($frames ?? [] as $frame)
+                        <div class="frame-card" onclick="openImgModal({{ $frame->id }}, '{{ $frame->captured_date?->format('F d, Y') ?? '—' }}')">
+                            <div class="frame-placeholder">
+                                <i class="fa-solid fa-camera"></i>
+                                <span class="cam-label">{{ $frame->camera_name ?? 'Gate Camera' }}</span>
+                            </div>
+                            <div class="frame-meta">
+                                <span class="fid">Frame #{{ $frame->id }}</span>
+                                <span class="fdatetime">{{ $frame->captured_date?->format('F d, Y') ?? '—' }} &middot; {{ $frame->captured_time ?? '—' }}</span>
+                            </div>
+                        </div>
+                        @empty
+                        <div style="grid-column:1/-1;padding:40px;color:#888;text-align:center;">No frames found.</div>
+                        @endforelse
+                    </div>
 
                     <div class="pagination-row">
-                        <span class="showing-text" id="showingText">Showing 0–0 of 0 results</span>
-                        <div class="pagination" id="pagination"></div>
+                        <span class="showing-text">Showing {{ $frames->firstItem() ?? 0 }}–{{ $frames->lastItem() ?? 0 }} of {{ $frames->total() ?? 0 }} results</span>
+                        <div class="pagination">
+                            @if ($frames->onFirstPage())
+                                <span class="page-btn disabled">&lt; Previous Page</span>
+                            @else
+                                <a href="{{ $frames->previousPageUrl() }}" class="page-btn">&lt; Previous Page</a>
+                            @endif
+
+                            @foreach ($frames->getUrlRange(1, $frames->lastPage()) as $page => $url)
+                                @if ($page == $frames->currentPage())
+                                    <span class="page-num active">{{ $page }}</span>
+                                @else
+                                    <a href="{{ $url }}" class="page-num">{{ $page }}</a>
+                                @endif
+                            @endforeach
+
+                            @if ($frames->hasMorePages())
+                                <a href="{{ $frames->nextPageUrl() }}" class="page-btn">Next Page &gt;</a>
+                            @else
+                                <span class="page-btn disabled">Next Page &gt;</span>
+                            @endif
+                        </div>
                     </div>
                 </div>
 
@@ -125,151 +160,6 @@
         updateDateTime();
         setInterval(updateDateTime, 1000);
 
-        const allData = [
-            { id: 4,  date: 'April 15, 2026',     timestamp: '11:30:59 AM' },
-            { id: 3,  date: 'April 1, 2026',      timestamp: '07:21:31 AM' },
-            { id: 2,  date: 'March 30, 2026',     timestamp: '09:30:59 AM' },
-            { id: 1,  date: 'February 7, 2026',   timestamp: '11:37:09 AM' },
-            { id: 8,  date: 'January 22, 2026',   timestamp: '08:15:44 AM' },
-            { id: 7,  date: 'January 18, 2026',   timestamp: '02:45:12 PM' },
-            { id: 6,  date: 'December 10, 2025',  timestamp: '10:05:33 AM' },
-            { id: 5,  date: 'December 3, 2025',   timestamp: '03:22:50 PM' },
-            { id: 12, date: 'November 29, 2025',  timestamp: '09:11:07 AM' },
-            { id: 11, date: 'November 15, 2025',  timestamp: '01:48:19 PM' },
-            { id: 10, date: 'October 30, 2025',   timestamp: '07:55:41 AM' },
-            { id: 9,  date: 'October 12, 2025',   timestamp: '04:30:25 PM' },
-            { id: 16, date: 'September 28, 2025', timestamp: '11:14:03 AM' },
-            { id: 15, date: 'September 10, 2025', timestamp: '06:50:38 AM' },
-            { id: 14, date: 'August 22, 2025',    timestamp: '02:17:56 PM' },
-            { id: 13, date: 'August 5, 2025',     timestamp: '08:42:10 AM' },
-            { id: 20, date: 'July 19, 2025',      timestamp: '10:29:47 AM' },
-            { id: 19, date: 'July 4, 2025',       timestamp: '03:05:22 PM' },
-            { id: 18, date: 'June 15, 2025',      timestamp: '09:33:55 AM' },
-            { id: 17, date: 'June 1, 2025',       timestamp: '12:00:00 PM' },
-            { id: 24, date: 'May 20, 2025',       timestamp: '07:48:30 AM' },
-            { id: 23, date: 'May 8, 2025',        timestamp: '05:15:14 PM' },
-            { id: 22, date: 'April 25, 2025',     timestamp: '01:02:09 PM' },
-            { id: 21, date: 'April 10, 2025',     timestamp: '08:58:43 AM' },
-        ];
-
-        const PER_PAGE = 4;
-        let currentPage = 1;
-        let filteredData = [...allData];
-        let activeDateFilter = null;
-
-        function renderTable() {
-            const start    = (currentPage - 1) * PER_PAGE;
-            const pageRows = filteredData.slice(start, start + PER_PAGE);
-            const gallery  = document.getElementById('frameGallery');
-
-            gallery.innerHTML = pageRows.length
-                ? pageRows.map(r => `
-                    <div class="frame-card" onclick="openImgModal(${r.id},'${r.date}')">
-                        <div class="frame-placeholder">
-                            <i class="fa-solid fa-camera"></i>
-                            <span class="cam-label">Gate Camera</span>
-                        </div>
-                        <div class="frame-meta">
-                            <span class="fid">Frame #${r.id}</span>
-                            <span class="fdatetime">${r.date} &middot; ${r.timestamp}</span>
-                        </div>
-                    </div>`).join('')
-                : `<div style="grid-column:1/-1;padding:40px;color:#888;text-align:center;">No frames found.</div>`;
-
-            const total = filteredData.length;
-            const s     = total === 0 ? 0 : start + 1;
-            const e     = Math.min(start + PER_PAGE, total);
-            document.getElementById('showingText').textContent = `Showing ${s}–${e} of ${total} results`;
-
-            renderPagination();
-        }
-
-        function renderPagination() {
-            const totalPages = Math.max(1, Math.ceil(filteredData.length / PER_PAGE));
-            const pag        = document.getElementById('pagination');
-            pag.innerHTML    = '';
-
-            if (currentPage <= 1) {
-                const s = document.createElement('span');
-                s.className = 'page-btn disabled';
-                s.textContent = '< Previous Page';
-                pag.appendChild(s);
-            } else {
-                const a = document.createElement('a');
-                a.className = 'page-btn';
-                a.href = '#';
-                a.textContent = '< Previous Page';
-                a.onclick = e => { e.preventDefault(); currentPage--; renderTable(); };
-                pag.appendChild(a);
-            }
-
-            buildPageList(currentPage, totalPages).forEach(p => {
-                if (p === '...') {
-                    const el = document.createElement('span');
-                    el.className = 'page-ellipsis';
-                    el.textContent = '...';
-                    pag.appendChild(el);
-                } else if (p === currentPage) {
-                    const s = document.createElement('span');
-                    s.className = 'page-num active';
-                    s.textContent = p;
-                    pag.appendChild(s);
-                } else {
-                    const a = document.createElement('a');
-                    a.className = 'page-num';
-                    a.href = '#';
-                    a.textContent = p;
-                    a.onclick = e => { e.preventDefault(); currentPage = p; renderTable(); };
-                    pag.appendChild(a);
-                }
-            });
-
-            if (currentPage >= totalPages) {
-                const s = document.createElement('span');
-                s.className = 'page-btn disabled';
-                s.textContent = 'Next Page >';
-                pag.appendChild(s);
-            } else {
-                const a = document.createElement('a');
-                a.className = 'page-btn';
-                a.href = '#';
-                a.textContent = 'Next Page >';
-                a.onclick = e => { e.preventDefault(); currentPage++; renderTable(); };
-                pag.appendChild(a);
-            }
-        }
-
-        function buildPageList(cur, total) {
-            if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
-            const set    = new Set([1, total, cur, cur - 1, cur + 1].filter(p => p >= 1 && p <= total));
-            const sorted = [...set].sort((a, b) => a - b);
-            const result = [];
-            sorted.forEach((p, i) => {
-                if (i > 0 && p - sorted[i - 1] > 1) result.push('...');
-                result.push(p);
-            });
-            return result;
-        }
-
-        function filterTable() {
-            const q = document.getElementById('searchInput').value.toLowerCase().trim();
-            filteredData = allData.filter(r => {
-                const matchSearch = !q || String(r.id).includes(q) || r.date.toLowerCase().includes(q) || r.timestamp.toLowerCase().includes(q);
-                const matchDate   = !activeDateFilter || r.date === activeDateFilter;
-                return matchSearch && matchDate;
-            });
-            currentPage = 1;
-            renderTable();
-        }
-
-        function applyDateFilter() {
-            const raw = document.getElementById('dateInput').value;
-            activeDateFilter = raw
-                ? new Date(raw + 'T00:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
-                : null;
-            filterTable();
-        }
-
         function openImgModal(id, date) {
             document.getElementById('imgModalTitle').textContent = `Captured Frame — ID ${id} | ${date}`;
             document.getElementById('imgModal').classList.add('active');
@@ -279,8 +169,6 @@
         document.getElementById('imgModal').addEventListener('click', function(e) {
             if (e.target === this) this.classList.remove('active');
         });
-
-        renderTable();
     </script>
 
 </body>

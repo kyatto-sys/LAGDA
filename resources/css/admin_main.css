@@ -174,7 +174,9 @@
 }
 .search-wrapper i { color: #999; font-size: 14px; }
 
-.select-wrapper input[type="date"] {
+.select-wrapper input[type="date"],
+.select-wrapper input[type="text"],
+.select-wrapper input[type="time"] {
     border: none; outline: none;
     background: transparent;
     font-size: 13px; color: #333;
@@ -650,4 +652,30 @@
 .frame-card .frame-meta .fdatetime {
     font-size: 12px;
     color: #666;
+}
+
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+.panel-section {
+    margin-top: 24px;
+}
+.panel-section h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 12px;
+}
+.alert-error {
+    background: #f8d7da;
+    color: #721c24;
+    padding: 12px 18px;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    font-weight: 500;
 }

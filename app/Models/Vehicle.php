@@ -1,0 +1,23 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Vehicle extends Model
+{
+    protected $fillable = [
+        'user_id', 'vehicle_type', 'sticker_number', 'plate_number',
+        'model', 'color', 'status', 'qr_code', 'valid_until',
+    ];
+
+    protected $casts = [
+        'valid_until' => 'date',
+    ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+}

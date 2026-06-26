@@ -187,7 +187,8 @@
         <div class="card">
             <h1 class="form-title">Vehicle Registration</h1>
 
-            <form id="vehicleRegistrationForm" method="POST" action="#" enctype="multipart/form-data">
+            <form id="vehicleRegistrationForm" method="POST" action="{{ route('vehicle.register.post') }}" enctype="multipart/form-data">
+                @csrf
                 @csrf
 
                 <h2 class="section-title">Personal Information</h2>
@@ -577,9 +578,6 @@
             }
         });
         form.addEventListener('submit', function(e){
-            // Prevent actual navigation/submission — no destination configured yet
-            e.preventDefault();
-
             ensureGsuiteDomain(gsuiteAccountInput);
 
             const required = [
@@ -657,8 +655,8 @@
                 return;
             }
 
-            // All checks passed — submission is intentionally disabled for now
-            alert('Form validated and all required documents attached. Submission is disabled — no destination configured yet.');
+            // All checks passed — allow submission
+            return;
         });
     </script>
 

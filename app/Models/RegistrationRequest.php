@@ -11,10 +11,12 @@ class RegistrationRequest extends Model
         'type',
         'status',
         'documents',
+        'form_data',
     ];
 
     protected $casts = [
-        'documents' => 'array', // auto converts JSON to array and back
+        'documents' => 'array',
+        'form_data' => 'array',
     ];
 
     // Each request belongs to a user (student)

@@ -86,24 +86,17 @@
             <h2 class="page-title">Monthly Vehicle Summary</h2>
 
             <!-- Filters -->
-            <div class="filters">
+            <form method="GET" action="{{ route('admin.dashboard') }}" class="filters">
                 <div class="filter-group">
                     <label>Select Month:</label>
                     <div class="select-wrapper">
                         <i class="fa-solid fa-calendar-days"></i>
-                        <select name="month" id="month-select">
-                            <option value="1">January</option>
-                            <option value="2">February</option>
-                            <option value="3">March</option>
-                            <option value="4" selected>April</option>
-                            <option value="5">May</option>
-                            <option value="6">June</option>
-                            <option value="7">July</option>
-                            <option value="8">August</option>
-                            <option value="9">September</option>
-                            <option value="10">October</option>
-                            <option value="11">November</option>
-                            <option value="12">December</option>
+                        <select name="month" id="month-select" onchange="this.form.submit()">
+                            @for ($m = 1; $m <= 12; $m++)
+                                <option value="{{ $m }}" {{ (int)($month ?? now()->month) === $m ? 'selected' : '' }}>
+                                    {{ Carbon\Carbon::createFromDate(null, $m)->format('F') }}
+                                </option>
+                            @endfor
                         </select>
                         <i class="fa-solid fa-chevron-down arrow"></i>
                     </div>
@@ -112,30 +105,30 @@
                     <label>Select Year:</label>
                     <div class="select-wrapper">
                         <i class="fa-solid fa-calendar-days"></i>
-                        <select name="year" id="year-select">
-                            <option value="2024">2024</option>
-                            <option value="2025">2025</option>
-                            <option value="2026" selected>2026</option>
+                        <select name="year" id="year-select" onchange="this.form.submit()">
+                            @for ($y = now()->year; $y >= now()->year - 3; $y--)
+                                <option value="{{ $y }}" {{ (int)($year ?? now()->year) === $y ? 'selected' : '' }}>{{ $y }}</option>
+                            @endfor
                         </select>
                         <i class="fa-solid fa-chevron-down arrow"></i>
                     </div>
                 </div>
-                <button class="btn-search">Search</button>
-            </div>
+                <button type="submit" class="btn-search">Search</button>
+            </form>
 
             <!-- Stat Cards -->
             <div class="stat-cards">
                 <div class="stat-card">
-                    <div class="stat-label">Total Vehicles This Month<br>(April 2026)</div>
-                    <div class="stat-value">3,720</div>
+                    <div class="stat-label">Total Vehicles This Month<br>({{ $monthName ?? 'April' }} {{ $year ?? '2026' }})</div>
+                    <div class="stat-value">{{ number_format($totalVehicles ?? 0) }}</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-label">Number of Days in Month</div>
-                    <div class="stat-value">30</div>
+                    <div class="stat-value">{{ $daysInMonth ?? 30 }}</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-label">Average Daily Vehicles<br>(April 2026)</div>
-                    <div class="stat-value">124 vehicles/day</div>
+                    <div class="stat-label">Average Daily Vehicles<br>({{ $monthName ?? 'April' }} {{ $year ?? '2026' }})</div>
+                    <div class="stat-value">{{ $averageDaily ?? 0 }} vehicles/day</div>
                 </div>
             </div>
 
@@ -152,34 +145,19 @@
                             </tr>
                         </thead>
                         <tbody>
-                            {{-- Real data loop (replace placeholder below when backend is ready) --}}
                             @forelse($dailyLogs ?? [] as $log)
                             <tr>
                                 <td>{{ $log->day }}</td>
-                                <td>{{ $log->total }}</td>
+                                <td>{{ number_format($log->total) }}</td>
                             </tr>
                             @empty
-                            {{-- Placeholder rows --}}
-                            <tr><td>1</td><td>120</td></tr>
-                            <tr><td>2</td><td>132</td></tr>
-                            <tr><td>3</td><td>109</td></tr>
-                            <tr><td>4</td><td>113</td></tr>
+                            <tr><td colspan="2" style="text-align:center;padding:24px;color:#999;">No records found for this month.</td></tr>
                             @endforelse
                         </tbody>
                     </table>
 
-                    <!-- Pagination -->
                     <div class="pagination-row">
-                        <span class="showing-text">Showing 1–4 of 8 results</span>
-                        <div class="pagination">
-                            <button class="pg-btn">&#60; Previous Page</button>
-                            <button class="pg-btn active">1</button>
-                            <button class="pg-btn">2</button>
-                            <button class="pg-btn">3</button>
-                            <span class="pg-dots">...</span>
-                            <button class="pg-btn">31</button>
-                            <button class="pg-btn">Next Page &#62;</button>
-                        </div>
+                        <span class="showing-text">Showing {{ $dailyLogs->count() }} of {{ $daysInMonth ?? 0 }} days</span>
                     </div>
                 </div>
 
@@ -188,9 +166,9 @@
                     <div class="chart-title">Entry Type of Vehicles</div>
                     <canvas id="vehicleTypeChart" width="220" height="220"></canvas>
                     <div class="chart-legend">
-                        <div class="legend-item"><span class="dot motorcycle"></span> Motorcycle <strong>60%</strong></div>
-                        <div class="legend-item"><span class="dot car"></span> Car <strong>35%</strong></div>
-                        <div class="legend-item"><span class="dot tricycle"></span> Tricycle <strong>3%</strong></div>
+                        <div class="legend-item"><span class="dot motorcycle"></span> Motorcycle <strong>{{ $motorcyclePct ?? 0 }}%</strong></div>
+                        <div class="legend-item"><span class="dot car"></span> Car <strong>{{ $carPct ?? 0 }}%</strong></div>
+                        <div class="legend-item"><span class="dot tricycle"></span> Tricycle <strong>{{ $tricyclePct ?? 0 }}%</strong></div>
                     </div>
                 </div>
 
@@ -218,7 +196,7 @@
             data: {
                 labels: ['Motorcycle', 'Car', 'Tricycle'],
                 datasets: [{
-                    data: [60, 35, 3],
+                    data: [{{ $motorcyclePct ?? 0 }}, {{ $carPct ?? 0 }}, {{ $tricyclePct ?? 0 }}],
                     backgroundColor: ['#8B0000', '#c0392b', '#d4a0a0'],
                     borderWidth: 1,
                     borderColor: '#fff'

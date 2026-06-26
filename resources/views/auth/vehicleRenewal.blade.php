@@ -188,7 +188,7 @@
             <h1 class="form-title">Vehicle Registration Renewal</h1>
             <p class="renewal-subtitle">Renewing: Vehicle 1 [04321M]</p>
 
-            <form id="vehicleRegistrationForm" method="POST" action="#" enctype="multipart/form-data" class="renewal-form">
+            <form id="vehicleRegistrationForm" method="POST" action="{{ route('vehicle.renewal.post') }}" enctype="multipart/form-data" class="renewal-form">
                 @csrf
 
                 <h2 class="section-title">Personal Information</h2>
@@ -521,9 +521,6 @@
             }
         });
         form.addEventListener('submit', function(e){
-            // Prevent actual navigation/submission — no destination configured yet
-            e.preventDefault();
-
             ensureGsuiteDomain(gsuiteAccountInput);
 
             const required = [
@@ -601,8 +598,8 @@
                 return;
             }
 
-            // All checks passed — submission is intentionally disabled for now
-            alert('Form validated and all required documents attached. Submission is disabled — no destination configured yet.');
+            // All checks passed — allow submission
+            return;
         });
     </script>
 
