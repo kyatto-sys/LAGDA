@@ -10,10 +10,10 @@
 <body>
 
 <div class="header">
-    <div class="logo"><img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo"></div>
+    <div class="logo"><img src="{{ Vite::asset('resources/assets/logo.png') }}" alt="BatStateU Logo"></div>
     <div class="header-text">
         <h1>Batangas State University</h1>
-        <p>Logging Automation for Gate-entry Data Acquisition System | Admin Panel</p>
+        <p>Logging Automation for Gate-entry Acquisition System | Admin Panel</p>
     </div>
     <div class="header-right">
         <div class="datetime"><span id="date"></span><br><span id="time"></span></div>
@@ -66,38 +66,83 @@
     <div class="main-content">
         <div class="accounts-panel">
 
-        <h2 class="page-title">Manage Account</h2>
+            <h2 class="page-title">Manage Account</h2>
 
-        <form method="GET" action="{{ route('admin.manage_accounts') }}" class="filters-row">
-            <div class="filters-left">
-                <div class="search-wrapper">
-                    <input type="text" name="search" placeholder="Search" value="{{ request('search') }}">
-                    <i class="fa-solid fa-magnifying-glass"></i>
+            <form method="GET" action="{{ route('admin.manage_accounts') }}" class="filters-row">
+                <div class="filters-left">
+                    <div class="search-wrapper">
+                        <input type="text" name="search" placeholder="Search" value="{{ request('search') }}">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                    <button type="submit" class="btn-search">Search</button>
                 </div>
-                <button type="submit" class="btn-search">Search</button>
-            </div>
-        </form>
+            </form>
 
-        <div class="table-section">
-            <table class="data-table">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Name</th>
-                        <th>Email</th>
-                        <th>Department</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td colspan="5" style="text-align:center; padding: 24px; color: #999;">No accounts found.</td>
-                    </tr>
-                </tbody>
-            </table>
+            <div class="table-section">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>G-Suite Account</th>
+                            <th>Sticker No.</th>
+                            <th>Registration Date</th>
+                            <th>Expiration Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($users ?? [] as $user)
+                        <tr>
+                            <td>{{ $user->name }}</td>
+                            <td>{{ $user->email }}</td>
+                            <td>{{ $user->sticker_no ?? '—' }}</td>
+                            <td>{{ $user->created_at?->format('F d, Y') }}</td>
+                            <td>{{ $user->expiration_date?->format('F d, Y') ?? '—' }}</td>
+                            <td>
+                                <button class="btn-deactivate">Deactivate</button>
+                            </td>
+                        </tr>
+                        @empty
+                        <tr>
+                            <td colspan="6" style="text-align:center; padding: 24px; color: #999;">No accounts found.</td>
+                        </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+
+                @if(method_exists($users, 'firstItem'))
+                <div class="pagination-row">
+                    <span class="showing-text">
+                        Showing {{ $users->firstItem() }}–{{ $users->lastItem() }} of {{ $users->total() }} results
+                    </span>
+                    <div class="pagination">
+                        @if($users->onFirstPage())
+                            <span class="page-btn disabled">&lt; Previous Page</span>
+                        @else
+                            <a href="{{ $users->previousPageUrl() }}" class="page-btn">&lt; Previous Page</a>
+                        @endif
+
+                        @foreach($users->getUrlRange(1, $users->lastPage()) as $page => $url)
+                            @if($page == $users->currentPage())
+                                <span class="page-num active">{{ $page }}</span>
+                            @elseif($page == 1 || $page == $users->lastPage() || abs($page - $users->currentPage()) <= 1)
+                                <a href="{{ $url }}" class="page-num">{{ $page }}</a>
+                            @elseif(abs($page - $users->currentPage()) == 2)
+                                <span class="page-ellipsis">...</span>
+                            @endif
+                        @endforeach
+
+                        @if($users->hasMorePages())
+                            <a href="{{ $users->nextPageUrl() }}" class="page-btn">Next Page &gt;</a>
+                        @else
+                            <span class="page-btn disabled">Next Page &gt;</span>
+                        @endif
+                    </div>
+                </div>
+                @endif
+            </div>
+
         </div>
-
-            </div>
     </div>
 </div>
 

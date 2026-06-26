@@ -213,11 +213,11 @@
                 </table>
 
                 <!-- Pagination Footer -->
-                <div class="table-footer">
-                    <span class="results-count">
+                <div class="pagination-row">
+                    <span class="showing-text">
                         Showing {{ $slots->firstItem() }}–{{ $slots->lastItem() }} of {{ $slots->total() }} results
                     </span>
-                    <div class="pagination-controls">
+                    <div class="pagination">
                         @if($slots->onFirstPage())
                             <span class="page-btn disabled">&lt; Previous Page</span>
                         @else

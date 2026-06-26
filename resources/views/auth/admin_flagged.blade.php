@@ -145,7 +145,27 @@
                         Showing {{ $flagged->firstItem() }}–{{ $flagged->lastItem() }} of {{ $flagged->total() }} results
                     </span>
                     <div class="pagination">
-                        {{ $flagged->links() }}
+                        @if($flagged->onFirstPage())
+                            <span class="page-btn disabled">&lt; Previous Page</span>
+                        @else
+                            <a href="{{ $flagged->previousPageUrl() }}" class="page-btn">&lt; Previous Page</a>
+                        @endif
+
+                        @foreach($flagged->getUrlRange(1, $flagged->lastPage()) as $page => $url)
+                            @if($page == $flagged->currentPage())
+                                <span class="page-num active">{{ $page }}</span>
+                            @elseif($page == 1 || $page == $flagged->lastPage() || abs($page - $flagged->currentPage()) <= 1)
+                                <a href="{{ $url }}" class="page-num">{{ $page }}</a>
+                            @elseif(abs($page - $flagged->currentPage()) == 2)
+                                <span class="page-ellipsis">...</span>
+                            @endif
+                        @endforeach
+
+                        @if($flagged->hasMorePages())
+                            <a href="{{ $flagged->nextPageUrl() }}" class="page-btn">Next Page &gt;</a>
+                        @else
+                            <span class="page-btn disabled">Next Page &gt;</span>
+                        @endif
                     </div>
                 </div>
             </div>
