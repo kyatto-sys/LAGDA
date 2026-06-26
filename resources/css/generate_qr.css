@@ -232,6 +232,7 @@ body {
 /* ── Action Buttons ── */
 .qr-actions {
     display: flex;
+    justify-content: center;
     gap: 12px;
 }
 .btn-download {

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LAGDA - Generate QR Code</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     @vite(['resources/css/generate_qr.css', 'resources/js/app.js'])
 </head>
 <body>
@@ -111,10 +112,10 @@
             <!-- Buttons -->
             <div class="qr-actions">
                 <a href="{{ optional($vehicle)->qr_code ?? '#' }}" download class="btn-download">
-                    &#11015; Download
+                    <i class="fa-solid fa-download"></i> Download
                 </a>
                 <button onclick="window.print()" class="btn-print">
-                    &#128438; Print
+                    <i class="fa-solid fa-print"></i> Print
                 </button>
             </div>
 
