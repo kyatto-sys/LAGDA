@@ -8,13 +8,12 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/vehicleregistration', fn() => view('auth.vehicleRegistration'))->name('vehicle.register');
+// Placeholder routes (to be implemented)
+Route::redirect('/vehicle/renewal', '/vehiclerenewal');
+Route::get('/vehiclerenewal', fn() => view('auth.vehicleRenewal'))->name('vehicle.renewal');
 
-// Renewal routes
-Route::middleware('auth')->group(function () {
-    Route::redirect('/vehicle/renewal', '/vehiclerenewal');
-    Route::get('/vehiclerenewal', fn() => view('auth.vehicleRenewal'))->name('vehicle.renewal');
-});
+
+Route::get('/vehicleregistration', fn() => view('auth.vehicleRegistration'))->name('vehicle.register');
 
 // Admin routes
 Route::prefix('admin')->name('admin.')->group(function () {
@@ -71,9 +70,23 @@ Route::middleware('auth')->get('/my-vehicle', function () {
     return view('auth.my_vehicle', compact('vehicle', 'vehicles', 'lastEntry'));
 })->name('vehicle.show');
 
-Route::middleware('auth')->get('/renewal', function () {
+Route::get('/renewal', function () {
     $vehicle = null;
     $vehicles = [];
     $lastEntry = null;
     return view('auth.renewal', compact('vehicle', 'vehicles', 'lastEntry'));
-})->name('renewal.create');
+})->name('vehicle.renewal');
+
+Route::get('/admin/dashboard', function () {
+    $dailyLogs = [];
+    return view('auth.admin_dashboard', compact('dailyLogs'));
+})->name('admin.dashboard');
+
+// Placeholder routes for sidebar links (pages we'll build next)
+Route::get('/admin/manage-records', fn() => view('auth.admin_dashboard'))->name('admin.manage_records');
+Route::get('/admin/flagged-entries', fn() => view('auth.admin_dashboard'))->name('admin.flagged_entries');
+Route::get('/admin/manage-accounts', fn() => view('auth.admin_dashboard'))->name('admin.manage_accounts');
+Route::get('/admin/verify-document', fn() => view('auth.admin_dashboard'))->name('admin.verify_document');
+Route::get('/admin/temp-qrcode', fn() => view('auth.admin_dashboard'))->name('admin.temp_qrcode');
+Route::get('/admin/captured-frames', fn() => view('auth.admin_dashboard'))->name('admin.captured_frames');
+Route::get('/admin/update-password', fn() => view('auth.admin_dashboard'))->name('admin.update_password');

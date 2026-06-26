@@ -8,7 +8,7 @@
     "src": "resources/assets/logo.png"
   },
   "resources/css/admin_main.css": {
-    "file": "assets/admin_main-CCEJYe-j.css",
+    "file": "assets/admin_main-CaOiOpXH.css",
     "src": "resources/css/admin_main.css",
     "isEntry": true,
     "name": "admin_main",
@@ -35,7 +35,7 @@
     ]
   },
   "resources/css/generate_qr.css": {
-    "file": "assets/generate_qr-BPsRyz8K.css",
+    "file": "assets/generate_qr-BjcnvjZg.css",
     "src": "resources/css/generate_qr.css",
     "isEntry": true,
     "name": "generate_qr",
@@ -44,7 +44,7 @@
     ]
   },
   "resources/css/header_sidebar.css": {
-    "file": "assets/header_sidebar-Bk8RncLY.css",
+    "file": "assets/header_sidebar-D6pp5w-_.css",
     "src": "resources/css/header_sidebar.css",
     "isEntry": true,
     "name": "header_sidebar",
@@ -62,7 +62,7 @@
     ]
   },
   "resources/css/my_vehicle.css": {
-    "file": "assets/my_vehicle-CSvTZuNm.css",
+    "file": "assets/my_vehicle-B1t2cEfa.css",
     "src": "resources/css/my_vehicle.css",
     "isEntry": true,
     "name": "my_vehicle",
@@ -71,7 +71,7 @@
     ]
   },
   "resources/css/renewal.css": {
-    "file": "assets/renewal-CrMgFVYM.css",
+    "file": "assets/renewal-CTN7tv9s.css",
     "src": "resources/css/renewal.css",
     "isEntry": true,
     "name": "renewal",

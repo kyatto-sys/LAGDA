@@ -5,11 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LAGDA - Monthly Summary</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
     @vite(['resources/css/admin_main.css'])
     @vite(['resources/css/header_sidebar.css'])
 </head>
 <body>
- 
+
     <!-- Header -->
     <div class="header">
         <div class="logo">
@@ -17,9 +18,8 @@
         </div>
         <div class="header-text">
             <h1>Batangas State University</h1>
-            <p>Logging Automation for Gate-entry Acquisition System | Admin Panel</p>
+            <p>Logging Automation for Gate-entry Data Acquisition System | Admin Panel</p>
         </div>
-        
         <div class="header-right">
             <div class="datetime">
                 <span id="date"></span><br>
@@ -29,10 +29,7 @@
                 <div class="user-avatar">
                     <i class="fa-solid fa-circle-user"></i>
                 </div>
-                <div>
-                    Hello<br>
-                    <strong>Admin!</strong>
-                </div>
+                <div>Hello<br><strong>Admin!</strong></div>
             </div>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
@@ -40,10 +37,9 @@
             </form>
         </div>
     </div>
- 
- 
+
     <div class="layout">
- 
+
         <!-- Sidebar -->
         <div class="sidebar">
             <ul>
@@ -57,12 +53,131 @@
                 <li><a href="{{ route('admin.update_password') }}"><i class="fa-solid fa-key"></i><span>Update Password</span></a></li>
             </ul>
         </div>
- 
+
         <!-- Main Content -->
-    
+        <div class="main-content">
+
+            <!-- Page Title -->
+            <div class="page-title-box">
+                <h2>Monthly Vehicle Summary</h2>
+            </div>
+
+            <!-- Filters -->
+            <div class="filters">
+                <div class="filter-group">
+                    <label>Select Month:</label>
+                    <div class="select-wrapper">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        <select name="month" id="month-select">
+                            <option value="1">January</option>
+                            <option value="2">February</option>
+                            <option value="3">March</option>
+                            <option value="4" selected>April</option>
+                            <option value="5">May</option>
+                            <option value="6">June</option>
+                            <option value="7">July</option>
+                            <option value="8">August</option>
+                            <option value="9">September</option>
+                            <option value="10">October</option>
+                            <option value="11">November</option>
+                            <option value="12">December</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down arrow"></i>
+                    </div>
+                </div>
+                <div class="filter-group">
+                    <label>Select Year:</label>
+                    <div class="select-wrapper">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        <select name="year" id="year-select">
+                            <option value="2024">2024</option>
+                            <option value="2025">2025</option>
+                            <option value="2026" selected>2026</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down arrow"></i>
+                    </div>
+                </div>
+                <button class="btn-search">Search</button>
+            </div>
+
+            <!-- Stat Cards -->
+            <div class="stat-cards">
+                <div class="stat-card">
+                    <div class="stat-label">Total Vehicles This Month<br>(April 2026)</div>
+                    <div class="stat-value">3,720</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Number of Days in Month</div>
+                    <div class="stat-value">30</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Average Daily Vehicles<br>(April 2026)</div>
+                    <div class="stat-value">124 vehicles/day</div>
+                </div>
+            </div>
+
+            <!-- Table + Chart Row -->
+            <div class="data-row">
+
+                <!-- Daily Log Table -->
+                <div class="table-section">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Day</th>
+                                <th>Total Vehicles</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{-- Real data loop (replace placeholder below when backend is ready) --}}
+                            @forelse($dailyLogs ?? [] as $log)
+                            <tr>
+                                <td>{{ $log->day }}</td>
+                                <td>{{ $log->total }}</td>
+                            </tr>
+                            @empty
+                            {{-- Placeholder rows --}}
+                            <tr><td>1</td><td>120</td></tr>
+                            <tr><td>2</td><td>132</td></tr>
+                            <tr><td>3</td><td>109</td></tr>
+                            <tr><td>4</td><td>113</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+
+                    <!-- Pagination -->
+                    <div class="pagination-row">
+                        <span class="showing-text">Showing 1–4 of 8 results</span>
+                        <div class="pagination">
+                            <button class="pg-btn">&#60; Previous Page</button>
+                            <button class="pg-btn active">1</button>
+                            <button class="pg-btn">2</button>
+                            <button class="pg-btn">3</button>
+                            <span class="pg-dots">...</span>
+                            <button class="pg-btn">31</button>
+                            <button class="pg-btn">Next Page &#62;</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pie Chart -->
+                <div class="chart-section">
+                    <div class="chart-title">Entry Type of Vehicles</div>
+                    <canvas id="vehicleTypeChart" width="220" height="220"></canvas>
+                    <div class="chart-legend">
+                        <div class="legend-item"><span class="dot motorcycle"></span> Motorcycle <strong>60%</strong></div>
+                        <div class="legend-item"><span class="dot car"></span> Car <strong>35%</strong></div>
+                        <div class="legend-item"><span class="dot tricycle"></span> Tricycle <strong>3%</strong></div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
     </div>
- 
+
     <script>
+        // Live clock
         function updateDateTime() {
             const now = new Date();
             const dateOptions = { weekday: 'long', year: 'numeric', month: 'numeric', day: 'numeric' };
@@ -71,7 +186,28 @@
         }
         updateDateTime();
         setInterval(updateDateTime, 1000);
+
+        // Pie chart
+        const ctx = document.getElementById('vehicleTypeChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: ['Motorcycle', 'Car', 'Tricycle'],
+                datasets: [{
+                    data: [60, 35, 3],
+                    backgroundColor: ['#8B0000', '#c0392b', '#d4a0a0'],
+                    borderWidth: 1,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                plugins: {
+                    legend: { display: false }
+                },
+                responsive: false
+            }
+        });
     </script>
- 
+
 </body>
 </html>
