@@ -85,7 +85,7 @@
 
         <!-- Main Content -->
         <div class="main-content">
-            <div class="qr-panel">
+            <div class="records-panel">
 
             <h2 class="page-title">Generate QR Code for Guest</h2>
 
