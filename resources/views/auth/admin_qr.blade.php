@@ -142,6 +142,7 @@
                         @if(session('assigned_qr'))
                             <img src="{{ session('assigned_qr') }}" alt="QR Code" class="qr-image" id="previewQrImg">
                             <p class="qr-slot-label">{{ session('assigned_slot') }}</p>
+                            <p class="qr-url" id="previewUrlLabel">{{ session('guest_qr_url') }}</p>
                             <button class="btn-print" onclick="printQR()">Print</button>
                         @else
                             <div class="qr-placeholder" id="qrPlaceholder">
@@ -149,6 +150,7 @@
                             </div>
                             <img src="" alt="QR Code" class="qr-image" id="previewQrImg" style="display:none;">
                             <p class="qr-slot-label" id="previewSlotLabel" style="display:none;"></p>
+                            <p class="qr-url" id="previewUrlLabel" style="display:none;"></p>
                         @endif
                     </div>
                 </div>
@@ -255,6 +257,7 @@
         function printQR() {
             const qrImg = document.getElementById('previewQrImg');
             const slotLabel = document.getElementById('previewSlotLabel')?.textContent || '';
+            const urlLabel = document.getElementById('previewUrlLabel')?.textContent || '';
             if (!qrImg || !qrImg.src) return;
             const win = window.open('', '_blank');
             win.document.write(`
@@ -262,6 +265,7 @@
                 <body style="text-align:center;padding:40px;">
                     <img src="${qrImg.src}" style="width:200px;height:200px;">
                     <p style="font-size:16px;font-weight:bold;margin-top:10px;">${slotLabel}</p>
+                    <p style="font-size:12px;color:#666;margin-top:5px;">${urlLabel}</p>
                 </body></html>
             `);
             win.document.close();
@@ -291,13 +295,17 @@
                 const placeholder = document.getElementById('qrPlaceholder');
                 const img = document.getElementById('previewQrImg');
                 const label = document.getElementById('previewSlotLabel');
+                const urlLabel = document.getElementById('previewUrlLabel');
 
                 if (placeholder) placeholder.style.display = 'none';
                 img.style.display = 'block';
                 label.style.display = 'block';
                 label.textContent = slotCode;
 
-                img.src = '/admin/qr/svg/' + encodeURIComponent(slotCode);
+                const publicUrl = '/guest-qr/' + encodeURIComponent(slotCode);
+                img.src = publicUrl;
+                urlLabel.textContent = publicUrl;
+                urlLabel.style.display = 'block';
             });
         });
 

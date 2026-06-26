@@ -172,13 +172,13 @@
                     <div class="pagination-row">
                         <span class="showing-text">Showing 1–4 of 8 results</span>
                         <div class="pagination">
-                            <button class="pg-btn">&#60; Previous Page</button>
-                            <button class="pg-btn active">1</button>
-                            <button class="pg-btn">2</button>
-                            <button class="pg-btn">3</button>
-                            <span class="pg-dots">...</span>
-                            <button class="pg-btn">31</button>
-                            <button class="pg-btn">Next Page &#62;</button>
+                            <span class="page-btn disabled">&lt; Previous Page</span>
+                            <span class="page-num active">1</span>
+                            <a href="#" class="page-num">2</a>
+                            <a href="#" class="page-num">3</a>
+                            <span class="page-ellipsis">...</span>
+                            <a href="#" class="page-num">31</a>
+                            <span class="page-btn disabled">Next Page &gt;</span>
                         </div>
                     </div>
                 </div>

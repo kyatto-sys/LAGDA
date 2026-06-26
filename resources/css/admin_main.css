@@ -74,7 +74,7 @@
 
 .main-content {
     flex: 1;
-    padding: 24px 28px;
+    padding: 24px 80px;
     background: #f0f0f0;
     overflow-y: auto;
     height: calc(100vh - 70px);

@@ -85,7 +85,7 @@
         <!-- Left Column -->
         <div class="left-col">
 
-            <a href="{{ route('dashboard') }}" class="back-btn">&#8630;</a>
+            <a href="{{ route('dashboard') }}" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
 
             <h2 class="page-title">REGISTRATION RENEWAL</h2>
 

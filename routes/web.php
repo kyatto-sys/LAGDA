@@ -85,6 +85,9 @@ Route::middleware('auth')->get('/my-vehicle', function () {
     return view('auth.my_vehicle', compact('vehicle', 'vehicles', 'lastEntry'));
 })->name('vehicle.show');
 
+// Public route for guest QR codes — no auth required so groupmates can scan them
+Route::get('/guest-qr/{slotCode}', [TempQrcodeController::class, 'qrSvg'])->name('guest.qr.svg');
+
 Route::get('/renewal', function () {
     $vehicle = null;
     $vehicles = [];

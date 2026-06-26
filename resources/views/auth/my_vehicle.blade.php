@@ -86,7 +86,7 @@
         <div class="left-col">
 
             <!-- Back button -->
-            <a href="{{ route('dashboard') }}" class="back-btn">&#8630;</a>
+            <a href="{{ route('dashboard') }}" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
 
             <!-- Page Title -->
             <h2 class="page-title">MY VEHICLE INFORMATION</h2>
