@@ -3,6 +3,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\SetupController;
+use App\Http\Controllers\Admin\ManageRecordsController;
 use App\Http\Controllers\Admin\TempQrcodeController;
 use App\Http\Controllers\Admin\FlaggedEntriesController;
 
@@ -26,12 +27,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
     // Protected
     Route::middleware(['auth.admin'])->group(function () {
         Route::get('/dashboard',       fn() => view('auth.admin_dashboard'))->name('dashboard');
-        Route::get('/records',         fn() => view('auth.admin_records'))->name('manage_records');
-        Route::get('/accounts',        fn() => view('auth.admin_accounts'))->name('manage_accounts');
-        Route::get('/verify',          fn() => view('auth.admin_verify'))->name('verify_document');
-
+        Route::get('/records',              [ManageRecordsController::class, 'index'])->name('manage_records');
+        Route::get('/records/{entryRecord}/edit', [ManageRecordsController::class, 'edit'])->name('manage_records.edit');
+        Route::put('/records/{entryRecord}',      [ManageRecordsController::class, 'update'])->name('manage_records.update');
+        Route::delete('/records/{entryRecord}',   [ManageRecordsController::class, 'destroy'])->name('manage_records.destroy');
+        Route::get('/records/export',             [ManageRecordsController::class, 'export'])->name('manage_records.export');
         Route::get('/flagged',                      [FlaggedEntriesController::class, 'index'])->name('flagged_entries');
         Route::patch('/flagged/{id}/unflag',        [FlaggedEntriesController::class, 'unflag'])->name('flagged_entries.unflag');
+        Route::get('/accounts',        fn() => view('auth.admin_accounts'))->name('manage_accounts');
+        Route::get('/verify',          fn() => view('auth.admin_verify'))->name('verify_document');
 
         Route::get('/qr',                    [TempQrcodeController::class, 'index'])->name('temp_qrcode');
         Route::get('/qr/svg/{slotCode}',     [TempQrcodeController::class, 'qrSvg'])->name('temp_qrcode.svg');

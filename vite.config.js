@@ -18,6 +18,7 @@ export default defineConfig({
                 'resources/css/generate_qr.css',
                 'resources/css/my_vehicle.css',
                 'resources/css/renewal.css',
+                'resources/css/temp_qrcode.css',
                 'resources/js/app.js',
                 'resources/js/bootstrap.js',
                 'resources/js/philippinesLocations.js',
