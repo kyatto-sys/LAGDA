@@ -185,21 +185,6 @@
     background: #6e0000;
 }
 
-/* Search */
-.search-wrapper {
-    margin-bottom: 12px;
-}
-
-.search-wrapper form {
-    display: flex;
-    align-items: center;
-    max-width: 420px;
-    border: 1.5px solid #bbb;
-    border-radius: 50px;
-    overflow: hidden;
-    background: #fff;
-}
-
 /* Table */
 .table-wrapper {
     border: 1.5px solid #ddd;
