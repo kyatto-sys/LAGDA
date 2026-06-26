@@ -40,6 +40,7 @@ class RegisteredUserController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+            'expiration_date' => now()->addYear()->toDateString(),
         ]);
 
         event(new Registered($user));

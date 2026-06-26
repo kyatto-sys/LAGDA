@@ -99,7 +99,17 @@
                             <td>{{ $user->created_at?->format('F d, Y') }}</td>
                             <td>{{ $user->expiration_date?->format('F d, Y') ?? '—' }}</td>
                             <td>
-                                <button class="btn-deactivate">Deactivate</button>
+                                @if($user->is_active)
+                                    <form method="POST" action="{{ route('admin.manage_accounts.deactivate', $user) }}" style="display:inline;">
+                                        @csrf
+                                        <button type="submit" class="btn-deactivate">Deactivate</button>
+                                    </form>
+                                @else
+                                    <form method="POST" action="{{ route('admin.manage_accounts.activate', $user) }}" style="display:inline;">
+                                        @csrf
+                                        <button type="submit" class="btn-activate">Activate</button>
+                                    </form>
+                                @endif
                             </td>
                         </tr>
                         @empty

@@ -19,4 +19,18 @@ class ManageAccountsController extends Controller
 
         return view('auth.admin_accounts', compact('users'));
     }
+
+    public function deactivate(User $user)
+    {
+        $user->update(['is_active' => false]);
+
+        return redirect()->back()->with('success', 'Account deactivated successfully.');
+    }
+
+    public function activate(User $user)
+    {
+        $user->update(['is_active' => true]);
+
+        return redirect()->back()->with('success', 'Account activated successfully.');
+    }
 }

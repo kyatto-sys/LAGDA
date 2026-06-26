@@ -28,7 +28,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
     // Protected
     Route::middleware(['auth.admin'])->group(function () {
         Route::get('/dashboard',       fn() => view('auth.admin_dashboard'))->name('dashboard');
-        Route::get('/accounts',        [ManageAccountsController::class, 'index'])->name('manage_accounts');
+        Route::get('/accounts',              [ManageAccountsController::class, 'index'])->name('manage_accounts');
+        Route::post('/accounts/{user}/deactivate', [ManageAccountsController::class, 'deactivate'])->name('manage_accounts.deactivate');
+        Route::post('/accounts/{user}/activate',   [ManageAccountsController::class, 'activate'])->name('manage_accounts.activate');
         Route::get('/verify',          fn() => view('auth.admin_verify'))->name('verify_document');
 
         Route::get('/records',                    [ManageRecordsController::class, 'index'])->name('manage_records');

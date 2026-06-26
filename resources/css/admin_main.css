@@ -251,6 +251,10 @@
 .btn-edit:hover { background: #d0d0d0; }
 .btn-delete { background: #f8d7da; color: #a94442; }
 .btn-delete:hover { background: #f5c6cb; }
+.btn-deactivate { background: #f8d7da; color: #a94442; border: none; padding: 6px 10px; border-radius: 4px; font-size: 13px; cursor: pointer; }
+.btn-deactivate:hover { background: #f5c6cb; }
+.btn-activate { background: #d4edda; color: #155724; border: none; padding: 6px 10px; border-radius: 4px; font-size: 13px; cursor: pointer; }
+.btn-activate:hover { background: #c3e6cb; }
 
 /* Stat Cards */
 .stat-cards {
