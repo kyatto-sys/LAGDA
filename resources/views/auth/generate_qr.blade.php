@@ -70,7 +70,7 @@
                     @if($vehicle && $vehicle->qr_code)
                         <img src="{{ $vehicle->qr_code }}" alt="QR Code">
                     @else
-                        <div class="qr-placeholder">No QR yet</div>
+                        <div class="qr-placeholder">No QR Code yet</div>
                     @endif
                 </div>
                 <div class="qr-status valid">VALID</div>
