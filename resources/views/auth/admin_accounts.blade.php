@@ -68,7 +68,7 @@
 
             <h2 class="page-title">Manage Account</h2>
 
-            <form method="GET" action="{{ route('admin.manage_accounts') }}" class="filters-row">
+            <form method="GET" action="{{ route('admin.manage_accounts') }}" class="filters-row" style="margin-bottom:20px;">
                 <div class="filters-left">
                     <div class="search-wrapper">
                         <input type="text" name="search" placeholder="Search" value="{{ request('search') }}">
