@@ -8,12 +8,13 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-// Placeholder routes (to be implemented)
-Route::redirect('/vehicle/renewal', '/vehiclerenewal');
-Route::get('/vehiclerenewal', fn() => view('auth.vehicleRenewal'))->name('vehicle.renewal');
-
-
 Route::get('/vehicleregistration', fn() => view('auth.vehicleRegistration'))->name('vehicle.register');
+
+// Renewal routes
+Route::middleware('auth')->group(function () {
+    Route::redirect('/vehicle/renewal', '/vehiclerenewal');
+    Route::get('/vehiclerenewal', fn() => view('auth.vehicleRenewal'))->name('vehicle.renewal');
+});
 
 // Admin routes
 Route::prefix('admin')->name('admin.')->group(function () {
@@ -69,3 +70,10 @@ Route::middleware('auth')->get('/my-vehicle', function () {
     $lastEntry = null;
     return view('auth.my_vehicle', compact('vehicle', 'vehicles', 'lastEntry'));
 })->name('vehicle.show');
+
+Route::middleware('auth')->get('/renewal', function () {
+    $vehicle = null;
+    $vehicles = [];
+    $lastEntry = null;
+    return view('auth.renewal', compact('vehicle', 'vehicles', 'lastEntry'));
+})->name('renewal.create');

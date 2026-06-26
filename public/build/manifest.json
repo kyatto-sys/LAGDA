@@ -70,6 +70,15 @@
       "my_vehicle.css"
     ]
   },
+  "resources/css/renewal.css": {
+    "file": "assets/renewal-SffseTtZ.css",
+    "src": "resources/css/renewal.css",
+    "isEntry": true,
+    "name": "renewal",
+    "names": [
+      "renewal.css"
+    ]
+  },
   "resources/css/student_dashboard.css": {
     "file": "assets/student_dashboard-CZMfuTmR.css",
     "src": "resources/css/student_dashboard.css",

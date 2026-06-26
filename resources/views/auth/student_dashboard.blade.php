@@ -96,7 +96,7 @@
                     <div class="card-icon"><img src="{{ asset('images/qr-code.png') }}" alt="QR"></div>
                     <span>Generate QR Code</span>
                 </a>
-                <a href="{{ route('vehicle.renewal') }}" class="action-card">
+                <a href="{{ route('renewal.create') }}" class="action-card">
                     <div class="card-icon renewal-icon">&#8635;</div>
                     <span>Renewal</span>
                 </a>
