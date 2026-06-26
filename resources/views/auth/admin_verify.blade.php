@@ -284,10 +284,10 @@
         setInterval(updateDateTime, 1000);
 
         const fileIcons = {
-            pdf: '📄',
-            jpg: '🖼',
-            jpeg: '🖼',
-            png: '🖼',
+            pdf: '',
+            jpg: '',
+            jpeg: '',
+            png: '',
         };
 
         function openModal(name, sr, documents) {

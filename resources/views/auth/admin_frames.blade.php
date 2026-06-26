@@ -6,122 +6,6 @@
     <title>LAGDA - Captured Frames</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     @vite(['resources/css/admin_main.css', 'resources/css/header_sidebar.css'])
-    <style>
-        .page-title {
-            font-size: 22px;
-            font-weight: 700;
-            color: #8B0000;
-            margin-bottom: 18px;
-        }
-
-        .view-link {
-            color: #1a56a0;
-            font-weight: 600;
-            cursor: pointer;
-            text-decoration: none;
-            font-size: 13px;
-        }
-        .view-link:hover { text-decoration: underline; }
-
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,.3);
-            z-index: 200;
-            align-items: center;
-            justify-content: center;
-        }
-        .modal-overlay.open { display: flex; }
-
-        .modal-box {
-            background: #fff;
-            border-radius: 8px;
-            padding: 22px 26px;
-            box-shadow: 0 4px 24px rgba(0,0,0,.2);
-            min-width: 240px;
-        }
-        .modal-box h3 {
-            font-size: 14px;
-            font-weight: 700;
-            color: #8B0000;
-            margin-bottom: 12px;
-        }
-        .modal-box input[type="date"] {
-            width: 100%;
-            padding: 7px 10px;
-            border: 1.5px solid #ccc;
-            border-radius: 5px;
-            font-size: 13px;
-            outline: none;
-            margin-bottom: 12px;
-            font-family: inherit;
-        }
-        .modal-box input[type="date"]:focus { border-color: #8B0000; }
-        .modal-actions {
-            display: flex;
-            gap: 8px;
-            justify-content: flex-end;
-        }
-        .modal-actions button {
-            padding: 6px 14px;
-            border-radius: 5px;
-            border: none;
-            font-size: 12.5px;
-            font-weight: 600;
-            cursor: pointer;
-            font-family: inherit;
-        }
-        .btn-apply  { background: #8B0000; color: #fff; }
-        .btn-apply:hover  { background: #6e0000; }
-        .btn-cancel { background: #e0e0e0; color: #333; }
-        .btn-cancel:hover { background: #bbb; }
-
-        .img-modal-box {
-            background: #fff;
-            border-radius: 8px;
-            padding: 20px;
-            box-shadow: 0 6px 32px rgba(0,0,0,.3);
-            max-width: 90vw;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 12px;
-        }
-        .img-modal-box h3 {
-            font-size: 14px;
-            font-weight: 700;
-            color: #8B0000;
-            align-self: flex-start;
-        }
-        .img-placeholder {
-            width: 480px;
-            max-width: 80vw;
-            height: 280px;
-            background: #f5e8e8;
-            border-radius: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #8B0000;
-            font-size: 52px;
-        }
-        .btn-close-img {
-            background: #8B0000;
-            color: #fff;
-            border: none;
-            border-radius: 5px;
-            padding: 7px 22px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            align-self: flex-end;
-            font-family: inherit;
-        }
-        .btn-close-img:hover { background: #6e0000; }
-
-        .filters-row { margin-bottom: 20px; }
-    </style>
 </head>
 <body>
 
@@ -189,32 +73,27 @@
 
                 <h2 class="page-title">Captured Frames</h2>
 
-                <form method="GET" action="{{ route('admin.captured_frames') }}" class="filters-row">
+                <div class="filters-row" style="margin-bottom:20px;">
                     <div class="filters-left">
                         <div class="search-wrapper">
                             <input type="text" id="searchInput" placeholder="Search" oninput="filterTable()">
                             <i class="fa-solid fa-magnifying-glass"></i>
                         </div>
-                        <div class="filter-wrap" style="display:flex;align-items:center;gap:8px;">
-                            <button class="btn-search" type="button" onclick="openDateModal()">
-                                <i class="fa-solid fa-calendar"></i> <span id="filterDateLabel">Select Date</span>
-                            </button>
+                        <button class="btn-search" onclick="filterTable()">Search</button>
+                    </div>
+                    <div class="filters-right">
+                        <div class="filter-group">
+                            <label>Filter by Date:</label>
+                            <div class="select-wrapper">
+                                <i class="fa-solid fa-calendar-days"></i>
+                                <input type="date" id="dateInput" onchange="applyDateFilter()">
+                            </div>
                         </div>
                     </div>
-                </form>
+                </div>
 
                 <div class="table-section">
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Date</th>
-                                <th>Timestamp</th>
-                                <th>Image</th>
-                            </tr>
-                        </thead>
-                        <tbody id="framesBody"></tbody>
-                    </table>
+                    <div class="frame-gallery" id="frameGallery"></div>
 
                     <div class="pagination-row">
                         <span class="showing-text" id="showingText">Showing 0–0 of 0 results</span>
@@ -226,21 +105,10 @@
         </div>
     </div>
 
-    <div class="modal-overlay" id="dateModal">
-        <div class="modal-box">
-            <h3>Filter by Date</h3>
-            <input type="date" id="dateInput">
-            <div class="modal-actions">
-                <button class="btn-cancel" onclick="closeDateModal()">Cancel</button>
-                <button class="btn-apply" onclick="applyDateFilter()">Apply</button>
-            </div>
-        </div>
-    </div>
-
     <div class="modal-overlay" id="imgModal">
         <div class="img-modal-box">
             <h3 id="imgModalTitle">Captured Frame</h3>
-            <div class="img-placeholder">
+            <div class="img-modal-placeholder">
                 <i class="fa-solid fa-camera"></i>
             </div>
             <button class="btn-close-img" onclick="closeImgModal()">Close</button>
@@ -292,17 +160,21 @@
         function renderTable() {
             const start    = (currentPage - 1) * PER_PAGE;
             const pageRows = filteredData.slice(start, start + PER_PAGE);
-            const body     = document.getElementById('framesBody');
+            const gallery  = document.getElementById('frameGallery');
 
-            body.innerHTML = pageRows.length
+            gallery.innerHTML = pageRows.length
                 ? pageRows.map(r => `
-                    <tr>
-                        <td>${r.id}</td>
-                        <td>${r.date}</td>
-                        <td>${r.timestamp}</td>
-                        <td><a class="view-link" href="#" onclick="openImgModal(${r.id},'${r.date}',event)">View Image</a></td>
-                    </tr>`).join('')
-                : `<tr><td colspan="4" style="padding:20px;color:#888;text-align:center;">No records found.</td></tr>`;
+                    <div class="frame-card" onclick="openImgModal(${r.id},'${r.date}')">
+                        <div class="frame-placeholder">
+                            <i class="fa-solid fa-camera"></i>
+                            <span class="cam-label">Gate Camera</span>
+                        </div>
+                        <div class="frame-meta">
+                            <span class="fid">Frame #${r.id}</span>
+                            <span class="fdatetime">${r.date} &middot; ${r.timestamp}</span>
+                        </div>
+                    </div>`).join('')
+                : `<div style="grid-column:1/-1;padding:40px;color:#888;text-align:center;">No frames found.</div>`;
 
             const total = filteredData.length;
             const s     = total === 0 ? 0 : start + 1;
@@ -390,34 +262,22 @@
             renderTable();
         }
 
-        function openDateModal()  { document.getElementById('dateModal').classList.add('open'); }
-        function closeDateModal() { document.getElementById('dateModal').classList.remove('open'); }
         function applyDateFilter() {
             const raw = document.getElementById('dateInput').value;
-            if (!raw) {
-                activeDateFilter = null;
-                document.getElementById('filterDateLabel').textContent = 'Select Date';
-            } else {
-                const d     = new Date(raw + 'T00:00:00');
-                const label = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-                activeDateFilter = label;
-                document.getElementById('filterDateLabel').textContent = label;
-            }
-            closeDateModal();
+            activeDateFilter = raw
+                ? new Date(raw + 'T00:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+                : null;
             filterTable();
         }
 
-        function openImgModal(id, date, e) {
-            e.preventDefault();
+        function openImgModal(id, date) {
             document.getElementById('imgModalTitle').textContent = `Captured Frame — ID ${id} | ${date}`;
-            document.getElementById('imgModal').classList.add('open');
+            document.getElementById('imgModal').classList.add('active');
         }
-        function closeImgModal() { document.getElementById('imgModal').classList.remove('open'); }
+        function closeImgModal() { document.getElementById('imgModal').classList.remove('active'); }
 
-        ['dateModal', 'imgModal'].forEach(id => {
-            document.getElementById(id).addEventListener('click', function(e) {
-                if (e.target === this) this.classList.remove('open');
-            });
+        document.getElementById('imgModal').addEventListener('click', function(e) {
+            if (e.target === this) this.classList.remove('active');
         });
 
         renderTable();

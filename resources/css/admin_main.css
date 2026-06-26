@@ -548,6 +548,54 @@
 }
 .modal-close-btn:hover { background: #6e0000; }
 
+/* Image modal (captured frames) */
+.img-modal-box {
+    background: #111;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+    max-width: 90vw;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+.img-modal-box h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: #ccc;
+    align-self: flex-start;
+    letter-spacing: 0.3px;
+}
+.img-modal-placeholder {
+    width: 520px;
+    max-width: 80vw;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #333;
+    font-size: 64px;
+    border: 1px solid #333;
+}
+.img-modal-placeholder i { color: #222; }
+.btn-close-img {
+    background: #333;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 28px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    align-self: flex-end;
+    transition: background 0.15s;
+}
+.btn-close-img:hover { background: #555; }
+
 /* Frame Gallery */
 .frame-gallery {
     display: grid;
@@ -559,19 +607,47 @@
     border-radius: 12px;
     overflow: hidden;
     box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.frame-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
 }
 .frame-placeholder {
     aspect-ratio: 4 / 3;
-    background: #f0f0f0;
+    background: #1a1a1a;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 12px;
-    color: #999;
+    gap: 10px;
+    color: #555;
     font-size: 13px;
+    position: relative;
 }
 .frame-placeholder i {
-    font-size: 40px;
-    color: #ccc;
+    font-size: 48px;
+    color: #333;
+}
+.frame-placeholder .cam-label {
+    font-size: 11px;
+    color: #444;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+.frame-card .frame-meta {
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.frame-card .frame-meta .fid {
+    font-size: 12px;
+    font-weight: 700;
+    color: #8B0000;
+}
+.frame-card .frame-meta .fdatetime {
+    font-size: 12px;
+    color: #666;
 }
