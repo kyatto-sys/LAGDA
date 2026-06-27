@@ -25,6 +25,10 @@
         <div class="card">
             <h2>User Login</h2>
 
+            @if (session('success'))
+                <p class="success-msg">{{ session('success') }}</p>
+            @endif
+
             <form method="POST" action="{{ route('login') }}">
                 @csrf
                 <input type="hidden" name="is_admin_login" value="0">

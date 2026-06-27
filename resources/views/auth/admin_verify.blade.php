@@ -125,18 +125,32 @@
                     </thead>
                     <tbody>
                         @forelse($requests ?? [] as $req)
-                        <tr>
-                            <td>{{ $req->user->sr_code ?? '—' }}</td>
-                            <td>{{ $req->user->name ?? '—' }}</td>
+                        @php
+                            $sr = $req->user->sr_code ?? ($req->form_data['sr_code'] ?? '—');
+                            $nm = $req->user->name ?? (trim(($req->form_data['first_name'] ?? '') . ' ' . ($req->form_data['middle_name'] ?? '') . ' ' . ($req->form_data['last_name'] ?? '')) ?: '—');
+                        @endphp
+                        <tr class="clickable-row" data-href="{{ route('admin.verify_detail', $req->id) }}">
+                            <td>{{ $sr }}</td>
+                            <td>{{ $nm }}</td>
                             <td>{{ ucfirst($req->type) }}</td>
                             <td>{{ \Carbon\Carbon::parse($req->created_at)->format('m/d/y') }}</td>
                             <td class="text-center">
+                                @php
+                                    $docs = collect($req->documents ?? [])->map(function ($d) {
+                                        $ext = pathinfo($d['path'], PATHINFO_EXTENSION);
+                                        return [
+                                            'label' => $d['label'],
+                                            'path'  => \Illuminate\Support\Facades\Storage::url($d['path']),
+                                            'type'  => $ext ?: ($d['type'] ?? 'file'),
+                                        ];
+                                    })->values()->toArray();
+                                @endphp
                                 <button
                                     class="btn-view-files"
                                     onclick="openModal(
-                                        '{{ $req->user->name ?? 'Unknown' }}',
-                                        '{{ $req->user->sr_code ?? '—' }}',
-                                        {{ json_encode($req->documents ?? []) }}
+                                        '{{ $sr }}',
+                                        '{{ $nm }}',
+                                        {{ json_encode($docs) }}
                                     )">
                                     View Files
                                 </button>
@@ -321,6 +335,15 @@
         function handleOverlayClick(e) {
             if (e.target === document.getElementById('modal-overlay')) closeModal();
         }
+
+        // Clickable table rows — navigate to detail page
+        document.querySelectorAll('.clickable-row').forEach(row => {
+            row.addEventListener('click', function(e) {
+                if (e.target.closest('button, a, input, form')) return;
+                const href = this.dataset.href;
+                if (href) window.location.href = href;
+            });
+        });
     </script>
 
 </body>

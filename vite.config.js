@@ -19,6 +19,7 @@ export default defineConfig({
                 'resources/css/my_vehicle.css',
                 'resources/css/renewal.css',
                 'resources/css/temp_qrcode.css',
+                'resources/css/admin_verify_show.css',
                 'resources/js/app.js',
                 'resources/js/bootstrap.js',
                 'resources/js/philippinesLocations.js',

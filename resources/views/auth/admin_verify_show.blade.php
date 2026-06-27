@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LAGDA - Request Detail</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    @vite(['resources/css/admin_main.css'])
+    @vite(['resources/css/header_sidebar.css'])
+    @vite(['resources/css/vehicleRegistration.css'])
+    @vite(['resources/css/admin_verify_show.css'])
+</head>
+<body>
+
+    @php
+        $data = $req->form_data ?? [];
+        $sr   = $req->user->sr_code ?? ($data['sr_code'] ?? '—');
+        $hasGuardian = ($data['own_vehicle'] ?? null) !== 'on';
+
+        $provinceMap = [
+            'MM'=>'Metro Manila','ABR'=>'Abra','APA'=>'Apayao','BEN'=>'Benguet','IFU'=>'Ifugao',
+            'KAL'=>'Kalinga','MOU'=>'Mountain Province','ILN'=>'Ilocos Norte','ILS'=>'Ilocos Sur',
+            'LUN'=>'La Union','PAN'=>'Pangasinan','BTN'=>'Batanes','CAG'=>'Cagayan','ISA'=>'Isabela',
+            'NUV'=>'Nueva Vizcaya','QUI'=>'Quirino','AUR'=>'Aurora','BAN'=>'Bataan','BUL'=>'Bulacan',
+            'NUE'=>'Nueva Ecija','PAM'=>'Pampanga','TAR'=>'Tarlac','ZMB'=>'Zambales','BTG'=>'Batangas',
+            'CAV'=>'Cavite','LAG'=>'Laguna','QUE'=>'Quezon','RIZ'=>'Rizal','MAD'=>'Marinduque',
+            'MDC'=>'Occidental Mindoro','MDR'=>'Oriental Mindoro','PLW'=>'Palawan','ROM'=>'Romblon',
+            'ALB'=>'Albay','CAN'=>'Camarines Norte','CAS'=>'Camarines Sur','CAT'=>'Catanduanes',
+            'MAS'=>'Masbate','SOR'=>'Sorsogon','AKL'=>'Aklan','ANT'=>'Antique','CAP'=>'Capiz',
+            'GUI'=>'Guimaras','ILI'=>'Iloilo','NEC'=>'Negros Occidental','BOH'=>'Bohol','CEB'=>'Cebu',
+            'NER'=>'Negros Oriental','SIG'=>'Siquijor','BIL'=>'Biliran','EAS'=>'Eastern Samar',
+            'LEY'=>'Leyte','NSA'=>'Northern Samar','WSA'=>'Samar','SLE'=>'Southern Leyte',
+            'ZAN'=>'Zamboanga del Norte','ZAS'=>'Zamboanga del Sur','ZSI'=>'Zamboanga Sibugay',
+            'BUK'=>'Bukidnon','CAM'=>'Camiguin','LAN'=>'Lanao del Norte','MSC'=>'Misamis Occidental',
+            'MSR'=>'Misamis Oriental','COM'=>'Compostela Valley','DAV'=>'Davao del Norte',
+            'DAS'=>'Davao del Sur','DAC'=>'Davao Occidental','DAO'=>'Davao Oriental','NCO'=>'Cotabato',
+            'SAR'=>'Sarangani','SCO'=>'South Cotabato','SUK'=>'Sultan Kudarat','AGN'=>'Agusan del Norte',
+            'AGS'=>'Agusan del Sur','DIN'=>'Dinagat Islands','SUN'=>'Surigao del Norte',
+            'SUR'=>'Surigao del Sur','BAS'=>'Basilan','LAS'=>'Lanao del Sur','MAG'=>'Maguindanao',
+            'SLU'=>'Sulu','TAW'=>'Tawi-tawi',
+        ];
+        $provFields = ['full_address_province', 'guardian_address_province'];
+        foreach ($provFields as $f) {
+            if (!empty($data[$f]) && isset($provinceMap[strtoupper($data[$f])])) {
+                $data[$f] = $provinceMap[strtoupper($data[$f])];
+            }
+        }
+
+        $skipTitle = ['sr_code', 'gsuite_account', 'contact_number', 'postal_code', 'guardian_contact', 'guardian_postal_code', 'plate_number', 'own_vehicle'];
+        foreach ($data as $k => $v) {
+            if ($v && !in_array($k, $skipTitle)) {
+                $data[$k] = ucwords(mb_strtolower($v));
+            }
+        }
+    @endphp
+
+    <!-- Header -->
+    <div class="header">
+        <div class="logo">
+            <img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo">
+        </div>
+        <div class="header-text">
+            <h1>Batangas State University</h1>
+            <p>Logging Automation for Gate-entry Data Acquisition System | Admin Panel</p>
+        </div>
+        <div class="header-right">
+            <div class="datetime">
+                <span id="date"></span><br>
+                <span id="time"></span>
+            </div>
+            <div class="user-info">
+                <div class="user-avatar">
+                    <i class="fa-solid fa-circle-user"></i>
+                </div>
+                <div>Hello<br><strong>Admin!</strong></div>
+            </div>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit" class="btn-logout">Logout</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="layout">
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-top">
+                <div class="sidebar-group-label">Reports</div>
+                <ul>
+                    <li><a href="{{ route('admin.dashboard') }}"><i class="fa-solid fa-chart-simple"></i><span>Monthly Summary</span></a></li>
+                </ul>
+                <div class="sidebar-divider"></div>
+                <div class="sidebar-group-label">Records</div>
+                <ul>
+                    <li><a href="{{ route('admin.manage_records') }}"><i class="fa-solid fa-address-card"></i><span>Manage Records</span></a></li>
+                    <li><a href="{{ route('admin.flagged_entries') }}"><i class="fa-solid fa-flag"></i><span>Flagged Entries</span></a></li>
+                    <li class="active"><a href="{{ route('admin.verify_document') }}"><i class="fa-solid fa-file-circle-check"></i><span>Verify Document</span></a></li>
+                </ul>
+                <div class="sidebar-divider"></div>
+                <div class="sidebar-group-label">Accounts</div>
+                <ul>
+                    <li><a href="{{ route('admin.manage_accounts') }}"><i class="fa-solid fa-users"></i><span>Manage Account</span></a></li>
+                </ul>
+                <div class="sidebar-divider"></div>
+                <div class="sidebar-group-label">System</div>
+                <ul>
+                    <li><a href="{{ route('admin.temp_qrcode') }}"><i class="fa-solid fa-qrcode"></i><span>Temporary QR Code</span></a></li>
+                    <li><a href="{{ route('admin.captured_frames') }}"><i class="fa-solid fa-camera"></i><span>Captured Frames</span></a></li>
+                </ul>
+            </div>
+            <div class="sidebar-bottom">
+                <div class="sidebar-divider"></div>
+                <ul>
+                    <li><a href="{{ route('admin.update_password') }}"><i class="fa-solid fa-key"></i><span>Update Password</span></a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="records-panel">
+
+                <!-- Breadcrumb -->
+                <nav class="breadcrumb">
+                    <a href="{{ route('admin.verify_document') }}">Verify Documents</a>
+                    <span class="breadcrumb-sep">/</span>
+                    <span>{{ $sr }}</span>
+                </nav>
+
+                <h2 class="page-title">Request Detail — {{ $sr }}</h2>
+
+                @if(session('success'))
+                    <div class="alert-success">{{ session('success') }}</div>
+                @endif
+
+                <div class="detail-info">
+                    <span class="detail-badge">Status: <strong>{{ ucfirst($req->status) }}</strong></span>
+                    <span class="detail-badge">Type: <strong>{{ ucfirst($req->type) }}</strong></span>
+                    <span class="detail-badge">Submitted: <strong>{{ \Carbon\Carbon::parse($req->created_at)->format('m/d/Y h:i A') }}</strong></span>
+                </div>
+
+                <!-- Registration Form (read-only) -->
+                <div class="form-wrapper">
+                    <h1 class="form-title-readonly">Vehicle Registration</h1>
+
+                    <h2 class="section-title">Personal Information</h2>
+                    <div class="row row-4">
+                        <input type="text" value="{{ $data['first_name'] ?? '' }}" readonly>
+                        <input type="text" value="{{ $data['middle_name'] ?? '' }}" readonly placeholder="Middle Name (optional)">
+                        <input type="text" value="{{ $data['last_name'] ?? '' }}" readonly>
+                        <input type="text" value="{{ $data['sr_code'] ?? '' }}" readonly>
+                    </div>
+
+                    <div class="row row-2">
+                        <input type="email" value="{{ $data['gsuite_account'] ?? '' }}" readonly>
+                        <input type="text" value="{{ $data['contact_number'] ?? '' }}" readonly>
+                    </div>
+
+                    <div class="row row-1">
+                        <input type="text" value="{{ $data['full_address_street'] ?? '' }}" readonly>
+                    </div>
+
+                    <div class="address-group">
+                        <input type="text" value="{{ $data['full_address_province'] ?? '' }}" readonly>
+                        <input type="text" value="{{ $data['full_address_city'] ?? '' }}" readonly>
+                        <input type="text" value="{{ $data['postal_code'] ?? '' }}" readonly>
+                    </div>
+
+                    <label class="checkbox-row">
+                        <input type="checkbox" {{ ($data['own_vehicle'] ?? null) === 'on' ? 'checked' : '' }} disabled>
+                        <span>Vehicle is registered under my name</span>
+                    </label>
+
+                    <div id="guardianSection" class="{{ $hasGuardian ? 'section-visible' : 'section-hidden' }}">
+                        <h2 class="section-title">Guardian Information</h2>
+                        <div class="row row-2">
+                            <input type="text" value="{{ $data['guardian_name'] ?? '' }}" readonly>
+                            <input type="text" value="{{ $data['guardian_contact'] ?? '' }}" readonly>
+                        </div>
+
+                        <div class="row row-1">
+                            <input type="text" value="{{ $data['guardian_address_street'] ?? '' }}" readonly>
+                        </div>
+
+                        <div class="address-group">
+                            <input type="text" value="{{ $data['guardian_address_province'] ?? '' }}" readonly>
+                            <input type="text" value="{{ $data['guardian_address_city'] ?? '' }}" readonly>
+                            <input type="text" value="{{ $data['guardian_postal_code'] ?? '' }}" readonly>
+                        </div>
+                    </div>
+
+                    <h2 class="section-title">Vehicle Information</h2>
+                    <div class="row row-2">
+                        <input type="text" value="{{ $data['plate_number'] ?? '' }}" readonly>
+                        <input type="text" value="{{ $data['vehicle_color'] ?? '' }}" readonly>
+                    </div>
+
+                    <div class="row row-2">
+                        <input type="text" value="{{ $data['vehicle_model'] ?? '' }}" readonly>
+                        <input type="text" value="{{ $data['vehicle_type'] ?? '' }}" readonly>
+                    </div>
+
+                    <h2 class="section-title section-title--docs">Submitted Documents</h2>
+
+                    @php
+                        function docIcon($ext) {
+                            if (in_array($ext, ['pdf'])) return '<i class="fa-solid fa-file-pdf"></i>';
+                            if (in_array($ext, ['jpg','jpeg','png'])) return '<i class="fa-solid fa-file-image"></i>';
+                            return '<i class="fa-solid fa-file"></i>';
+                        }
+                        $docs = collect($req->documents ?? [])->map(function ($d) {
+                            $ext = pathinfo($d['path'], PATHINFO_EXTENSION);
+                            $d['url'] = \Illuminate\Support\Facades\Storage::url($d['path']);
+                            $d['ext'] = $ext ?: ($d['type'] ?? 'file');
+                            return $d;
+                        })->keyBy('label');
+                    @endphp
+
+                    @if($hasGuardian)
+                    <div class="upload-modal__panel upload-modal__panel--static">
+                        <div class="upload-modal__header">
+                            <h3 class="doc-panel-title">Guardian Requirements</h3>
+                        </div>
+                        <div class="upload-item">
+                            <div>
+                                <strong>1. Authorization Letter</strong>
+                                <p>Upload the signed authorization letter here (PDF).</p>
+                            </div>
+                            @php $al = $docs->get('Authorization Letter'); @endphp
+                            @if($al)
+                                <a href="{{ $al['url'] }}" target="_blank" class="doc-link">{{ $al['label'] }}</a>
+                            @else
+                                <span class="no-docs">Not uploaded</span>
+                            @endif
+                        </div>
+                        <div class="upload-item">
+                            <div>
+                                <strong>2. Valid ID with 3 Signatures</strong>
+                                <p>Upload the valid ID showing the 3 signature placements here (JPG or PDF).</p>
+                            </div>
+                            @php $vi = $docs->get('Guardian Valid ID'); @endphp
+                            @if($vi)
+                                <a href="{{ $vi['url'] }}" target="_blank" class="doc-link">{{ $vi['label'] }}</a>
+                            @else
+                                <span class="no-docs">Not uploaded</span>
+                            @endif
+                        </div>
+                    </div>
+                    @endif
+
+                    <div class="upload-modal__panel upload-modal__panel--static">
+                        <div class="upload-modal__header">
+                            <h3 class="doc-panel-title">Vehicle Requirements</h3>
+                        </div>
+                        <div class="upload-item">
+                            <div>
+                                <strong>1. Official Receipt (OR)</strong>
+                                <p>Upload the OR file here (PDF).</p>
+                            </div>
+                            @php $or = $docs->get('Official Receipt'); @endphp
+                            @if($or)
+                                <a href="{{ $or['url'] }}" target="_blank" class="doc-link">{{ $or['label'] }}</a>
+                            @else
+                                <span class="no-docs">Not uploaded</span>
+                            @endif
+                        </div>
+                        <div class="upload-item">
+                            <div>
+                                <strong>2. Certificate of Registration (CR)</strong>
+                                <p>Upload the CR file here (PDF).</p>
+                            </div>
+                            @php $cr = $docs->get('Certificate of Registration'); @endphp
+                            @if($cr)
+                                <a href="{{ $cr['url'] }}" target="_blank" class="doc-link">{{ $cr['label'] }}</a>
+                            @else
+                                <span class="no-docs">Not uploaded</span>
+                            @endif
+                        </div>
+                        <div class="upload-item">
+                            <div>
+                                <strong>3. Driver's License</strong>
+                                <p>Upload the applicant's driver's license here (JPG or PDF).</p>
+                            </div>
+                            @php $dl = $docs->get("Driver's License"); @endphp
+                            @if($dl)
+                                <a href="{{ $dl['url'] }}" target="_blank" class="doc-link">{{ $dl['label'] }}</a>
+                            @else
+                                <span class="no-docs">Not uploaded</span>
+                            @endif
+                        </div>
+                    </div>
+
+                    <div class="detail-actions">
+                        <form method="POST" action="{{ route('admin.approve', $req->id) }}" class="form-inline">
+                            @csrf
+                            <button type="submit" class="btn-submit btn-approve">
+                                <i class="fa-solid fa-check"></i> Approve
+                            </button>
+                        </form>
+                        <form method="POST" action="{{ route('admin.reject', $req->id) }}" class="form-inline">
+                            @csrf
+                            <button type="submit" class="btn-submit btn-reject">
+                                <i class="fa-solid fa-xmark"></i> Reject
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function updateDateTime() {
+            const now = new Date();
+            const dateOptions = { weekday: 'long', year: 'numeric', month: 'numeric', day: 'numeric' };
+            document.getElementById('date').textContent = now.toLocaleDateString('en-US', dateOptions);
+            document.getElementById('time').textContent = now.toLocaleTimeString('en-US');
+        }
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+    </script>
+
+</body>
+</html>

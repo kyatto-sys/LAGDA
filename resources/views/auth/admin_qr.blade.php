@@ -261,11 +261,18 @@
             if (!qrImg || !qrImg.src) return;
             const win = window.open('', '_blank');
             win.document.write(`
-                <html><head><title>Print QR</title></head>
-                <body style="text-align:center;padding:40px;">
-                    <img src="${qrImg.src}" style="width:200px;height:200px;">
-                    <p style="font-size:16px;font-weight:bold;margin-top:10px;">${slotLabel}</p>
-                    <p style="font-size:12px;color:#666;margin-top:5px;">${urlLabel}</p>
+                <html><head><title>Print QR</title>
+                <style>
+                    body { text-align:center; padding:40px; font-family:Arial,sans-serif; }
+                    img { width:200px; height:200px; }
+                    .qr-label { font-size:16px; font-weight:bold; margin-top:10px; }
+                    .qr-url { font-size:12px; color:#666; margin-top:5px; }
+                </style>
+                </head>
+                <body>
+                    <img src="${qrImg.src}">
+                    <p class="qr-label">${slotLabel}</p>
+                    <p class="qr-url">${urlLabel}</p>
                 </body></html>
             `);
             win.document.close();

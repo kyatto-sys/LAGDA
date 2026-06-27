@@ -21,6 +21,7 @@ Route::get('/', function () {
 Route::redirect('/vehicle/renewal', '/vehiclerenewal');
 Route::get('/vehiclerenewal', fn() => view('auth.vehicleRenewal'))->name('vehicle.renewal');
 Route::get('/vehicleregistration', fn() => view('auth.vehicleRegistration'))->name('vehicle.register');
+Route::post('/vehicleregistration', [RegistrationController::class, 'store'])->name('vehicle.register.post');
 
 // Admin routes
 Route::prefix('admin')->name('admin.')->group(function () {
@@ -38,8 +39,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/accounts/{user}/deactivate', [ManageAccountsController::class, 'deactivate'])->name('manage_accounts.deactivate');
         Route::post('/accounts/{user}/activate',   [ManageAccountsController::class, 'activate'])->name('manage_accounts.activate');
         Route::get('/verify', [\App\Http\Controllers\VerifyDocumentController::class, 'index'])->name('verify_document');
-        Route::post('/verify/{id}/approve', [\App\Http\Controllers\VerifyDocumentController::class, 'approve'])->name('admin.approve');
-        Route::post('/verify/{id}/reject', [\App\Http\Controllers\VerifyDocumentController::class, 'reject'])->name('admin.reject');
+        Route::get('/verify/{id}', [\App\Http\Controllers\VerifyDocumentController::class, 'show'])->name('verify_detail');
+        Route::post('/verify/{id}/approve', [\App\Http\Controllers\VerifyDocumentController::class, 'approve'])->name('approve');
+        Route::post('/verify/{id}/reject', [\App\Http\Controllers\VerifyDocumentController::class, 'reject'])->name('reject');
 
         Route::get('/records',                    [ManageRecordsController::class, 'index'])->name('manage_records');
         Route::get('/records/export',             [ManageRecordsController::class, 'export'])->name('manage_records.export');
@@ -78,7 +80,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/generate-qr',     [VehicleController::class, 'qr'])->name('qr.generate');
     Route::get('/my-vehicle',      [VehicleController::class, 'show'])->name('vehicle.show');
     Route::get('/renewal',         [VehicleController::class, 'renewal'])->name('renewal.create');
-    Route::post('/vehicleregistration', [RegistrationController::class, 'store'])->name('vehicle.register.post');
     Route::post('/vehiclerenewal',      [RegistrationController::class, 'storeRenewal'])->name('vehicle.renewal.post');
 });
 Route::get('/dashboard', function () {

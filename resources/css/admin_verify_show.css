@@ -1,0 +1,161 @@
+/* Override vehicleRegistration.css for admin panel context */
+body {
+    background: none !important;
+    background-color: transparent !important;
+    min-height: auto !important;
+}
+body::before { display: none !important; }
+.page-wrap {
+    padding: 0 !important;
+    min-height: auto !important;
+}
+.card {
+    padding: 0 !important;
+    max-width: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+}
+
+.breadcrumb {
+    font-size: 13px;
+    color: #666;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+.breadcrumb a {
+    color: #8B0000;
+    text-decoration: none;
+    font-weight: 500;
+}
+.breadcrumb a:hover { text-decoration: underline; }
+.breadcrumb-sep { color: #aaa; font-size: 12px; }
+.breadcrumb > span:last-child { color: #333; font-weight: 600; }
+
+.detail-info {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+.detail-badge {
+    font-size: 12px;
+    color: #555;
+    background: #f5f0f0;
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1px solid #e0d6d6;
+}
+.detail-badge strong { color: #8b1d2c; }
+
+.form-wrapper {
+    background: #fff;
+    padding: 32px 40px;
+    border-radius: 8px;
+}
+.form-title-readonly {
+    color: #8b1d2c;
+    font-size: 30px;
+    font-weight: 800;
+    border-bottom: 3px solid #8b1d2c;
+    padding-bottom: 14px;
+    margin-bottom: 24px;
+}
+
+input[readonly] {
+    background: #f9f9f9 !important;
+    color: #444 !important;
+    cursor: default !important;
+    pointer-events: none !important;
+}
+
+.doc-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: #f0e3c4;
+    border: 1px solid #d8c79a;
+    border-radius: 6px;
+    color: #8b1d2c;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.15s;
+    white-space: nowrap;
+}
+.doc-link:hover { background: #e9d9ab; }
+.doc-link i { font-size: 15px; }
+.no-docs {
+    color: #999;
+    font-size: 13px;
+    font-style: italic;
+}
+
+/* Document panels inside form */
+.form-wrapper .upload-modal__panel {
+    position: static !important;
+    z-index: 1 !important;
+    width: 100% !important;
+    max-height: none !important;
+    background: #faf8f6 !important;
+    border: 1px solid #e6e3dd !important;
+    border-radius: 10px !important;
+    padding: 20px 24px !important;
+    box-shadow: none !important;
+    margin-bottom: 16px;
+}
+.form-wrapper .upload-modal__header {
+    padding-bottom: 10px;
+    border-bottom: 2px solid #8b1d2c;
+    margin-bottom: 4px;
+}
+.form-wrapper .upload-item {
+    padding: 14px 0;
+}
+.form-wrapper .upload-item strong {
+    color: #8b1d2c;
+    display: block;
+    margin-bottom: 4px;
+}
+.form-wrapper .upload-item p {
+    color: #6f5d5d;
+    font-size: 13px;
+    margin: 0;
+}
+
+.section-hidden { display: none; }
+.section-visible { display: block; }
+.section-title--docs { margin-top: 24px; }
+
+.upload-modal__panel--static {
+    position: static !important;
+    margin-bottom: 16px;
+}
+
+.doc-panel-title {
+    color: #8b1d2c;
+    font-size: 18px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.form-inline {
+    display: inline;
+}
+
+.detail-actions {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-top: 24px;
+}
+.btn-approve {
+    background: #28a745 !important;
+    max-width: 180px !important;
+}
+.btn-approve:hover { background: #218838 !important; }
+.btn-reject {
+    background: #8B0000 !important;
+}

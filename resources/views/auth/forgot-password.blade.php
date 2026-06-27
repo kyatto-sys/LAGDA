@@ -55,7 +55,7 @@
                 @csrf
 
                 <div class="input-group">
-                    <input type="email" name="email" placeholder="Email Address" value="{{ old('email') }}" required autofocus>
+                    <input type="text" name="email" placeholder="Email Address or SR Code" value="{{ old('email') }}" required autofocus>
                 </div>
 
                 <button type="submit" class="btn-signin">Send Reset Link</button>

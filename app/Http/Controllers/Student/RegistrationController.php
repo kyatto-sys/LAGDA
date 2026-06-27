@@ -11,13 +11,39 @@ class RegistrationController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'sr_code'        => 'required|string|max:8',
-            'first_name'     => 'required|string',
-            'last_name'      => 'required|string',
-            'vehicle_type'   => 'required|string',
-            'plate_number'   => 'required|string',
-            'vehicle_color'  => 'required|string',
-            'vehicle_model'  => 'required|string',
+            'sr_code'         => 'required|string|max:8',
+            'first_name'      => 'required|string|max:255',
+            'middle_name'     => 'nullable|string|max:255',
+            'last_name'       => 'required|string|max:255',
+            'gsuite_account'  => 'required|email|max:255',
+            'contact_number'  => 'required|string|max:11',
+            'full_address_street'    => 'nullable|string|max:255',
+            'full_address_province'  => 'nullable|string|max:255',
+            'full_address_city'      => 'nullable|string|max:255',
+            'postal_code'     => 'nullable|string|max:4',
+            'own_vehicle'     => 'nullable|string',
+            'guardian_name'       => 'nullable|string|max:255',
+            'guardian_contact'    => 'nullable|string|max:11',
+            'guardian_address_street'   => 'nullable|string|max:255',
+            'guardian_address_province' => 'nullable|string|max:255',
+            'guardian_address_city'     => 'nullable|string|max:255',
+            'guardian_postal_code' => 'nullable|string|max:4',
+            'plate_number'    => 'required|string|max:50',
+            'vehicle_color'   => 'required|string|max:50',
+            'vehicle_model'   => 'required|string|max:255',
+            'vehicle_type'    => 'required|string|max:50',
+        ]);
+
+        $formData = $request->only([
+            'sr_code', 'first_name', 'middle_name', 'last_name',
+            'gsuite_account', 'contact_number',
+            'full_address_street', 'full_address_province',
+            'full_address_city', 'postal_code',
+            'own_vehicle',
+            'guardian_name', 'guardian_contact',
+            'guardian_address_street', 'guardian_address_province',
+            'guardian_address_city', 'guardian_postal_code',
+            'plate_number', 'vehicle_color', 'vehicle_model', 'vehicle_type',
         ]);
 
         $documents = [];
@@ -38,13 +64,14 @@ class RegistrationController extends Controller
         }
 
         RegistrationRequest::create([
-            'user_id'   => auth()->id(),
+            'user_id'   => null,
             'type'      => 'registration',
             'status'    => 'pending',
             'documents' => $documents,
+            'form_data' => $formData,
         ]);
 
-        return redirect()->route('dashboard')->with('success', 'Registration submitted for review.');
+        return redirect()->route('login')->with('success', 'Your registration has been submitted for review. You will receive your login credentials via email once approved.');
     }
 
     public function storeRenewal(Request $request)

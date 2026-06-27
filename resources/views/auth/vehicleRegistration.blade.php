@@ -12,18 +12,18 @@
     <div class="page-wrap">
         <div class="card">
             <div class="back-header">
-                <a href="{{ route('login') }}" class="btn-back">&larr; Back</a>
+                <a href="{{ route('login') }}" class="btn-back"><i class="fa-solid fa-arrow-left"></i></a>
                 <h1 class="form-title">Vehicle Registration</h1>
             </div>
 
-            <form id="vehicleRegistrationForm" method="POST" action="{{ route('vehicle.register.post') }}" enctype="multipart/form-data">
+            <form id="vehicleRegistrationForm" method="POST" action="{{ route('vehicle.register.post') }}" enctype="multipart/form-data" novalidate>
                 @csrf
 
                 <h2 class="section-title">Personal Information</h2>
                 <div class="row row-4">
-                    <input type="text" name="first_name" placeholder="First Name" value="{{ old('first_name') }}" oninput="this.value=this.value.replace(/[0-9]/g,'')">
-                    <input type="text" name="middle_name" placeholder="Middle Name (optional)" value="{{ old('middle_name') }}" oninput="this.value=this.value.replace(/[0-9]/g,'')">
-                    <input type="text" name="last_name" placeholder="Last Name" value="{{ old('last_name') }}" oninput="this.value=this.value.replace(/[0-9]/g,'')">
+                    <input type="text" name="first_name" placeholder="First Name" value="{{ old('first_name') }}" data-titlecase oninput="this.value=this.value.replace(/[0-9]/g,'')">
+                    <input type="text" name="middle_name" placeholder="Middle Name (optional)" value="{{ old('middle_name') }}" data-titlecase oninput="this.value=this.value.replace(/[0-9]/g,'')">
+                    <input type="text" name="last_name" placeholder="Last Name" value="{{ old('last_name') }}" data-titlecase oninput="this.value=this.value.replace(/[0-9]/g,'')">
                     <input id="sr_code" type="text" name="sr_code" placeholder="SR-Code (e.g. 23-12345)" value="{{ old('sr_code') }}" inputmode="numeric" pattern="^\d{2}-\d{5}$" maxlength="8" title="Format: 23-67240" oninput="formatSrCode(this)">
                 </div>
 
@@ -33,7 +33,7 @@
                 </div>
 
                 <div class="row row-1">
-                    <input type="text" name="full_address_street" placeholder="Street / House No., Barangay" value="{{ old('full_address_street') }}">
+                    <input type="text" name="full_address_street" placeholder="Street / House No., Barangay" value="{{ old('full_address_street') }}" data-titlecase>
                 </div>
 
                 <div class="address-group">
@@ -67,12 +67,12 @@
                 <div id="guardianSection">
                     <h2 class="section-title">Guardian Information</h2>
                     <div class="row row-2">
-                        <input type="text" name="guardian_name" placeholder="Full Name" value="{{ old('guardian_name') }}" oninput="this.value=this.value.replace(/[0-9]/g,'')">
+                        <input type="text" name="guardian_name" placeholder="Full Name" value="{{ old('guardian_name') }}" data-titlecase oninput="this.value=this.value.replace(/[0-9]/g,'')">
                         <input type="text" name="guardian_contact" placeholder="Contact Number" value="{{ old('guardian_contact') }}" inputmode="numeric" pattern="\d{11}" maxlength="11" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)">
                     </div>
 
                     <div class="row row-1">
-                        <input type="text" name="guardian_address_street" placeholder="Street / House No., Barangay" value="{{ old('guardian_address_street') }}">
+                        <input type="text" name="guardian_address_street" placeholder="Street / House No., Barangay" value="{{ old('guardian_address_street') }}" data-titlecase>
                     </div>
 
                     <div class="address-group">
@@ -113,11 +113,11 @@
                 <h2 class="section-title">Vehicle Information</h2>
                 <div class="row row-2">
                     <input type="text" name="plate_number" placeholder="Plate Number" value="{{ old('plate_number') }}">
-                    <input type="text" name="vehicle_color" placeholder="Vehicle Color" value="{{ old('vehicle_color') }}">
+                    <input type="text" name="vehicle_color" placeholder="Vehicle Color" value="{{ old('vehicle_color') }}" data-titlecase>
                 </div>
 
                 <div class="row row-2">
-                    <input type="text" name="vehicle_model" placeholder="Vehicle Model" value="{{ old('vehicle_model') }}">
+                    <input type="text" name="vehicle_model" placeholder="Vehicle Model" value="{{ old('vehicle_model') }}" data-titlecase>
                     <select name="vehicle_type" required>
                         <option value="" disabled selected hidden>Vehicle Type</option>
                         <option value="car">Car</option>
@@ -257,6 +257,7 @@
         }
 
         function closeUploadModals() {
+            document.activeElement?.blur();
             uploadModals.forEach((modal) => {
                 if (!modal.classList.contains('is-open')) {
                     return;
@@ -289,6 +290,10 @@
                 closeUploadModals();
             }
         });
+
+        function toTitleCase(str) {
+            return str.replace(/\w\S*/g, (txt) => txt.charAt(0).toUpperCase() + txt.slice(1).toLowerCase());
+        }
 
         const allowedExtensions = ['png', 'jpg', 'jpeg', 'docx', 'pdf'];
         const gsuiteDomain = '@g.batstate-u.edu.ph';
@@ -355,6 +360,15 @@
             }
         }
 
+        document.querySelectorAll('input[data-titlecase]').forEach((input) => {
+            input.addEventListener('input', function () {
+                const start = this.selectionStart;
+                const end = this.selectionEnd;
+                this.value = toTitleCase(this.value);
+                this.setSelectionRange(start, end);
+            });
+        });
+
         document.querySelectorAll('.upload-modal input[type="file"]').forEach((input) => {
             input.addEventListener('change', () => {
                 const selectedFile = input.files && input.files[0];
@@ -408,6 +422,9 @@
         form.addEventListener('submit', function(e){
             ensureGsuiteDomain(gsuiteAccountInput);
 
+            const missingItems = [];
+
+            // Check required text fields
             const required = [
                 'first_name','last_name','sr_code','gsuite_account','contact_number',
                 'full_address_street','full_address_city','full_address_province','postal_code',
@@ -419,40 +436,23 @@
                     'guardian_address_city','guardian_address_province','guardian_postal_code');
             }
 
-            const missing = [];
+            const labels = {
+                first_name: 'First Name', last_name: 'Last Name', sr_code: 'SR Code',
+                gsuite_account: 'Gsuite Account', contact_number: 'Contact Number',
+                full_address_street: 'Street / House No., Barangay', full_address_city: 'City', full_address_province: 'Province', postal_code: 'Postal Code',
+                plate_number: 'Plate Number', vehicle_color: 'Vehicle Color', vehicle_model: 'Vehicle Model', vehicle_type: 'Vehicle Type',
+                guardian_name: 'Guardian Full Name', guardian_contact: 'Guardian Contact Number', guardian_address_street: 'Guardian Street / House No., Barangay',
+                guardian_address_city: 'Guardian City', guardian_address_province: 'Guardian Province', guardian_postal_code: 'Guardian Postal Code'
+            };
+
             required.forEach((name) => {
                 const el = form.querySelector('[name="' + name + '"]');
                 if (!el) return;
                 const val = (el.value || '').toString().trim();
-                if (val === '') missing.push(name);
+                if (val === '') missingItems.push(labels[name] || name);
             });
 
-            // Check required form fields
-            if (missing.length > 0){
-                const labels = {
-                    first_name: 'First Name', last_name: 'Last Name', sr_code: 'SR Code',
-                    gsuite_account: 'Gsuite Account', contact_number: 'Contact Number',
-                    full_address_street: 'Street / House No., Barangay', full_address_city: 'City', full_address_province: 'Province', postal_code: 'Postal Code',
-                    plate_number: 'Plate Number', vehicle_color: 'Vehicle Color', vehicle_model: 'Vehicle Model', vehicle_type: 'Vehicle Type',
-                    guardian_name: 'Guardian Full Name', guardian_contact: 'Guardian Contact Number', guardian_address_street: 'Guardian Street / House No., Barangay',
-                    guardian_address_city: 'Guardian City', guardian_address_province: 'Guardian Province', guardian_postal_code: 'Guardian Postal Code'
-                };
-
-                const list = document.getElementById('incompleteList');
-                list.innerHTML = '';
-                missing.forEach((n) => {
-                    const li = document.createElement('li');
-                    li.textContent = labels[n] || n;
-                    list.appendChild(li);
-                });
-
-                openUploadModal('incompleteModal');
-                const firstEl = form.querySelector('[name="' + missing[0] + '"]');
-                if (firstEl) firstEl.focus();
-                return;
-            }
-
-            // Check required file uploads (vehicle docs always required; guardian docs required when guardian section visible)
+            // Check required file uploads
             const requiredFiles = [
                 { name: 'vehicle_official_receipt', label: 'Official Receipt (OR)' },
                 { name: 'vehicle_certificate_registration', label: 'Certificate of Registration (CR)' },
@@ -464,19 +464,18 @@
                 requiredFiles.push({ name: 'guardian_valid_id', label: 'Guardian Valid ID' });
             }
 
-            const missingFiles = [];
             requiredFiles.forEach((f) => {
                 const input = document.querySelector('input[name="' + f.name + '"]');
-                if (!input || !input.files || input.files.length === 0) missingFiles.push(f.label);
+                if (!input || !input.files || input.files.length === 0) missingItems.push(f.label);
             });
 
-            if (missingFiles.length > 0){
-                // show modal with file list
+            if (missingItems.length > 0){
+                e.preventDefault();
                 const list = document.getElementById('incompleteList');
                 list.innerHTML = '';
-                missingFiles.forEach((label) => {
+                missingItems.forEach((item) => {
                     const li = document.createElement('li');
-                    li.textContent = label;
+                    li.textContent = item;
                     list.appendChild(li);
                 });
                 openUploadModal('incompleteModal');
@@ -484,7 +483,6 @@
             }
 
             // All checks passed — allow submission
-            return;
         });
     </script>
 

@@ -502,6 +502,128 @@
     padding: 0 2px;
 }
 
+/* ── Breadcrumb ── */
+.breadcrumb {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.breadcrumb a {
+    color: #8B0000;
+    text-decoration: none;
+    font-weight: 500;
+}
+.breadcrumb a:hover { text-decoration: underline; }
+.breadcrumb-sep { color: #aaa; font-size: 12px; }
+.breadcrumb > span:last-child { color: #333; font-weight: 600; }
+
+/* ── Detail Grid ── */
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 20px;
+}
+.detail-section {
+    background: white;
+    border: 1px solid #e6e3dd;
+    border-radius: 10px;
+    padding: 20px 22px;
+}
+.detail-section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #8B0000;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #8B0000;
+}
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 6px 0;
+    border-bottom: 1px solid #f0f0f0;
+    gap: 12px;
+}
+.detail-row:last-child { border-bottom: none; }
+.detail-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #555;
+    flex-shrink: 0;
+}
+.detail-value {
+    font-size: 13px;
+    color: #222;
+    text-align: right;
+    word-break: break-word;
+}
+
+/* ── Detail Documents ── */
+.detail-docs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.detail-doc-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    background: #f5e8e8;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #8B0000;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.15s;
+    min-width: 180px;
+}
+.detail-doc-item:hover { background: #ecd5d5; }
+.detail-doc-icon { font-size: 18px; width: 22px; text-align: center; }
+.detail-doc-label { flex: 1; }
+.detail-doc-type {
+    font-size: 10px;
+    font-weight: bold;
+    color: #999;
+    background: white;
+    border: 1px solid #ddd;
+    padding: 2px 7px;
+    border-radius: 4px;
+}
+
+/* ── Detail Actions ── */
+.detail-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+.btn-back {
+    background: #666;
+    color: white;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+}
+.btn-back:hover { background: #555; }
+
+/* ── Clickable table row ── */
+.clickable-row { cursor: pointer; }
+.clickable-row:hover td { background: #f0e8e8 !important; }
+
 /* Utility */
 .text-center { text-align: center; }
 

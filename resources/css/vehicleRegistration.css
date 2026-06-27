@@ -58,22 +58,20 @@ body::before {
     margin-bottom: 16px;
 }
 .btn-back {
-    font-size: 26px;
+    font-size: 24px;
     color: #8B0000;
     text-decoration: none;
-    font-weight: bold;
     line-height: 1;
-    border: 2px solid #8B0000;
-    border-radius: 8px;
-    padding: 6px 16px;
+    width: 44px;
+    height: 44px;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    transition: 0.15s;
+    justify-content: center;
+    border-radius: 50%;
+    transition: background 0.15s;
 }
 .btn-back:hover {
-    background: #8B0000;
-    color: #fff;
+    background: #f0e3c4;
 }
 .back-header .form-title {
     margin: 0;

@@ -8,7 +8,7 @@
     "src": "resources/assets/logo.png"
   },
   "resources/css/admin_main.css": {
-    "file": "assets/admin_main-BasuG3ex.css",
+    "file": "assets/admin_main-DP-WV-YK.css",
     "src": "resources/css/admin_main.css",
     "isEntry": true,
     "name": "admin_main",
@@ -16,8 +16,17 @@
       "admin_main.css"
     ]
   },
+  "resources/css/admin_verify_show.css": {
+    "file": "assets/admin_verify_show-DKYknzyP.css",
+    "src": "resources/css/admin_verify_show.css",
+    "isEntry": true,
+    "name": "admin_verify_show",
+    "names": [
+      "admin_verify_show.css"
+    ]
+  },
   "resources/css/app.css": {
-    "file": "assets/app-BmuMSyxY.css",
+    "file": "assets/app-BljdyU1T.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -98,7 +107,7 @@
     ]
   },
   "resources/css/vehicleRegistration.css": {
-    "file": "assets/vehicleRegistration-CiHx96mm.css",
+    "file": "assets/vehicleRegistration-Dm5lcKIY.css",
     "src": "resources/css/vehicleRegistration.css",
     "isEntry": true,
     "name": "vehicleRegistration",
