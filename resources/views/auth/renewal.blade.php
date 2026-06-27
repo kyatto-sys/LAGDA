@@ -85,7 +85,11 @@
         <!-- Left Column -->
         <div class="left-col">
 
-            <a href="{{ route('dashboard') }}" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
+            <nav class="breadcrumb">
+                <a href="{{ route('dashboard') }}">Dashboard</a>
+                <span class="breadcrumb-sep">›</span>
+                <span class="breadcrumb-current">Registration Renewal</span>
+            </nav>
 
             <h2 class="page-title">REGISTRATION RENEWAL</h2>
 

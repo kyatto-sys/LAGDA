@@ -35,11 +35,27 @@ body::before {
 
 .page-wrap {
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
     padding: 14px 18px;
     min-height: 100vh;
 }
+
+.breadcrumb {
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    margin-bottom: 12px;
+    max-width: 610px;
+    width: 100%;
+}
+.breadcrumb a { color: #8B0000; text-decoration: none; font-weight: 600; }
+.breadcrumb a:hover { text-decoration: underline; }
+.breadcrumb-sep { color: #999; font-size: 14px; }
+.breadcrumb-current { color: #555; font-weight: 600; }
 
 .card {
     z-index: 2;

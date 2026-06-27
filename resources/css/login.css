@@ -1,65 +1,42 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {
-    font-family: 'Segoe UI', Arial, sans-serif;
+    font-family: Arial, sans-serif;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    z-index: 0;
 }
 
+/* Header */
 .header {
-    background: #1a1a1a;
-    padding: 12px 28px;
+    z-index: 2;
+    background: #f5f5f5;
+    padding: 14px 24px;
     display: flex;
     align-items: center;
-    gap: 16px;
-    border-bottom: 3px solid #8B0000;
+    gap: 14px;
 }
 .logo {
     width: 44px; height: 44px;
+    border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 12px; font-weight: bold;
     flex-shrink: 0;
 }
+
 .logo img {
-    width: 48px; height: 48px;
+    width: 60px;
+    height: 60px;
     object-fit: contain;
 }
-.header-text h1 {
-    font-size: 17px;
-    color: #f0f0f0;
-    font-weight: 600;
-    letter-spacing: 0.3px;
-}
-.header-text .tagline {
-    font-size: 10px;
-    color: #8B0000;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-    margin-top: 0;
-}
-.header-text p {
-    font-size: 11px;
-    color: #999;
-    margin-top: 1px;
-    letter-spacing: 0.2px;
-}
-.header-badge {
-    margin-left: auto;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: #8B0000;
-    color: #fff;
-    font-size: 10px;
-    font-weight: 700;
-    padding: 6px 14px;
-    border-radius: 4px;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-}
 
+.header-text h1 { font-size: 19px; color: #2b2b2b; font-weight: bold; }
+.header-text p { font-size: 12px; color: #555; margin-top: 2px; }
+
+/* Main - background photo */
 .main {
+    z-index: 1;
     flex: 1;
     display: flex;
     align-items: center;
@@ -68,173 +45,97 @@ body {
     background-image: url('../assets/campus-bg.png');
     background-size: cover;
     background-position: center;
-    position: relative;
 }
+
 .main::before {
     content: '';
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.65);
+    background: rgba(0, 0, 0, 0.35); /* ← adjust opacity */
+    z-index: 0;
 }
 
+/* Card */
 .card {
-    position: relative;
-    z-index: 1;
-    background: #ffffff;
-    border-radius: 12px;
-    padding: 40px 36px;
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(8px);
+    border-radius: 20px;
+    padding: 44px 40px;
     width: 100%;
-    max-width: 420px;
-    box-shadow: 0 4px 24px rgba(0,0,0,0.3);
-    border-top: 4px solid #8B0000;
+    max-width: 440px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.25);
 }
 
-.card-header {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-bottom: 28px;
-}
-.card-header .lock-icon {
-    width: 44px;
-    height: 44px;
-    background: #f0f0f0;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #8B0000;
-    font-size: 18px;
-    margin-bottom: 14px;
-}
-.card-header h2 {
-    font-size: 20px;
-    font-weight: 700;
-    color: #1a1a1a;
-    letter-spacing: -0.2px;
-}
-.card-header .secure-tag {
-    font-size: 10px;
-    color: #888;
-    margin-top: 4px;
-    letter-spacing: 0.4px;
-    text-transform: uppercase;
+.card h2 {
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+    color: #2b2b2b;
+    margin-bottom: 26px;
 }
 
-.input-group {
-    margin-bottom: 16px;
-    position: relative;
-}
-.input-group .input-icon {
-    position: absolute;
-    left: 14px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #999;
-    font-size: 14px;
-    pointer-events: none;
-}
+/* Inputs */
+.input-group { margin-bottom: 16px; position: relative; }
 .input-group input {
     width: 100%;
-    padding: 13px 40px 13px 40px;
-    border-radius: 8px;
-    border: 1.5px solid #ddd;
-    background: #fafafa;
+    padding: 14px 22px;
+    border-radius: 50px;
+    border: 1px solid rgba(0,0,0,0.15);
+    background: rgba(255,255,255,0.85);
     font-size: 14px;
     outline: none;
     color: #333;
-    transition: border-color 0.2s, background 0.2s;
 }
-.input-group input:focus {
-    border-color: #8B0000;
-    background: #fff;
-}
-.input-group input::placeholder { color: #aaa; }
-
-.input-group .password-toggle {
+.input-group input::placeholder { color: #888; }
+.password-wrapper input { padding-right: 44px; }
+.toggle-pw {
     position: absolute;
-    right: 12px;
+    right: 18px;
     top: 50%;
     transform: translateY(-50%);
-    background: none;
-    border: none;
-    color: #999;
-    font-size: 16px;
     cursor: pointer;
-    padding: 4px;
-    line-height: 1;
+    color: #777;
+    font-size: 16px;
+    z-index: 2;
 }
-.input-group .password-toggle:hover {
+.toggle-pw:hover { color: #333; }
+
+.hint {
+    text-align: left;
+    font-size: 11px;
     color: #555;
+    margin-top: -8px;
+    margin-bottom: 18px;
+    padding-left: 8px;
 }
 
+/* Button */
 .btn-signin {
     width: 100%;
     padding: 14px;
     background: #8B0000;
     color: white;
     border: none;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 700;
+    border-radius: 50px;
+    font-size: 15px;
+    font-weight: bold;
     cursor: pointer;
     margin-top: 6px;
-    letter-spacing: 0.3px;
-    transition: background 0.2s;
 }
 .btn-signin:hover { background: #a00000; }
-.btn-signin:active { background: #6e0000; }
 
-.error-msg {
-    background: #fef2f2;
-    color: #b91c1c;
-    font-size: 12px;
-    padding: 10px 14px;
-    border-radius: 6px;
-    margin-bottom: 14px;
-    text-align: center;
-    border: 1px solid #fecaca;
-}
-
+/* Links */
 .links {
     display: flex;
     justify-content: center;
-    gap: 24px;
-    margin-top: 20px;
+    gap: 28px;
+    margin-top: 18px;
 }
 .links a {
-    font-size: 12px;
+    font-size: 13px;
     color: #8B0000;
     text-decoration: none;
     font-weight: 600;
 }
 .links a.underline { text-decoration: underline; }
 .links a:hover { text-decoration: underline; }
-
-.login-footer {
-    text-align: center;
-    margin-top: 24px;
-    padding-top: 16px;
-    border-top: 1px solid #eee;
-}
-.login-footer p {
-    font-size: 10px;
-    color: #aaa;
-    letter-spacing: 0.3px;
-}
-.login-footer .vision {
-    font-size: 10px;
-    color: #8B0000;
-    font-weight: 600;
-    letter-spacing: 0.4px;
-    margin-bottom: 6px;
-    font-style: italic;
-}
-.login-footer .ssl-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 10px;
-    color: #888;
-    margin-top: 6px;
-}

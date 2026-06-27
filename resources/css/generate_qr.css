@@ -158,15 +158,27 @@ body {
 }
 .right-col { width: 220px; display: flex; flex-direction: column; gap: 12px; flex-shrink: 0; }
 
-/* Back button */
-.back-btn {
-    font-size: 26px;
+/* Breadcrumb */
+.breadcrumb {
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.breadcrumb a {
     color: #8B0000;
     text-decoration: none;
-    line-height: 1;
-    display: inline-block;
+    font-weight: 600;
 }
-.back-btn:hover { color: #a00000; }
+.breadcrumb a:hover { text-decoration: underline; }
+.breadcrumb-sep {
+    color: #999;
+    font-size: 14px;
+}
+.breadcrumb-current {
+    color: #555;
+    font-weight: 600;
+}
 
 /* ── QR Card ── */
 .qr-card {
@@ -180,11 +192,12 @@ body {
     background: #d0d0d0;
     display: flex;
     align-items: center;
-    gap: 16px;
-    padding: 16px 24px;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 24px;
 }
 .uni-logo {
-    width: 60px; height: 60px;
+    width: 48px; height: 48px;
     object-fit: contain;
 }
 .uni-logo-placeholder {
@@ -196,7 +209,7 @@ body {
     flex-shrink: 0;
 }
 .uni-name {
-    font-size: 22px;
+    font-size: 24px;
     font-weight: bold;
     color: #1a1a1a;
 }
@@ -294,7 +307,7 @@ body {
 
 /* ── Print styles ── */
 @media print {
-    .topbar, .hero, .back-btn, .qr-actions, .right-col { display: none !important; }
+    .topbar, .hero, .breadcrumb, .qr-actions, .right-col { display: none !important; }
     .content-row { padding: 0; }
     .qr-card { box-shadow: none; }
 }

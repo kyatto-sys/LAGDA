@@ -85,8 +85,12 @@
         <!-- Left Column -->
         <div class="left-col">
 
-            <!-- Back button -->
-            <a href="{{ route('dashboard') }}" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
+            <!-- Breadcrumb -->
+            <nav class="breadcrumb">
+                <a href="{{ route('dashboard') }}">Dashboard</a>
+                <span class="breadcrumb-sep">›</span>
+                <span class="breadcrumb-current">My Vehicle</span>
+            </nav>
 
             <!-- Page Title -->
             <h2 class="page-title">MY VEHICLE INFORMATION</h2>

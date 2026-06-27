@@ -86,8 +86,12 @@
         <!-- Left: QR Card -->
         <div class="left-col">
 
-            <!-- Back button -->
-            <a href="{{ route('dashboard') }}" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
+            <!-- Breadcrumb -->
+            <nav class="breadcrumb">
+                <a href="{{ route('dashboard') }}">Dashboard</a>
+                <span class="breadcrumb-sep">›</span>
+                <span class="breadcrumb-current">Generate QR Code</span>
+            </nav>
 
             <!-- QR Card -->
             <div class="qr-card" id="qr-card">

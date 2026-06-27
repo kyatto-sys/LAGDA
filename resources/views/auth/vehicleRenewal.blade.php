@@ -185,6 +185,13 @@
 
     <div class="page-wrap">
         <div class="card renewal-card">
+            <nav class="breadcrumb" style="margin-bottom:12px;">
+                <a href="{{ route('dashboard') }}">Dashboard</a>
+                <span class="breadcrumb-sep">›</span>
+                <a href="{{ route('renewal.create') }}">Renewal</a>
+                <span class="breadcrumb-sep">›</span>
+                <span class="breadcrumb-current">Renewal Form</span>
+            </nav>
             <h1 class="form-title">Vehicle Registration Renewal</h1>
             <p class="renewal-subtitle">Renewing: Vehicle 1 [04321M]</p>
 
