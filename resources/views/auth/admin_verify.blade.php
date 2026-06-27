@@ -181,7 +181,7 @@
                             <td>Yvaine Limo</td>
                             <td>Renewal</td>
                             <td>04/01/26</td>
-                            <td style="text-align:center;">
+                            <td class="text-center-cell">
                                 <button class="btn-view-files" onclick="openModal('Yvaine Limo', '24-54321', [
                                     {label: 'OR/CR', path: '#', type: 'pdf'},
                                     {label: 'Auth. Letter', path: '#', type: 'pdf'},
@@ -201,7 +201,7 @@
                             <td>Yvon Cruz</td>
                             <td>Renewal</td>
                             <td>04/01/26</td>
-                            <td style="text-align:center;">
+                            <td class="text-center-cell">
                                 <button class="btn-view-files" onclick="openModal('Yvon Cruz', '23-99345', [
                                     {label: 'OR/CR', path: '#', type: 'pdf'},
                                     {label: 'Guardian Valid ID', path: '#', type: 'jpg'},
@@ -220,7 +220,7 @@
                             <td>Steve Harvey</td>
                             <td>Registration</td>
                             <td>04/01/26</td>
-                            <td style="text-align:center;">
+                            <td class="text-center-cell">
                                 <button class="btn-view-files" onclick="openModal('Steve Harvey', '24-69067', [
                                     {label: 'OR/CR', path: '#', type: 'pdf'},
                                     {label: 'Guardian Valid ID', path: '#', type: 'jpg'},

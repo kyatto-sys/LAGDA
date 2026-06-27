@@ -91,6 +91,13 @@ body {
     color: #555;
 }
 
+.err-msg {
+    color: #8B0000;
+    text-align: center;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
 .btn-submit {
     width: 100%;
     padding: 13px;

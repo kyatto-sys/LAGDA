@@ -52,6 +52,11 @@ body::before {
     max-width: 610px;
     width: 100%;
 }
+
+.incomplete-list {
+    margin: 0 0 12px 18px;
+    color: #6f5d5d;
+}
 .breadcrumb a { color: #8B0000; text-decoration: none; font-weight: 600; }
 .breadcrumb a:hover { text-decoration: underline; }
 .breadcrumb-sep { color: #999; font-size: 14px; }
@@ -172,6 +177,7 @@ select {
     background-position: right 14px center;
     color: #888;
 }
+select:valid { color: #333; }
 
 .checkbox-row {
     display: flex;
@@ -271,10 +277,48 @@ select {
     justify-content: center;
     padding: 24px;
     z-index: 1000;
+    opacity: 0;
 }
 
 .upload-modal.is-open {
     display: flex;
+    opacity: 1;
+}
+
+.upload-modal.is-open .upload-modal__backdrop {
+    animation: modalBackdropIn 160ms ease-out forwards;
+}
+
+.upload-modal.is-open .upload-modal__panel {
+    animation: modalZoomIn 180ms ease-out forwards;
+}
+
+.upload-modal.is-closing .upload-modal__backdrop {
+    animation: modalBackdropOut 150ms ease-in forwards;
+}
+
+.upload-modal.is-closing .upload-modal__panel {
+    animation: modalZoomOut 150ms ease-in forwards;
+}
+
+@keyframes modalZoomIn {
+    from { transform: scale(0.94); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+}
+
+@keyframes modalZoomOut {
+    from { transform: scale(1); opacity: 1; }
+    to   { transform: scale(0.94); opacity: 0; }
+}
+
+@keyframes modalBackdropIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes modalBackdropOut {
+    from { opacity: 1; }
+    to   { opacity: 0; }
 }
 
 .upload-modal__backdrop {
@@ -285,6 +329,7 @@ select {
 
 .upload-modal__panel {
     position: relative;
+    z-index: 1;
     width: min(720px, 100%);
     max-height: 85vh;
     overflow: auto;

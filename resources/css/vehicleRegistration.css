@@ -35,8 +35,8 @@ body::before {
 
 .page-wrap {
     display: flex;
-    justify-content: center;
-    align-items: flex-start;
+    flex-direction: column;
+    align-items: center;
     padding: 40px 20px;
     min-height: 100vh;
 }
@@ -49,6 +49,36 @@ body::before {
     padding: 40px 50px;
     border-radius: 4px;
     position: relative;
+}
+
+.back-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+.btn-back {
+    font-size: 26px;
+    color: #8B0000;
+    text-decoration: none;
+    font-weight: bold;
+    line-height: 1;
+    border: 2px solid #8B0000;
+    border-radius: 8px;
+    padding: 6px 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: 0.15s;
+}
+.btn-back:hover {
+    background: #8B0000;
+    color: #fff;
+}
+.back-header .form-title {
+    margin: 0;
+    border: none;
+    padding: 0;
 }
 
 .form-title {
@@ -103,16 +133,20 @@ body::before {
     display: flex;
     gap: 16px;
     margin-bottom: 16px;
-    width: 92%;
-    max-width: 820px;
+    width: 100%;
+    max-width: 100%;
+    align-items: stretch;
 }
 
-.address-group input:first-child {
-    flex: 0 0 70%;
+.address-group select,
+.address-group input[type="text"] {
+    flex: 1 1 0;
+    min-width: 0;
 }
 
-.address-group input:last-child {
-    flex: 0 0 30%;
+.incomplete-list {
+    margin: 0 0 12px 18px;
+    color: #6f5d5d;
 }
 
 
@@ -144,6 +178,7 @@ select {
     background-position: right 14px center;
     color: #888;
 }
+select:valid { color: #333; }
 
 .checkbox-row {
     display: flex;
@@ -242,10 +277,48 @@ select {
     justify-content: center;
     padding: 24px;
     z-index: 1000;
+    opacity: 0;
 }
 
 .upload-modal.is-open {
     display: flex;
+    opacity: 1;
+}
+
+.upload-modal.is-open .upload-modal__backdrop {
+    animation: modalBackdropIn 160ms ease-out forwards;
+}
+
+.upload-modal.is-open .upload-modal__panel {
+    animation: modalZoomIn 180ms ease-out forwards;
+}
+
+.upload-modal.is-closing .upload-modal__backdrop {
+    animation: modalBackdropOut 150ms ease-in forwards;
+}
+
+.upload-modal.is-closing .upload-modal__panel {
+    animation: modalZoomOut 150ms ease-in forwards;
+}
+
+@keyframes modalZoomIn {
+    from { transform: scale(0.94); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+}
+
+@keyframes modalZoomOut {
+    from { transform: scale(1); opacity: 1; }
+    to   { transform: scale(0.94); opacity: 0; }
+}
+
+@keyframes modalBackdropIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes modalBackdropOut {
+    from { opacity: 1; }
+    to   { opacity: 0; }
 }
 
 .upload-modal__backdrop {
@@ -256,6 +329,7 @@ select {
 
 .upload-modal__panel {
     position: relative;
+    z-index: 1;
     width: min(720px, 100%);
     max-height: 85vh;
     overflow: auto;

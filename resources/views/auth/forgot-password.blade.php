@@ -24,24 +24,24 @@
         <div class="card">
             <h2>Forgot Password</h2>
 
-            <p style="text-align:center; font-size:13px; color:#555; margin-bottom:20px;">
+            <p class="info-msg">
                 Enter your email address and we'll send you a password reset link.
             </p>
 
             @if (session('status'))
-                <p style="color:green; text-align:center; font-size:13px; margin-bottom:10px;">
+                <p class="success-msg">
                     {{ session('status') }}
                 </p>
             @endif
 
             @if (session('error'))
-                <p style="color:#8B0000; text-align:center; font-size:13px; margin-bottom:10px;">
+                <p class="err-msg">
                     {{ session('error') }}
                 </p>
             @endif
 
             @if ($errors->any())
-                <p style="color:#8B0000; text-align:center; font-size:13px; margin-bottom:10px;">
+                <p class="err-msg">
                     @if (str_contains($errors->first(), 'throttled'))
                         Please wait a moment before trying again.
                     @else

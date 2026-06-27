@@ -6,9 +6,6 @@
     <title>LAGDA - Captured Frames</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     @vite(['resources/css/admin_main.css', 'resources/css/header_sidebar.css'])
-    <style>
-        .filters-row { margin-bottom: 20px; }
-    </style>
 </head>
 <body>
 
@@ -76,7 +73,7 @@
 
                 <h2 class="page-title">Captured Frames</h2>
 
-                <form method="GET" action="{{ route('admin.captured_frames') }}" class="filters-row" style="margin-bottom:20px;">
+                <form method="GET" action="{{ route('admin.captured_frames') }}" class="filters-row">
                     <div class="filters-left">
                         <div class="search-wrapper">
                             <input type="text" name="search" placeholder="Search" value="{{ request('search') }}">
@@ -109,7 +106,7 @@
                             </div>
                         </div>
                         @empty
-                        <div style="grid-column:1/-1;padding:40px;color:#888;text-align:center;">No frames found.</div>
+                        <div class="empty-state">No frames found.</div>
                         @endforelse
                     </div>
 

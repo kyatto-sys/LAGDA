@@ -8,7 +8,7 @@
     "src": "resources/assets/logo.png"
   },
   "resources/css/admin_main.css": {
-    "file": "assets/admin_main-8pEwO6My.css",
+    "file": "assets/admin_main-BasuG3ex.css",
     "src": "resources/css/admin_main.css",
     "isEntry": true,
     "name": "admin_main",
@@ -17,7 +17,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-DYhN_5oQ.css",
+    "file": "assets/app-BmuMSyxY.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -26,7 +26,7 @@
     ]
   },
   "resources/css/first_time_setup.css": {
-    "file": "assets/first_time_setup-DgDWbQ45.css",
+    "file": "assets/first_time_setup-xgDRHkfM.css",
     "src": "resources/css/first_time_setup.css",
     "isEntry": true,
     "name": "first_time_setup",
@@ -35,7 +35,7 @@
     ]
   },
   "resources/css/generate_qr.css": {
-    "file": "assets/generate_qr-Cm4H5ytN.css",
+    "file": "assets/generate_qr-CtyaPNJ3.css",
     "src": "resources/css/generate_qr.css",
     "isEntry": true,
     "name": "generate_qr",
@@ -53,7 +53,7 @@
     ]
   },
   "resources/css/login.css": {
-    "file": "assets/login-0CmRu4Wj.css",
+    "file": "assets/login-BAI-DTAV.css",
     "src": "resources/css/login.css",
     "isEntry": true,
     "name": "login",
@@ -62,7 +62,7 @@
     ]
   },
   "resources/css/my_vehicle.css": {
-    "file": "assets/my_vehicle-BGQS5z_s.css",
+    "file": "assets/my_vehicle-PtPk18Ut.css",
     "src": "resources/css/my_vehicle.css",
     "isEntry": true,
     "name": "my_vehicle",
@@ -71,7 +71,7 @@
     ]
   },
   "resources/css/renewal.css": {
-    "file": "assets/renewal-B5JO-zmU.css",
+    "file": "assets/renewal-DeDWGEea.css",
     "src": "resources/css/renewal.css",
     "isEntry": true,
     "name": "renewal",
@@ -89,7 +89,7 @@
     ]
   },
   "resources/css/temp_qrcode.css": {
-    "file": "assets/temp_qrcode-B_nQg7u1.css",
+    "file": "assets/temp_qrcode-CSObYTff.css",
     "src": "resources/css/temp_qrcode.css",
     "isEntry": true,
     "name": "temp_qrcode",
@@ -98,7 +98,7 @@
     ]
   },
   "resources/css/vehicleRegistration.css": {
-    "file": "assets/vehicleRegistration-Q66kFia-.css",
+    "file": "assets/vehicleRegistration-CiHx96mm.css",
     "src": "resources/css/vehicleRegistration.css",
     "isEntry": true,
     "name": "vehicleRegistration",
@@ -107,7 +107,7 @@
     ]
   },
   "resources/css/vehicleRenewal.css": {
-    "file": "assets/vehicleRenewal-_448IxNh.css",
+    "file": "assets/vehicleRenewal-B5MV0f2u.css",
     "src": "resources/css/vehicleRenewal.css",
     "isEntry": true,
     "name": "vehicleRenewal",

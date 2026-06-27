@@ -79,7 +79,7 @@
         @endif
 
         {{-- Search & Filter --}}
-        <form method="GET" action="{{ route('admin.manage_records') }}" class="filters-row" style="margin-bottom:20px;">
+        <form method="GET" action="{{ route('admin.manage_records') }}" class="filters-row">
             <div class="filters-left">
                 <div class="search-wrapper">
                     <input type="text" name="search" placeholder="Search" value="{{ request('search') }}">
@@ -171,8 +171,7 @@
             </tr>
             @empty
             <tr>
-                <td colspan="{{ $userType === 'guest' ? 4 : 9 }}"
-                    style="text-align:center; padding: 24px; color: #999;">
+                <td colspan="{{ $userType === 'guest' ? 4 : 9 }}" class="empty-cell">
                     No records found.
                 </td>
             </tr>

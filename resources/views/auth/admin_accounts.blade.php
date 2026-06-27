@@ -68,7 +68,7 @@
 
             <h2 class="page-title">Manage Account</h2>
 
-            <form method="GET" action="{{ route('admin.manage_accounts') }}" class="filters-row" style="margin-bottom:20px;">
+            <form method="GET" action="{{ route('admin.manage_accounts') }}" class="filters-row">
                 <div class="filters-left">
                     <div class="search-wrapper">
                         <input type="text" name="search" placeholder="Search" value="{{ request('search') }}">
@@ -100,12 +100,12 @@
                             <td>{{ $user->expiration_date?->format('F d, Y') ?? '—' }}</td>
                             <td>
                                 @if($user->is_active)
-                                    <form method="POST" action="{{ route('admin.manage_accounts.deactivate', $user) }}" style="display:inline;">
+                                    <form method="POST" action="{{ route('admin.manage_accounts.deactivate', $user) }}" class="inline-form">
                                         @csrf
                                         <button type="submit" class="btn-deactivate">DEACTIVATE</button>
                                     </form>
                                 @else
-                                    <form method="POST" action="{{ route('admin.manage_accounts.activate', $user) }}" style="display:inline;">
+                                    <form method="POST" action="{{ route('admin.manage_accounts.activate', $user) }}" class="inline-form">
                                         @csrf
                                         <button type="submit" class="btn-activate">ACTIVATE</button>
                                     </form>
@@ -114,7 +114,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="6" style="text-align:center; padding: 24px; color: #999;">No accounts found.</td>
+                            <td colspan="6" class="empty-cell">No accounts found.</td>
                         </tr>
                         @endforelse
                     </tbody>

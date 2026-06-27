@@ -4,198 +4,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LAGDA - Vehicle Registration</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     @vite(['resources/css/vehicleRegistration.css', 'resources/js/app.js'])
-    <style>
-        .upload-modal {
-            position: fixed;
-            inset: 0;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
-            z-index: 1000;
-            opacity: 0;
-        }
-
-        .upload-modal.is-open {
-            opacity: 1;
-        }
-
-        .upload-modal.is-open .upload-modal__backdrop {
-            animation: modalBackdropIn 160ms ease-out forwards;
-        }
-
-        .upload-modal.is-open .upload-modal__panel {
-            animation: modalZoomIn 180ms ease-out forwards;
-        }
-
-        .upload-modal.is-closing .upload-modal__backdrop {
-            animation: modalBackdropOut 150ms ease-in forwards;
-        }
-
-        .upload-modal.is-closing .upload-modal__panel {
-            animation: modalZoomOut 150ms ease-in forwards;
-        }
-
-        .upload-modal__backdrop {
-            position: absolute;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.65);
-        }
-
-        .upload-modal__panel {
-            position: relative;
-            z-index: 1;
-            width: min(720px, 100%);
-            max-height: 85vh;
-            overflow: auto;
-            background: #fff;
-            border-radius: 12px;
-            padding: 24px;
-            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
-        }
-
-        .upload-modal__header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 16px;
-            margin-bottom: 10px;
-        }
-
-        .upload-modal__header h3 {
-            color: #8b1d2c;
-            font-size: 24px;
-            font-weight: 800;
-        }
-
-        .upload-modal__close {
-            border: none;
-            background: transparent;
-            color: #8b1d2c;
-            font-size: 34px;
-            line-height: 1;
-            cursor: pointer;
-        }
-
-        .upload-modal__description {
-            color: #6f5d5d;
-            margin-bottom: 18px;
-            font-size: 14px;
-        }
-
-        .upload-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 18px;
-            padding: 16px 0;
-            border-top: 1px solid #ead8d8;
-        }
-
-        .upload-item strong {
-            color: #8b1d2c;
-            display: block;
-            margin-bottom: 4px;
-        }
-
-        .upload-item p {
-            color: #6f5d5d;
-            font-size: 13px;
-        }
-
-        .upload-item input[type="file"] {
-            max-width: 260px;
-            width: 100%;
-        }
-
-        .upload-modal__footer {
-            display: flex;
-            justify-content: flex-end;
-            margin-top: 18px;
-        }
-
-        .upload-modal__secondary {
-            border: none;
-            border-radius: 8px;
-            background: #8b1d2c;
-            color: #fff;
-            font-weight: 700;
-            padding: 12px 18px;
-            cursor: pointer;
-        }
-
-        @keyframes modalZoomIn {
-            from {
-                transform: scale(0.94);
-                opacity: 0;
-            }
-            to {
-                transform: scale(1);
-                opacity: 1;
-            }
-        }
-
-        @keyframes modalZoomOut {
-            from {
-                transform: scale(1);
-                opacity: 1;
-            }
-            to {
-                transform: scale(0.94);
-                opacity: 0;
-            }
-        }
-
-        @keyframes modalBackdropIn {
-            from {
-                opacity: 0;
-            }
-            to {
-                opacity: 1;
-            }
-        }
-
-        @keyframes modalBackdropOut {
-            from {
-                opacity: 1;
-            }
-            to {
-                opacity: 0;
-            }
-        }
-
-        @media (max-width: 700px) {
-            .upload-item {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-
-            .upload-item input[type="file"] {
-                max-width: 100%;
-            }
-
-            .upload-modal__panel {
-                padding: 18px;
-            }
-        }
-    </style>
 </head>
 <body>
 
     <div class="page-wrap">
         <div class="card">
-            <h1 class="form-title">Vehicle Registration</h1>
+            <div class="back-header">
+                <a href="{{ route('login') }}" class="btn-back">&larr; Back</a>
+                <h1 class="form-title">Vehicle Registration</h1>
+            </div>
 
             <form id="vehicleRegistrationForm" method="POST" action="{{ route('vehicle.register.post') }}" enctype="multipart/form-data">
-                @csrf
                 @csrf
 
                 <h2 class="section-title">Personal Information</h2>
                 <div class="row row-4">
-                    <input type="text" name="first_name" placeholder="First Name" value="{{ old('first_name') }}">
-                    <input type="text" name="middle_name" placeholder="Middle Name (optional)" value="{{ old('middle_name') }}">
-                    <input type="text" name="last_name" placeholder="Last Name" value="{{ old('last_name') }}">
+                    <input type="text" name="first_name" placeholder="First Name" value="{{ old('first_name') }}" oninput="this.value=this.value.replace(/[0-9]/g,'')">
+                    <input type="text" name="middle_name" placeholder="Middle Name (optional)" value="{{ old('middle_name') }}" oninput="this.value=this.value.replace(/[0-9]/g,'')">
+                    <input type="text" name="last_name" placeholder="Last Name" value="{{ old('last_name') }}" oninput="this.value=this.value.replace(/[0-9]/g,'')">
                     <input id="sr_code" type="text" name="sr_code" placeholder="SR-Code (e.g. 23-12345)" value="{{ old('sr_code') }}" inputmode="numeric" pattern="^\d{2}-\d{5}$" maxlength="8" title="Format: 23-67240" oninput="formatSrCode(this)">
                 </div>
 
@@ -208,14 +36,14 @@
                     <input type="text" name="full_address_street" placeholder="Street / House No., Barangay" value="{{ old('full_address_street') }}">
                 </div>
 
-                <div class="address-group" style="display:flex; gap:16px; width:100%; max-width:100%; align-items:stretch;">
+                <div class="address-group">
                     <select
                         name="full_address_province"
                         id="full_address_province"
                         data-philippines-province-select
                         data-city-select-id="full_address_city"
                         data-selected-value="{{ old('full_address_province') }}"
-                        style="flex:1 1 0; min-width:0;"
+                        required
                     >
                         <option value="" disabled selected hidden>Select Province</option>
                     </select>
@@ -224,11 +52,11 @@
                         id="full_address_city"
                         data-philippines-city-select
                         data-selected-value="{{ old('full_address_city') }}"
-                        style="flex:1 1 0; min-width:0;"
+                        required
                     >
                         <option value="" disabled selected hidden>Select City</option>
                     </select>
-                    <input type="text" name="postal_code" placeholder="Postal Code" value="{{ old('postal_code') }}" style="flex:1 1 0; min-width:0;" inputmode="numeric" pattern="\d{4}" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)">
+                    <input type="text" name="postal_code" placeholder="Postal Code" value="{{ old('postal_code') }}" inputmode="numeric" pattern="\d{4}" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)">
                 </div>
 
                 <label class="checkbox-row">
@@ -239,7 +67,7 @@
                 <div id="guardianSection">
                     <h2 class="section-title">Guardian Information</h2>
                     <div class="row row-2">
-                        <input type="text" name="guardian_name" placeholder="Full Name" value="{{ old('guardian_name') }}">
+                        <input type="text" name="guardian_name" placeholder="Full Name" value="{{ old('guardian_name') }}" oninput="this.value=this.value.replace(/[0-9]/g,'')">
                         <input type="text" name="guardian_contact" placeholder="Contact Number" value="{{ old('guardian_contact') }}" inputmode="numeric" pattern="\d{11}" maxlength="11" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)">
                     </div>
 
@@ -247,14 +75,14 @@
                         <input type="text" name="guardian_address_street" placeholder="Street / House No., Barangay" value="{{ old('guardian_address_street') }}">
                     </div>
 
-                    <div class="address-group" style="display:flex; gap:16px; width:100%; max-width:100%; align-items:stretch;">
+                    <div class="address-group">
                         <select
                             name="guardian_address_province"
                             id="guardian_address_province"
                             data-philippines-province-select
                             data-city-select-id="guardian_address_city"
                             data-selected-value="{{ old('guardian_address_province') }}"
-                            style="flex:1 1 0; min-width:0;"
+                            required
                         >
                             <option value="" disabled selected hidden>Select Province</option>
                         </select>
@@ -263,11 +91,11 @@
                             id="guardian_address_city"
                             data-philippines-city-select
                             data-selected-value="{{ old('guardian_address_city') }}"
-                            style="flex:1 1 0; min-width:0;"
+                            required
                         >
                             <option value="" disabled selected hidden>Select City</option>
                         </select>
-                        <input type="text" name="guardian_postal_code" placeholder="Postal Code" value="{{ old('guardian_postal_code') }}" style="flex:1 1 0; min-width:0;" inputmode="numeric" pattern="\d{4}" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)">
+                        <input type="text" name="guardian_postal_code" placeholder="Postal Code" value="{{ old('guardian_postal_code') }}" inputmode="numeric" pattern="\d{4}" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)">
                     </div>
 
                     <div class="note-row">
@@ -277,7 +105,7 @@
                             of the guardian are required for consent verification.
                         </p>
                         <button type="button" class="upload-btn js-open-upload-modal" data-modal-target="guardianRequirementsModal">
-                            <span class="upload-icon">&#9650;</span> Upload Requirements
+                            <span class="upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></span> Upload Requirements
                         </button>
                     </div>
                 </div>
@@ -290,7 +118,7 @@
 
                 <div class="row row-2">
                     <input type="text" name="vehicle_model" placeholder="Vehicle Model" value="{{ old('vehicle_model') }}">
-                    <select name="vehicle_type">
+                    <select name="vehicle_type" required>
                         <option value="" disabled selected hidden>Vehicle Type</option>
                         <option value="car">Car</option>
                         <option value="motorcycle">Motorcycle</option>
@@ -306,7 +134,7 @@
                         and the applicant's <strong>Driver's License</strong>.
                     </p>
                     <button type="button" class="upload-btn js-open-upload-modal" data-modal-target="vehicleRequirementsModal">
-                        <span class="upload-icon">&#9650;</span> Upload Requirements
+                        <span class="upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></span> Upload Requirements
                     </button>
                 </div>
 
@@ -319,7 +147,7 @@
         </div>
     </div>
 
-    <div class="upload-modal" id="guardianRequirementsModal" aria-hidden="true" style="display:none;">
+    <div class="upload-modal" id="guardianRequirementsModal" aria-hidden="true">
         <div class="upload-modal__backdrop js-close-upload-modal"></div>
         <div class="upload-modal__panel" role="dialog" aria-modal="true" aria-labelledby="guardianRequirementsTitle">
             <div class="upload-modal__header">
@@ -332,17 +160,17 @@
             <div class="upload-item">
                 <div>
                     <strong>1. Authorization Letter</strong>
-                    <p>Upload the signed authorization letter here.</p>
+                    <p>Upload the signed authorization letter here (PDF).</p>
                 </div>
-                <input type="file" name="guardian_authorization_letter" accept=".png,.jpg,.jpeg,.docx,.pdf" form="vehicleRegistrationForm">
+                <input type="file" name="guardian_authorization_letter" accept=".pdf" form="vehicleRegistrationForm">
             </div>
 
             <div class="upload-item">
                 <div>
                     <strong>2. Valid ID with 3 Signatures</strong>
-                    <p>Upload the valid ID showing the 3 signature placements here.</p>
+                    <p>Upload the valid ID showing the 3 signature placements here (JPG or PDF).</p>
                 </div>
-                <input type="file" name="guardian_valid_id" accept=".png,.jpg,.jpeg,.docx,.pdf" form="vehicleRegistrationForm">
+                <input type="file" name="guardian_valid_id" accept=".jpg,.jpeg,.pdf" form="vehicleRegistrationForm">
             </div>
 
             <div class="upload-modal__footer">
@@ -351,7 +179,7 @@
         </div>
     </div>
 
-    <div class="upload-modal" id="vehicleRequirementsModal" aria-hidden="true" style="display:none;">
+    <div class="upload-modal" id="vehicleRequirementsModal" aria-hidden="true">
         <div class="upload-modal__backdrop js-close-upload-modal"></div>
         <div class="upload-modal__panel" role="dialog" aria-modal="true" aria-labelledby="vehicleRequirementsTitle">
             <div class="upload-modal__header">
@@ -364,25 +192,25 @@
             <div class="upload-item">
                 <div>
                     <strong>1. Official Receipt (OR)</strong>
-                    <p>Upload the OR file here.</p>
+                    <p>Upload the OR file here (PDF).</p>
                 </div>
-                <input type="file" name="vehicle_official_receipt" accept=".png,.jpg,.jpeg,.docx,.pdf" form="vehicleRegistrationForm">
+                <input type="file" name="vehicle_official_receipt" accept=".pdf" form="vehicleRegistrationForm">
             </div>
 
             <div class="upload-item">
                 <div>
                     <strong>2. Certificate of Registration (CR)</strong>
-                    <p>Upload the CR file here.</p>
+                    <p>Upload the CR file here (PDF).</p>
                 </div>
-                <input type="file" name="vehicle_certificate_registration" accept=".png,.jpg,.jpeg,.docx,.pdf" form="vehicleRegistrationForm">
+                <input type="file" name="vehicle_certificate_registration" accept=".pdf" form="vehicleRegistrationForm">
             </div>
 
             <div class="upload-item">
                 <div>
                     <strong>3. Driver's License</strong>
-                    <p>Upload the applicant's driver's license here.</p>
+                    <p>Upload the applicant's driver's license here (JPG or PDF).</p>
                 </div>
-                <input type="file" name="vehicle_drivers_license" accept=".png,.jpg,.jpeg,.docx,.pdf" form="vehicleRegistrationForm">
+                <input type="file" name="vehicle_drivers_license" accept=".jpg,.jpeg,.pdf" form="vehicleRegistrationForm">
             </div>
 
             <div class="upload-modal__footer">
@@ -391,7 +219,7 @@
         </div>
     </div>
 
-    <div class="upload-modal" id="incompleteModal" aria-hidden="true" style="display:none;">
+    <div class="upload-modal" id="incompleteModal" aria-hidden="true">
         <div class="upload-modal__backdrop js-close-upload-modal"></div>
         <div class="upload-modal__panel" role="dialog" aria-modal="true" aria-labelledby="incompleteTitle">
             <div class="upload-modal__header">
@@ -400,7 +228,7 @@
             </div>
 
             <p class="upload-modal__description">Please complete the following required fields before submitting:</p>
-            <ul id="incompleteList" style="margin:0 0 12px 18px; color:#6f5d5d;"></ul>
+            <ul id="incompleteList" class="incomplete-list"></ul>
 
             <div class="upload-modal__footer">
                 <button type="button" class="upload-modal__secondary js-close-upload-modal">OK</button>

@@ -123,7 +123,7 @@
                         </button>
                     </form>
 
-                    <div id="selectedSlotInfo" class="selected-slot-info" style="display:none;">
+                    <div id="selectedSlotInfo" class="selected-slot-info">
                         Selected: <span id="selectedSlotCode"></span>
                     </div>
 
@@ -148,9 +148,9 @@
                             <div class="qr-placeholder" id="qrPlaceholder">
                                 <i class="fa-solid fa-qrcode"></i>
                             </div>
-                            <img src="" alt="QR Code" class="qr-image" id="previewQrImg" style="display:none;">
-                            <p class="qr-slot-label" id="previewSlotLabel" style="display:none;"></p>
-                            <p class="qr-url" id="previewUrlLabel" style="display:none;"></p>
+                            <img src="" alt="QR Code" class="qr-image is-hidden" id="previewQrImg">
+                            <p class="qr-slot-label is-hidden" id="previewSlotLabel"></p>
+                            <p class="qr-url is-hidden" id="previewUrlLabel"></p>
                         @endif
                     </div>
                 </div>
@@ -158,7 +158,7 @@
             </div>
 
             <!-- Search Bar -->
-            <form method="GET" action="{{ route('admin.temp_qrcode') }}" class="filters-row" style="margin-bottom:20px;">
+            <form method="GET" action="{{ route('admin.temp_qrcode') }}" class="filters-row">
                 <div class="filters-left">
                     <div class="search-wrapper">
                         <input type="text" name="search" placeholder="Search" value="{{ request('search') }}">

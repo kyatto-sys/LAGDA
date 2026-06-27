@@ -76,8 +76,8 @@
                     @csrf
                     @method('PUT')
 
-                    <div class="filters-row" style="margin-bottom:20px;">
-                        <div class="filters-left" style="flex-wrap:wrap;gap:12px;">
+                    <div class="filters-row">
+                        <div class="filters-left filters-left-wrap">
                             <div class="filter-group">
                                 <label>SR Code</label>
                                 <div class="select-wrapper">
@@ -150,15 +150,15 @@
                         </div>
                     </div>
 
-                    <div style="display:flex;gap:10px;">
+                    <div class="form-actions">
                         <button type="submit" class="btn-search">Update Record</button>
-                        <a href="{{ route('admin.manage_records') }}" class="btn-search" style="background:#666;text-decoration:none;display:inline-flex;align-items:center;">Cancel</a>
+                        <a href="{{ route('admin.manage_records') }}" class="btn-search btn-cancel">Cancel</a>
                     </div>
                 </form>
 
                 @if ($errors->any())
-                    <div style="margin-top:16px;padding:12px;background:#fdd;border-radius:6px;color:#800;font-size:13px;">
-                        <ul style="margin:0;padding-left:18px;">
+                    <div class="error-box">
+                        <ul>
                             @foreach ($errors->all() as $error)
                                 <li>{{ $error }}</li>
                             @endforeach

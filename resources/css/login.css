@@ -100,6 +100,27 @@ body {
 }
 .toggle-pw:hover { color: #333; }
 
+.err-msg {
+    color: #8B0000;
+    text-align: center;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.info-msg {
+    text-align: center;
+    font-size: 13px;
+    color: #555;
+    margin-bottom: 20px;
+}
+
+.success-msg {
+    color: green;
+    text-align: center;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
 .hint {
     text-align: left;
     font-size: 11px;

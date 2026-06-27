@@ -40,7 +40,7 @@
                 <p class="hint">* Password is case sensitive</p>
 
                 @if ($errors->any())
-                    <p style="color:#8B0000; text-align:center; font-size:13px; margin-bottom:10px;">
+                    <p class="err-msg">
                         {{ $errors->first() }}
                     </p>
                 @endif
