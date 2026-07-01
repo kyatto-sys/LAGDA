@@ -63,6 +63,27 @@ Route::prefix('admin')->name('admin.')->group(function () {
     });
 });
 
+// Guard routes
+Route::prefix('guard')->name('guard.')->group(function () {
+    Route::get('/login', [\App\Http\Controllers\Guard\AuthController::class, 'showLoginForm'])
+        ->middleware('guest:guard')
+        ->name('login');
+
+    Route::post('/login', [\App\Http\Controllers\Guard\AuthController::class, 'login'])
+        ->name('login.post');
+
+    Route::middleware(['auth.guard'])->group(function () {
+        Route::redirect('/dashboard', '/guard/scan-qr')->name('dashboard');
+
+        Route::get('/records', [\App\Http\Controllers\Guard\RecordsController::class, 'index'])->name('records');
+        Route::get('/scan-qr', [\App\Http\Controllers\Guard\ScanQrController::class, 'index'])->name('scan_qr');
+        Route::post('/scan-qr', [\App\Http\Controllers\Guard\ScanQrController::class, 'lookup'])->name('scan_qr.post');
+        Route::get('/frames', [\App\Http\Controllers\Guard\FramesController::class, 'index'])->name('frames');
+    });
+});
+
+Route::post('/guard/logout', [\App\Http\Controllers\Guard\AuthController::class, 'destroy'])->name('guard.logout');
+
 // Student protected routes
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

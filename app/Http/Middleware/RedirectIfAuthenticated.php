@@ -18,6 +18,9 @@ class RedirectIfAuthenticated
                 if ($guard === 'admin') {
                     return redirect()->route('admin.dashboard');
                 }
+                if ($guard === 'guard') {
+                    return redirect()->route('guard.scan_qr');
+                }
                 return redirect()->route('dashboard');
             }
         }

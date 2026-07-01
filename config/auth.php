@@ -48,6 +48,11 @@ return [
             'driver' => 'session',
             'provider' => 'admins',
         ],
+
+        'guard' => [
+            'driver' => 'session',
+            'provider' => 'guards',
+        ],
     ],
 
     /*
@@ -76,6 +81,11 @@ return [
         'admins' => [
             'driver' => 'eloquent',
             'model' => App\Models\Admin::class,
+        ],
+
+        'guards' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\Guard::class,
         ],
     ],
 
