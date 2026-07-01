@@ -92,13 +92,13 @@
                     </thead>
                     <tbody>
                         @forelse($users ?? [] as $user)
-                        <tr>
+                        <tr class="clickable-row" data-url="{{ route('admin.manage_accounts.show', $user) }}">
                             <td>{{ $user->name }}</td>
                             <td>{{ $user->email }}</td>
                             <td>{{ $user->sticker_no ?? '—' }}</td>
                             <td>{{ $user->created_at?->format('F d, Y') }}</td>
                             <td>{{ $user->expiration_date?->format('F d, Y') ?? '—' }}</td>
-                            <td>
+                            <td class="row-actions">
                                 @if($user->is_active)
                                     <form method="POST" action="{{ route('admin.manage_accounts.deactivate', $user) }}" class="inline-form">
                                         @csrf
@@ -156,7 +156,22 @@
     </div>
 </div>
 
+<style>
+    .clickable-row { cursor: pointer; }
+    .clickable-row:hover { background: #f5f0f0 !important; }
+    .row-actions { pointer-events: none; }
+    .row-actions form, .row-actions button { pointer-events: auto; }
+</style>
 <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.clickable-row').forEach(function(row) {
+            row.addEventListener('click', function(e) {
+                if (e.target.closest('.row-actions')) return;
+                window.location = this.dataset.url;
+            });
+        });
+    });
+
     function updateDateTime() {
         const now = new Date();
         document.getElementById('date').textContent = now.toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'numeric', day:'numeric' });
