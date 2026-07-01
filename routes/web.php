@@ -81,10 +81,9 @@ Route::prefix('guard')->name('guard.')->group(function () {
         Route::get('/scan-qr', [\App\Http\Controllers\Guard\ScanQrController::class, 'index'])->name('scan_qr');
         Route::post('/scan-qr', [\App\Http\Controllers\Guard\ScanQrController::class, 'lookup'])->name('scan_qr.post');
         Route::get('/frames', [\App\Http\Controllers\Guard\FramesController::class, 'index'])->name('frames');
+        Route::post('/logout', [\App\Http\Controllers\Guard\AuthController::class, 'destroy'])->name('logout');
     });
 });
-
-Route::post('/guard/logout', [\App\Http\Controllers\Guard\AuthController::class, 'destroy'])->name('guard.logout');
 
 // Student protected routes
 Route::middleware('auth')->group(function () {

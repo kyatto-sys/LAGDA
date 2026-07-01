@@ -8,6 +8,7 @@ use App\Models\RegistrationRequest;
 use App\Models\User;
 use App\Models\Vehicle;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Endroid\QrCode\Builder\Builder;
 use Endroid\QrCode\Writer\SvgWriter;
@@ -50,20 +51,34 @@ class VerifyDocumentController extends Controller
     public function approve($id)
     {
         $req = RegistrationRequest::findOrFail($id);
+
+        if ($req->status !== 'pending') {
+            return redirect()->back()->with('error', 'This request has already been processed.');
+        }
+
         $data = $req->form_data ?? [];
 
-        $fullName = trim(($data['first_name'] ?? '') . ' ' . ($data['middle_name'] ?? '') . ' ' . ($data['last_name'] ?? ''));
+        $nameParts = array_filter([$data['first_name'] ?? '', $data['middle_name'] ?? '', $data['last_name'] ?? '']);
+        $fullName = implode(' ', $nameParts);
         $srCode = $data['sr_code'] ?? null;
         $plateNumber = $data['plate_number'] ?? null;
         $gsuite = $data['gsuite_account'] ?? null;
         $isNewUser = false;
+        $isNewVehicle = false;
 
         if (!$req->user) {
-            $user = User::where('sr_code', $srCode)->orWhere('email', $gsuite)->first();
+            $user = $srCode ? User::where('sr_code', $srCode)->first() : null;
+            if (!$user && $gsuite) {
+                $user = User::where('email', $gsuite)->first();
+            }
             if (!$user) {
+                $email = $gsuite ?: ($srCode ? $srCode . '@placeholder.local' : null);
+                if (!$email) {
+                    return redirect()->back()->with('error', 'Cannot create user: no email or sr_code provided.');
+                }
                 $user = User::create([
-                    'name'            => $fullName ?: $srCode,
-                    'email'           => $gsuite ?: $srCode,
+                    'name'            => $fullName ?: ($srCode ?? 'Unknown'),
+                    'email'           => $email,
                     'password'        => $plateNumber,
                     'sr_code'         => $srCode,
                     'is_active'       => true,
@@ -104,6 +119,7 @@ class VerifyDocumentController extends Controller
             if (!$user->sticker_no) {
                 $user->update(['sticker_no' => $stickerNo]);
             }
+            $isNewVehicle = true;
         }
 
         if (!$vehicle->qr_code) {
@@ -116,7 +132,7 @@ class VerifyDocumentController extends Controller
                 ))->build();
                 $vehicle->update(['qr_code' => $result->getString()]);
             } catch (\Throwable $e) {
-                // QR gen fail won't block approval
+                Log::error('QR generation failed for vehicle ' . $vehicle->id . ': ' . $e->getMessage());
             }
         }
 
@@ -126,7 +142,7 @@ class VerifyDocumentController extends Controller
 
         $req->update(['status' => 'approved', 'user_id' => $user->id]);
 
-        if ($gsuite) {
+        if ($gsuite && ($isNewUser || $isNewVehicle)) {
             try {
                 if ($isNewUser) {
                     Mail::to($gsuite)->send(new CredentialsMail(
@@ -134,7 +150,7 @@ class VerifyDocumentController extends Controller
                         srCode: $srCode,
                         password: $plateNumber,
                     ));
-                } else {
+                } elseif ($isNewVehicle) {
                     Mail::to($gsuite)->send(new VehicleAddedMail(
                         studentName: $fullName ?: $srCode,
                         srCode: $srCode,
@@ -144,7 +160,7 @@ class VerifyDocumentController extends Controller
                     ));
                 }
             } catch (\Throwable $e) {
-                // mail fail won't block approval
+                Log::error('Failed to send approval email: ' . $e->getMessage());
             }
         }
 
@@ -159,6 +175,11 @@ class VerifyDocumentController extends Controller
     public function reject($id)
     {
         $req = RegistrationRequest::findOrFail($id);
+
+        if ($req->status !== 'pending') {
+            return redirect()->back()->with('error', 'This request has already been processed.');
+        }
+
         $req->update(['status' => 'rejected']);
 
         return back()->with('success', 'Request rejected.');

@@ -78,7 +78,8 @@
                     </div>
                 </form>
 
-                <div class="table-section table-scroll">
+                <div class="table-section">
+                    <div class="table-scroll">
                     <table class="data-table">
                         <thead>
                             <tr>
@@ -113,6 +114,7 @@
                              @endforelse
                          </tbody>
                      </table>
+                    </div>
 
                      <div class="pagination-row">
                          <span class="showing-text">Showing {{ $records->firstItem() ?? 0 }}–{{ $records->lastItem() ?? 0 }} of {{ $records->total() }} results</span>

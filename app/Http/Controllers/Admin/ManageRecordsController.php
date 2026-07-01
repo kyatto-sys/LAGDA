@@ -77,7 +77,7 @@ class ManageRecordsController extends Controller
             ]);
 
             $entryRecord->update($validated);
-            return redirect()->route('admin.manage_records')->with('success', 'Record updated.');
+            return redirect()->route('admin.manage_records', $request->only(['search', 'date', 'user_type', 'page']))->with('success', 'Record updated.');
         } catch (\Throwable $e) {
             return back()->with('error', 'Failed to update record.')->withInput();
         }
@@ -92,7 +92,8 @@ class ManageRecordsController extends Controller
                 $search = $request->search;
                 $query->where(function ($q) use ($search) {
                     $q->where('sr_code', 'like', "%$search%")
-                      ->orWhere('full_name', 'like', "%$search%");
+                      ->orWhere('full_name', 'like', "%$search%")
+                      ->orWhere('dept', 'like', "%$search%");
                 });
             }
 

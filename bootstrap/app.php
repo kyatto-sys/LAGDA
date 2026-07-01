@@ -19,26 +19,26 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(function (\Illuminate\Http\Exceptions\PostTooLargeException $e) {
-            return back()->withErrors(['The uploaded file(s) are too large. Maximum total upload size is ' . ini_get('post_max_size') . '.'])->withInput();
+            return redirect()->to('/')->withErrors(['The uploaded file(s) are too large. Maximum total upload size is ' . ini_get('post_max_size') . '.']);
         });
 
         $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\NotFoundHttpException $e) {
-            return redirect()->route('login')->withErrors(['Page not found.']);
+            return redirect()->to('/')->withErrors(['Page not found.']);
         });
 
         $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException $e) {
-            return back()->withErrors(['Invalid request method.']);
+            return redirect()->to('/')->withErrors(['Invalid request method.']);
         });
 
         $exceptions->render(function (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
-            return redirect()->route('login')->withErrors(['Record not found.']);
+            return redirect()->to('/')->withErrors(['Record not found.']);
         });
 
         $exceptions->render(function (\Illuminate\Database\QueryException $e) {
-            return back()->withErrors(['A database error occurred. Please try again.']);
+            return redirect()->to('/')->withErrors(['A database error occurred. Please try again.']);
         });
 
         $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException $e) {
-            return back()->withErrors(['Access denied.']);
+            return redirect()->to('/')->withErrors(['Access denied.']);
         });
     })->create();

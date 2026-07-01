@@ -10,12 +10,6 @@ class RegistrationController extends Controller
 {
     public function store(Request $request)
     {
-        $srCode = $request->input('sr_code');
-        $existingUser = \App\Models\User::where('sr_code', $srCode)->first();
-        if ($existingUser && $existingUser->vehicles()->count() >= 2) {
-            return redirect()->back()->withErrors(['This SR code already has 2 registered vehicles. No more vehicles can be added.'])->withInput();
-        }
-
         $validated = $request->validate([
             'sr_code'         => 'required|string|max:8',
             'first_name'      => 'required|string|max:255',
@@ -39,6 +33,11 @@ class RegistrationController extends Controller
             'vehicle_model'   => 'required|string|max:255',
             'vehicle_type'    => 'required|string|max:50',
         ]);
+
+        $existingUser = \App\Models\User::where('sr_code', $validated['sr_code'])->first();
+        if ($existingUser && $existingUser->vehicles()->count() >= 2) {
+            return redirect()->back()->withErrors(['sr_code' => 'This SR code already has 2 registered vehicles. No more vehicles can be added.'])->withInput();
+        }
 
         $formData = $request->only([
             'sr_code', 'first_name', 'middle_name', 'last_name',
@@ -135,6 +134,7 @@ class RegistrationController extends Controller
                 'type'      => 'renewal',
                 'status'    => 'pending',
                 'documents' => $documents,
+                'form_data' => $validated,
             ]);
         } catch (\Throwable $e) {
             return redirect()->back()->withErrors(['Failed to submit renewal. Please try again.'])->withInput();

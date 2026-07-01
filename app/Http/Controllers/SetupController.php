@@ -8,8 +8,11 @@ use Illuminate\Support\Facades\Storage;
 
 class SetupController extends Controller
 {
-    public function show()
+    public function show(Request $request)
     {
+        if ($request->user()->setup_completed) {
+            return redirect()->route('dashboard');
+        }
         return view('auth.first_time_setup');
     }
 
@@ -18,7 +21,7 @@ class SetupController extends Controller
         $request->validate([
             'password' => ['required', 'confirmed', 'min:8'],
             'photo' => ['required', 'image', 'max:2048'],
-            'department' => ['required', 'string'],
+            'department' => ['required', 'string', 'in:CICS,CABE,CEAS,CTHBM'],
         ]);
 
         $user = $request->user();
