@@ -108,12 +108,70 @@ body {
     text-align: center;
     box-shadow: 0 4px 12px rgba(0,0,0,0.2);
 }
-.qr-panel-title {
-    font-size: 13px; font-weight: bold; color: #333;
+.vehicle-selector {
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
     margin-bottom: 10px;
-    display: flex; justify-content: space-between; align-items: center;
 }
-.qr-dropdown { color: #8B0000; font-size: 14px; cursor: pointer; }
+.vs-trigger {
+    display: flex; align-items: center; justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1.5px solid #8B0000;
+    background: #fff;
+    color: #8B0000;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+}
+.vs-trigger:hover {
+    background: #fdf5f5;
+}
+.vs-trigger .dropdown-arrow {
+    color: #8B0000;
+    font-size: 12px;
+    pointer-events: none;
+}
+.vs-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    margin-top: 4px;
+    background: #fff;
+    border: 1.5px solid #8B0000;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+.vs-dropdown.vs-open {
+    display: block;
+}
+.vs-option {
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #333;
+    cursor: pointer;
+    text-align: center;
+    transition: background 0.1s;
+}
+.vs-option:hover {
+    background: #f5e8e8;
+    color: #8B0000;
+}
+.vs-option.vs-active {
+    background: #8B0000;
+    color: #fff;
+}
+.vs-option.vs-active:hover {
+    background: #a00000;
+}
 .qr-code-box {
     width: 80px; height: 80px;
     margin: 0 auto 10px;

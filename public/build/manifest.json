@@ -8,7 +8,7 @@
     "src": "resources/assets/logo.png"
   },
   "resources/css/admin_main.css": {
-    "file": "assets/admin_main-DP-WV-YK.css",
+    "file": "assets/admin_main-CNJaSOBo.css",
     "src": "resources/css/admin_main.css",
     "isEntry": true,
     "name": "admin_main",
@@ -17,7 +17,7 @@
     ]
   },
   "resources/css/admin_verify_show.css": {
-    "file": "assets/admin_verify_show-DKYknzyP.css",
+    "file": "assets/admin_verify_show-8X3Ad_I-.css",
     "src": "resources/css/admin_verify_show.css",
     "isEntry": true,
     "name": "admin_verify_show",
@@ -26,7 +26,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-BljdyU1T.css",
+    "file": "assets/app-CAzYTFvC.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -35,7 +35,7 @@
     ]
   },
   "resources/css/first_time_setup.css": {
-    "file": "assets/first_time_setup-xgDRHkfM.css",
+    "file": "assets/first_time_setup-pojgO54l.css",
     "src": "resources/css/first_time_setup.css",
     "isEntry": true,
     "name": "first_time_setup",
@@ -44,7 +44,7 @@
     ]
   },
   "resources/css/generate_qr.css": {
-    "file": "assets/generate_qr-CtyaPNJ3.css",
+    "file": "assets/generate_qr-C8_S95Iy.css",
     "src": "resources/css/generate_qr.css",
     "isEntry": true,
     "name": "generate_qr",
@@ -71,7 +71,7 @@
     ]
   },
   "resources/css/my_vehicle.css": {
-    "file": "assets/my_vehicle-PtPk18Ut.css",
+    "file": "assets/my_vehicle-B8FpdAIW.css",
     "src": "resources/css/my_vehicle.css",
     "isEntry": true,
     "name": "my_vehicle",
@@ -80,7 +80,7 @@
     ]
   },
   "resources/css/renewal.css": {
-    "file": "assets/renewal-DeDWGEea.css",
+    "file": "assets/renewal-ndf18Tka.css",
     "src": "resources/css/renewal.css",
     "isEntry": true,
     "name": "renewal",
@@ -89,7 +89,7 @@
     ]
   },
   "resources/css/student_dashboard.css": {
-    "file": "assets/student_dashboard-yba50Tnl.css",
+    "file": "assets/student_dashboard-CNhwxMDM.css",
     "src": "resources/css/student_dashboard.css",
     "isEntry": true,
     "name": "student_dashboard",

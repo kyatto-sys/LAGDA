@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Mail\CredentialsMail;
+use App\Mail\VehicleAddedMail;
 use App\Models\RegistrationRequest;
 use App\Models\User;
 use App\Models\Vehicle;
@@ -55,65 +56,104 @@ class VerifyDocumentController extends Controller
         $srCode = $data['sr_code'] ?? null;
         $plateNumber = $data['plate_number'] ?? null;
         $gsuite = $data['gsuite_account'] ?? null;
+        $isNewUser = false;
 
         if (!$req->user) {
             $user = User::where('sr_code', $srCode)->orWhere('email', $gsuite)->first();
             if (!$user) {
                 $user = User::create([
-                    'name'      => $fullName ?: $srCode,
-                    'email'     => $gsuite ?: $srCode,
-                    'password'  => $plateNumber,
-                    'sr_code'   => $srCode,
-                    'is_active' => true,
+                    'name'            => $fullName ?: $srCode,
+                    'email'           => $gsuite ?: $srCode,
+                    'password'        => $plateNumber,
+                    'sr_code'         => $srCode,
+                    'is_active'       => true,
+                    'expiration_date' => now()->addYear()->toDateString(),
                 ]);
                 $user->setup_completed = false;
                 $user->save();
+                $isNewUser = true;
             }
         } else {
             $user = $req->user;
+            if (!$user->expiration_date) {
+                $user->expiration_date = now()->addYear()->toDateString();
+                $user->save();
+            }
         }
 
         $vehicle = Vehicle::where('user_id', $user->id)
             ->where('plate_number', $plateNumber)
             ->first();
 
+        if (!$vehicle && $user->vehicles()->count() >= 2) {
+            return redirect()->back()->with('error', 'This student already has 2 registered vehicles. Cannot approve more.');
+        }
+
         if (!$vehicle) {
+            $stickerNo = now()->format('y') . '-' . str_pad(mt_rand(0, 999), 3, '0', STR_PAD_LEFT);
             $vehicle = Vehicle::create([
-                'user_id'      => $user->id,
-                'plate_number' => $plateNumber,
-                'vehicle_type' => $data['vehicle_type'] ?? null,
-                'model'        => $data['vehicle_model'] ?? null,
-                'color'        => $data['vehicle_color'] ?? null,
-                'status'       => 'approved',
+                'user_id'        => $user->id,
+                'plate_number'   => $plateNumber,
+                'vehicle_type'   => $data['vehicle_type'] ?? null,
+                'model'          => $data['vehicle_model'] ?? null,
+                'color'          => $data['vehicle_color'] ?? null,
+                'status'         => 'approved',
+                'sticker_number' => $stickerNo,
+                'valid_until'    => now()->addYear()->toDateString(),
             ]);
+            if (!$user->sticker_no) {
+                $user->update(['sticker_no' => $stickerNo]);
+            }
         }
 
         if (!$vehicle->qr_code) {
-            $qrData = $user->sr_code . '|' . $vehicle->id;
-            $result = (new Builder(
-                data: $qrData,
-                writer: new SvgWriter(),
-                size: 200,
-            ))->build();
-            $vehicle->update(['qr_code' => $result->getString()]);
+            try {
+                $qrData = $user->sr_code . '|' . $vehicle->id;
+                $result = (new Builder(
+                    data: $qrData,
+                    writer: new SvgWriter(),
+                    size: 200,
+                ))->build();
+                $vehicle->update(['qr_code' => $result->getString()]);
+            } catch (\Throwable $e) {
+                // QR gen fail won't block approval
+            }
+        }
+
+        if (!$vehicle->valid_until || $vehicle->valid_until->isPast()) {
+            $vehicle->update(['valid_until' => now()->addYear()->toDateString()]);
         }
 
         $req->update(['status' => 'approved', 'user_id' => $user->id]);
 
         if ($gsuite) {
             try {
-                Mail::to($gsuite)->send(new CredentialsMail(
-                    studentName: $fullName ?: $srCode,
-                    srCode: $srCode,
-                    password: $plateNumber,
-                ));
+                if ($isNewUser) {
+                    Mail::to($gsuite)->send(new CredentialsMail(
+                        studentName: $fullName ?: $srCode,
+                        srCode: $srCode,
+                        password: $plateNumber,
+                    ));
+                } else {
+                    Mail::to($gsuite)->send(new VehicleAddedMail(
+                        studentName: $fullName ?: $srCode,
+                        srCode: $srCode,
+                        plateNumber: $vehicle->plate_number ?? $plateNumber,
+                        stickerNumber: $vehicle->sticker_number ?? '—',
+                        vehicleCount: $user->vehicles()->count(),
+                    ));
+                }
             } catch (\Throwable $e) {
                 // mail fail won't block approval
             }
         }
 
+        $msg = $isNewUser
+            ? "Request approved. Account created for $fullName ($srCode). Credentials sent to $gsuite."
+            : "Request approved. New vehicle added to $fullName ($srCode). Notification sent to $gsuite.";
+
         return redirect()->route('admin.manage_accounts')
-            ->with('success', "Request approved. Account created for $fullName ($srCode). Credentials sent to $gsuite.");
+            ->with('success', $msg);
     }
 
     public function reject($id)

@@ -59,12 +59,18 @@
 
                 <div class="form-row">
                     <label>Update your Password:</label>
-                    <input type="password" name="password" placeholder="Enter New Password" required>
+                    <div class="pwd-wrapper">
+                        <input type="password" name="password" placeholder="Enter New Password" required id="pwdField">
+                        <i class="fa-regular fa-eye" id="pwdToggle" onclick="togglePwd('pwdField','pwdToggle')"></i>
+                    </div>
                 </div>
 
                 <div class="form-row">
                     <label>Confirm Password:</label>
-                    <input type="password" name="password_confirmation" placeholder="Confirm New Password" required>
+                    <div class="pwd-wrapper">
+                        <input type="password" name="password_confirmation" placeholder="Confirm New Password" required id="pwdConfirmField">
+                        <i class="fa-regular fa-eye" id="pwdConfirmToggle" onclick="togglePwd('pwdConfirmField','pwdConfirmToggle')"></i>
+                    </div>
                 </div>
 
                 <div class="form-row">
@@ -80,14 +86,15 @@
 
                 <div class="form-row">
                     <label>Choose Department</label>
-                    <select name="department" required>
-                        <option value="" disabled selected>Select Department</option>
-                        <option value="CICS">CICS</option>
-                        <option value="CABEIHM">CABEIHM</option>
-                        <option value="CIT">CEcT</option>
-                        <option value="CTE">CTE</option>
-                        <option value="CAS">CAS</option>
-                    </select>
+                        <select name="department" required>
+                            <option value="" disabled selected>Select Department</option>
+                            <option value="CET">CET</option>
+                            <option value="CTE">CTE</option>
+                            <option value="CABEIHM">CABEIHM</option>
+                            <option value="CICS">CICS</option>
+                            <option value="CAS">CAS</option>
+                            <option value="CCJE">CCJE</option>
+                        </select>
                 </div>
 
                 @if ($errors->any())
@@ -102,6 +109,13 @@
         </div>
     </div>
 <script>
+    function togglePwd(fieldId, iconId) {
+        var f = document.getElementById(fieldId);
+        var i = document.getElementById(iconId);
+        if (f.type === 'password') { f.type = 'text'; i.className = 'fa-regular fa-eye-slash'; }
+        else { f.type = 'password'; i.className = 'fa-regular fa-eye'; }
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         const fileInput = document.querySelector('input[name="photo"]');
         const fileNameSpan = document.querySelector('.file-name');

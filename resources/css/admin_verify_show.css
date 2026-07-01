@@ -1,3 +1,13 @@
+/* Vehicle tabs for multi-vehicle users */
+.vehicle-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.vehicle-tab {
+    padding: 6px 18px; border-radius: 20px; border: 1.5px solid #8B0000;
+    background: #fff; color: #8B0000; font-size: 13px; font-weight: 700;
+    cursor: pointer; transition: all 0.15s;
+}
+.vehicle-tab.active { background: #8B0000; color: #fff; }
+.vehicle-tab:hover:not(.active) { background: #f5e8e8; }
+
 /* Override vehicleRegistration.css for admin panel context */
 body {
     background: none !important;

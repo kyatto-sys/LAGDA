@@ -54,7 +54,12 @@ body {
     color: #222;
     margin-bottom: 6px;
 }
+.pwd-wrapper { position: relative; display: flex; align-items: center; }
+.pwd-wrapper input { width: 100%; padding-right: 36px; }
+.pwd-wrapper i { position: absolute; right: 12px; cursor: pointer; color: #888; font-size: 18px; user-select: none; }
+
 .form-row input[type="password"],
+.form-row .pwd-wrapper input,
 .form-row select {
     width: 100%;
     padding: 10px 14px;

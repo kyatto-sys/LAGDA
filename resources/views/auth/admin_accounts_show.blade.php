@@ -129,6 +129,33 @@
                     <span class="detail-badge">Registered: <strong>{{ $user->created_at?->format('m/d/Y h:i A') }}</strong></span>
                 </div>
 
+                @if(session('success'))
+                    <div class="alert-success">{{ session('success') }}</div>
+                @endif
+                @if(session('error'))
+                    <div class="alert-error">{{ session('error') }}</div>
+                @endif
+
+                @if($vehicles->count() > 1)
+                <div class="vehicle-tabs">
+                    @foreach($vehicles as $i => $v)
+                        <button type="button" class="vehicle-tab {{ $i === 0 ? 'active' : '' }}" data-vehicle-id="{{ $v->id }}" onclick="switchVehicle({{ $v->id }}, {{ $i }})">
+                            Vehicle {{ $i + 1 }}
+                        </button>
+                    @endforeach
+                </div>
+                @endif
+
+                <div class="sticker-edit">
+                    <span class="sticker-label">Sticker Number:</span>
+                    <form method="POST" action="{{ route('admin.manage_accounts.sticker', $user) }}" class="sticker-form">
+                        @csrf
+                        <input type="hidden" name="vehicle_id" id="stickerVehicleId" value="{{ $vehicle->id ?? '' }}">
+                        <input type="text" name="sticker_number" id="stickerInput" value="{{ $vehicle->sticker_number ?? '—' }}" class="sticker-input" required>
+                        <button type="submit" class="sticker-save"><i class="fa-solid fa-floppy-disk"></i></button>
+                    </form>
+                </div>
+
                 <div class="form-wrapper">
                     <h1 class="form-title-readonly">Vehicle Registration</h1>
 
@@ -180,14 +207,45 @@
 
                     <h2 class="section-title">Vehicle Information</h2>
                     <div class="row row-2">
-                        <input type="text" value="{{ $data['plate_number'] ?? '' }}" readonly>
-                        <input type="text" value="{{ $data['vehicle_color'] ?? '' }}" readonly>
+                        <input type="text" id="vehiclePlate" value="{{ $vehicle->plate_number ?? '—' }}" readonly>
+                        <input type="text" id="vehicleColor" value="{{ $vehicle->color ?? '—' }}" readonly>
                     </div>
 
                     <div class="row row-2">
-                        <input type="text" value="{{ $data['vehicle_model'] ?? '' }}" readonly>
-                        <input type="text" value="{{ $data['vehicle_type'] ?? '' }}" readonly>
+                        <input type="text" id="vehicleModel" value="{{ $vehicle->model ?? '—' }}" readonly>
+                        <input type="text" id="vehicleType" value="{{ $vehicle->vehicle_type ?? '—' }}" readonly>
                     </div>
+
+                    @if($vehicles->count() > 1)
+                    @php
+                        $vData = $vehicles->map(function ($v) {
+                            return [
+                                'id' => $v->id,
+                                'sticker' => $v->sticker_number ?? '—',
+                                'plate' => $v->plate_number ?? '—',
+                                'color' => $v->color ?? '—',
+                                'model' => $v->model ?? '—',
+                                'type' => $v->vehicle_type ?? '—',
+                            ];
+                        });
+                    @endphp
+                    <script>
+                        var adminVehicles = @json($vData);
+                        function switchVehicle(vehicleId, index) {
+                            document.querySelectorAll('.vehicle-tab').forEach(function(t) {
+                                t.classList.toggle('active', parseInt(t.dataset.vehicleId) === vehicleId);
+                            });
+                            var v = adminVehicles.find(function(x) { return x.id === vehicleId; });
+                            if (!v) return;
+                            document.getElementById('stickerInput').value = v.sticker;
+                            document.getElementById('stickerVehicleId').value = v.id;
+                            document.getElementById('vehiclePlate').value = v.plate;
+                            document.getElementById('vehicleColor').value = v.color;
+                            document.getElementById('vehicleModel').value = v.model;
+                            document.getElementById('vehicleType').value = v.type;
+                        }
+                    </script>
+                    @endif
 
                     <h2 class="section-title section-title--docs">Submitted Documents</h2>
 

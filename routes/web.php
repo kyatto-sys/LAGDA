@@ -39,6 +39,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/accounts/{user}',       [ManageAccountsController::class, 'show'])->name('manage_accounts.show');
         Route::post('/accounts/{user}/deactivate', [ManageAccountsController::class, 'deactivate'])->name('manage_accounts.deactivate');
         Route::post('/accounts/{user}/activate',   [ManageAccountsController::class, 'activate'])->name('manage_accounts.activate');
+        Route::post('/accounts/{user}/sticker',    [ManageAccountsController::class, 'updateSticker'])->name('manage_accounts.sticker');
         Route::get('/verify', [\App\Http\Controllers\VerifyDocumentController::class, 'index'])->name('verify_document');
         Route::get('/verify/{id}', [\App\Http\Controllers\VerifyDocumentController::class, 'show'])->name('verify_detail');
         Route::post('/verify/{id}/approve', [\App\Http\Controllers\VerifyDocumentController::class, 'approve'])->name('approve');
@@ -104,38 +105,5 @@ Route::middleware('auth')->group(function () {
     Route::get('/renewal',         [VehicleController::class, 'renewal'])->name('renewal.create');
     Route::post('/vehiclerenewal',      [RegistrationController::class, 'storeRenewal'])->name('vehicle.renewal.post');
 });
-Route::get('/dashboard', function () {
-    return view('auth.student_dashboard', [
-        'vehicle'   => null,
-        'entryLogs' => collect(),
-        'lastEntry' => null,
-    ]);
-})->middleware(['auth'])->name('dashboard');
-
-Route::middleware('auth')->get('/generate-qr', function () {
-    $vehicle = null;
-    $lastEntry = null;
-    return view('auth.generate_qr', compact('vehicle', 'lastEntry'));
-})->name('qr.generate');
-
-Route::middleware('auth')->get('/my-vehicle', function () {
-    $vehicle = null;
-    $vehicles = [];
-    $lastEntry = null;
-    return view('auth.my_vehicle', compact('vehicle', 'vehicles', 'lastEntry'));
-})->name('vehicle.show');
-
 // Public route for guest QR codes — no auth required so groupmates can scan them
 Route::get('/guest-qr/{slotCode}', [TempQrcodeController::class, 'qrSvg'])->name('guest.qr.svg');
-
-Route::get('/renewal', function () {
-    $vehicle = null;
-    $vehicles = [];
-    $lastEntry = null;
-    return view('auth.renewal', compact('vehicle', 'vehicles', 'lastEntry'));
-})->name('renewal.create');
-
-Route::get('/admin/verify-document', function () {
-    $requests = [];
-    return view('verify_document', compact('requests'));
-})->name('admin.verify_document');

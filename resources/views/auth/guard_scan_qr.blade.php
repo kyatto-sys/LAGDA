@@ -70,9 +70,17 @@
                     </div>
                     <div class="sr-badges">
                         <span class="badge-registered">REGISTERED</span>
-                        <span class="badge-coding">Coding Day: Wednesday</span>
+                        <span class="badge-coding">Coding Day: {{ \App\Helpers\CodingDay::forSticker($result->sticker_number) }}</span>
                     </div>
-                    <div class="badge-expiry">Expiring in 15 days</div>
+                    <div class="badge-expiry">
+                        @if($result->valid_until && $result->sticker_validity === 'Valid')
+                            Expiring in {{ (int)now()->startOfDay()->diffInDays(\Carbon\Carbon::parse($result->valid_until)->startOfDay()) }} day(s)
+                        @elseif($result->sticker_validity === 'Expired')
+                            Expired
+                        @else
+                            N/A
+                        @endif
+                    </div>
                     <div class="sr-details">
                         <div class="result-detail"><span class="label">SR Code</span><span class="value">{{ $result->sr_code }}</span></div>
                         <div class="result-detail"><span class="label">Plate Number</span><span class="value">{{ $result->plate_number }}</span></div>
@@ -119,9 +127,17 @@
                 <div class="result-name">{{ mb_strtoupper($result->owner_name) }}</div>
                 <div class="result-badges">
                     <span class="badge-registered">REGISTERED</span>
-                    <span class="badge-coding">Coding Day: Wednesday</span>
+                    <span class="badge-coding">Coding Day: {{ \App\Helpers\CodingDay::forSticker($result->sticker_number) }}</span>
                 </div>
-                <div class="badge-expiry">Expiring in 15 days</div>
+                <div class="badge-expiry">
+                    @if($result->valid_until && $result->sticker_validity === 'Valid')
+                        Expiring in {{ (int)now()->startOfDay()->diffInDays(\Carbon\Carbon::parse($result->valid_until)->startOfDay()) }} day(s)
+                    @elseif($result->sticker_validity === 'Expired')
+                        Expired
+                    @else
+                        N/A
+                    @endif
+                </div>
                 <div class="result-detail"><span class="label">SR Code</span><span class="value">{{ $result->sr_code }}</span></div>
                 <div class="result-detail"><span class="label">Plate Number</span><span class="value">{{ $result->plate_number }}</span></div>
                 <div class="result-detail"><span class="label">Sticker Number</span><span class="value highlight">{{ $result->sticker_number }}</span></div>

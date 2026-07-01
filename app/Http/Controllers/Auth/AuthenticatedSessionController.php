@@ -30,8 +30,10 @@ class AuthenticatedSessionController extends Controller
                     ]);
                 }
 
+                Auth::guard('web')->logout();
                 Auth::guard('admin')->login($admin);
                 $request->session()->regenerate();
+                $request->session()->regenerateToken();
                 $request->session()->forget('url.intended');
 
                 return redirect()->route('admin.dashboard');

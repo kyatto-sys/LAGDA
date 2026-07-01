@@ -85,8 +85,7 @@
  
                 <form method="POST" action="{{ route('admin.update_password.post') }}">
                     @csrf
-                    @csrf
- 
+    
                     <div class="input-group">
                         <label>New Username</label>
                         <input type="text" name="username" placeholder="">

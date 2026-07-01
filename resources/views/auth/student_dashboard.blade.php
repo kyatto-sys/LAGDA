@@ -64,19 +64,33 @@
         </div>
         <div class="hero-right">
             <div class="qr-panel">
-                <div class="qr-panel-title">
-                    Vehicle 1: {{ optional($vehicle)->sticker_number ?? '—' }}
-                    <span class="qr-dropdown">&#9660;</span>
+                <div class="vehicle-selector" id="vehicleSelector_dash">
+                    <button type="button" class="vs-trigger" onclick="toggleVehicleDropdown('dash')">
+                        <span id="vsSelected_dash">Vehicle 1</span>
+                        <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+                    </button>
+                    <div class="vs-dropdown" id="vsDropdown_dash">
+                        @foreach($vehicles as $i => $v)
+                            <div class="vs-option {{ $i === 0 ? 'vs-active' : '' }}" data-index="{{ $i }}" onclick="selectVehicle({{ $i }}); closeVehicleDropdown('dash');">
+                                Vehicle {{ $i + 1 }}
+                            </div>
+                        @endforeach
+                    </div>
                 </div>
-                <div class="qr-code-box">
-                    @if($vehicle && $vehicle->qr_code)
-                        <img src="{{ $vehicle->qr_code }}" alt="QR Code">
-                    @else
-                        <div class="qr-placeholder">No QR Code yet</div>
-                    @endif
+                @foreach($vehicles as $i => $v)
+                @php $qrSrc = $v->qr_code ? 'data:image/svg+xml;base64,' . base64_encode($v->qr_code) : ''; @endphp
+                <div class="dash-qr-content" id="dashQr{{ $i }}" style="{{ $i === 0 ? '' : 'display:none' }}">
+                    <div class="qr-code-box">
+                        @if($v->qr_code)
+                            <img src="{{ $qrSrc }}" alt="QR Code">
+                        @else
+                            <div class="qr-placeholder">No QR Code yet</div>
+                        @endif
+                    </div>
+                    <div class="qr-status valid">VALID</div>
+                    <div class="qr-expiry">Expiration: {{ optional($v->valid_until)->format('F d, Y') ?? '—' }}</div>
                 </div>
-                <div class="qr-status valid">VALID</div>
-                <div class="qr-expiry">Expiration: {{ optional(optional($vehicle)->valid_until)->format('F d, Y') ?? '—' }}</div>
+                @endforeach
             </div>
         </div>
     </div>
@@ -139,8 +153,8 @@
 
             <!-- SR Code -->
             <div class="sr-code-box">
-                <div class="sr-code">{{ auth()->user()->sr_code ?? '00-000' }}</div>
-                <div class="coding-day">Coding: {{ now()->format('l') }}</div>
+                <div class="sr-code">{{ optional($vehicle)->sticker_number ?? auth()->user()->sr_code ?? '—' }}</div>
+                <div class="coding-day">{{ \App\Helpers\CodingDay::forSticker(optional($vehicle)->sticker_number ?? '') }}</div>
             </div>
 
             <!-- Registration Validity -->
@@ -175,7 +189,82 @@
 
     </div>
 
-     <script>
+     @php
+        $dashVehiclesJson = $vehicles->map(function ($v) {
+            return [
+                'sticker' => $v->sticker_number ?? '—',
+                'plate' => $v->plate_number ?? '—',
+                'type' => $v->vehicle_type ?? '—',
+                'status' => $v->status ?? 'unregistered',
+                'valid' => $v->valid_until ? $v->valid_until->format('F d, Y') : '—',
+                'qr' => $v->qr_code ? 'data:image/svg+xml;base64,' . base64_encode($v->qr_code) : '',
+            ];
+        });
+    @endphp
+
+    <script>
+        var dashVehicles = @json($dashVehiclesJson);
+
+        function toggleVehicleDropdown(suffix) {
+            document.getElementById('vsDropdown_' + suffix).classList.toggle('vs-open');
+        }
+        function closeVehicleDropdown(suffix) {
+            document.getElementById('vsDropdown_' + suffix).classList.remove('vs-open');
+        }
+        document.addEventListener('click', function(e) {
+            document.querySelectorAll('.vehicle-selector').forEach(function(sel) {
+                if (!sel.contains(e.target)) sel.querySelector('.vs-dropdown')?.classList.remove('vs-open');
+            });
+        });
+
+        function selectVehicle(index) {
+            document.getElementById('vsSelected_dash').textContent = 'Vehicle ' + (index + 1);
+            document.querySelectorAll('#vsDropdown_dash .vs-option').forEach(function(el, i) {
+                el.classList.toggle('vs-active', i === index);
+            });
+            closeVehicleDropdown('dash');
+            document.querySelectorAll('.dash-qr-content').forEach(function(el, i) {
+                el.style.display = i === index ? '' : 'none';
+            });
+            var v = dashVehicles[index];
+            var infoItems = document.querySelectorAll('.hero-left .student-info ul li');
+            if (infoItems.length >= 4) {
+                infoItems[2].innerHTML = '&#9658; ' + v.type;
+                infoItems[3].innerHTML = '&#9658; ' + v.sticker + ' | ' + v.plate;
+            }
+            var badge = document.querySelector('.hero-left .status-badge');
+            if (badge) {
+                badge.textContent = v.status === 'approved' ? 'REGISTERED' : v.status.toUpperCase();
+                badge.className = 'status-badge ' + (v.status === 'approved' ? 'registered' : 'pending');
+            }
+            document.querySelector('.sr-code-box .sr-code').textContent = v.sticker;
+            var codingDayEl = document.querySelector('.sr-code-box .coding-day');
+            if (codingDayEl) {
+                var lastDigit = v.sticker.replace(/[^0-9]/g, '').slice(-1);
+                var codingMap = { '8,7': 'Monday', '6,5': 'Tuesday', '4,3': 'Wednesday', '2,1': 'Thursday', '0,9': 'Friday' };
+                var today = new Date().toLocaleDateString('en-US', { weekday: 'long' });
+                if (today === 'Saturday' || today === 'Sunday') {
+                    codingDayEl.textContent = 'No coding on ' + today;
+                } else {
+                    var found = false;
+                    for (var key in codingMap) {
+                        if (key.split(',').includes(lastDigit)) {
+                            codingDayEl.textContent = codingMap[key];
+                            found = true; break;
+                        }
+                    }
+                    if (!found) codingDayEl.textContent = today;
+                }
+            }
+            var statusEl = document.querySelector('.info-box:first-child .info-row:first-child span');
+            if (statusEl) {
+                statusEl.textContent = v.status === 'approved' ? 'Registered' : 'Unregistered';
+                statusEl.className = v.status === 'approved' ? 'text-green' : 'text-red';
+            }
+            var validEl = document.querySelector('.info-box:first-child .info-row:last-child');
+            if (validEl) validEl.innerHTML = 'Valid Until: ' + v.valid;
+        }
+
         function updateDateTime() {
             const now = new Date();
             const dateOptions = { weekday: 'long', year: 'numeric', month: 'numeric', day: 'numeric' };

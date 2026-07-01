@@ -29,6 +29,10 @@
                 <p class="success-msg">{{ session('success') }}</p>
             @endif
 
+            @if (session('error'))
+                <p class="err-msg">{{ session('error') }}</p>
+            @endif
+
             <form method="POST" action="{{ route('login') }}">
                 @csrf
                 <input type="hidden" name="is_admin_login" value="0">

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 
 class EntryLog extends Model
 {
@@ -17,8 +18,20 @@ class EntryLog extends Model
         'scanned_at' => 'datetime',
     ];
 
-    public function vehicle(): BelongsTo
+    public function user(): BelongsTo
     {
-        return $this->belongsTo(Vehicle::class, 'sr_code', 'user_id');
+        return $this->belongsTo(User::class, 'sr_code', 'sr_code');
+    }
+
+    public function vehicle(): HasOneThrough
+    {
+        return $this->hasOneThrough(
+            Vehicle::class,
+            User::class,
+            'sr_code',
+            'user_id',
+            'sr_code',
+            'id',
+        );
     }
 }

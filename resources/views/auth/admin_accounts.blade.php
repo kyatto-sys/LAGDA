@@ -91,21 +91,22 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse($users ?? [] as $user)
-                        <tr class="clickable-row" data-url="{{ route('admin.manage_accounts.show', $user) }}">
-                            <td>{{ $user->name }}</td>
-                            <td>{{ $user->email }}</td>
-                            <td>{{ $user->sticker_no ?? '—' }}</td>
-                            <td>{{ $user->created_at?->format('F d, Y') }}</td>
-                            <td>{{ $user->expiration_date?->format('F d, Y') ?? '—' }}</td>
+                        @forelse($vehicles ?? [] as $vehicle)
+                        @php $u = $vehicle->user; @endphp
+                        <tr class="clickable-row" data-url="{{ route('admin.manage_accounts.show', $u) }}">
+                            <td>{{ $u->name ?? '—' }}</td>
+                            <td>{{ $u->email ?? '—' }}</td>
+                            <td>{{ $vehicle->sticker_number ?? '—' }}</td>
+                            <td>{{ $vehicle->created_at?->format('F d, Y') }}</td>
+                            <td>{{ $vehicle->valid_until?->format('F d, Y') ?? '—' }}</td>
                             <td class="row-actions">
-                                @if($user->is_active)
-                                    <form method="POST" action="{{ route('admin.manage_accounts.deactivate', $user) }}" class="inline-form">
+                                @if($u && $u->is_active)
+                                    <form method="POST" action="{{ route('admin.manage_accounts.deactivate', $u) }}" class="inline-form">
                                         @csrf
                                         <button type="submit" class="btn-deactivate">DEACTIVATE</button>
                                     </form>
-                                @else
-                                    <form method="POST" action="{{ route('admin.manage_accounts.activate', $user) }}" class="inline-form">
+                                @elseif($u)
+                                    <form method="POST" action="{{ route('admin.manage_accounts.activate', $u) }}" class="inline-form">
                                         @csrf
                                         <button type="submit" class="btn-activate">ACTIVATE</button>
                                     </form>
@@ -120,30 +121,30 @@
                     </tbody>
                 </table>
 
-                @if(method_exists($users, 'firstItem'))
+                @if(method_exists($vehicles, 'firstItem'))
                 <div class="pagination-row">
                     <span class="showing-text">
-                        Showing {{ $users->firstItem() }}–{{ $users->lastItem() }} of {{ $users->total() }} results
+                        Showing {{ $vehicles->firstItem() }}–{{ $vehicles->lastItem() }} of {{ $vehicles->total() }} results
                     </span>
                     <div class="pagination">
-                        @if($users->onFirstPage())
+                        @if($vehicles->onFirstPage())
                             <span class="page-btn disabled">&lt; Previous Page</span>
                         @else
-                            <a href="{{ $users->previousPageUrl() }}" class="page-btn">&lt; Previous Page</a>
+                            <a href="{{ $vehicles->previousPageUrl() }}" class="page-btn">&lt; Previous Page</a>
                         @endif
 
-                        @foreach($users->getUrlRange(1, $users->lastPage()) as $page => $url)
-                            @if($page == $users->currentPage())
+                        @foreach($vehicles->getUrlRange(1, $vehicles->lastPage()) as $page => $url)
+                            @if($page == $vehicles->currentPage())
                                 <span class="page-num active">{{ $page }}</span>
-                            @elseif($page == 1 || $page == $users->lastPage() || abs($page - $users->currentPage()) <= 1)
+                            @elseif($page == 1 || $page == $vehicles->lastPage() || abs($page - $vehicles->currentPage()) <= 1)
                                 <a href="{{ $url }}" class="page-num">{{ $page }}</a>
-                            @elseif(abs($page - $users->currentPage()) == 2)
+                            @elseif(abs($page - $vehicles->currentPage()) == 2)
                                 <span class="page-ellipsis">...</span>
                             @endif
                         @endforeach
 
-                        @if($users->hasMorePages())
-                            <a href="{{ $users->nextPageUrl() }}" class="page-btn">Next Page &gt;</a>
+                        @if($vehicles->hasMorePages())
+                            <a href="{{ $vehicles->nextPageUrl() }}" class="page-btn">Next Page &gt;</a>
                         @else
                             <span class="page-btn disabled">Next Page &gt;</span>
                         @endif

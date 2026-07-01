@@ -10,6 +10,12 @@ class RegistrationController extends Controller
 {
     public function store(Request $request)
     {
+        $srCode = $request->input('sr_code');
+        $existingUser = \App\Models\User::where('sr_code', $srCode)->first();
+        if ($existingUser && $existingUser->vehicles()->count() >= 2) {
+            return redirect()->back()->withErrors(['This SR code already has 2 registered vehicles. No more vehicles can be added.'])->withInput();
+        }
+
         $validated = $request->validate([
             'sr_code'         => 'required|string|max:8',
             'first_name'      => 'required|string|max:255',
@@ -58,18 +64,30 @@ class RegistrationController extends Controller
 
         foreach ($fileFields as $field => $label) {
             if ($request->hasFile($field)) {
-                $path = $request->file($field)->store('registration_docs', 'public');
-                $documents[] = ['label' => $label, 'path' => $path, 'type' => $field];
+                $file = $request->file($field);
+                if ($file->getSize() > 10 * 1024 * 1024) {
+                    return redirect()->back()->withErrors(["$label exceeds the 10MB file size limit."])->withInput();
+                }
+                try {
+                    $path = $file->store('registration_docs', 'public');
+                    $documents[] = ['label' => $label, 'path' => $path, 'type' => $field];
+                } catch (\Throwable $e) {
+                    return redirect()->back()->withErrors(["Failed to upload $label. Please try again."])->withInput();
+                }
             }
         }
 
-        RegistrationRequest::create([
-            'user_id'   => null,
-            'type'      => 'registration',
-            'status'    => 'pending',
-            'documents' => $documents,
-            'form_data' => $formData,
-        ]);
+        try {
+            RegistrationRequest::create([
+                'user_id'   => null,
+                'type'      => 'registration',
+                'status'    => 'pending',
+                'documents' => $documents,
+                'form_data' => $formData,
+            ]);
+        } catch (\Throwable $e) {
+            return redirect()->back()->withErrors(['Failed to submit registration. Please try again.'])->withInput();
+        }
 
         return redirect()->route('login')->with('success', 'Your registration has been submitted for review. You will receive your login credentials via email once approved.');
     }
@@ -98,17 +116,29 @@ class RegistrationController extends Controller
 
         foreach ($fileFields as $field => $label) {
             if ($request->hasFile($field)) {
-                $path = $request->file($field)->store('registration_docs', 'public');
-                $documents[] = ['label' => $label, 'path' => $path, 'type' => $field];
+                $file = $request->file($field);
+                if ($file->getSize() > 10 * 1024 * 1024) {
+                    return redirect()->back()->withErrors(["$label exceeds the 10MB file size limit."])->withInput();
+                }
+                try {
+                    $path = $file->store('registration_docs', 'public');
+                    $documents[] = ['label' => $label, 'path' => $path, 'type' => $field];
+                } catch (\Throwable $e) {
+                    return redirect()->back()->withErrors(["Failed to upload $label. Please try again."])->withInput();
+                }
             }
         }
 
-        RegistrationRequest::create([
-            'user_id'   => auth()->id(),
-            'type'      => 'renewal',
-            'status'    => 'pending',
-            'documents' => $documents,
-        ]);
+        try {
+            RegistrationRequest::create([
+                'user_id'   => auth()->id(),
+                'type'      => 'renewal',
+                'status'    => 'pending',
+                'documents' => $documents,
+            ]);
+        } catch (\Throwable $e) {
+            return redirect()->back()->withErrors(['Failed to submit renewal. Please try again.'])->withInput();
+        }
 
         return redirect()->route('dashboard')->with('success', 'Renewal request submitted for review.');
     }

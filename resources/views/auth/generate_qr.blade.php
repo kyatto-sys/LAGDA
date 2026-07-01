@@ -40,7 +40,7 @@
 
     <!-- Hero / Profile Section -->
     <div class="hero">
-        <div class="hero-left">
+                <div class="hero-left">
             <div class="student-photo">
                 @if(auth()->user()->photo)
                     <img src="{{ Storage::url(auth()->user()->photo) }}" alt="Student Photo">
@@ -52,30 +52,47 @@
                 <h2>{{ strtoupper(auth()->user()->name ?? 'STUDENT NAME') }}</h2>
                 <ul>
                     <li>&#9658; {{ auth()->user()->department ?? 'Department' }}</li>
-                    <li>&#9658; BS Information Technology</li>
-                    <li>&#9658; {{ optional($vehicle)->vehicle_type ?? 'Vehicle Type' }}</li>
-                    <li>&#9658; {{ optional($vehicle)->sticker_number ?? '—' }} | {{ optional($vehicle)->plate_number ?? '—' }}</li>
+                    <li>&#9658; {{ auth()->user()->sr_code ?? '—' }}</li>
+                    <li>&#9658; <span id="vehicleInfoType">{{ optional($vehicles->first())->vehicle_type ?? '—' }}</span></li>
+                    <li>&#9658; <span id="vehicleInfoSticker">{{ optional($vehicles->first())->sticker_number ?? '—' }} | {{ optional($vehicles->first())->plate_number ?? '—' }}</span></li>
                 </ul>
-                <span class="status-badge {{ (optional($vehicle)->status ?? '') === 'approved' ? 'registered' : 'pending' }}">
-                    {{ strtoupper(optional($vehicle)->status ?? 'UNREGISTERED') }}
+                <span class="status-badge {{ (optional($vehicles->first())->status ?? '') === 'approved' ? 'registered' : 'pending' }}" id="vehicleInfoStatus">
+                    {{ strtoupper(optional($vehicles->first())->status ?? 'UNREGISTERED') }}
                 </span>
             </div>
         </div>
         <div class="hero-right">
             <div class="qr-panel">
-                <div class="qr-panel-title">
-                    Vehicle 1: {{ optional($vehicle)->sticker_number ?? '—' }}
-                    <span class="qr-dropdown">&#9660;</span>
+                <div class="vehicle-selector" id="vehicleSelector">
+                    <button type="button" class="vs-trigger" onclick="toggleVehicleDropdown()">
+                        <span id="vsSelected">Vehicle 1</span>
+                        <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+                    </button>
+                    <div class="vs-dropdown" id="vsDropdown">
+                        @foreach($vehicles as $i => $v)
+                            <div class="vs-option {{ $i === 0 ? 'vs-active' : '' }}" data-index="{{ $i }}" onclick="selectVehicle({{ $i }}); closeVehicleDropdown();">
+                                Vehicle {{ $i + 1 }}
+                            </div>
+                        @endforeach
+                    </div>
                 </div>
-                <div class="qr-code-box">
-                    @if($vehicle && $vehicle->qr_code)
-                        <img src="{{ $vehicle->qr_code }}" alt="QR Code">
-                    @else
-                        <div class="qr-placeholder">No QR Code yet</div>
-                    @endif
+                @foreach($vehicles as $i => $v)
+                @php $qrSrc = $v->qr_code ? 'data:image/svg+xml;base64,' . base64_encode($v->qr_code) : ''; @endphp
+                <div class="vehicle-qr-content" id="vehicleQr{{ $i }}" style="{{ $i === 0 ? '' : 'display:none' }}">
+                    <div class="qr-panel-title">
+                        {{ $v->sticker_number ?? '—' }}
+                    </div>
+                    <div class="qr-code-box">
+                        @if($v->qr_code)
+                            <img src="{{ $qrSrc }}" alt="QR Code" id="qrImg{{ $i }}">
+                        @else
+                            <div class="qr-placeholder">No QR Code yet</div>
+                        @endif
+                    </div>
+                    <div class="qr-status valid">VALID</div>
+                    <div class="qr-expiry">Expiration: {{ optional($v->valid_until)->format('F d, Y') ?? '—' }}</div>
                 </div>
-                <div class="qr-status valid">VALID</div>
-                <div class="qr-expiry">Expiration: {{ optional(optional($vehicle)->valid_until)->format('F d, Y') ?? '—' }}</div>
+                @endforeach
             </div>
         </div>
     </div>
@@ -94,28 +111,32 @@
             </nav>
 
             <!-- QR Card -->
-            <div class="qr-card" id="qr-card">
+            @foreach($vehicles as $i => $v)
+            @php $qrSrc = $v->qr_code ? 'data:image/svg+xml;base64,' . base64_encode($v->qr_code) : ''; @endphp
+            <div class="qr-card qr-card-selectable" id="qrCard{{ $i }}" style="{{ $i === 0 ? '' : 'display:none' }}">
                 <div class="qr-card-header">
                     <img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo" class="uni-logo">
                     <span class="uni-name">Batangas State University</span>
                 </div>
 
                 <div class="qr-card-body">
-                    @if($vehicle && $vehicle->qr_code)
-                        <img src="{{ $vehicle->qr_code }}" alt="QR Code" class="qr-img">
+                    @if($v->qr_code)
+                        <img src="{{ $qrSrc }}" alt="QR Code" class="qr-img">
                     @else
                         <div class="qr-img-placeholder">QR Code will appear here once generated.</div>
                     @endif
                 </div>
 
                 <div class="qr-card-footer">
-                    {{ auth()->user()->sr_code ?? '00-000' }} | {{ optional($vehicle)->sticker_number ?? '—' }}
+                    {{ $v->sticker_number ?? '—' }} | {{ $v->plate_number ?? '—' }}
                 </div>
             </div>
+            @endforeach
 
             <!-- Buttons -->
             <div class="qr-actions">
-                <a href="{{ optional($vehicle)->qr_code ?? '#' }}" download class="btn-download">
+                @php $firstQr = optional($vehicles->first())->qr_code ? 'data:image/svg+xml;base64,' . base64_encode(optional($vehicles->first())->qr_code) : '#'; @endphp
+            <a id="downloadLink" href="{{ $firstQr }}" download class="btn-download">
                     <i class="fa-solid fa-download"></i> Download
                 </a>
                 <button onclick="window.print()" class="btn-print">
@@ -129,19 +150,19 @@
         <div class="right-col">
 
             <div class="sr-code-box">
-                <div class="sr-code">{{ auth()->user()->sr_code ?? '00-000' }}</div>
-                <div class="coding-day">Coding: {{ now()->format('l') }}</div>
+                <div class="sr-code" id="srCodeBoxSticker">{{ optional($vehicles->first())->sticker_number ?? '—' }}</div>
+                <div class="coding-day" id="codingDayDisplay">{{ \App\Helpers\CodingDay::forSticker(optional($vehicles->first())->sticker_number ?? '') }}</div>
             </div>
 
             <div class="info-box">
                 <div class="info-box-title">Registration Validity</div>
                 <div class="info-row">
-                    Status: <span class="{{ (optional($vehicle)->status ?? '') === 'approved' ? 'text-green' : 'text-red' }}">
-                        {{ (optional($vehicle)->status ?? '') === 'approved' ? 'Registered' : 'Unregistered' }}
+                    Status: <span id="infoStatusText" class="{{ (optional($vehicles->first())->status ?? '') === 'approved' ? 'text-green' : 'text-red' }}">
+                        {{ (optional($vehicles->first())->status ?? '') === 'approved' ? 'Registered' : 'Unregistered' }}
                     </span>
                 </div>
                 <div class="info-row">
-                    Valid Until: {{ optional(optional($vehicle)->valid_until)->format('F d, Y') ?? '—' }}
+                    Valid Until: <span id="infoValidUntil">{{ optional(optional($vehicles->first())->valid_until)->format('F d, Y') ?? '—' }}</span>
                 </div>
             </div>
 
@@ -164,6 +185,78 @@
     </div>
 
 <script>
+    @php
+        $vehiclesJson = $vehicles->map(function ($v) {
+            return [
+                'sticker' => $v->sticker_number ?? '—',
+                'plate' => $v->plate_number ?? '—',
+                'type' => $v->vehicle_type ?? '—',
+                'status' => $v->status ?? 'unregistered',
+                'valid' => $v->valid_until ? $v->valid_until->format('F d, Y') : '—',
+                'qr' => $v->qr_code ? 'data:image/svg+xml;base64,' . base64_encode($v->qr_code) : '',
+            ];
+        });
+    @endphp
+
+    var vehicles = @json($vehiclesJson);
+
+    function toggleVehicleDropdown() {
+        document.getElementById('vsDropdown').classList.toggle('vs-open');
+    }
+    function closeVehicleDropdown() {
+        document.getElementById('vsDropdown').classList.remove('vs-open');
+    }
+    document.addEventListener('click', function(e) {
+        var sel = document.getElementById('vehicleSelector');
+        if (sel && !sel.contains(e.target)) closeVehicleDropdown();
+    });
+
+    function selectVehicle(index) {
+        document.getElementById('vsSelected').textContent = 'Vehicle ' + (index + 1);
+        document.querySelectorAll('.vs-option').forEach(function(el, i) {
+            el.classList.toggle('vs-active', i === index);
+        });
+        closeVehicleDropdown();
+        document.querySelectorAll('.vehicle-qr-content').forEach(function(el, i) {
+            el.style.display = i === index ? '' : 'none';
+        });
+        document.querySelectorAll('.qr-card-selectable').forEach(function(el, i) {
+            el.style.display = i === index ? '' : 'none';
+        });
+        var v = vehicles[index];
+        document.getElementById('vehicleInfoType').textContent = v.type;
+        document.getElementById('vehicleInfoSticker').textContent = v.sticker + ' | ' + v.plate;
+        var badge = document.getElementById('vehicleInfoStatus');
+        badge.textContent = v.status === 'approved' ? 'REGISTERED' : v.status.toUpperCase();
+        badge.className = 'status-badge ' + (v.status === 'approved' ? 'registered' : 'pending');
+        var link = document.getElementById('downloadLink');
+        if (v.qr) { link.href = v.qr; link.style.display = ''; }
+        else { link.href = '#'; link.style.display = 'none'; }
+        document.getElementById('infoStatusText').textContent = v.status === 'approved' ? 'Registered' : 'Unregistered';
+        document.getElementById('infoStatusText').className = v.status === 'approved' ? 'text-green' : 'text-red';
+        document.getElementById('infoValidUntil').textContent = v.valid;
+        document.querySelector('.qr-panel-title').textContent = v.sticker;
+        document.getElementById('srCodeBoxSticker').textContent = v.sticker;
+        var lastDigit = v.sticker.replace(/[^0-9]/g, '').slice(-1);
+        var codingMap = { '8,7': 'Monday', '6,5': 'Tuesday', '4,3': 'Wednesday', '2,1': 'Thursday', '0,9': 'Friday' };
+        var today = new Date().toLocaleDateString('en-US', { weekday: 'long' });
+            if (today === 'Saturday' || today === 'Sunday') {
+                    document.getElementById('codingDayDisplay').textContent = 'No coding on ' + today;
+                } else {
+            var found = false;
+            for (var key in codingMap) {
+                if (key.split(',').includes(lastDigit)) {
+                    document.getElementById('codingDayDisplay').textContent = codingMap[key];
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                document.getElementById('codingDayDisplay').textContent = today;
+            }
+        }
+    }
+
     function updateClock() {
         const now = new Date();
         const dateOptions = { weekday: 'long', month: 'numeric', day: 'numeric', year: 'numeric' };

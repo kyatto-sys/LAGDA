@@ -108,25 +108,25 @@
                                     </td>
                                 @endif
                             </tr>
-                            @empty
-                            <tr><td colspan="5" class="empty-cell">No records found.</td></tr>
-                            @endforelse
-                        </tbody>
-                    </table>
+                             @empty
+                             <tr><td colspan="{{ $userType === 'guest' ? 4 : 5 }}" class="empty-cell">No records found.</td></tr>
+                             @endforelse
+                         </tbody>
+                     </table>
 
-                    <div class="pagination-row">
-                        <span class="showing-text">Showing {{ $records->firstItem() ?? 0 }}–{{ $records->lastItem() ?? 0 }} of {{ $records->total() }} results</span>
-                        <div class="pagination">
-                            @if($records->onFirstPage())
-                                <span class="page-btn disabled">&lt; Previous</span>
-                            @else
-                                <a href="{{ $records->previousPageUrl() }}" class="page-btn">&lt; Previous</a>
-                            @endif
-                            @foreach($records->getUrlRange(1, $records->lastPage()) as $page => $url)
-                                @if($page == $records->currentPage())
-                                    <span class="page-num active">{{ $page }}</span>
-                                @elseif($page == 1 || $page == $records->lastPage() || abs($page - $records->currentPage()) <= 1)
-                                    <a href="{{ $url }}" class="page-num">{{ $page }}</a>
+                     <div class="pagination-row">
+                         <span class="showing-text">Showing {{ $records->firstItem() ?? 0 }}–{{ $records->lastItem() ?? 0 }} of {{ $records->total() }} results</span>
+                         <div class="pagination">
+                             @if($records->onFirstPage())
+                                 <span class="page-btn disabled">&lt; Previous</span>
+                             @else
+                                 <a href="{{ $records->previousPageUrl() }}" class="page-btn">&lt; Previous</a>
+                             @endif
+                             @foreach($records->getUrlRange(1, $records->lastPage()) as $page => $url)
+                                 @if($page == $records->currentPage())
+                                     <span class="page-num active">{{ $page }}</span>
+                                 @elseif($page == 1 || $page == $records->lastPage() || abs($page - $records->currentPage()) <= 1)
+                                     <a href="{{ $url }}" class="page-num">{{ $page }}</a>
                                 @elseif(abs($page - $records->currentPage()) == 2)
                                     <span class="page-ellipsis">...</span>
                                 @endif
@@ -221,7 +221,7 @@
                             @endif
                         </tr>
                         @empty
-                        <tr><td colspan="5" class="empty-state">No records found.</td></tr>
+                        <tr><td colspan="{{ $userType === 'guest' ? 4 : 5 }}" class="empty-state">No records found.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

@@ -26,14 +26,22 @@ class SetupController extends Controller
         $user->password = Hash::make($request->password);
 
         if ($request->hasFile('photo')) {
-            $path = $request->file('photo')->store('student_photos', 'public');
-            $user->photo = $path;
+            try {
+                $path = $request->file('photo')->store('student_photos', 'public');
+                $user->photo = $path;
+            } catch (\Throwable $e) {
+                return back()->withErrors(['Failed to upload photo. Please try again.'])->withInput();
+            }
         }
 
         $user->department = $request->department;
         $user->setup_completed = true;
 
-        $user->save();
+        try {
+            $user->save();
+        } catch (\Throwable $e) {
+            return back()->withErrors(['Failed to save setup. Please try again.'])->withInput();
+        }
 
         return redirect()->route('dashboard')->with('success', 'Setup complete!');
     }

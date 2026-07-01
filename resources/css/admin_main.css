@@ -105,34 +105,40 @@
     margin-bottom: 20px;
 }
 .filter-group { display: flex; flex-direction: column; gap: 4px; }
-.filter-group label { font-size: 12px; font-weight: bold; color: #333; }
+.filter-group label { font-size: 12px; font-weight: bold; color: #555; }
 .select-wrapper {
     display: flex;
     align-items: center;
     gap: 8px;
     background: white;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    padding: 6px 12px;
+    border: 1.5px solid #8B0000;
+    border-radius: 20px;
+    padding: 6px 14px;
     font-size: 13px;
     color: #333;
     position: relative;
+    transition: box-shadow 0.15s;
+}
+.select-wrapper:focus-within {
+    box-shadow: 0 0 0 2px rgba(139, 0, 0, 0.15);
 }
 .select-wrapper select {
     border: none; outline: none;
     background: transparent;
-    font-size: 13px; color: #333;
+    font-size: 12px; color: #8B0000;
+    font-weight: 700;
     cursor: pointer; appearance: none;
     padding-right: 16px;
 }
-.select-wrapper .arrow { font-size: 10px; color: #555; pointer-events: none; }
+.select-wrapper .arrow { font-size: 10px; color: #8B0000; pointer-events: none; }
 .select-wrapper i.fa-calendar-days { color: #8B0000; font-size: 13px; }
 
 .btn-search {
     background: #8B0000; color: white;
-    border: none; padding: 10px 32px;
-    border-radius: 6px; font-size: 13px;
-    font-weight: bold; cursor: pointer;
+    border: none; padding: 8px 28px;
+    border-radius: 20px; font-size: 12px;
+    font-weight: 700; cursor: pointer;
+    transition: background 0.15s;
 }
 .btn-search:hover { background: #a00000; }
 
@@ -236,17 +242,23 @@
     display: flex;
     align-items: center;
     background: white;
-    border: 1.5px solid #ccc;
-    border-radius: 6px;
-    padding: 0 12px;
+    border: 1.5px solid #8B0000;
+    border-radius: 20px;
+    padding: 0 14px;
     gap: 8px;
+    transition: box-shadow 0.15s;
+}
+.search-wrapper:focus-within {
+    box-shadow: 0 0 0 2px rgba(139, 0, 0, 0.15);
 }
 .search-wrapper input {
     border: none; outline: none;
-    padding: 10px 0;
-    font-size: 13px; width: 260px;
+    padding: 8px 0;
+    font-size: 12px; width: 200px;
+    color: #333;
 }
-.search-wrapper i { color: #999; font-size: 14px; }
+.search-wrapper input::placeholder { color: #999; }
+.search-wrapper i { color: #8B0000; font-size: 13px; }
 
 .select-wrapper input[type="date"],
 .select-wrapper input[type="text"],
@@ -874,4 +886,53 @@
     margin-bottom: 16px;
     font-size: 13px;
     font-weight: 500;
+}
+
+.sticker-edit {
+    background: #fff;
+    padding: 14px 18px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    border: 1px solid #e0d6d6;
+}
+.sticker-label {
+    font-weight: 700;
+    font-size: 13px;
+    color: #333;
+    white-space: nowrap;
+}
+.sticker-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+}
+.sticker-input {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1.5px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: monospace;
+    outline: none;
+    max-width: 240px;
+}
+.sticker-input:focus {
+    border-color: #8B0000;
+}
+.sticker-save {
+    padding: 8px 14px;
+    background: #8B0000;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+}
+.sticker-save:hover {
+    background: #a32234;
 }

@@ -26,8 +26,12 @@ class FlaggedEntriesController extends Controller
 
     public function unflag($id)
     {
-        $entry = EntryLog::findOrFail($id);
-        $entry->update(['is_flagged' => false]);
-        return back()->with('success', 'Entry unflagged.');
+        try {
+            $entry = EntryLog::findOrFail($id);
+            $entry->update(['is_flagged' => false]);
+            return back()->with('success', 'Entry unflagged.');
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Failed to unflag entry.');
+        }
     }
 }

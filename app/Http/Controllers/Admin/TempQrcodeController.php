@@ -42,47 +42,59 @@ class TempQrcodeController extends Controller
             'status' => 'OCCUPIED',
         ]);
 
-        $publicUrl = $this->publicUrlForSlot($slot->slot_code);
-        $result = (new Builder(
-            data: $publicUrl,
-            writer: new SvgWriter(),
-            size: 200,
-        ))->build();
+        try {
+            $publicUrl = $this->publicUrlForSlot($slot->slot_code);
+            $result = (new Builder(
+                data: $publicUrl,
+                writer: new SvgWriter(),
+                size: 200,
+            ))->build();
 
-        $this->storeSvgFile($slot->slot_code, $result->getString());
+            $this->storeSvgFile($slot->slot_code, $result->getString());
 
-        return back()->with([
-            'assigned_slot' => $slot->slot_code,
-            'assigned_qr' => $result->getDataUri(),
-            'assigned_name' => $request->guest_name,
-            'guest_qr_url' => $publicUrl,
-        ]);
+            return back()->with([
+                'assigned_slot' => $slot->slot_code,
+                'assigned_qr' => $result->getDataUri(),
+                'assigned_name' => $request->guest_name,
+                'guest_qr_url' => $publicUrl,
+            ]);
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Failed to generate QR code. Please try again.');
+        }
     }
 
     public function destroy($id)
     {
-        $slot = GuestSlot::findOrFail($id);
-        $slot->update(['guest_name' => null, 'status' => 'EMPTY']);
-        return back()->with('success', 'Slot cleared.');
+        try {
+            $slot = GuestSlot::findOrFail($id);
+            $slot->update(['guest_name' => null, 'status' => 'EMPTY']);
+            return back()->with('success', 'Slot cleared.');
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Failed to clear slot.');
+        }
     }
 
     public function qrSvg($slotCode)
     {
-        $path = 'guest_qr/' . $slotCode . '.svg';
-        if (Storage::disk('public')->exists($path)) {
-            return response(Storage::disk('public')->get($path), 200, ['Content-Type' => 'image/svg+xml']);
+        try {
+            $path = 'guest_qr/' . $slotCode . '.svg';
+            if (Storage::disk('public')->exists($path)) {
+                return response(Storage::disk('public')->get($path), 200, ['Content-Type' => 'image/svg+xml']);
+            }
+
+            $publicUrl = $this->publicUrlForSlot($slotCode);
+            $result = (new Builder(
+                data: $publicUrl,
+                writer: new SvgWriter(),
+                size: 200,
+            ))->build();
+
+            $this->storeSvgFile($slotCode, $result->getString());
+
+            return response($result->getString(), 200, ['Content-Type' => 'image/svg+xml']);
+        } catch (\Throwable $e) {
+            abort(404, 'QR code not found.');
         }
-
-        $publicUrl = $this->publicUrlForSlot($slotCode);
-        $result = (new Builder(
-            data: $publicUrl,
-            writer: new SvgWriter(),
-            size: 200,
-        ))->build();
-
-        $this->storeSvgFile($slotCode, $result->getString());
-
-        return response($result->getString(), 200, ['Content-Type' => 'image/svg+xml']);
     }
 
     public static function publicUrlForSlot($slotCode)

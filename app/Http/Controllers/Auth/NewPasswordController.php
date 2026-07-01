@@ -19,8 +19,19 @@ class NewPasswordController extends Controller
     /**
      * Display the password reset view.
      */
-    public function create(Request $request): View
+    public function create(Request $request): View|RedirectResponse
     {
+        $token = $request->route('token');
+        $email = $request->email;
+
+        if ($email) {
+            $user = User::where('email', $email)->first();
+            if (!$user || !Password::broker()->tokenExists($user, $token)) {
+                return redirect()->route('login')
+                    ->with('error', 'This password reset link has already been used or is invalid.');
+            }
+        }
+
         return view('auth.reset-password', ['request' => $request]);
     }
 

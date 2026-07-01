@@ -40,6 +40,7 @@ class ScanQrController extends Controller
                         'sr_code'          => $vehicle->user->sr_code ?? '—',
                         'department'       => $vehicle->user->department ?? '—',
                         'sticker_number'   => $vehicle->sticker_number ?? '—',
+                        'valid_until'      => $vehicle->valid_until?->toDateString(),
                         'sticker_validity' => $vehicle->valid_until
                             ? ($vehicle->valid_until->isFuture() ? 'Valid' : 'Expired')
                             : 'N/A',
@@ -59,6 +60,7 @@ class ScanQrController extends Controller
                     'sr_code'          => $vehicle->user->sr_code ?? '—',
                     'department'       => $vehicle->user->department ?? '—',
                     'sticker_number'   => $vehicle->sticker_number ?? '—',
+                    'valid_until'      => $vehicle->valid_until?->toDateString(),
                     'sticker_validity' => $vehicle->valid_until
                         ? ($vehicle->valid_until->isFuture() ? 'Valid' : 'Expired')
                         : 'N/A',

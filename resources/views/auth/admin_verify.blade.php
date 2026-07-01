@@ -169,102 +169,44 @@
                             </td>
                         </tr>
                         @empty
-                        {{-- Placeholder rows --}}
                         <tr>
-                            <td>23-67567</td>
-                            <td>Maria Santos</td>
-                            <td>Registration</td>
-                            <td>04/01/26</td>
-                            <td class="text-center">
-                                <button class="btn-view-files" onclick="openModal('Maria Santos', '23-67567', [
-                                    {label: 'OR/CR', path: '#', type: 'pdf'},
-                                    {label: 'Auth. Letter', path: '#', type: 'pdf'},
-                                    {label: 'Guardian Valid ID', path: '#', type: 'jpg'},
-                                    {label: 'Driver\'s License', path: '#', type: 'jpg'}
-                                ])">View Files</button>
-                            </td>
-                            <td>
-                                <div class="actions">
-                                    <button class="btn-approve">Approve</button>
-                                    <button class="btn-reject">Reject</button>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>24-54321</td>
-                            <td>Yvaine Limo</td>
-                            <td>Renewal</td>
-                            <td>04/01/26</td>
-                            <td class="text-center-cell">
-                                <button class="btn-view-files" onclick="openModal('Yvaine Limo', '24-54321', [
-                                    {label: 'OR/CR', path: '#', type: 'pdf'},
-                                    {label: 'Auth. Letter', path: '#', type: 'pdf'},
-                                    {label: 'Guardian Valid ID', path: '#', type: 'jpg'},
-                                    {label: 'Driver\'s License', path: '#', type: 'jpg'}
-                                ])">View Files</button>
-                            </td>
-                            <td>
-                                <div class="actions">
-                                    <button class="btn-approve">Approve</button>
-                                    <button class="btn-reject">Reject</button>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>23-99345</td>
-                            <td>Yvon Cruz</td>
-                            <td>Renewal</td>
-                            <td>04/01/26</td>
-                            <td class="text-center-cell">
-                                <button class="btn-view-files" onclick="openModal('Yvon Cruz', '23-99345', [
-                                    {label: 'OR/CR', path: '#', type: 'pdf'},
-                                    {label: 'Guardian Valid ID', path: '#', type: 'jpg'},
-                                    {label: 'Driver\'s License', path: '#', type: 'jpg'}
-                                ])">View Files</button>
-                            </td>
-                            <td>
-                                <div class="actions">
-                                    <button class="btn-approve">Approve</button>
-                                    <button class="btn-reject">Reject</button>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>24-69067</td>
-                            <td>Steve Harvey</td>
-                            <td>Registration</td>
-                            <td>04/01/26</td>
-                            <td class="text-center-cell">
-                                <button class="btn-view-files" onclick="openModal('Steve Harvey', '24-69067', [
-                                    {label: 'OR/CR', path: '#', type: 'pdf'},
-                                    {label: 'Guardian Valid ID', path: '#', type: 'jpg'},
-                                    {label: 'Driver\'s License', path: '#', type: 'jpg'}
-                                ])">View Files</button>
-                            </td>
-                            <td>
-                                <div class="actions">
-                                    <button class="btn-approve">Approve</button>
-                                    <button class="btn-reject">Reject</button>
-                                </div>
-                            </td>
+                            <td colspan="6" class="empty-cell">No pending requests.</td>
                         </tr>
                         @endforelse
                     </tbody>
                 </table>
 
                 <!-- Pagination -->
+                @if(method_exists($requests, 'firstItem'))
                 <div class="pagination-row">
-                    <span class="showing-text">Showing 1–4 of 60 results</span>
+                    <span class="showing-text">
+                        Showing {{ $requests->firstItem() }}–{{ $requests->lastItem() }} of {{ $requests->total() }} results
+                    </span>
                     <div class="pagination">
-                        <span class="page-btn disabled">&lt; Previous Page</span>
-                        <span class="page-num active">1</span>
-                        <a href="#" class="page-num">2</a>
-                        <a href="#" class="page-num">3</a>
-                        <span class="page-ellipsis">...</span>
-                        <a href="#" class="page-num">15</a>
-                        <a href="#" class="page-btn">Next Page &gt;</a>
+                        @if($requests->onFirstPage())
+                            <span class="page-btn disabled">&lt; Previous Page</span>
+                        @else
+                            <a href="{{ $requests->previousPageUrl() }}" class="page-btn">&lt; Previous Page</a>
+                        @endif
+
+                        @foreach($requests->getUrlRange(1, $requests->lastPage()) as $page => $url)
+                            @if($page == $requests->currentPage())
+                                <span class="page-num active">{{ $page }}</span>
+                            @elseif($page == 1 || $page == $requests->lastPage() || abs($page - $requests->currentPage()) <= 1)
+                                <a href="{{ $url }}" class="page-num">{{ $page }}</a>
+                            @elseif(abs($page - $requests->currentPage()) == 2)
+                                <span class="page-ellipsis">...</span>
+                            @endif
+                        @endforeach
+
+                        @if($requests->hasMorePages())
+                            <a href="{{ $requests->nextPageUrl() }}" class="page-btn">Next Page &gt;</a>
+                        @else
+                            <span class="page-btn disabled">Next Page &gt;</span>
+                        @endif
+                    </div>
                 </div>
-            </div>
+                @endif
         </div>
         </div>
 
