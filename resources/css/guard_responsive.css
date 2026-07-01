@@ -22,6 +22,10 @@
 .type-toggle .toggle-btn { padding: 6px 14px; border-radius: 20px; border: 1.5px solid #e0d6d6; background: #fff; font-size: 11px; font-weight: 600; cursor: pointer; color: #888; text-decoration: none; }
 .type-toggle .toggle-btn.active { background: #8B0000; color: #fff; border-color: #8B0000; }
 
+/* Status badges */
+.status-normal { display: inline-block; padding: 3px 10px; border-radius: 20px; background: #d4edda; color: #155724; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.status-warn { display: inline-block; padding: 3px 10px; border-radius: 20px; background: #fff3cd; color: #856404; font-size: 11px; font-weight: 600; white-space: nowrap; }
+
 /* =============================================
    MOBILE LAYOUT  (<768px)
    ============================================= */

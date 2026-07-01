@@ -86,7 +86,7 @@
                                 @if($userType === 'guest')
                                     <th>Full Name</th><th>QR Code</th><th>Entry Date</th><th>Time</th>
                                 @else
-                                    <th>SR Code</th><th>Full Name</th><th>Dept.</th><th>Type</th><th>Entry Info</th>
+                                    <th>SR Code</th><th>Full Name</th><th>Dept.</th><th>Vehicle Type</th><th>Entry Date</th><th>Entry Time</th><th>Entry Status</th><th>Sticker No.</th>
                                 @endif
                             </tr>
                         </thead>
@@ -99,18 +99,18 @@
                                     <td>{{ $record->entry_date->format('F d, Y') }}</td>
                                     <td>{{ $record->entry_time }}</td>
                                 @else
-                                    <td><strong>{{ $record->sr_code }}</strong></td>
+                                    <td>{{ $record->sr_code }}</td>
                                     <td>{{ $record->full_name }}</td>
                                     <td>{{ $record->dept }}</td>
                                     <td>{{ $record->vehicle_type }}</td>
-                                    <td>
-                                        <span class="entry-status-main">{{ $record->entry_date->format('M d, Y') }} {{ $record->entry_time }}</span>
-                                        <span class="entry-status-sub {{ $record->entry_status === 'Normal Entry' ? 'normal' : 'warn' }}">{{ $record->entry_status }}</span>
-                                    </td>
+                                    <td>{{ $record->entry_date->format('F d, Y') }}</td>
+                                    <td>{{ $record->entry_time }}</td>
+                                    <td><span class="{{ $record->entry_status === 'Normal Entry' ? 'status-normal' : 'status-warn' }}">{{ $record->entry_status }}</span></td>
+                                    <td>{{ $record->sticker_no }}</td>
                                 @endif
                             </tr>
                              @empty
-                             <tr><td colspan="{{ $userType === 'guest' ? 4 : 5 }}" class="empty-cell">No records found.</td></tr>
+                             <tr><td colspan="{{ $userType === 'guest' ? 4 : 8 }}" class="empty-cell">No records found.</td></tr>
                              @endforelse
                          </tbody>
                      </table>
@@ -199,7 +199,7 @@
                             @if($userType === 'guest')
                                 <th>Full Name</th><th>QR Code</th><th>Entry Date</th><th>Time</th>
                             @else
-                                <th>SR Code</th><th>Full Name</th><th>Dept.</th><th>Type</th><th>Entry Info</th>
+                                <th>SR Code</th><th>Full Name</th><th>Dept.</th><th>Vehicle Type</th><th>Entry Date</th><th>Entry Time</th><th>Entry Status</th><th>Sticker No.</th>
                             @endif
                         </tr>
                     </thead>
@@ -212,18 +212,18 @@
                                 <td>{{ $record->entry_date->format('F d, Y') }}</td>
                                 <td>{{ $record->entry_time }}</td>
                             @else
-                                <td><strong>{{ $record->sr_code }}</strong></td>
+                                <td>{{ $record->sr_code }}</td>
                                 <td>{{ $record->full_name }}</td>
                                 <td>{{ $record->dept }}</td>
                                 <td>{{ $record->vehicle_type }}</td>
-                                <td>
-                                    <span class="entry-status-main">{{ $record->entry_date->format('M d, Y') }} {{ $record->entry_time }}</span>
-                                    <span class="entry-status-sub {{ $record->entry_status === 'Normal Entry' ? 'normal' : 'warn' }}">{{ $record->entry_status }}</span>
-                                </td>
+                                <td>{{ $record->entry_date->format('M d, Y') }}</td>
+                                <td>{{ $record->entry_time }}</td>
+                                <td><span class="{{ $record->entry_status === 'Normal Entry' ? 'status-normal' : 'status-warn' }}">{{ $record->entry_status }}</span></td>
+                                <td>{{ $record->sticker_no }}</td>
                             @endif
                         </tr>
                         @empty
-                        <tr><td colspan="{{ $userType === 'guest' ? 4 : 5 }}" class="empty-state">No records found.</td></tr>
+                        <tr><td colspan="{{ $userType === 'guest' ? 4 : 8 }}" class="empty-state">No records found.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
