@@ -98,6 +98,7 @@ Route::middleware(['auth', 'inactivity'])->group(function () {
 require __DIR__.'/auth.php';
 
 Route::middleware(['auth', 'inactivity'])->group(function () {
+    Route::get('/dashboard',       [StudentDashboardController::class, 'index'])->name('dashboard');
     Route::get('/generate-qr',     [VehicleController::class, 'qr'])->name('qr.generate');
     Route::get('/my-vehicle',      [VehicleController::class, 'show'])->name('vehicle.show');
     Route::get('/renewal',         [VehicleController::class, 'renewal'])->name('renewal.create');
