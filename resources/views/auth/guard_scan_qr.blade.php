@@ -70,6 +70,7 @@
                     </div>
                     <div class="sr-badges">
                         <span class="badge-registered">REGISTERED</span>
+                        <span class="badge-{{ $status === 'In' ? 'entry-in' : 'entry-out' }}">{{ $status === 'In' ? 'ENTRY' : 'EXIT' }}</span>
                         <span class="badge-coding">Coding Day: {{ \App\Helpers\CodingDay::forSticker($result->sticker_number) }}</span>
                     </div>
                     <div class="badge-expiry">
@@ -127,6 +128,7 @@
                 <div class="result-name">{{ mb_strtoupper($result->owner_name) }}</div>
                 <div class="result-badges">
                     <span class="badge-registered">REGISTERED</span>
+                    <span class="badge-{{ $status === 'In' ? 'entry-in' : 'entry-out' }}">{{ $status === 'In' ? 'ENTRY' : 'EXIT' }}</span>
                     <span class="badge-coding">Coding Day: {{ \App\Helpers\CodingDay::forSticker($result->sticker_number) }}</span>
                 </div>
                 <div class="badge-expiry">
