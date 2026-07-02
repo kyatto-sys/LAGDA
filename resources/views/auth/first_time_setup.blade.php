@@ -40,7 +40,8 @@
             </form>
         </div>
     </div>
- 
+
+    @include('partials.inactivity_warning')
 
     <!-- Main -->
     <div class="main">

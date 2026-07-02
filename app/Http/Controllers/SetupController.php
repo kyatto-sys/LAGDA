@@ -21,7 +21,7 @@ class SetupController extends Controller
         $request->validate([
             'password' => ['required', 'confirmed', 'min:8'],
             'photo' => ['required', 'image', 'max:2048'],
-            'department' => ['required', 'string', 'in:CICS,CABE,CEAS,CTHBM'],
+            'department' => ['required', 'string', 'in:CET,CTE,CABEIHM,CICS,CAS,CCJE'],
         ]);
 
         $user = $request->user();

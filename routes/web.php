@@ -86,7 +86,7 @@ Route::prefix('guard')->name('guard.')->group(function () {
 });
 
 // Student protected routes
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'inactivity'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -97,8 +97,7 @@ Route::middleware('auth')->group(function () {
 
 require __DIR__.'/auth.php';
 
-Route::middleware('auth')->group(function () {
-    Route::get('/dashboard',       [StudentDashboardController::class, 'index'])->name('dashboard');
+Route::middleware(['auth', 'inactivity'])->group(function () {
     Route::get('/generate-qr',     [VehicleController::class, 'qr'])->name('qr.generate');
     Route::get('/my-vehicle',      [VehicleController::class, 'show'])->name('vehicle.show');
     Route::get('/renewal',         [VehicleController::class, 'renewal'])->name('renewal.create');

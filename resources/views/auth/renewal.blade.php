@@ -37,6 +37,8 @@
         </div>
     </div>
 
+    @include('partials.inactivity_warning')
+
     <!-- Hero / Profile Section -->
     <div class="hero">
         <div class="hero-left">

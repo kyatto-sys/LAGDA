@@ -49,6 +49,15 @@ class AuthenticatedSessionController extends Controller
 
                 $user = Auth::guard('web')->user();
 
+                if (!$user->is_active) {
+                    Auth::guard('web')->logout();
+                    $request->session()->invalidate();
+                    $request->session()->regenerateToken();
+                    return back()->withErrors([
+                        'email' => 'Your account has been deactivated. Contact an administrator.',
+                    ]);
+                }
+
                 if (!$user->setup_completed) {
                     return redirect()->route('setup.show');
                 }
