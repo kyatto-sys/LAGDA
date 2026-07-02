@@ -28,7 +28,6 @@
                     <i class="fa-solid fa-shield-halved"></i>
                 </div>
                 <h2>User Login</h2>
-                <div class="secured-tag"><i class="fa-solid fa-lock"></i> Secured Access</div>
             </div>
 
             @if (session('success'))
@@ -73,9 +72,6 @@
             <div class="card-footer">
                 <div class="tagline">Leading Innovations, Transforming Lives, Building the Nation</div>
                 <div class="copyright">&copy; 2026 Batangas State University</div>
-                <div class="ssl-badge">
-                    <i class="fa-solid fa-lock"></i> SSL Secured Connection
-                </div>
             </div>
         </div>
     </div>
