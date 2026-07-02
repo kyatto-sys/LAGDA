@@ -5,158 +5,282 @@ body {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
-    z-index: 0;
 }
 
 /* Header */
 .header {
-    z-index: 2;
     background: #f5f5f5;
-    padding: 14px 24px;
+    padding: 12px 24px;
     display: flex;
     align-items: center;
     gap: 14px;
+    border-bottom: 3px solid #8B0000;
 }
+
 .logo {
     width: 44px; height: 44px;
-    border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    color: white; font-size: 12px; font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
 }
 
 .logo img {
-    width: 60px;
-    height: 60px;
+    width: 50px;
+    height: 50px;
     object-fit: contain;
 }
 
-.header-text h1 { font-size: 19px; color: #2b2b2b; font-weight: bold; }
-.header-text p { font-size: 12px; color: #555; margin-top: 2px; }
+.header-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.header-text .univ-name {
+    font-size: 16px;
+    color: #2b2b2b;
+    font-weight: bold;
+}
+
+.header-text .univ-tag {
+    font-size: 10px;
+    color: #8B0000;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.header-text .sys-desc {
+    font-size: 11px;
+    color: #666;
+    margin-top: 1px;
+}
+
+.header-badge {
+    margin-left: auto;
+    background: #8B0000;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 14px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
 
 /* Main - background photo */
 .main {
-    z-index: 1;
     flex: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 60px 20px;
+    padding: 40px 20px;
     background-image: url('../assets/campus-bg.png');
     background-size: cover;
     background-position: center;
+    position: relative;
 }
 
 .main::before {
     content: '';
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.35); /* ← adjust opacity */
-    z-index: 0;
+    background: rgba(0, 0, 0, 0.65);
 }
 
 /* Card */
 .card {
-    background: rgba(255, 255, 255, 0.55);
-    backdrop-filter: blur(8px);
-    border-radius: 20px;
-    padding: 44px 40px;
+    position: relative;
+    background: #fff;
+    border-radius: 8px;
+    padding: 36px 36px 28px;
     width: 100%;
-    max-width: 440px;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+    max-width: 420px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    border-top: 4px solid #8B0000;
 }
 
-.card h2 {
+.card-header {
     text-align: center;
-    font-size: 24px;
+    margin-bottom: 24px;
+}
+
+.card-header .lock-badge {
+    width: 48px;
+    height: 48px;
+    background: #f0f0f0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 10px;
+    color: #8B0000;
+    font-size: 20px;
+}
+
+.card-header h2 {
+    font-size: 22px;
     font-weight: bold;
     color: #2b2b2b;
-    margin-bottom: 26px;
+    margin-bottom: 4px;
+}
+
+.card-header .secured-tag {
+    font-size: 11px;
+    color: #8B0000;
+    font-weight: 600;
+    letter-spacing: 0.5px;
 }
 
 /* Inputs */
-.input-group { margin-bottom: 16px; position: relative; }
+.input-group {
+    margin-bottom: 14px;
+    position: relative;
+}
+
+.input-group .input-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #999;
+    font-size: 15px;
+    z-index: 2;
+    pointer-events: none;
+}
+
 .input-group input {
     width: 100%;
-    padding: 14px 22px;
-    border-radius: 50px;
-    border: 1px solid rgba(0,0,0,0.15);
-    background: rgba(255,255,255,0.85);
+    padding: 12px 14px 12px 40px;
+    border-radius: 8px;
+    border: 1px solid #d0d0d0;
+    background: #fafafa;
     font-size: 14px;
     outline: none;
     color: #333;
+    transition: border-color 0.2s, box-shadow 0.2s;
 }
-.input-group input::placeholder { color: #888; }
-.password-wrapper input { padding-right: 44px; }
+
+.input-group input:focus {
+    border-color: #8B0000;
+    box-shadow: 0 0 0 2px rgba(139, 0, 0, 0.1);
+    background: #fff;
+}
+
+.input-group input::placeholder {
+    color: #999;
+}
+
+.password-wrapper input {
+    padding-right: 44px;
+}
+
 .toggle-pw {
     position: absolute;
-    right: 18px;
+    right: 14px;
     top: 50%;
     transform: translateY(-50%);
     cursor: pointer;
-    color: #777;
+    color: #999;
     font-size: 16px;
     z-index: 2;
 }
-.toggle-pw:hover { color: #333; }
+
+.toggle-pw:hover {
+    color: #555;
+}
 
 .err-msg {
-    color: #8B0000;
+    color: #c00;
     text-align: center;
     font-size: 13px;
     margin-bottom: 10px;
-}
-
-.info-msg {
-    text-align: center;
-    font-size: 13px;
-    color: #555;
-    margin-bottom: 20px;
+    background: #fff0f0;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid #fcc;
 }
 
 .success-msg {
-    color: green;
+    color: #0a0;
     text-align: center;
     font-size: 13px;
     margin-bottom: 10px;
-}
-
-.hint {
-    text-align: left;
-    font-size: 11px;
-    color: #555;
-    margin-top: -8px;
-    margin-bottom: 18px;
-    padding-left: 8px;
+    background: #f0fff0;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid #afa;
 }
 
 /* Button */
 .btn-signin {
     width: 100%;
-    padding: 14px;
+    padding: 12px;
     background: #8B0000;
     color: white;
     border: none;
-    border-radius: 50px;
+    border-radius: 8px;
     font-size: 15px;
     font-weight: bold;
     cursor: pointer;
-    margin-top: 6px;
+    margin-top: 4px;
+    transition: background 0.2s;
 }
-.btn-signin:hover { background: #a00000; }
+
+.btn-signin:hover {
+    background: #a00000;
+}
 
 /* Links */
 .links {
     display: flex;
     justify-content: center;
-    gap: 28px;
-    margin-top: 18px;
+    gap: 24px;
+    margin-top: 16px;
 }
+
 .links a {
     font-size: 13px;
     color: #8B0000;
     text-decoration: none;
     font-weight: 600;
 }
-.links a.underline { text-decoration: underline; }
-.links a:hover { text-decoration: underline; }
+
+.links a:hover {
+    text-decoration: underline;
+}
+
+/* Card footer */
+.card-footer {
+    text-align: center;
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid #eee;
+}
+
+.card-footer .tagline {
+    font-size: 12px;
+    font-style: italic;
+    color: #8B0000;
+    font-weight: 600;
+    margin-bottom: 8px;
+    line-height: 1.4;
+}
+
+.card-footer .copyright {
+    font-size: 11px;
+    color: #888;
+    margin-bottom: 6px;
+}
+
+.card-footer .ssl-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    color: #666;
+    background: #f5f5f5;
+    padding: 4px 10px;
+    border-radius: 4px;
+}

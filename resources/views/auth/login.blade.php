@@ -3,27 +3,33 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LAGDA - Login</title>
+    <title>LAGDA - User Login</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     @vite(['resources/css/login.css'])
 </head>
 <body>
 
-    <!-- Header -->
     <div class="header">
         <div class="logo">
             <img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo">
         </div>
         <div class="header-text">
-            <h1>Batangas State University</h1>
-            <p>Logging Automation for Gate-entry Acquisition System | User Panel</p>
+            <div class="univ-name">Batangas State University</div>
+            <div class="univ-tag">The National Engineering University</div>
+            <div class="sys-desc">Logging Automation for Gate-entry Acquisition System | User Portal</div>
         </div>
+        <span class="header-badge">User Portal</span>
     </div>
 
-    <!-- Main -->
     <div class="main">
         <div class="card">
-            <h2>User Login</h2>
+            <div class="card-header">
+                <div class="lock-badge">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h2>User Login</h2>
+                <div class="secured-tag"><i class="fa-solid fa-lock"></i> Secured Access</div>
+            </div>
 
             @if (session('success'))
                 <p class="success-msg">{{ session('success') }}</p>
@@ -38,14 +44,15 @@
                 <input type="hidden" name="is_admin_login" value="0">
 
                 <div class="input-group">
+                    <i class="fa-solid fa-id-card input-icon"></i>
                     <input type="text" name="email" placeholder="SR-Code (e.g. 23-64458)" value="{{ old('email') }}" required autofocus>
                 </div>
 
                 <div class="input-group password-wrapper">
+                    <i class="fa-solid fa-key input-icon"></i>
                     <input type="password" name="password" id="loginPassword" placeholder="Password" required>
                     <i class="fa-solid fa-eye toggle-pw" id="loginPwToggle" onclick="togglePassword('loginPassword','loginPwToggle')"></i>
                 </div>
-                <p class="hint">* Password is case sensitive</p>
 
                 @if ($errors->any())
                     <p class="err-msg">
@@ -58,11 +65,18 @@
                 <div class="links">
                     <a href="{{ route('vehicle.register') }}">Register Vehicle</a>
                     @if (Route::has('password.request'))
-                        <a href="{{ route('password.request') }}" class="underline">Forgot Password?</a>
+                        <a href="{{ route('password.request') }}">Forgot Password?</a>
                     @endif
                 </div>
-
             </form>
+
+            <div class="card-footer">
+                <div class="tagline">Leading Innovations, Transforming Lives, Building the Nation</div>
+                <div class="copyright">&copy; 2026 Batangas State University</div>
+                <div class="ssl-badge">
+                    <i class="fa-solid fa-lock"></i> SSL Secured Connection
+                </div>
+            </div>
         </div>
     </div>
 
