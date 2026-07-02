@@ -15,35 +15,47 @@
             <img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo">
         </div>
         <div class="header-text">
-            <h1>Batangas State University</h1>
-            <p>Logging Automation for Gate-entry Acquisition System | Guard Panel</p>
+            <div class="univ-name">Batangas State University</div>
+            <div class="univ-tag">The National Engineering University</div>
+            <div class="sys-desc">Logging Automation for Gate-entry Acquisition System | Guard Panel</div>
         </div>
+        <span class="header-badge">Guard Panel</span>
     </div>
 
     <div class="main">
         <div class="card">
-            <h2>Guard Login</h2>
+            <div class="card-header">
+                <div class="lock-badge">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h2>Guard Login</h2>
+            </div>
 
             <form method="POST" action="{{ route('guard.login.post') }}">
                 @csrf
 
                 <div class="input-group">
+                    <i class="fa-solid fa-envelope input-icon"></i>
                     <input type="text" name="email" placeholder="Email" value="{{ old('email') }}" required autofocus>
                 </div>
 
                 <div class="input-group password-wrapper">
+                    <i class="fa-solid fa-key input-icon"></i>
                     <input type="password" name="password" id="guardPassword" placeholder="Password" required>
                     <i class="fa-solid fa-eye toggle-pw" id="guardPwToggle" onclick="togglePassword('guardPassword','guardPwToggle')"></i>
                 </div>
-                <p class="hint">* Password is case sensitive</p>
 
                 @if ($errors->any())
                     <p class="err-msg">{{ $errors->first() }}</p>
                 @endif
 
                 <button type="submit" class="btn-signin">Sign In</button>
-
             </form>
+
+            <div class="card-footer">
+                <div class="tagline">Leading Innovations, Transforming Lives, Building the Nation</div>
+                <div class="copyright">&copy; 2026 Batangas State University</div>
+            </div>
         </div>
     </div>
 
