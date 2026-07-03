@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Endroid\QrCode\Builder\Builder;
 use Endroid\QrCode\Writer\PngWriter;
 use Endroid\QrCode\Writer\SvgWriter;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Log;
 
 class VehicleController extends Controller
@@ -55,7 +56,7 @@ class VehicleController extends Controller
         foreach ($vehicles as $v) {
             if (!$v->qr_code) {
                 try {
-                    $qrData = $user->sr_code . '|' . $v->id;
+                    $qrData = Crypt::encryptString($user->sr_code . '|' . $v->id);
                     $result = (new Builder(
                         data: $qrData,
                         writer: new SvgWriter(),
@@ -80,7 +81,7 @@ class VehicleController extends Controller
             abort(403);
         }
 
-        $qrData = $user->sr_code . '|' . $vehicle->id;
+        $qrData = Crypt::encryptString($user->sr_code . '|' . $vehicle->id);
 
         $result = (new Builder(
             data: $qrData,

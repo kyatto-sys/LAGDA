@@ -8,6 +8,7 @@ use App\Models\EntryLog;
 use App\Models\Vehicle;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
 
 class ScanQrController extends Controller
 {
@@ -25,17 +26,38 @@ class ScanQrController extends Controller
         $qrCode = trim($request->qr_code);
         $vehicle = null;
 
-        // Format: SR_CODE|VEHICLE_ID (e.g. 23-64458|1)
-        $parts = explode('|', $qrCode);
+        // Try decryption first (new format)
+        try {
+            $decrypted = Crypt::decryptString($qrCode);
+            $parts = explode('|', $decrypted);
 
-        if (count($parts) === 2) {
-            $srCode = $parts[0];
-            $vehicleId = $parts[1];
+            if (count($parts) === 2) {
+                $srCode = $parts[0];
+                $vehicleId = $parts[1];
 
-            $vehicle = Vehicle::with('user')->find($vehicleId);
+                $vehicle = Vehicle::with('user')->find($vehicleId);
 
-            if (!$vehicle || !$vehicle->user || $vehicle->user->sr_code !== $srCode) {
-                $vehicle = null;
+                if (!$vehicle || !$vehicle->user || $vehicle->user->sr_code !== $srCode) {
+                    $vehicle = null;
+                }
+            }
+        } catch (\Throwable $e) {
+            // Not encrypted — fall through to plain text handling below
+        }
+
+        // Fallback: plain text format (SR_CODE|VEHICLE_ID) or plate number
+        if (!$vehicle) {
+            $parts = explode('|', $qrCode);
+
+            if (count($parts) === 2) {
+                $srCode = $parts[0];
+                $vehicleId = $parts[1];
+
+                $vehicle = Vehicle::with('user')->find($vehicleId);
+
+                if (!$vehicle || !$vehicle->user || $vehicle->user->sr_code !== $srCode) {
+                    $vehicle = null;
+                }
             }
         }
 

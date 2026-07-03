@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Mail;
 
 use Endroid\QrCode\Builder\Builder;
 use Endroid\QrCode\Writer\SvgWriter;
+use Illuminate\Support\Facades\Crypt;
 
 class VerifyDocumentController extends Controller
 {
@@ -134,7 +135,7 @@ class VerifyDocumentController extends Controller
 
         if (!$vehicle->qr_code) {
             try {
-                $qrData = $user->sr_code . '|' . $vehicle->id;
+                $qrData = Crypt::encryptString($user->sr_code . '|' . $vehicle->id);
                 $result = (new Builder(
                     data: $qrData,
                     writer: new SvgWriter(),
