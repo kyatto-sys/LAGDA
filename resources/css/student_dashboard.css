@@ -282,3 +282,57 @@ body {
 .last-entry-time { font-size: 12px; }
 .text-green { color: #00aa00; font-weight: bold; }
 .text-red   { color: #8B0000; font-weight: bold; }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+    .header {
+        flex-wrap: wrap;
+        padding: 10px 12px;
+        gap: 8px;
+    }
+    .header-text h1 { font-size: 14px; }
+    .header-text p { display: none; }
+    .header-right { flex-wrap: wrap; gap: 8px; }
+    .datetime { font-size: 10px; }
+    .user-info { font-size: 11px; }
+    .user-avatar { width: 32px; height: 32px; font-size: 12px; }
+    .btn-logout { padding: 5px 12px; font-size: 11px; }
+
+    .hero {
+        flex-direction: column;
+        padding: 12px;
+    }
+    .hero-left {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 12px;
+    }
+    .student-photo { width: 100px; height: 100px; }
+    .student-info h2 { font-size: 16px; }
+    .student-info ul li { font-size: 11px; }
+
+    .hero-right { width: 100%; }
+    .qr-panel { min-width: unset; }
+
+    .content-row {
+        flex-direction: column;
+        padding: 12px;
+    }
+    .right-col { width: 100%; }
+    .left-col { width: 100%; }
+
+    .action-cards { flex-direction: column; }
+    .action-card { padding: 14px 12px; font-size: 12px; }
+
+    .sr-code { font-size: 24px; }
+
+    .logs-table thead th,
+    .logs-table tbody td {
+        padding: 6px 8px;
+        font-size: 11px;
+    }
+    .logs-section { overflow-x: auto; }
+
+    .info-box { padding: 10px 12px; }
+}

@@ -18,6 +18,7 @@
             <p>Logging Automation for Gate-entry Acquisition System | Admin Panel</p>
         </div>
         <div class="header-right">
+            @include('partials.admin_sidebar_toggle')
             <div class="datetime">
                 <span id="date"></span><br>
                 <span id="time"></span>

@@ -110,3 +110,65 @@ body {
 
 .sidebar-top { flex: 1; }
 .sidebar-bottom { padding-bottom: 16px; }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+    .header {
+        padding: 8px 12px;
+        gap: 8px;
+        height: auto;
+        min-height: 56px;
+        flex-wrap: wrap;
+    }
+    .header-text h1 { font-size: 14px; }
+    .header-text p { display: none; }
+    .header-right { gap: 8px; flex-wrap: wrap; }
+    .datetime { font-size: 10px; }
+    .user-info { font-size: 11px; }
+    .user-info div:last-child { display: none; }
+    .user-avatar { font-size: 22px; }
+    .btn-logout { padding: 5px 12px; font-size: 11px; }
+
+    .sidebar {
+        position: fixed;
+        top: 0;
+        left: -260px;
+        width: 250px;
+        height: 100vh;
+        z-index: 200;
+        transition: left 0.25s ease;
+        box-shadow: 4px 0 16px rgba(0,0,0,0.2);
+    }
+    .sidebar.open { left: 0; }
+
+    .sidebar-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.4);
+        z-index: 199;
+    }
+    .sidebar-overlay.show { display: block; }
+
+    .sidebar-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: none;
+        border: none;
+        font-size: 22px;
+        color: #8B0000;
+        cursor: pointer;
+        padding: 4px;
+        margin-right: 4px;
+    }
+
+    .sidebar ul li a { padding: 11px 20px; font-size: 13px; }
+
+    .main-content { padding: 16px !important; }
+}
+
+@media (min-width: 769px) {
+    .sidebar-toggle { display: none; }
+    .sidebar-overlay { display: none !important; }
+}

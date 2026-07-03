@@ -936,3 +936,80 @@
 .sticker-save:hover {
     background: #a32234;
 }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+    .main { padding: 20px 16px; }
+    .card { padding: 24px 20px; }
+
+    .records-panel,
+    .accounts-panel {
+        padding: 16px;
+    }
+    .page-title { font-size: 18px; }
+
+    .stat-cards {
+        flex-direction: column;
+        gap: 10px;
+    }
+    .stat-card { padding: 14px 12px; }
+    .stat-value { font-size: 22px; }
+    .stat-label { font-size: 12px; }
+
+    .filters,
+    .filters-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .filters-left,
+    .filters-right {
+        margin-left: 0;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .search-wrapper { width: 100%; }
+    .search-wrapper input { width: 100%; }
+
+    .select-wrapper { width: 100%; }
+    .select-wrapper select { width: 100%; }
+
+    .data-row {
+        flex-direction: column;
+    }
+    .table-section { overflow-x: auto; }
+    .data-table thead th,
+    .data-table tbody td {
+        padding: 8px 10px;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    .chart-section { min-width: unset; width: 100%; }
+
+    .pagination-row {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
+    .detail-section { padding: 14px 16px; }
+    .detail-row { flex-direction: column; align-items: flex-start; gap: 4px; }
+    .detail-value { text-align: left; }
+
+    .detail-actions { flex-direction: column; }
+    .btn-back { margin-left: 0; width: 100%; justify-content: center; }
+
+    .modal-box { width: 95vw; padding: 18px 16px; }
+    .frame-gallery { grid-template-columns: 1fr; }
+
+    .filters { gap: 10px; }
+    .btn-search { width: 100%; justify-content: center; }
+
+    .panel-header { flex-direction: column; gap: 10px; }
+    .sticker-edit { flex-direction: column; align-items: stretch; }
+    .sticker-form { flex-direction: column; }
+    .sticker-input { max-width: 100%; }
+}
