@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Guard;
 
 use App\Http\Controllers\Controller;
 use App\Models\EntryRecord;
+use App\Models\EntryLog;
 use App\Models\Vehicle;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -59,6 +60,14 @@ class ScanQrController extends Controller
             'entry_time'       => now()->format('H:i:s'),
             'sticker_no'       => $vehicle->sticker_number,
             'sticker_validity' => $stickerValidity,
+        ]);
+
+        EntryLog::create([
+            'sr_code'      => $vehicle->user->sr_code,
+            'full_name'    => $vehicle->user->name,
+            'department'   => $vehicle->user->department,
+            'vehicle_type' => $vehicle->vehicle_type,
+            'scanned_at'   => now(),
         ]);
 
         return redirect()->route('guard.records', [

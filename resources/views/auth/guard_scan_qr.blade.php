@@ -106,12 +106,9 @@
         <a href="{{ route('guard.frames') }}"><i class="fa-solid fa-eye"></i><span>Captured Frames</span></a>
     </nav>
 
-    <form id="qrForm" method="POST" action="{{ route('guard.scan_qr.post') }}" class="hidden-form">
-        @csrf
-        <input type="hidden" name="qr_code" id="qrCodeValue">
-    </form>
-
     <script>
+        var scanLocked = false;
+
         function updateClock() {
             const now = new Date();
             const opts = { weekday:'long', year:'numeric', month:'numeric', day:'numeric' };
@@ -125,8 +122,30 @@
         setInterval(updateClock, 1000);
 
         function onScanSuccess(decodedText) {
-            document.getElementById('qrCodeValue').value = decodedText;
-            document.getElementById('qrForm').submit();
+            if (scanLocked) return;
+            scanLocked = true;
+
+            fetch('{{ route("guard.scan_qr.post") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: 'qr_code=' + encodeURIComponent(decodedText)
+            }).then(function(response) {
+                if (response.redirected) {
+                    window.location.href = response.url;
+                } else if (response.ok) {
+                    window.location.href = '{{ route("guard.records") }}?search=' + encodeURIComponent(decodedText.split('|')[0]) + '&user_type=student';
+                } else {
+                    alert('Scan failed. Please try again.');
+                    scanLocked = false;
+                }
+            }).catch(function() {
+                alert('Network error. Please try again.');
+                scanLocked = false;
+            });
         }
 
         function initScanner(elementId) {
