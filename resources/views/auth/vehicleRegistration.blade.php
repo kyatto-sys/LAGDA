@@ -114,7 +114,7 @@
 
                 <h2 class="section-title">Vehicle Information</h2>
                 <div class="row row-2">
-                    <input type="text" name="plate_number" placeholder="Plate Number *" value="{{ old('plate_number') }}">
+                    <input type="text" name="plate_number" placeholder="Plate Number *" value="{{ old('plate_number') }}" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase()">
                     <input type="text" name="vehicle_color" placeholder="Vehicle Color *" value="{{ old('vehicle_color') }}" data-titlecase>
                 </div>
 
@@ -125,7 +125,7 @@
                         <option value="Car">Car</option>
                         <option value="Motorcycle">Motorcycle</option>
                         <option value="Tricycle">Tricycle</option>
-                        <option value="Other">Other</option>
+                        <option value="Others">Others</option>
                     </select>
                 </div>
 

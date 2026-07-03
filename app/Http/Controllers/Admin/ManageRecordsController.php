@@ -68,7 +68,7 @@ class ManageRecordsController extends Controller
                 'sr_code'          => 'required|string',
                 'full_name'        => 'required|string',
                 'dept'             => 'required|string',
-                'vehicle_type'     => 'required|in:Car,Motorcycle,Tricycle',
+                'vehicle_type'     => 'required|in:Car,Motorcycle,Tricycle,Others',
                 'entry_date'       => 'required|date',
                 'entry_time'       => 'required',
                 'sticker_no'       => 'required|string',

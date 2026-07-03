@@ -32,7 +32,7 @@
 
                 <h2 class="section-title">Vehicle Information</h2>
                 <div class="row row-2">
-                    <input type="text" name="plate_number" placeholder="Plate Number *" value="{{ old('plate_number') }}" required>
+                    <input type="text" name="plate_number" placeholder="Plate Number *" value="{{ old('plate_number') }}" required style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase()">
                     <input type="text" name="vehicle_color" placeholder="Vehicle Color *" value="{{ old('vehicle_color') }}" required>
                 </div>
 
@@ -43,13 +43,7 @@
                         <option value="Car" {{ old('vehicle_type') === 'Car' ? 'selected' : '' }}>Car</option>
                         <option value="Motorcycle" {{ old('vehicle_type') === 'Motorcycle' ? 'selected' : '' }}>Motorcycle</option>
                         <option value="Tricycle" {{ old('vehicle_type') === 'Tricycle' ? 'selected' : '' }}>Tricycle</option>
-                        <option value="SUV" {{ old('vehicle_type') === 'SUV' ? 'selected' : '' }}>SUV</option>
-                        <option value="Van" {{ old('vehicle_type') === 'Van' ? 'selected' : '' }}>Van</option>
-                        <option value="Truck" {{ old('vehicle_type') === 'Truck' ? 'selected' : '' }}>Truck</option>
-                        <option value="Bicycle" {{ old('vehicle_type') === 'Bicycle' ? 'selected' : '' }}>Bicycle</option>
-                        <option value="E-bike" {{ old('vehicle_type') === 'E-bike' ? 'selected' : '' }}>E-bike</option>
-                        <option value="E-scooter" {{ old('vehicle_type') === 'E-scooter' ? 'selected' : '' }}>E-scooter</option>
-                        <option value="Scooter" {{ old('vehicle_type') === 'Scooter' ? 'selected' : '' }}>Scooter</option>
+                        <option value="Others" {{ old('vehicle_type') === 'Others' ? 'selected' : '' }}>Others</option>
                     </select>
                 </div>
 

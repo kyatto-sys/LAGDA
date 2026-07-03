@@ -103,6 +103,7 @@
                                         <option value="Car" {{ $entryRecord->vehicle_type === 'Car' ? 'selected' : '' }}>Car</option>
                                         <option value="Motorcycle" {{ $entryRecord->vehicle_type === 'Motorcycle' ? 'selected' : '' }}>Motorcycle</option>
                                         <option value="Tricycle" {{ $entryRecord->vehicle_type === 'Tricycle' ? 'selected' : '' }}>Tricycle</option>
+                                        <option value="Others" {{ $entryRecord->vehicle_type === 'Others' ? 'selected' : '' }}>Others</option>
                                     </select>
                                     <i class="fa-solid fa-chevron-down arrow"></i>
                                 </div>
