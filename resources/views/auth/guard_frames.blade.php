@@ -146,17 +146,11 @@
     <main class="guard-content">
         <div class="records-container">
 
-            <h2 class="page-subtitle mb-12">Captured Frames</h2>
+            <h2 class="page-subtitle">Captured Frames</h2>
 
-            <form method="GET" action="{{ route('guard.frames') }}" class="filter-bar">
-                <div class="search-wrap">
-                    <input type="text" name="search" placeholder="Search" value="{{ request('search') }}">
-                    <button type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
-                </div>
-                <div class="date-picker-wrap">
-                    <input type="date" name="date" value="{{ request('date') }}" onchange="this.form.submit()" class="hidden-date-input" id="mobDatePicker">
-                    <label for="mobDatePicker" class="date-btn"><i class="fa-solid fa-calendar-days"></i><span>{{ request('date') ?: 'Select Date' }}</span><i class="fa-solid fa-chevron-down icon-sm"></i></label>
-                </div>
+            <form method="GET" action="{{ route('guard.frames') }}" class="search-bar">
+                <input type="text" name="search" placeholder="Search" value="{{ request('search') }}">
+                <button type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
             </form>
 
             <div class="data-card table-scroll">

@@ -139,11 +139,30 @@
 
   /* ── Records / Frames (mobile) ── */
   .records-container { padding: 10px; }
-  .filter-bar { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
-  .filter-bar .search-wrap { flex: 1; min-width: 120px; display: flex; border: 1.5px solid var(--border); border-radius: 6px; overflow: hidden; background: var(--card); }
-  .filter-bar .search-wrap input { flex: 1; border: none; padding: 8px 12px; font-size: 12px; outline: none; background: transparent; }
-  .filter-bar .search-wrap button { padding: 8px 12px; background: var(--primary); color: #fff; border: none; cursor: pointer; font-size: 12px; }
-  .filter-bar .date-btn { padding: 8px 14px; background: var(--primary); color: #fff; border: none; border-radius: 6px; font-size: 11px; display: flex; align-items: center; gap: 4px; cursor: pointer; font-weight: 600; white-space: nowrap; }
+
+  /* Filter row */
+  .filter-row { display: flex; gap: 12px; margin-bottom: 10px; }
+  .filter-col { display: flex; flex-direction: column; gap: 4px; }
+  .filter-col:first-child { flex-shrink: 0; }
+  .filter-col-date { flex: 1; min-width: 0; }
+  .filter-label { font-size: 11px; font-weight: 600; color: #888; }
+
+  /* Pill toggle */
+  .pill-toggle form { display: flex; background: #e5e5e5; border-radius: 50px; padding: 3px; gap: 0; }
+  .pill-toggle .pill-btn { padding: 6px 16px; border: none; border-radius: 50px; font-size: 11px; font-weight: 600; cursor: pointer; background: transparent; color: #666; transition: all 0.2s; }
+  .pill-toggle .pill-btn.active { background: #b31919; color: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
+
+  /* Date input */
+  .date-input-wrap form { display: flex; width: 100%; }
+  .native-date-input { width: 100%; padding: 7px 10px; border: 1.5px solid #333; border-radius: 8px; font-size: 11px; color: #333; background: #fff; outline: none; font-family: inherit; }
+  .native-date-input:focus { border-color: #b31919; }
+
+  /* Search bar */
+  .search-bar { display: flex; align-items: center; gap: 0; background: #fff; border: 1.5px solid #ddd; border-radius: 50px; overflow: hidden; padding: 3px 3px 3px 16px; margin-bottom: 10px; }
+  .search-bar input { flex: 1; border: none; outline: none; font-size: 12px; color: #333; background: transparent; min-width: 0; }
+  .search-bar input::placeholder { color: #bbb; }
+  .search-bar button { width: 36px; height: 36px; border-radius: 50%; background: #b31919; color: #fff; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; transition: background 0.15s; }
+  .search-bar button:hover { background: #8b1313; }
   .data-card { background: var(--card); border-radius: var(--radius-sm); box-shadow: var(--shadow); overflow: hidden; }
   .data-table { width: 100%; border-collapse: collapse; font-size: 11px; }
   .data-table thead { background: var(--primary); color: #fff; }
@@ -162,7 +181,7 @@
   .table-footer .pagination .page-num.active { background: #fff; color: #8B0000; font-weight: 700; border-radius: 50%; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; padding: 0; font-size: 9px; }
   .table-footer .pagination .page-ellipsis { color: #fff; font-size: 10px; padding: 0 2px; }
   .type-toggle { display: flex; gap: 3px; }
-  .type-toggle button, .type-toggle .toggle-btn { padding: 5px 12px; border-radius: 6px; border: 1.5px solid var(--border); background: var(--card); font-size: 10px; font-weight: 600; cursor: pointer; color: var(--text-muted); transition: all 0.15s; text-decoration: none; }
+  .type-toggle button, .type-toggle .toggle-btn { padding: 4px 10px; border-radius: 6px; border: 1.5px solid var(--border); background: var(--card); font-size: 10px; font-weight: 600; cursor: pointer; color: var(--text-muted); transition: all 0.15s; text-decoration: none; }
   .type-toggle button.active, .type-toggle .toggle-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
   .frame-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; padding: 0 0 10px; }
   .frame-item { background: var(--card); border-radius: var(--radius-sm); box-shadow: var(--shadow); overflow: hidden; cursor: pointer; }
@@ -282,36 +301,36 @@
   /* ── Desktop tables (admin_main.css style) ── */
   .filters-row {
     display: flex; justify-content: space-between; align-items: center;
-    gap: 16px; margin-bottom: 20px; flex-wrap: wrap;
+    gap: 10px; margin-bottom: 16px; flex-wrap: wrap;
   }
-  .filters-left { display: flex; align-items: center; gap: 10px; }
-  .filters-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .filters-left { display: flex; align-items: center; gap: 8px; }
+  .filters-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .search-wrapper {
     display: flex; align-items: center; background: white;
-    border: 1.5px solid #8B0000; border-radius: 6px; padding: 0 14px; gap: 8px;
+    border: 1.5px solid #8B0000; border-radius: 6px; padding: 0 10px; gap: 6px;
     transition: box-shadow 0.15s;
   }
   .search-wrapper:focus-within { box-shadow: 0 0 0 2px rgba(139, 0, 0, 0.15); }
-  .search-wrapper input { border: none; outline: none; padding: 8px 0; font-size: 12px; width: 200px; color: #333; }
+  .search-wrapper input { border: none; outline: none; padding: 6px 0; font-size: 11px; width: 160px; color: #333; }
   .search-wrapper input::placeholder { color: #999; }
-  .search-wrapper i { color: #8B0000; font-size: 13px; }
-  .btn-search { padding: 8px 18px; background: #8B0000; color: #fff; border: none; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .search-wrapper i { color: #8B0000; font-size: 11px; }
+  .btn-search { padding: 6px 14px; background: #8B0000; color: #fff; border: none; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
   .btn-search:hover { background: #a32234; }
-  .filter-group { display: flex; align-items: center; gap: 6px; }
-  .filter-group label { font-size: 12px; color: #666; font-weight: 600; white-space: nowrap; }
-  .select-wrapper { position: relative; display: flex; align-items: center; gap: 8px; background: white; border: 1.5px solid #8B0000; border-radius: 6px; padding: 6px 14px; font-size: 13px; color: #333; }
+  .filter-group { display: flex; align-items: center; gap: 5px; }
+  .filter-group label { font-size: 11px; color: #666; font-weight: 600; white-space: nowrap; }
+  .select-wrapper { position: relative; display: flex; align-items: center; gap: 6px; background: white; border: 1.5px solid #8B0000; border-radius: 6px; padding: 5px 10px; font-size: 11px; color: #333; }
   .select-wrapper:focus-within { box-shadow: 0 0 0 2px rgba(139, 0, 0, 0.15); }
-  .select-wrapper i { color: #8B0000; font-size: 13px; }
+  .select-wrapper i { color: #8B0000; font-size: 11px; }
   .select-wrapper input, .select-wrapper select {
     border: none; outline: none; background: transparent;
-    font-size: 13px; color: #333;
+    font-size: 11px; color: #333;
   }
 
   .type-toggle {
     display: flex; border-radius: 6px; overflow: hidden; border: 1.5px solid #8B0000;
   }
   .toggle-btn {
-    padding: 8px 18px; font-size: 13px; font-weight: 600;
+    padding: 6px 14px; font-size: 11px; font-weight: 600;
     border: none; cursor: pointer; background: white;
     color: #8B0000; transition: background 0.15s; text-decoration: none;
   }
@@ -473,16 +492,16 @@
   .form-inline { margin: 0; }
   .hidden-form { display: none; }
   .table-scroll { overflow-x: auto; }
-  .hidden-date-input { position: absolute; opacity: 0; width: 0; height: 0; padding: 0; border: 0; }
-  .date-picker-wrap { position: relative; }
-  .inline-form { display: flex; gap: 4px; margin: 0; }
+  .hidden-date-input { position: absolute; top: 0; left: 0; opacity: 0; width: 0; height: 0; padding: 0; border: 0; margin: 0; pointer-events: none; z-index: -1; display: block; }
+  .date-picker-wrap { position: relative; display: inline-flex; align-items: stretch; }
+  .inline-form { display: flex; gap: 3px; margin: 0; }
   .empty-state { text-align: center; padding: 24px; color: #888; }
   .frame-empty { grid-column: 1 / -1; text-align: center; padding: 32px; color: #999; }
   .view-image-link { color: #8B0000; font-weight: 600; font-size: 12px; }
-  .page-subtitle { font-size: 18px; font-weight: 800; color: #8B0000; margin: 0; }
-  .mb-12 { margin-bottom: 12px; }
-  .icon-sm { font-size: 10px; }
-  .mob-records-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+  .page-subtitle { font-size: 22px; font-weight: 800; color: #1a1a1a; margin: 0 0 10px 0; }
+  .mb-12 { margin-bottom: 8px; }
+  .icon-sm { font-size: 9px; }
+  .inline-form { display: flex; gap: 0; margin: 0; width: 100%; }
   .qr-cell { font-size: 11px; max-width: 100px; overflow: hidden; text-overflow: ellipsis; }
   .mob-qr-cell { font-size: 10px; max-width: 80px; overflow: hidden; text-overflow: ellipsis; }
 }

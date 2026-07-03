@@ -164,27 +164,34 @@
     <main class="guard-content">
         <div class="records-container">
 
-            <div class="mob-records-header">
-                <h2 class="page-subtitle">Entry Records</h2>
-                <div class="type-toggle">
-                    <form method="GET" action="{{ route('guard.records') }}" id="mobTypeForm" class="inline-form">
-                        <input type="hidden" name="search" value="{{ request('search') }}">
-                        <input type="hidden" name="date" value="{{ request('date') }}">
-                        <button type="submit" name="user_type" value="student" class="{{ request('user_type', 'student') === 'student' ? 'active' : '' }}">Student</button>
-                        <button type="submit" name="user_type" value="guest" class="{{ request('user_type') === 'guest' ? 'active' : '' }}">Guest</button>
-                    </form>
+            <h2 class="page-subtitle">Entry Records</h2>
+
+            <div class="filter-row">
+                <div class="filter-col">
+                    <span class="filter-label">Entry Type</span>
+                    <div class="pill-toggle">
+                        <form method="GET" action="{{ route('guard.records') }}" id="mobTypeForm">
+                            <input type="hidden" name="search" value="{{ request('search') }}">
+                            <button type="submit" name="user_type" value="student" class="pill-btn {{ request('user_type', 'student') === 'student' ? 'active' : '' }}">Student</button>
+                            <button type="submit" name="user_type" value="guest" class="pill-btn {{ request('user_type') === 'guest' ? 'active' : '' }}">Guest</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="filter-col filter-col-date">
+                    <span class="filter-label">Date filter</span>
+                    <div class="date-input-wrap">
+                        <form method="GET" action="{{ route('guard.records') }}" class="inline-form">
+                            <input type="hidden" name="search" value="{{ request('search') }}">
+                            <input type="hidden" name="user_type" value="{{ request('user_type', 'student') }}">
+                            <input type="date" name="date" value="{{ request('date') }}" onchange="this.form.submit()" class="native-date-input">
+                        </form>
+                    </div>
                 </div>
             </div>
 
-            <form method="GET" action="{{ route('guard.records') }}" class="filter-bar">
-                <div class="search-wrap">
-                    <input type="text" name="search" placeholder="Search" value="{{ request('search') }}">
-                    <button type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
-                </div>
-                <div class="date-picker-wrap">
-                    <input type="date" name="date" value="{{ request('date') }}" onchange="this.form.submit()" class="hidden-date-input" id="mobDatePicker">
-                    <label for="mobDatePicker" class="date-btn"><i class="fa-solid fa-calendar-days"></i><span>{{ request('date') ?: 'Select Date' }}</span><i class="fa-solid fa-chevron-down icon-sm"></i></label>
-                </div>
+            <form method="GET" action="{{ route('guard.records') }}" class="search-bar">
+                <input type="text" name="search" placeholder="Search" value="{{ request('search') }}">
+                <button type="submit"><i class="fa-solid fa-magnifying-glass"></i></button>
             </form>
 
             @if(session('success'))

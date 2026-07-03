@@ -8,7 +8,7 @@
     "src": "resources/assets/logo.png"
   },
   "resources/css/admin_main.css": {
-    "file": "assets/admin_main-CNJaSOBo.css",
+    "file": "assets/admin_main-Bx1wSkzC.css",
     "src": "resources/css/admin_main.css",
     "isEntry": true,
     "name": "admin_main",
@@ -26,7 +26,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-CATXb-VD.css",
+    "file": "assets/app-q4M39Z8v.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -35,7 +35,7 @@
     ]
   },
   "resources/css/first_time_setup.css": {
-    "file": "assets/first_time_setup-pojgO54l.css",
+    "file": "assets/first_time_setup-DoRN5ST-.css",
     "src": "resources/css/first_time_setup.css",
     "isEntry": true,
     "name": "first_time_setup",
@@ -53,7 +53,7 @@
     ]
   },
   "resources/css/header_sidebar.css": {
-    "file": "assets/header_sidebar-B7UpZIsE.css",
+    "file": "assets/header_sidebar-D9M6SwGw.css",
     "src": "resources/css/header_sidebar.css",
     "isEntry": true,
     "name": "header_sidebar",
@@ -89,7 +89,7 @@
     ]
   },
   "resources/css/student_dashboard.css": {
-    "file": "assets/student_dashboard-CNhwxMDM.css",
+    "file": "assets/student_dashboard-Dxqe6OZk.css",
     "src": "resources/css/student_dashboard.css",
     "isEntry": true,
     "name": "student_dashboard",
@@ -107,7 +107,7 @@
     ]
   },
   "resources/css/vehicleRegistration.css": {
-    "file": "assets/vehicleRegistration-Dm5lcKIY.css",
+    "file": "assets/vehicleRegistration-DSxHXXS8.css",
     "src": "resources/css/vehicleRegistration.css",
     "isEntry": true,
     "name": "vehicleRegistration",
@@ -116,7 +116,7 @@
     ]
   },
   "resources/css/vehicleRenewal.css": {
-    "file": "assets/vehicleRenewal-B5MV0f2u.css",
+    "file": "assets/vehicleRenewal-bfUy3cgN.css",
     "src": "resources/css/vehicleRenewal.css",
     "isEntry": true,
     "name": "vehicleRenewal",
@@ -125,7 +125,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-BBXNd6vu.js",
+    "file": "assets/app-DG8HKKdv.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -141,7 +141,7 @@
     "isEntry": true
   },
   "resources/js/philippinesLocations.js": {
-    "file": "assets/philippinesLocations-7R6LDj8D.js",
+    "file": "assets/philippinesLocations-BgZGcKN2.js",
     "name": "philippinesLocations",
     "src": "resources/js/philippinesLocations.js",
     "isEntry": true
