@@ -97,6 +97,13 @@
                     <span class="detail-badge">Status: <strong>{{ $user->is_active ? 'Active' : 'Inactive' }}</strong></span>
                     <span class="detail-badge">Type: <strong>{{ ucfirst($req->type) }}</strong></span>
                     <span class="detail-badge">Registered: <strong>{{ $user->created_at?->format('m/d/Y h:i A') }}</strong></span>
+
+                    <form method="POST" action="{{ route('admin.manage_accounts.destroy', $user) }}" class="detail-delete-form"
+                          onsubmit="return confirm('Delete this account and ALL related records (entry logs, vehicles, registration requests)? This cannot be undone.');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn-delete-account"><i class="fa-solid fa-trash-can"></i> Delete Account</button>
+                    </form>
                 </div>
 
                 @if(session('success'))

@@ -40,6 +40,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/accounts/{user}/deactivate', [ManageAccountsController::class, 'deactivate'])->name('manage_accounts.deactivate');
         Route::post('/accounts/{user}/activate',   [ManageAccountsController::class, 'activate'])->name('manage_accounts.activate');
         Route::post('/accounts/{user}/sticker',    [ManageAccountsController::class, 'updateSticker'])->name('manage_accounts.sticker');
+        Route::delete('/accounts/{user}',           [ManageAccountsController::class, 'destroy'])->name('manage_accounts.destroy');
         Route::get('/verify', [\App\Http\Controllers\VerifyDocumentController::class, 'index'])->name('verify_document');
         Route::get('/verify/{id}', [\App\Http\Controllers\VerifyDocumentController::class, 'show'])->name('verify_detail');
         Route::post('/verify/{id}/approve', [\App\Http\Controllers\VerifyDocumentController::class, 'approve'])->name('approve');

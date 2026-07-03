@@ -4,7 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use App\Models\User;
+use App\Models\EntryRecord;
+use App\Models\EntryLog;
 use App\Models\RegistrationRequest;
 use App\Models\Vehicle;
 
@@ -85,6 +89,33 @@ class ManageAccountsController extends Controller
             return redirect()->back()->with('success', 'Sticker number updated successfully.');
         } catch (\Throwable $e) {
             return redirect()->back()->with('error', 'Failed to update sticker number.');
+        }
+    }
+
+    public function destroy(User $user)
+    {
+        try {
+            DB::beginTransaction();
+
+            $srCode = $user->sr_code;
+            $email  = $user->email;
+
+            EntryRecord::where('sr_code', $srCode)->delete();
+            EntryLog::where('sr_code', $srCode)->delete();
+
+            DB::table('password_reset_tokens')->where('email', $email)->delete();
+            DB::table('sessions')->where('user_id', $user->id)->delete();
+
+            $user->delete();
+
+            DB::commit();
+
+            return redirect()->route('admin.manage_accounts')
+                ->with('success', 'Account and all related records deleted successfully.');
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            Log::error('Failed to delete account ' . $user->id . ': ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Failed to delete account.');
         }
     }
 }

@@ -59,6 +59,25 @@ body::before { display: none !important; }
 }
 .detail-badge strong { color: #8b1d2c; }
 
+.detail-delete-form {
+    margin-left: auto;
+}
+.btn-delete-account {
+    background: #8B0000;
+    color: #fff;
+    border: none;
+    padding: 6px 16px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.2s;
+}
+.btn-delete-account:hover { background: #a50000; }
+
 .form-wrapper {
     background: #fff;
     padding: 32px 40px;
