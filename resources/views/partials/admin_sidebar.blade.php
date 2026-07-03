@@ -1,0 +1,58 @@
+<div class="sidebar">
+    <div class="sidebar-top">
+        <div class="sidebar-group-label">Reports</div>
+        <ul>
+            <li class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+                <a href="{{ route('admin.dashboard') }}"><i class="fa-solid fa-chart-simple"></i><span>Monthly Summary</span></a>
+            </li>
+        </ul>
+
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-group-label">Records</div>
+        <ul>
+            <li class="{{ request()->routeIs('admin.manage_records') ? 'active' : '' }}">
+                <a href="{{ route('admin.manage_records') }}"><i class="fa-solid fa-address-card"></i><span>Manage Records</span></a>
+            </li>
+            <li class="{{ request()->routeIs('admin.flagged_entries') ? 'active' : '' }}">
+                <a href="{{ route('admin.flagged_entries') }}"><i class="fa-solid fa-flag"></i><span>Flagged Entries</span></a>
+            </li>
+            <li class="{{ request()->routeIs('admin.verify_document') || request()->routeIs('admin.verify_detail') ? 'active' : '' }}">
+                <a href="{{ route('admin.verify_document') }}">
+                    <i class="fa-solid fa-file-circle-check"></i>
+                    <span>Verify Document</span>
+                    @if(($pendingCount ?? 0) > 0)
+                    <span class="pending-badge">{{ $pendingCount }}</span>
+                    @endif
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-group-label">Accounts</div>
+        <ul>
+            <li class="{{ request()->routeIs('admin.manage_accounts') || request()->routeIs('admin.manage_accounts.show') ? 'active' : '' }}">
+                <a href="{{ route('admin.manage_accounts') }}"><i class="fa-solid fa-users"></i><span>Manage Account</span></a>
+            </li>
+        </ul>
+
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-group-label">System</div>
+        <ul>
+            <li class="{{ request()->routeIs('admin.temp_qrcode') ? 'active' : '' }}">
+                <a href="{{ route('admin.temp_qrcode') }}"><i class="fa-solid fa-qrcode"></i><span>Temporary QR Code</span></a>
+            </li>
+            <li class="{{ request()->routeIs('admin.captured_frames') ? 'active' : '' }}">
+                <a href="{{ route('admin.captured_frames') }}"><i class="fa-solid fa-camera"></i><span>Captured Frames</span></a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="sidebar-bottom">
+        <div class="sidebar-divider"></div>
+        <ul>
+            <li class="{{ request()->routeIs('admin.update_password') ? 'active' : '' }}">
+                <a href="{{ route('admin.update_password') }}"><i class="fa-solid fa-key"></i><span>Update Password</span></a>
+            </li>
+        </ul>
+    </div>
+</div>
