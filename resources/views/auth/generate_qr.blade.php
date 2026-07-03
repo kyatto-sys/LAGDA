@@ -141,7 +141,7 @@
                     $firstVehicle = $vehicles->first();
                     $firstUrl = $firstVehicle ? route('vehicle.qr.png', $firstVehicle) : '#';
                 @endphp
-                <a id="downloadLink" href="{{ $firstUrl }}" download class="btn-download">
+                <a id="downloadLink" href="#" class="btn-download">
                     <i class="fa-solid fa-download"></i> Download
                 </a>
                 <button onclick="window.print()" class="btn-print">
@@ -236,8 +236,8 @@
         badge.textContent = v.status === 'approved' ? 'REGISTERED' : v.status.toUpperCase();
         badge.className = 'status-badge ' + (v.status === 'approved' ? 'registered' : 'pending');
         var link = document.getElementById('downloadLink');
-        if (v.qr) { link.href = v.downloadUrl; link.style.display = ''; }
-        else { link.href = '#'; link.style.display = 'none'; }
+        if (v.qr) { link.dataset.url = v.downloadUrl; link.style.display = ''; }
+        else { link.dataset.url = ''; link.style.display = 'none'; }
         document.getElementById('infoStatusText').textContent = v.status === 'approved' ? 'Registered' : 'Unregistered';
         document.getElementById('infoStatusText').className = v.status === 'approved' ? 'text-green' : 'text-red';
         document.getElementById('infoValidUntil').textContent = v.valid;
@@ -262,6 +262,23 @@
             }
         }
     }
+
+    document.getElementById('downloadLink').addEventListener('click', function(e) {
+        e.preventDefault();
+        var url = this.dataset.url;
+        if (!url) return;
+        fetch(url)
+            .then(function(r) { return r.blob(); })
+            .then(function(blob) {
+                var a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'qr_code.png';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(a.href);
+            });
+    });
 
     function updateClock() {
         const now = new Date();
