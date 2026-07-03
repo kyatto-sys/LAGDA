@@ -110,6 +110,15 @@
                 </div>
                 @endforeach
             </div>
+            @php $profileQrSrc = auth()->user()->profile_qr_code ? 'data:image/svg+xml;base64,' . base64_encode(auth()->user()->profile_qr_code) : ''; @endphp
+            @if ($profileQrSrc)
+            <div class="profile-qr-section">
+                <div class="profile-qr-label">PROFILE QR</div>
+                <div class="qr-code-box">
+                    <img src="{{ $profileQrSrc }}" alt="Profile QR Code">
+                </div>
+            </div>
+            @endif
         </div>
     </div>
 

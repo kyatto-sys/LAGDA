@@ -254,6 +254,22 @@ body {
     color: #cc0000; 
 }
 
+.profile-qr-section {
+    background: white;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-top: 10px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+.profile-qr-label {
+    font-size: 10px;
+    font-weight: bold;
+    color: #8B0000;
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+}
+
 /* ── Content Row ── */
 .content-row {
     display: flex;
