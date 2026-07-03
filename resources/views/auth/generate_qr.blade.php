@@ -141,7 +141,7 @@
                     $firstVehicle = $vehicles->first();
                     $firstUrl = $firstVehicle ? route('vehicle.qr.png', $firstVehicle) : '#';
                 @endphp
-                <a id="downloadLink" href="#" class="btn-download">
+                <a id="downloadLink" href="#" data-url="{{ $firstUrl }}" class="btn-download">
                     <i class="fa-solid fa-download"></i> Download
                 </a>
                 <button onclick="window.print()" class="btn-print">
