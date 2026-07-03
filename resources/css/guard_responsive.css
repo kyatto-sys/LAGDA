@@ -466,7 +466,7 @@
 
   /* ── Scan QR desktop ── */
   .scan-desktop-wrap { max-width: 600px; margin: 0 auto; }
-  .scan-desktop-camera { height: 340px; background: #1a1a1a; border-radius: 12px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; margin-bottom: 16px; }
+  .scan-desktop-camera { aspect-ratio: 1/1; max-height: 600px; background: #1a1a1a; border-radius: 12px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; margin-bottom: 16px; }
   .scan-desktop-result { background: #fff; border: 1px solid #e0d6d6; border-radius: 12px; padding: 24px 32px; }
   .badge-expiry { text-align: center; font-size: 12px; color: var(--danger); font-weight: 600; margin-bottom: 12px; }
 
