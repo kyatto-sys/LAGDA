@@ -137,8 +137,11 @@
 
             <!-- Buttons -->
             <div class="qr-actions">
-                @php $firstQr = optional($vehicles->first())->qr_code ? 'data:image/svg+xml;base64,' . base64_encode(optional($vehicles->first())->qr_code) : '#'; @endphp
-            <a id="downloadLink" href="{{ $firstQr }}" download class="btn-download">
+                @php
+                    $firstVehicle = $vehicles->first();
+                    $firstUrl = $firstVehicle ? route('vehicle.qr.png', $firstVehicle) : '#';
+                @endphp
+                <a id="downloadLink" href="{{ $firstUrl }}" download class="btn-download">
                     <i class="fa-solid fa-download"></i> Download
                 </a>
                 <button onclick="window.print()" class="btn-print">
@@ -196,6 +199,7 @@
                 'status' => $v->status ?? 'unregistered',
                 'valid' => $v->valid_until ? $v->valid_until->format('F d, Y') : '—',
                 'qr' => $v->qr_code ? 'data:image/svg+xml;base64,' . base64_encode($v->qr_code) : '',
+                'downloadUrl' => route('vehicle.qr.png', $v),
             ];
         });
     @endphp
@@ -232,7 +236,7 @@
         badge.textContent = v.status === 'approved' ? 'REGISTERED' : v.status.toUpperCase();
         badge.className = 'status-badge ' + (v.status === 'approved' ? 'registered' : 'pending');
         var link = document.getElementById('downloadLink');
-        if (v.qr) { link.href = v.qr; link.style.display = ''; }
+        if (v.qr) { link.href = v.downloadUrl; link.style.display = ''; }
         else { link.href = '#'; link.style.display = 'none'; }
         document.getElementById('infoStatusText').textContent = v.status === 'approved' ? 'Registered' : 'Unregistered';
         document.getElementById('infoStatusText').className = v.status === 'approved' ? 'text-green' : 'text-red';

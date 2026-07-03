@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Models\Vehicle;
 use Illuminate\Http\Request;
 use Endroid\QrCode\Builder\Builder;
+use Endroid\QrCode\Writer\PngWriter;
 use Endroid\QrCode\Writer\SvgWriter;
 use Illuminate\Support\Facades\Log;
 
@@ -69,5 +70,29 @@ class VehicleController extends Controller
                 $v->update(['valid_until' => $v->created_at->addYear()->toDateString()]);
             }
         }
+    }
+
+    public function downloadPng(Vehicle $vehicle)
+    {
+        $user = auth()->user();
+
+        if ($vehicle->user_id !== $user->id) {
+            abort(403);
+        }
+
+        $qrData = $user->sr_code . '|' . $vehicle->id;
+
+        $result = (new Builder(
+            data: $qrData,
+            writer: new PngWriter(),
+            size: 400,
+        ))->build();
+
+        $filename = 'QR_' . str_replace([' ', '/', '\\'], '_', $user->sr_code) . '_V' . $vehicle->id . '.png';
+
+        return response($result->getString(), 200, [
+            'Content-Type' => 'image/png',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+        ]);
     }
 }
