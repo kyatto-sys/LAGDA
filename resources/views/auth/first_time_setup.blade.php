@@ -142,7 +142,6 @@
             var el = document.getElementById(id);
             if (el) {
                 el.style.color = checks[id] ? 'green' : '#b00';
-                el.style.listStyle = checks[id] ? '"\\2713 "' : '"\\2717 "';
             }
         }
 

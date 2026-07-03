@@ -50,13 +50,20 @@
                     <input type="password" name="password" id="resetPassword" placeholder="New Password" required autocomplete="new-password">
                     <i class="fa-solid fa-eye toggle-pw" id="resetPwToggle" onclick="togglePassword('resetPassword','resetPwToggle')"></i>
                 </div>
-                <p class="hint">* Password is case sensitive</p>
+                <ul class="pwd-requirements" id="pwdRequirements">
+                    <li id="req-length">At least 8 characters</li>
+                    <li id="req-upper">At least 1 uppercase letter</li>
+                    <li id="req-lower">At least 1 lowercase letter</li>
+                    <li id="req-digit">At least 1 digit</li>
+                    <li id="req-special">At least 1 special character (!@#$%^&amp;*)</li>
+                </ul>
 
                 <div class="input-group password-wrapper">
                     <i class="fa-solid fa-lock input-icon"></i>
                     <input type="password" name="password_confirmation" id="resetPasswordConfirm" placeholder="Confirm New Password" required autocomplete="new-password">
                     <i class="fa-solid fa-eye toggle-pw" id="resetPwConfirmToggle" onclick="togglePassword('resetPasswordConfirm','resetPwConfirmToggle')"></i>
                 </div>
+                <span id="pwdMatchMsg" style="font-size: 12px; margin-top: -8px; margin-bottom: 10px; display: block;"></span>
 
                 @if ($errors->any())
                     <p class="err-msg">
@@ -71,8 +78,26 @@
                 </div>
 
             </form>
+
+            <div class="card-footer">
+                <div class="tagline">Leading Innovations, Transforming Lives, Building the Nation</div>
+                <div class="copyright">&copy; 2026 Batangas State University</div>
+            </div>
         </div>
     </div>
+
+    <style>
+        .pwd-requirements {
+            list-style: none;
+            padding: 0;
+            margin: -6px 0 12px;
+            font-size: 12px;
+            color: #b00;
+        }
+        .pwd-requirements li {
+            margin-bottom: 2px;
+        }
+    </style>
 
     <script>
         function togglePassword(inputId, iconId) {
@@ -88,6 +113,54 @@
                 icon.classList.add('fa-eye');
             }
         }
+
+        function validatePassword() {
+            var pwd = document.getElementById('resetPassword').value;
+            var confirm = document.getElementById('resetPasswordConfirm').value;
+
+            var checks = {
+                'req-length': pwd.length >= 8,
+                'req-upper': /[A-Z]/.test(pwd),
+                'req-lower': /[a-z]/.test(pwd),
+                'req-digit': /\d/.test(pwd),
+                'req-special': /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(pwd),
+            };
+
+            for (var id in checks) {
+                var el = document.getElementById(id);
+                if (el) {
+                    el.style.color = checks[id] ? 'green' : '#b00';
+                }
+            }
+
+            var matchMsg = document.getElementById('pwdMatchMsg');
+            if (confirm.length > 0) {
+                if (pwd === confirm) {
+                    matchMsg.textContent = 'Passwords match';
+                    matchMsg.style.color = 'green';
+                } else {
+                    matchMsg.textContent = 'Passwords do not match';
+                    matchMsg.style.color = '#b00';
+                }
+            } else {
+                matchMsg.textContent = '';
+            }
+
+            var allMet = Object.values(checks).every(Boolean);
+            return allMet && pwd === confirm;
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            document.getElementById('resetPassword').addEventListener('input', validatePassword);
+            document.getElementById('resetPasswordConfirm').addEventListener('input', validatePassword);
+
+            document.querySelector('form').addEventListener('submit', function (e) {
+                if (!validatePassword()) {
+                    e.preventDefault();
+                    alert('Please meet all password requirements before submitting.');
+                }
+            });
+        });
     </script>
 </body>
 </html>

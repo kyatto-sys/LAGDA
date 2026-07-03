@@ -74,6 +74,11 @@
                 </div>
 
             </form>
+
+            <div class="card-footer">
+                <div class="tagline">Leading Innovations, Transforming Lives, Building the Nation</div>
+                <div class="copyright">&copy; 2026 Batangas State University</div>
+            </div>
         </div>
     </div>
 
