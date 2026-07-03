@@ -129,7 +129,7 @@
                     <span>{{ $sr }}</span>
                 </nav>
 
-                <h2 class="page-title">Request Detail — {{ $sr }}</h2>
+                <h2 class="page-title">{{ $req->type === 'additional_vehicle' ? 'Additional Vehicle Application' : 'Request Detail' }} — {{ $sr }}</h2>
 
                 @if(session('success'))
                     <div class="alert-success">{{ session('success') }}</div>
@@ -137,14 +137,15 @@
 
                 <div class="detail-info">
                     <span class="detail-badge">Status: <strong>{{ ucfirst($req->status) }}</strong></span>
-                    <span class="detail-badge">Type: <strong>{{ ucfirst($req->type) }}</strong></span>
+                    <span class="detail-badge">Type: <strong>{{ $req->type === 'additional_vehicle' ? 'Additional Vehicle' : ucfirst($req->type) }}</strong></span>
                     <span class="detail-badge">Submitted: <strong>{{ \Carbon\Carbon::parse($req->created_at)->format('m/d/Y h:i A') }}</strong></span>
                 </div>
 
                 <!-- Registration Form (read-only) -->
                 <div class="form-wrapper">
-                    <h1 class="form-title-readonly">Vehicle Registration</h1>
+                    <h1 class="form-title-readonly">{{ $req->type === 'additional_vehicle' ? 'Application for Additional Vehicle' : 'Vehicle Registration' }}</h1>
 
+                    @if($req->type !== 'additional_vehicle')
                     <h2 class="section-title">Personal Information</h2>
                     <div class="row row-4">
                         <input type="text" value="{{ $data['first_name'] ?? '' }}" readonly>
@@ -190,6 +191,7 @@
                             <input type="text" value="{{ $data['guardian_postal_code'] ?? '' }}" readonly>
                         </div>
                     </div>
+                    @endif
 
                     <h2 class="section-title">Vehicle Information</h2>
                     <div class="row row-2">

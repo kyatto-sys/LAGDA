@@ -39,6 +39,13 @@
 
     @include('partials.inactivity_warning')
 
+    @if(session('success'))
+        <div class="alert-success" style="background: #d4edda; color: #155724; padding: 12px 24px; margin: 8px 24px; border-radius: 6px; font-size: 14px;">{{ session('success') }}</div>
+    @endif
+    @if(session('error'))
+        <div class="alert-error" style="background: #f8d7da; color: #721c24; padding: 12px 24px; margin: 8px 24px; border-radius: 6px; font-size: 14px;">{{ session('error') }}</div>
+    @endif
+
     <!-- Hero / Profile Section -->
     <div class="hero">
         <div class="hero-left">
@@ -166,6 +173,14 @@
             <div class="vehicle-count">
                 You have registered {{ count($vehicles ?? []) ?: 2 }} of 2 vehicles
             </div>
+
+            @if(count($vehicles ?? []) < 2)
+            <div style="text-align: center; margin-top: 20px;">
+                <a href="{{ route('vehicle.additional') }}" class="btn-add-vehicle">
+                    <i class="fa-solid fa-plus"></i> Apply for Additional Vehicle
+                </a>
+            </div>
+            @endif
 
         </div>
 

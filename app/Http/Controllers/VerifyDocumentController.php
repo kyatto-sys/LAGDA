@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\AdditionalVehicleMail;
 use App\Mail\CredentialsMail;
 use App\Mail\VehicleAddedMail;
 use App\Models\RegistrationRequest;
@@ -10,6 +11,7 @@ use App\Models\Vehicle;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+
 use Endroid\QrCode\Builder\Builder;
 use Endroid\QrCode\Writer\SvgWriter;
 
@@ -66,33 +68,41 @@ class VerifyDocumentController extends Controller
         $isNewUser = false;
         $isNewVehicle = false;
 
-        if (!$req->user) {
-            $user = $srCode ? User::where('sr_code', $srCode)->first() : null;
-            if (!$user && $gsuite) {
-                $user = User::where('email', $gsuite)->first();
-            }
+        // additional_vehicle: user already exists, linked via user_id
+        if ($req->type === 'additional_vehicle') {
+            $user = $req->user;
             if (!$user) {
-                $email = $gsuite ?: ($srCode ? $srCode . '@placeholder.local' : null);
-                if (!$email) {
-                    return redirect()->back()->with('error', 'Cannot create user: no email or sr_code provided.');
-                }
-                $user = User::create([
-                    'name'            => $fullName ?: ($srCode ?? 'Unknown'),
-                    'email'           => $email,
-                    'password'        => $plateNumber,
-                    'sr_code'         => $srCode,
-                    'is_active'       => true,
-                    'expiration_date' => now()->addYear()->toDateString(),
-                ]);
-                $user->setup_completed = false;
-                $user->save();
-                $isNewUser = true;
+                return redirect()->back()->with('error', 'User not found for this request.');
             }
         } else {
-            $user = $req->user;
-            if (!$user->expiration_date) {
-                $user->expiration_date = now()->addYear()->toDateString();
-                $user->save();
+            if (!$req->user) {
+                $user = $srCode ? User::where('sr_code', $srCode)->first() : null;
+                if (!$user && $gsuite) {
+                    $user = User::where('email', $gsuite)->first();
+                }
+                if (!$user) {
+                    $email = $gsuite ?: ($srCode ? $srCode . '@placeholder.local' : null);
+                    if (!$email) {
+                        return redirect()->back()->with('error', 'Cannot create user: no email or sr_code provided.');
+                    }
+                    $user = User::create([
+                        'name'            => $fullName ?: ($srCode ?? 'Unknown'),
+                        'email'           => $email,
+                        'password'        => $plateNumber,
+                        'sr_code'         => $srCode,
+                        'is_active'       => true,
+                        'expiration_date' => now()->addYear()->toDateString(),
+                    ]);
+                    $user->setup_completed = false;
+                    $user->save();
+                    $isNewUser = true;
+                }
+            } else {
+                $user = $req->user;
+                if (!$user->expiration_date) {
+                    $user->expiration_date = now()->addYear()->toDateString();
+                    $user->save();
+                }
             }
         }
 
@@ -142,7 +152,7 @@ class VerifyDocumentController extends Controller
 
         $req->update(['status' => 'approved', 'user_id' => $user->id]);
 
-        if ($gsuite && ($isNewUser || $isNewVehicle)) {
+        if ($gsuite && $isNewVehicle) {
             try {
                 if ($isNewUser) {
                     Mail::to($gsuite)->send(new CredentialsMail(
@@ -150,7 +160,14 @@ class VerifyDocumentController extends Controller
                         srCode: $srCode,
                         password: $plateNumber,
                     ));
-                } elseif ($isNewVehicle) {
+                } elseif ($req->type === 'additional_vehicle') {
+                    Mail::to($gsuite)->send(new AdditionalVehicleMail(
+                        studentName: $fullName ?: $srCode,
+                        plateNumber: $vehicle->plate_number ?? $plateNumber,
+                        stickerNumber: $vehicle->sticker_number ?? '—',
+                        action: 'approved',
+                    ));
+                } else {
                     Mail::to($gsuite)->send(new VehicleAddedMail(
                         studentName: $fullName ?: $srCode,
                         srCode: $srCode,
@@ -164,9 +181,11 @@ class VerifyDocumentController extends Controller
             }
         }
 
-        $msg = $isNewUser
-            ? "Request approved. Account created for $fullName ($srCode). Credentials sent to $gsuite."
-            : "Request approved. New vehicle added to $fullName ($srCode). Notification sent to $gsuite.";
+        $msg = $req->type === 'additional_vehicle'
+            ? "Additional vehicle approved for $fullName ($srCode). Notification sent to $gsuite."
+            : ($isNewUser
+                ? "Request approved. Account created for $fullName ($srCode). Credentials sent to $gsuite."
+                : "Request approved. New vehicle added to $fullName ($srCode). Notification sent to $gsuite.");
 
         return redirect()->route('admin.manage_accounts')
             ->with('success', $msg);
@@ -181,6 +200,27 @@ class VerifyDocumentController extends Controller
         }
 
         $req->update(['status' => 'rejected']);
+
+        if ($req->type === 'additional_vehicle') {
+            $data = $req->form_data ?? [];
+            $gsuite = $data['gsuite_account'] ?? null;
+            $nameParts = array_filter([$data['first_name'] ?? '', $data['middle_name'] ?? '', $data['last_name'] ?? '']);
+            $fullName = implode(' ', $nameParts);
+            $plateNumber = $data['plate_number'] ?? '—';
+
+            if ($gsuite) {
+                try {
+                    Mail::to($gsuite)->send(new AdditionalVehicleMail(
+                        studentName: $fullName ?: 'Student',
+                        plateNumber: $plateNumber,
+                        stickerNumber: '—',
+                        action: 'rejected',
+                    ));
+                } catch (\Throwable $e) {
+                    Log::error('Failed to send rejection email: ' . $e->getMessage());
+                }
+            }
+        }
 
         return back()->with('success', 'Request rejected.');
     }

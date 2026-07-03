@@ -91,6 +91,83 @@ class RegistrationController extends Controller
         return redirect()->route('login')->with('success', 'Your registration has been submitted for review. You will receive your login credentials via email once approved.');
     }
 
+    public function showAdditional()
+    {
+        $user = auth()->user();
+        if ($user->vehicles()->count() >= 2) {
+            return redirect()->route('vehicle.show')
+                ->with('error', 'You already have 2 registered vehicles.');
+        }
+        return view('auth.additional_vehicle');
+    }
+
+    public function storeAdditional(Request $request)
+    {
+        $user = auth()->user();
+
+        if ($user->vehicles()->count() >= 2) {
+            return redirect()->route('vehicle.show')
+                ->with('error', 'You already have 2 registered vehicles.');
+        }
+
+        $validated = $request->validate([
+            'plate_number'  => 'required|string|max:50',
+            'vehicle_color' => 'required|string|max:50',
+            'vehicle_model' => 'required|string|max:255',
+            'vehicle_type'  => 'required|string|max:50',
+            'vehicle_official_receipt'       => 'required|file|mimes:pdf|max:10240',
+            'vehicle_certificate_registration' => 'required|file|mimes:pdf|max:10240',
+            'vehicle_drivers_license'        => 'required|file|mimes:jpg,jpeg,png,pdf|max:10240',
+        ]);
+
+        $formData = [
+            'sr_code'       => $user->sr_code,
+            'gsuite_account'=> $user->email,
+            'first_name'    => $user->name,
+            'plate_number'  => $validated['plate_number'],
+            'vehicle_color' => $validated['vehicle_color'],
+            'vehicle_model' => $validated['vehicle_model'],
+            'vehicle_type'  => $validated['vehicle_type'],
+        ];
+
+        $documents = [];
+        $fileFields = [
+            'vehicle_official_receipt'       => 'Official Receipt',
+            'vehicle_certificate_registration' => 'Certificate of Registration',
+            'vehicle_drivers_license'        => "Driver's License",
+        ];
+
+        foreach ($fileFields as $field => $label) {
+            if ($request->hasFile($field)) {
+                $file = $request->file($field);
+                if ($file->getSize() > 10 * 1024 * 1024) {
+                    return redirect()->back()->withErrors(["$label exceeds the 10MB file size limit."])->withInput();
+                }
+                try {
+                    $path = $file->store('registration_docs', 'public');
+                    $documents[] = ['label' => $label, 'path' => $path, 'type' => $field];
+                } catch (\Throwable $e) {
+                    return redirect()->back()->withErrors(["Failed to upload $label. Please try again."])->withInput();
+                }
+            }
+        }
+
+        try {
+            RegistrationRequest::create([
+                'user_id'   => $user->id,
+                'type'      => 'additional_vehicle',
+                'status'    => 'pending',
+                'documents' => $documents,
+                'form_data' => $formData,
+            ]);
+        } catch (\Throwable $e) {
+            return redirect()->back()->withErrors(['Failed to submit application. Please try again.'])->withInput();
+        }
+
+        return redirect()->route('dashboard')
+            ->with('success', 'Your application for an additional vehicle has been submitted. Please wait for admin approval.');
+    }
+
     public function storeRenewal(Request $request)
     {
         $validated = $request->validate([

@@ -31,6 +31,7 @@ class VehicleAddedMail extends Mailable
     {
         return new Envelope(
             subject: 'New Vehicle Added to Your LAGDA Account',
+            replyTo: 'lagda.tneu2026@gmail.com',
         );
     }
 
@@ -38,6 +39,7 @@ class VehicleAddedMail extends Mailable
     {
         return new Content(
             view: 'emails.vehicle-added',
+            text: 'emails.vehicle-added_plain',
         );
     }
 

@@ -103,6 +103,53 @@ Route::middleware(['auth', 'inactivity'])->group(function () {
     Route::get('/my-vehicle',      [VehicleController::class, 'show'])->name('vehicle.show');
     Route::get('/renewal',         [VehicleController::class, 'renewal'])->name('renewal.create');
     Route::post('/vehiclerenewal',      [RegistrationController::class, 'storeRenewal'])->name('vehicle.renewal.post');
+    Route::get('/additional-vehicle',   [RegistrationController::class, 'showAdditional'])->name('vehicle.additional');
+    Route::post('/additional-vehicle',  [RegistrationController::class, 'storeAdditional'])->name('vehicle.additional.post');
 });
 // Public route for guest QR codes — no auth required so groupmates can scan them
 Route::get('/guest-qr/{slotCode}', [TempQrcodeController::class, 'qrSvg'])->name('guest.qr.svg');
+
+// ── Email previews (dev only) ──
+use App\Mail\AdditionalVehicleMail;
+use App\Mail\CredentialsMail;
+use App\Mail\VehicleAddedMail;
+
+Route::get('/mail-preview/credentials', function () {
+    $mail = new CredentialsMail(
+        studentName: 'Juan Dela Cruz',
+        srCode: 'SR-2026-00123',
+        password: 'ABC-1234',
+    );
+    return $mail->render();
+});
+
+Route::get('/mail-preview/vehicle-added', function () {
+    $mail = new VehicleAddedMail(
+        studentName: 'Juan Dela Cruz',
+        srCode: 'SR-2026-00123',
+        plateNumber: 'ABC-1234',
+        stickerNumber: 'LAG-2026-0421',
+        vehicleCount: 2,
+    );
+    return $mail->render();
+});
+
+Route::get('/mail-preview/additional-vehicle', function () {
+    $mail = new AdditionalVehicleMail(
+        studentName: 'Juan Dela Cruz',
+        plateNumber: 'XYZ-5678',
+        stickerNumber: 'LAG-2026-0999',
+        action: 'approved',
+    );
+    return $mail->render();
+});
+
+Route::get('/mail-preview/additional-vehicle-rejected', function () {
+    $mail = new AdditionalVehicleMail(
+        studentName: 'Juan Dela Cruz',
+        plateNumber: 'XYZ-5678',
+        stickerNumber: '—',
+        action: 'rejected',
+    );
+    return $mail->render();
+});

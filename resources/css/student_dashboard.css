@@ -6,6 +6,53 @@ body {
     min-height: 100vh;
 }
 
+/* ── Alert bar ── */
+.alert-bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 24px;
+    font-size: 14px;
+    font-weight: 500;
+    overflow: hidden;
+}
+.alert-bar.alert-success {
+    background: #2e7d32;
+    color: #fff;
+}
+.alert-bar.alert-error {
+    background: #c62828;
+    color: #fff;
+}
+.alert-bar span { flex: 1; }
+.alert-close {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.8);
+    font-size: 22px;
+    cursor: pointer;
+    padding: 0 4px;
+    line-height: 1;
+}
+.alert-close:hover { color: #fff; }
+.alert-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: rgba(255,255,255,0.5);
+    animation: alertShrink 8s linear forwards;
+}
+.alert-progress-error {
+    background: rgba(255,255,255,0.4);
+}
+@keyframes alertShrink {
+    from { width: 100%; }
+    to   { width: 0%; }
+}
+
 /* ── Header ── */
 .header {
     background: #f5f5f5;

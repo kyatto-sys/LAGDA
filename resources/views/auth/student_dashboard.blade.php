@@ -42,6 +42,21 @@
 
     @include('partials.inactivity_warning')
 
+    @if(session('success'))
+    <div class="alert-bar alert-success" id="alertBar">
+        <span>{{ session('success') }}</span>
+        <button onclick="dismissAlert()" class="alert-close">&times;</button>
+        <div class="alert-progress" id="alertProgress"></div>
+    </div>
+    @endif
+    @if(session('error'))
+    <div class="alert-bar alert-error" id="alertBar">
+        <span>{{ session('error') }}</span>
+        <button onclick="dismissAlert()" class="alert-close">&times;</button>
+        <div class="alert-progress alert-progress-error" id="alertProgress"></div>
+    </div>
+    @endif
+
     <!-- Hero / Profile Section -->
     <div class="hero">
         <div class="hero-left">
@@ -276,6 +291,16 @@
         }
         updateDateTime();
         setInterval(updateDateTime, 1000);
+
+        function dismissAlert() {
+            var bar = document.getElementById('alertBar');
+            if (bar) {
+                bar.style.transition = 'opacity 0.3s';
+                bar.style.opacity = '0';
+                setTimeout(function() { bar.remove(); }, 300);
+            }
+        }
+        setTimeout(dismissAlert, 8000);
     </script>
 
 </body>

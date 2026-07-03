@@ -27,6 +27,7 @@ class CredentialsMail extends Mailable
     {
         return new Envelope(
             subject: 'Your LAGDA Account Credentials',
+            replyTo: 'lagda.tneu2026@gmail.com',
         );
     }
 
@@ -34,6 +35,7 @@ class CredentialsMail extends Mailable
     {
         return new Content(
             view: 'emails.credentials',
+            text: 'emails.credentials_plain',
         );
     }
 

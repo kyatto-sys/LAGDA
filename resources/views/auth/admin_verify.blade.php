@@ -103,6 +103,7 @@
                                     <option value="all" {{ request('type', 'all') === 'all' ? 'selected' : '' }}>All</option>
                                     <option value="registration" {{ request('type') === 'registration' ? 'selected' : '' }}>Registration</option>
                                     <option value="renewal" {{ request('type') === 'renewal' ? 'selected' : '' }}>Renewal</option>
+                                    <option value="additional_vehicle" {{ request('type') === 'additional_vehicle' ? 'selected' : '' }}>Additional Vehicle</option>
                                 </select>
                                 <i class="fa-solid fa-chevron-down arrow"></i>
                             </div>
@@ -133,7 +134,7 @@
                         <tr class="clickable-row" data-href="{{ route('admin.verify_detail', $req->id) }}">
                             <td>{{ $sr }}</td>
                             <td>{{ $nm }}</td>
-                            <td>{{ ucfirst($req->type) }}</td>
+                            <td>{{ $req->type === 'additional_vehicle' ? 'Additional Vehicle' : ucfirst($req->type) }}</td>
                             <td>{{ \Carbon\Carbon::parse($req->created_at)->format('m/d/y') }}</td>
                             <td class="text-center">
                                 @php
