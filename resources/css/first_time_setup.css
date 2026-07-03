@@ -103,6 +103,18 @@ body {
     margin-bottom: 10px;
 }
 
+.pwd-requirements {
+    list-style: none;
+    padding: 0;
+    margin: 6px 0 0 0;
+    font-size: 12px;
+}
+.pwd-requirements li {
+    padding: 2px 0;
+    color: #b00;
+    transition: color 0.2s;
+}
+
 .btn-submit {
     width: 100%;
     padding: 13px;

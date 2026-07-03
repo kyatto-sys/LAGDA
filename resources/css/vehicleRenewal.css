@@ -92,6 +92,14 @@ body::before {
     font-weight: 700;
 }
 
+.required-notice {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 8px;
+}
+.required-notice .ast {
+    color: #b00;
+}
 .section-title {
     color: #8b1d2c;
     font-size: 14px;

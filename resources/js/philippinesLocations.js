@@ -1,4 +1,5 @@
 import philippines from 'philippines';
+import postalCodes from '../../public/data/postal_codes.json';
 
 function buildOption(label, value = '', disabled = false, selected = false, hidden = false) {
     const option = document.createElement('option');
@@ -8,6 +9,14 @@ function buildOption(label, value = '', disabled = false, selected = false, hidd
     option.selected = selected;
     option.hidden = hidden;
     return option;
+}
+
+function fillPostalCode(cityName, provinceKey) {
+    const key = (cityName || '').toLowerCase().trim();
+    if (!key) return '';
+    // Look up by province first, then by city name
+    const provCodes = postalCodes[provinceKey] || {};
+    return provCodes[key] || '';
 }
 
 function buildLocationSelects() {
@@ -72,11 +81,26 @@ function buildLocationSelects() {
                 citySelect.dataset.selectedValue = '';
                 populateCities(provinceKey, '');
             }
+            // Clear postal code when province changes
+            const group = provinceSelect.closest('.address-group');
+            if (group) {
+                const postalField = group.querySelector('input[name="postal_code"], input[name="guardian_postal_code"]');
+                if (postalField) postalField.value = '';
+            }
         });
 
         if (citySelect) {
             citySelect.addEventListener('change', () => {
                 citySelect.dataset.selectedValue = citySelect.value;
+                // Auto-fill postal code — find the matching postal field for this address group
+                const group = citySelect.closest('.address-group');
+                if (group) {
+                    const postalField = group.querySelector('input[name="postal_code"], input[name="guardian_postal_code"]');
+                    if (postalField && !postalField.dataset.manualEdit) {
+                        const code = fillPostalCode(citySelect.value, provinceSelect.value);
+                        if (code) postalField.value = code;
+                    }
+                }
             });
         }
     });

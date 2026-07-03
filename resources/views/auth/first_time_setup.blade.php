@@ -65,6 +65,13 @@
                         <input type="password" name="password" placeholder="Enter New Password" required id="pwdField">
                         <i class="fa-regular fa-eye" id="pwdToggle" onclick="togglePwd('pwdField','pwdToggle')"></i>
                     </div>
+                    <ul class="pwd-requirements" id="pwdRequirements">
+                        <li id="req-length">At least 8 characters</li>
+                        <li id="req-upper">At least 1 uppercase letter</li>
+                        <li id="req-lower">At least 1 lowercase letter</li>
+                        <li id="req-digit">At least 1 digit</li>
+                        <li id="req-special">At least 1 special character (!@#$%^&amp;*)</li>
+                    </ul>
                 </div>
 
                 <div class="form-row">
@@ -73,6 +80,7 @@
                         <input type="password" name="password_confirmation" placeholder="Confirm New Password" required id="pwdConfirmField">
                         <i class="fa-regular fa-eye" id="pwdConfirmToggle" onclick="togglePwd('pwdConfirmField','pwdConfirmToggle')"></i>
                     </div>
+                    <span id="pwdMatchMsg" style="font-size: 12px; margin-top: 4px; display: block;"></span>
                 </div>
 
                 <div class="form-row">
@@ -118,7 +126,55 @@
         else { f.type = 'password'; i.className = 'fa-regular fa-eye'; }
     }
 
+    function validatePassword() {
+        var pwd = document.getElementById('pwdField').value;
+        var confirm = document.getElementById('pwdConfirmField').value;
+
+        var checks = {
+            'req-length': pwd.length >= 8,
+            'req-upper': /[A-Z]/.test(pwd),
+            'req-lower': /[a-z]/.test(pwd),
+            'req-digit': /\d/.test(pwd),
+            'req-special': /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(pwd),
+        };
+
+        for (var id in checks) {
+            var el = document.getElementById(id);
+            if (el) {
+                el.style.color = checks[id] ? 'green' : '#b00';
+                el.style.listStyle = checks[id] ? '"\\2713 "' : '"\\2717 "';
+            }
+        }
+
+        var matchMsg = document.getElementById('pwdMatchMsg');
+        if (confirm.length > 0) {
+            if (pwd === confirm) {
+                matchMsg.textContent = 'Passwords match';
+                matchMsg.style.color = 'green';
+            } else {
+                matchMsg.textContent = 'Passwords do not match';
+                matchMsg.style.color = '#b00';
+            }
+        } else {
+            matchMsg.textContent = '';
+        }
+
+        var allMet = Object.values(checks).every(Boolean);
+        return allMet && pwd === confirm;
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
+        document.getElementById('pwdField').addEventListener('input', validatePassword);
+        document.getElementById('pwdConfirmField').addEventListener('input', validatePassword);
+
+        // Validate on submit
+        document.querySelector('form').addEventListener('submit', function (e) {
+            if (!validatePassword()) {
+                e.preventDefault();
+                alert('Please meet all password requirements before submitting.');
+            }
+        });
+
         const fileInput = document.querySelector('input[name="photo"]');
         const fileNameSpan = document.querySelector('.file-name');
 

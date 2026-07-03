@@ -19,21 +19,23 @@
             <form id="vehicleRegistrationForm" method="POST" action="{{ route('vehicle.register.post') }}" enctype="multipart/form-data" novalidate>
                 @csrf
 
+                <p class="required-notice">Fields marked with <span class="ast">*</span> are required.</p>
+
                 <h2 class="section-title">Personal Information</h2>
                 <div class="row row-4">
-                    <input type="text" name="first_name" placeholder="First Name" value="{{ old('first_name') }}" data-titlecase oninput="this.value=this.value.replace(/[0-9]/g,'')">
+                    <input type="text" name="first_name" placeholder="First Name *" value="{{ old('first_name') }}" data-titlecase oninput="this.value=this.value.replace(/[0-9]/g,'')">
                     <input type="text" name="middle_name" placeholder="Middle Name (optional)" value="{{ old('middle_name') }}" data-titlecase oninput="this.value=this.value.replace(/[0-9]/g,'')">
-                    <input type="text" name="last_name" placeholder="Last Name" value="{{ old('last_name') }}" data-titlecase oninput="this.value=this.value.replace(/[0-9]/g,'')">
-                    <input id="sr_code" type="text" name="sr_code" placeholder="SR-Code (e.g. 23-12345)" value="{{ old('sr_code') }}" inputmode="numeric" pattern="^\d{2}-\d{5}$" maxlength="8" title="Format: 23-67240" oninput="formatSrCode(this)">
+                    <input type="text" name="last_name" placeholder="Last Name *" value="{{ old('last_name') }}" data-titlecase oninput="this.value=this.value.replace(/[0-9]/g,'')">
+                    <input id="sr_code" type="text" name="sr_code" placeholder="SR-Code (e.g. 23-12345) *" value="{{ old('sr_code') }}" inputmode="numeric" pattern="^\d{2}-\d{5}$" maxlength="8" title="Format: 23-67240" oninput="formatSrCode(this)">
                 </div>
 
                 <div class="row row-2">
-                    <input type="email" name="gsuite_account" placeholder="Gsuite Account" value="{{ old('gsuite_account') }}" autocomplete="email">
-                    <input type="text" name="contact_number" placeholder="Contact Number" value="{{ old('contact_number') }}" inputmode="numeric" pattern="\d{11}" maxlength="11" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)">
+                    <input type="email" name="gsuite_account" placeholder="Gsuite Account *" value="{{ old('gsuite_account') }}" autocomplete="email">
+                    <input type="text" name="contact_number" placeholder="Contact Number *" value="{{ old('contact_number') }}" inputmode="numeric" pattern="\d{11}" maxlength="11" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)">
                 </div>
 
                 <div class="row row-1">
-                    <input type="text" name="full_address_street" placeholder="Street / House No., Barangay" value="{{ old('full_address_street') }}" data-titlecase>
+                    <input type="text" name="full_address_street" placeholder="Street / House No., Barangay *" value="{{ old('full_address_street') }}" data-titlecase>
                 </div>
 
                 <div class="address-group">
@@ -45,7 +47,7 @@
                         data-selected-value="{{ old('full_address_province') }}"
                         required
                     >
-                        <option value="" disabled selected hidden>Select Province</option>
+                        <option value="" disabled selected hidden>Select Province *</option>
                     </select>
                     <select
                         name="full_address_city"
@@ -54,9 +56,9 @@
                         data-selected-value="{{ old('full_address_city') }}"
                         required
                     >
-                        <option value="" disabled selected hidden>Select City</option>
+                        <option value="" disabled selected hidden>Select City *</option>
                     </select>
-                    <input type="text" name="postal_code" placeholder="Postal Code" value="{{ old('postal_code') }}" inputmode="numeric" pattern="\d{4}" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)">
+                    <input type="text" name="postal_code" placeholder="Postal Code *" value="{{ old('postal_code') }}" inputmode="numeric" pattern="\d{4}" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)">
                 </div>
 
                 <label class="checkbox-row">
@@ -67,12 +69,12 @@
                 <div id="guardianSection">
                     <h2 class="section-title">Guardian Information</h2>
                     <div class="row row-2">
-                        <input type="text" name="guardian_name" placeholder="Full Name" value="{{ old('guardian_name') }}" data-titlecase oninput="this.value=this.value.replace(/[0-9]/g,'')">
-                        <input type="text" name="guardian_contact" placeholder="Contact Number" value="{{ old('guardian_contact') }}" inputmode="numeric" pattern="\d{11}" maxlength="11" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)">
+                        <input type="text" name="guardian_name" placeholder="Full Name *" value="{{ old('guardian_name') }}" data-titlecase oninput="this.value=this.value.replace(/[0-9]/g,'')">
+                        <input type="text" name="guardian_contact" placeholder="Contact Number *" value="{{ old('guardian_contact') }}" inputmode="numeric" pattern="\d{11}" maxlength="11" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)">
                     </div>
 
                     <div class="row row-1">
-                        <input type="text" name="guardian_address_street" placeholder="Street / House No., Barangay" value="{{ old('guardian_address_street') }}" data-titlecase>
+                        <input type="text" name="guardian_address_street" placeholder="Street / House No., Barangay *" value="{{ old('guardian_address_street') }}" data-titlecase>
                     </div>
 
                     <div class="address-group">
@@ -84,7 +86,7 @@
                             data-selected-value="{{ old('guardian_address_province') }}"
                             required
                         >
-                            <option value="" disabled selected hidden>Select Province</option>
+                            <option value="" disabled selected hidden>Select Province *</option>
                         </select>
                         <select
                             name="guardian_address_city"
@@ -93,9 +95,9 @@
                             data-selected-value="{{ old('guardian_address_city') }}"
                             required
                         >
-                            <option value="" disabled selected hidden>Select City</option>
+                            <option value="" disabled selected hidden>Select City *</option>
                         </select>
-                        <input type="text" name="guardian_postal_code" placeholder="Postal Code" value="{{ old('guardian_postal_code') }}" inputmode="numeric" pattern="\d{4}" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)">
+                        <input type="text" name="guardian_postal_code" placeholder="Postal Code *" value="{{ old('guardian_postal_code') }}" inputmode="numeric" pattern="\d{4}" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)">
                     </div>
 
                     <div class="note-row">
@@ -112,18 +114,18 @@
 
                 <h2 class="section-title">Vehicle Information</h2>
                 <div class="row row-2">
-                    <input type="text" name="plate_number" placeholder="Plate Number" value="{{ old('plate_number') }}">
-                    <input type="text" name="vehicle_color" placeholder="Vehicle Color" value="{{ old('vehicle_color') }}" data-titlecase>
+                    <input type="text" name="plate_number" placeholder="Plate Number *" value="{{ old('plate_number') }}">
+                    <input type="text" name="vehicle_color" placeholder="Vehicle Color *" value="{{ old('vehicle_color') }}" data-titlecase>
                 </div>
 
                 <div class="row row-2">
-                    <input type="text" name="vehicle_model" placeholder="Vehicle Model" value="{{ old('vehicle_model') }}" data-titlecase>
+                    <input type="text" name="vehicle_model" placeholder="Vehicle Model *" value="{{ old('vehicle_model') }}" data-titlecase>
                     <select name="vehicle_type" required>
-                        <option value="" disabled selected hidden>Vehicle Type</option>
-                        <option value="car">Car</option>
-                        <option value="motorcycle">Motorcycle</option>
-                        <option value="tricycle">Tricycle</option>
-                        <option value="other">Other</option>
+                        <option value="" disabled selected hidden>Vehicle Type *</option>
+                        <option value="Car">Car</option>
+                        <option value="Motorcycle">Motorcycle</option>
+                        <option value="Tricycle">Tricycle</option>
+                        <option value="Other">Other</option>
                     </select>
                 </div>
 

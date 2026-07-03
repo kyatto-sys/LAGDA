@@ -24,12 +24,14 @@
             <form id="vehicleRegistrationForm" method="POST" action="{{ route('vehicle.renewal.post') }}" enctype="multipart/form-data" class="renewal-form">
                 @csrf
 
+                <p class="required-notice">Fields marked with <span class="ast">*</span> are required.</p>
+
                 <h2 class="section-title">Personal Information</h2>
                 <div class="row row-4 renewal-row">
-                    <input type="text" name="first_name" placeholder="First Name" value="{{ old('first_name') }}" oninput="this.value=this.value.replace(/[0-9]/g,'')">
-                    <input type="text" name="middle_name" placeholder="Middle Name" value="{{ old('middle_name') }}" oninput="this.value=this.value.replace(/[0-9]/g,'')">
-                    <input type="text" name="last_name" placeholder="Last Name" value="{{ old('last_name') }}" oninput="this.value=this.value.replace(/[0-9]/g,'')">
-                    <input id="contact_number_top" type="text" name="contact_number" placeholder="Contact Number" value="{{ old('contact_number') }}" inputmode="numeric" pattern="\d{11}" maxlength="11" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)">
+                    <input type="text" name="first_name" placeholder="First Name *" value="{{ old('first_name') }}" oninput="this.value=this.value.replace(/[0-9]/g,'')">
+                    <input type="text" name="middle_name" placeholder="Middle Name (optional)" value="{{ old('middle_name') }}" oninput="this.value=this.value.replace(/[0-9]/g,'')">
+                    <input type="text" name="last_name" placeholder="Last Name *" value="{{ old('last_name') }}" oninput="this.value=this.value.replace(/[0-9]/g,'')">
+                    <input id="contact_number_top" type="text" name="contact_number" placeholder="Contact Number *" value="{{ old('contact_number') }}" inputmode="numeric" pattern="\d{11}" maxlength="11" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)">
                 </div>
 
                 <label class="checkbox-row renewal-checkbox">
@@ -40,10 +42,10 @@
                 <div id="guardianSection">
                     <h2 class="section-title">Guardian Information</h2>
                     <div class="row row-4 renewal-row">
-                        <input type="text" name="guardian_name" placeholder="First Name" value="{{ old('guardian_name') }}" oninput="this.value=this.value.replace(/[0-9]/g,'')">
-                        <input type="text" name="guardian_middle_name" placeholder="Middle Name" value="{{ old('guardian_middle_name') }}" oninput="this.value=this.value.replace(/[0-9]/g,'')">
-                        <input type="text" name="guardian_last_name" placeholder="Last Name" value="{{ old('guardian_last_name') }}" oninput="this.value=this.value.replace(/[0-9]/g,'')">
-                        <input type="text" name="guardian_contact" placeholder="Contact Number" value="{{ old('guardian_contact') }}" inputmode="numeric" pattern="\d{11}" maxlength="11" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)">
+                        <input type="text" name="guardian_name" placeholder="First Name *" value="{{ old('guardian_name') }}" oninput="this.value=this.value.replace(/[0-9]/g,'')">
+                        <input type="text" name="guardian_middle_name" placeholder="Middle Name (optional)" value="{{ old('guardian_middle_name') }}" oninput="this.value=this.value.replace(/[0-9]/g,'')">
+                        <input type="text" name="guardian_last_name" placeholder="Last Name *" value="{{ old('guardian_last_name') }}" oninput="this.value=this.value.replace(/[0-9]/g,'')">
+                        <input type="text" name="guardian_contact" placeholder="Contact Number *" value="{{ old('guardian_contact') }}" inputmode="numeric" pattern="\d{11}" maxlength="11" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)">
                     </div>
 
                     <div class="note-row">
@@ -60,18 +62,18 @@
 
                 <h2 class="section-title">Vehicle Information</h2>
                 <div class="row row-2 renewal-row">
-                    <input type="text" name="plate_number" placeholder="Plate Number" value="{{ old('plate_number') }}">
-                    <input type="text" name="vehicle_color" placeholder="Vehicle Color" value="{{ old('vehicle_color') }}">
+                    <input type="text" name="plate_number" placeholder="Plate Number *" value="{{ old('plate_number') }}">
+                    <input type="text" name="vehicle_color" placeholder="Vehicle Color *" value="{{ old('vehicle_color') }}">
                 </div>
 
                 <div class="row row-2 renewal-row">
-                    <input type="text" name="vehicle_model" placeholder="Vehicle Model" value="{{ old('vehicle_model') }}">
+                    <input type="text" name="vehicle_model" placeholder="Vehicle Model *" value="{{ old('vehicle_model') }}">
                     <select name="vehicle_type" required>
-                        <option value="" disabled selected hidden>Vehicle Type</option>
-                        <option value="car">Car</option>
-                        <option value="motorcycle">Motorcycle</option>
-                        <option value="tricycle">Tricycle</option>
-                        <option value="other">Other</option>
+                        <option value="" disabled selected hidden>Vehicle Type *</option>
+                        <option value="Car">Car</option>
+                        <option value="Motorcycle">Motorcycle</option>
+                        <option value="Tricycle">Tricycle</option>
+                        <option value="Other">Other</option>
                     </select>
                 </div>
 
