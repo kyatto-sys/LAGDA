@@ -22,9 +22,6 @@
 .type-toggle .toggle-btn { padding: 6px 14px; border-radius: 6px; border: 1.5px solid #e0d6d6; background: #fff; font-size: 11px; font-weight: 600; cursor: pointer; color: #888; text-decoration: none; }
 .type-toggle .toggle-btn.active { background: #8B0000; color: #fff; border-color: #8B0000; }
 
-/* Status badges */
-.status-normal { display: inline-block; padding: 3px 10px; border-radius: 4px; background: #d4edda; color: #155724; font-size: 11px; font-weight: 600; white-space: nowrap; }
-.status-warn { display: inline-block; padding: 3px 10px; border-radius: 4px; background: #fff3cd; color: #856404; font-size: 11px; font-weight: 600; white-space: nowrap; }
 
 /* =============================================
    MOBILE LAYOUT  (<768px)
@@ -154,10 +151,6 @@
   .data-table tbody td { padding: 8px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; }
   .data-table tbody tr:last-child td { border-bottom: none; }
   .data-table tbody tr:nth-child(even) { background: #faf8f8; }
-  .entry-status-main { font-weight: 600; color: var(--text); display: block; }
-  .entry-status-sub { font-size: 9px; color: var(--text-light); display: block; margin-top: 1px; }
-  .entry-status-sub.warn { color: var(--warning); font-weight: 600; }
-  .entry-status-sub.normal { color: var(--success); }
   .table-footer { background: #8B0000; color: #fff; font-size: 10px; padding: 7px 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px; }
   .table-footer .showing-text { font-size: 10px; color: #fff; }
   .table-footer .pagination { display: flex; gap: 3px; align-items: center; }
@@ -408,12 +401,6 @@
     font-size: 12px;
     padding: 0 2px;
   }
-
-  /* ── Desktop table inner status ── */
-  .entry-status-main { font-weight: 600; color: var(--text); display: block; }
-  .entry-status-sub { font-size: 11px; color: var(--text-light); display: block; margin-top: 2px; }
-  .entry-status-sub.warn { color: var(--warning); font-weight: 600; }
-  .entry-status-sub.normal { color: var(--success); }
 
   /* ── Desktop frame gallery ── */
   .frame-gallery {

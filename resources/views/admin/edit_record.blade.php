@@ -121,16 +121,6 @@
                                 </div>
                             </div>
                             <div class="filter-group">
-                                <label>Entry Status</label>
-                                <div class="select-wrapper">
-                                    <select name="entry_status" required>
-                                        <option value="In" {{ $entryRecord->entry_status === 'In' ? 'selected' : '' }}>In</option>
-                                        <option value="Out" {{ $entryRecord->entry_status === 'Out' ? 'selected' : '' }}>Out</option>
-                                    </select>
-                                    <i class="fa-solid fa-chevron-down arrow"></i>
-                                </div>
-                            </div>
-                            <div class="filter-group">
                                 <label>Sticker No.</label>
                                 <div class="select-wrapper">
                                     <input type="text" name="sticker_no" value="{{ old('sticker_no', $entryRecord->sticker_no) }}" required>

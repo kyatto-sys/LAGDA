@@ -132,7 +132,6 @@
                     <th>Vehicle Type</th>
                     <th>Entry Date</th>
                     <th>Entry Time</th>
-                    <th>Entry Status</th>
                     <th>Sticker No. & Validity</th>
                     <th>Actions</th>
                 @endif
@@ -153,7 +152,6 @@
                     <td>{{ $record->vehicle_type }}</td>
                     <td>{{ $record->entry_date->format('F d, Y') }}</td>
                     <td>{{ $record->entry_time }}</td>
-                    <td>{{ $record->entry_status }}</td>
                     <td>{{ $record->sticker_no }} — {{ $record->sticker_validity }}</td>
                     <td class="actions">
                         <a href="{{ route('admin.manage_records.edit', $record) }}" class="btn-edit">
@@ -171,7 +169,7 @@
             </tr>
             @empty
             <tr>
-                <td colspan="{{ $userType === 'guest' ? 4 : 9 }}" class="empty-cell">
+                <td colspan="{{ $userType === 'guest' ? 4 : 8 }}" class="empty-cell">
                     No records found.
                 </td>
             </tr>

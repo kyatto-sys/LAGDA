@@ -62,43 +62,11 @@
                     <div class="alert-error">{{ session('error') }}</div>
                 @endif
 
-                @if(isset($result))
-                <div class="scan-desktop-result">
-                    <div class="sr-header">
-                        <div class="sr-avatar"><i class="fa-solid fa-user-graduate"></i></div>
-                        <div class="sr-name">{{ mb_strtoupper($result->owner_name) }}</div>
-                    </div>
-                    <div class="sr-badges">
-                        <span class="badge-registered">REGISTERED</span>
-                        <span class="badge-{{ $status === 'In' ? 'entry-in' : 'entry-out' }}">{{ $status === 'In' ? 'ENTRY' : 'EXIT' }}</span>
-                        <span class="badge-coding">Coding Day: {{ \App\Helpers\CodingDay::forSticker($result->sticker_number) }}</span>
-                    </div>
-                    <div class="badge-expiry">
-                        @if($result->valid_until && $result->sticker_validity === 'Valid')
-                            Expiring in {{ (int)now()->startOfDay()->diffInDays(\Carbon\Carbon::parse($result->valid_until)->startOfDay()) }} day(s)
-                        @elseif($result->sticker_validity === 'Expired')
-                            Expired
-                        @else
-                            N/A
-                        @endif
-                    </div>
-                    <div class="sr-details">
-                        <div class="result-detail"><span class="label">SR Code</span><span class="value">{{ $result->sr_code }}</span></div>
-                        <div class="result-detail"><span class="label">Plate Number</span><span class="value">{{ $result->plate_number }}</span></div>
-                        <div class="result-detail"><span class="label">Sticker Number</span><span class="value highlight">{{ $result->sticker_number }}</span></div>
-                        <div class="result-detail"><span class="label">Vehicle Type</span><span class="value">{{ $result->vehicle_type }}</span></div>
-                        <div class="result-detail"><span class="label">Department</span><span class="value">{{ $result->department }}</span></div>
-                        <div class="result-detail"><span class="label">Sticker Validity</span><span class="value">{{ $result->sticker_validity }}</span></div>
-                    </div>
-                    <a href="{{ route('guard.scan_qr') }}" class="btn-scan-again">SCAN AGAIN</a>
-                </div>
-                @else
                 <div class="scan-desktop-wrap">
                     <div class="scan-desktop-camera" id="deskScannerContainer">
                         <div id="deskScanner"></div>
                     </div>
                 </div>
-                @endif
             </div>
         </main>
     </div>
@@ -121,35 +89,6 @@
 
     {{-- ===== MOBILE CONTENT ===== --}}
     <main class="guard-content">
-        @if(isset($result))
-        <div class="scan-container">
-            <div class="scan-result-panel">
-                <div class="result-photo"><i class="fa-solid fa-user-graduate"></i></div>
-                <div class="result-name">{{ mb_strtoupper($result->owner_name) }}</div>
-                <div class="result-badges">
-                    <span class="badge-registered">REGISTERED</span>
-                    <span class="badge-{{ $status === 'In' ? 'entry-in' : 'entry-out' }}">{{ $status === 'In' ? 'ENTRY' : 'EXIT' }}</span>
-                    <span class="badge-coding">Coding Day: {{ \App\Helpers\CodingDay::forSticker($result->sticker_number) }}</span>
-                </div>
-                <div class="badge-expiry">
-                    @if($result->valid_until && $result->sticker_validity === 'Valid')
-                        Expiring in {{ (int)now()->startOfDay()->diffInDays(\Carbon\Carbon::parse($result->valid_until)->startOfDay()) }} day(s)
-                    @elseif($result->sticker_validity === 'Expired')
-                        Expired
-                    @else
-                        N/A
-                    @endif
-                </div>
-                <div class="result-detail"><span class="label">SR Code</span><span class="value">{{ $result->sr_code }}</span></div>
-                <div class="result-detail"><span class="label">Plate Number</span><span class="value">{{ $result->plate_number }}</span></div>
-                <div class="result-detail"><span class="label">Sticker Number</span><span class="value highlight">{{ $result->sticker_number }}</span></div>
-                <div class="result-detail"><span class="label">Vehicle Type</span><span class="value">{{ $result->vehicle_type }}</span></div>
-                <div class="result-detail"><span class="label">Department</span><span class="value">{{ $result->department }}</span></div>
-                <div class="result-detail"><span class="label">Sticker Validity</span><span class="value">{{ $result->sticker_validity }}</span></div>
-                <a href="{{ route('guard.scan_qr') }}" class="btn-scan-again">SCAN AGAIN</a>
-            </div>
-        </div>
-        @else
         <div class="scan-container">
             <div class="scan-camera" id="mobScannerContainer">
                 <div id="mobScanner"></div>
@@ -158,7 +97,6 @@
                 <span>Position QR code within the frame</span>
             </div>
         </div>
-        @endif
     </main>
 
     {{-- ===== BOTTOM NAV ===== --}}
@@ -186,7 +124,6 @@
         updateClock();
         setInterval(updateClock, 1000);
 
-        @if(!isset($result))
         function onScanSuccess(decodedText) {
             document.getElementById('qrCodeValue').value = decodedText;
             document.getElementById('qrForm').submit();
@@ -212,7 +149,6 @@
             initScanner('deskScanner');
             initScanner('mobScanner');
         });
-        @endif
     </script>
 
 </body>

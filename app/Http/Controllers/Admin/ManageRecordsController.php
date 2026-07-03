@@ -71,7 +71,6 @@ class ManageRecordsController extends Controller
                 'vehicle_type'     => 'required|in:Car,Motorcycle,Tricycle',
                 'entry_date'       => 'required|date',
                 'entry_time'       => 'required',
-                'entry_status'     => 'required|string',
                 'sticker_no'       => 'required|string',
                 'sticker_validity' => 'required|in:Valid,Invalid,Expired',
             ]);
@@ -113,14 +112,14 @@ class ManageRecordsController extends Controller
                 $handle = fopen('php://output', 'w');
                 fputcsv($handle, [
                     'SR Code', 'Full Name', 'Dept', 'Vehicle Type',
-                    'Entry Date', 'Entry Time', 'Entry Status',
+                    'Entry Date', 'Entry Time',
                     'Sticker No.', 'Sticker Validity',
                 ]);
                 foreach ($records as $r) {
                     fputcsv($handle, [
                         $r->sr_code, $r->full_name, $r->dept, $r->vehicle_type,
                         $r->entry_date->format('F d, Y'), $r->entry_time,
-                        $r->entry_status, $r->sticker_no, $r->sticker_validity,
+                        $r->sticker_no, $r->sticker_validity,
                     ]);
                 }
                 fclose($handle);

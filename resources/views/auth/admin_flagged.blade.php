@@ -111,7 +111,7 @@
                             <th>Full Name</th>
                             <th>Dept.</th>
                             <th>Vehicle Type</th>
-                            <th>Entry Status</th>
+                            <th>Flag Reason</th>
                             <th>Actions</th>
                         </tr>
                     </thead>

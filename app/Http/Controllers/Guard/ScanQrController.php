@@ -50,14 +50,6 @@ class ScanQrController extends Controller
             ? ($vehicle->valid_until->isFuture() ? 'Valid' : 'Expired')
             : 'N/A';
 
-        // Toggle entry status: if already "In" today, mark as "Out"
-        $todayEntry = EntryRecord::where('sr_code', $vehicle->user->sr_code)
-            ->where('entry_date', today())
-            ->where('entry_status', 'In')
-            ->first();
-
-        $status = $todayEntry ? 'Out' : 'In';
-
         EntryRecord::create([
             'sr_code'          => $vehicle->user->sr_code,
             'full_name'        => $vehicle->user->name,
@@ -65,23 +57,13 @@ class ScanQrController extends Controller
             'vehicle_type'     => $vehicle->vehicle_type,
             'entry_date'       => today(),
             'entry_time'       => now()->format('H:i:s'),
-            'entry_status'     => $status,
             'sticker_no'       => $vehicle->sticker_number,
             'sticker_validity' => $stickerValidity,
         ]);
 
-        return view('auth.guard_scan_qr', [
-            'result' => (object) [
-                'plate_number'     => $vehicle->plate_number ?? '—',
-                'owner_name'       => $vehicle->user->name ?? '—',
-                'vehicle_type'     => $vehicle->vehicle_type ?? '—',
-                'sr_code'          => $vehicle->user->sr_code ?? '—',
-                'department'       => $vehicle->user->department ?? '—',
-                'sticker_number'   => $vehicle->sticker_number ?? '—',
-                'valid_until'      => $vehicle->valid_until?->toDateString(),
-                'sticker_validity' => $stickerValidity,
-            ],
-            'status' => $status,
+        return redirect()->route('guard.records', [
+            'search'   => $vehicle->user->sr_code,
+            'user_type' => 'student',
         ]);
     }
 }
