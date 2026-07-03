@@ -8,7 +8,7 @@
     "src": "resources/assets/logo.png"
   },
   "resources/css/admin_main.css": {
-    "file": "assets/admin_main-Bx1wSkzC.css",
+    "file": "assets/admin_main-Dlorsqop.css",
     "src": "resources/css/admin_main.css",
     "isEntry": true,
     "name": "admin_main",
@@ -26,7 +26,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-q4M39Z8v.css",
+    "file": "assets/app-Ce4X4fHb.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -53,7 +53,7 @@
     ]
   },
   "resources/css/header_sidebar.css": {
-    "file": "assets/header_sidebar-D9M6SwGw.css",
+    "file": "assets/header_sidebar-BrL3FNMU.css",
     "src": "resources/css/header_sidebar.css",
     "isEntry": true,
     "name": "header_sidebar",
@@ -62,7 +62,7 @@
     ]
   },
   "resources/css/login.css": {
-    "file": "assets/login-BwZXXMql.css",
+    "file": "assets/login-CjT_3-er.css",
     "src": "resources/css/login.css",
     "isEntry": true,
     "name": "login",
@@ -71,7 +71,7 @@
     ]
   },
   "resources/css/my_vehicle.css": {
-    "file": "assets/my_vehicle-B8FpdAIW.css",
+    "file": "assets/my_vehicle-QjHr1TB4.css",
     "src": "resources/css/my_vehicle.css",
     "isEntry": true,
     "name": "my_vehicle",
@@ -89,7 +89,7 @@
     ]
   },
   "resources/css/student_dashboard.css": {
-    "file": "assets/student_dashboard-Dxqe6OZk.css",
+    "file": "assets/student_dashboard-CgJNHxN0.css",
     "src": "resources/css/student_dashboard.css",
     "isEntry": true,
     "name": "student_dashboard",

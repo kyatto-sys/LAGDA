@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LAGDA - Forgot Password</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     @vite(['resources/css/login.css'])
 </head>
 <body>
@@ -14,15 +16,22 @@
             <img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo">
         </div>
         <div class="header-text">
-            <h1>Batangas State University</h1>
-            <p>Logging Automation for Gate-entry Acquisition System | User Panel</p>
+            <div class="univ-name">Batangas State University</div>
+            <div class="univ-tag">The National Engineering University</div>
+            <div class="sys-desc">Logging Automation for Gate-entry Acquisition System | User Portal</div>
         </div>
+        <span class="header-badge">User Portal</span>
     </div>
 
     <!-- Main -->
     <div class="main">
         <div class="card">
-            <h2>Forgot Password</h2>
+            <div class="card-header">
+                <div class="lock-badge">
+                    <i class="fa-solid fa-circle-question"></i>
+                </div>
+                <h2>Forgot Password</h2>
+            </div>
 
             <p class="info-msg">
                 Enter your email address and we'll send you a password reset link.
@@ -50,11 +59,11 @@
                 </p>
             @endif
 
-
             <form method="POST" action="{{ route('password.email') }}">
                 @csrf
 
                 <div class="input-group">
+                    <i class="fa-solid fa-envelope input-icon"></i>
                     <input type="text" name="email" placeholder="Email Address or SR Code" value="{{ old('email') }}" required autofocus>
                 </div>
 

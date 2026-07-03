@@ -15,15 +15,22 @@
             <img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo">
         </div>
         <div class="header-text">
-            <h1>Batangas State University</h1>
-            <p>Logging Automation for Gate-entry Acquisition System | User Panel</p>
+            <div class="univ-name">Batangas State University</div>
+            <div class="univ-tag">The National Engineering University</div>
+            <div class="sys-desc">Logging Automation for Gate-entry Acquisition System | User Portal</div>
         </div>
+        <span class="header-badge">User Portal</span>
     </div>
 
     <!-- Main -->
     <div class="main">
         <div class="card">
-            <h2>Reset Password</h2>
+            <div class="card-header">
+                <div class="lock-badge">
+                    <i class="fa-solid fa-key"></i>
+                </div>
+                <h2>Reset Password</h2>
+            </div>
 
             @if (session('status'))
                 <p class="success-msg">{{ session('status') }}</p>
@@ -34,16 +41,19 @@
                 <input type="hidden" name="token" value="{{ $request->route('token') }}">
 
                 <div class="input-group">
+                    <i class="fa-solid fa-envelope input-icon"></i>
                     <input type="email" name="email" placeholder="Email Address" value="{{ old('email', $request->email) }}" required autofocus autocomplete="username">
                 </div>
 
                 <div class="input-group password-wrapper">
+                    <i class="fa-solid fa-lock input-icon"></i>
                     <input type="password" name="password" id="resetPassword" placeholder="New Password" required autocomplete="new-password">
                     <i class="fa-solid fa-eye toggle-pw" id="resetPwToggle" onclick="togglePassword('resetPassword','resetPwToggle')"></i>
                 </div>
                 <p class="hint">* Password is case sensitive</p>
 
                 <div class="input-group password-wrapper">
+                    <i class="fa-solid fa-lock input-icon"></i>
                     <input type="password" name="password_confirmation" id="resetPasswordConfirm" placeholder="Confirm New Password" required autocomplete="new-password">
                     <i class="fa-solid fa-eye toggle-pw" id="resetPwConfirmToggle" onclick="togglePassword('resetPasswordConfirm','resetPwConfirmToggle')"></i>
                 </div>
