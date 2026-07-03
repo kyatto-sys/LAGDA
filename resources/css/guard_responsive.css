@@ -150,18 +150,18 @@
   /* Pill toggle */
   .pill-toggle form { display: flex; background: #e5e5e5; border-radius: 50px; padding: 3px; gap: 0; }
   .pill-toggle .pill-btn { padding: 6px 16px; border: none; border-radius: 50px; font-size: 11px; font-weight: 600; cursor: pointer; background: transparent; color: #666; transition: all 0.2s; }
-  .pill-toggle .pill-btn.active { background: #b31919; color: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
+  .pill-toggle .pill-btn.active { background: #8B0000; color: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
 
   /* Date input */
   .date-input-wrap form { display: flex; width: 100%; }
   .native-date-input { width: 100%; padding: 7px 10px; border: 1.5px solid #333; border-radius: 8px; font-size: 11px; color: #333; background: #fff; outline: none; font-family: inherit; }
-  .native-date-input:focus { border-color: #b31919; }
+  .native-date-input:focus { border-color: #8B0000; }
 
   /* Search bar */
   .search-bar { display: flex; align-items: center; gap: 0; background: #fff; border: 1.5px solid #ddd; border-radius: 50px; overflow: hidden; padding: 3px 3px 3px 16px; margin-bottom: 10px; }
   .search-bar input { flex: 1; border: none; outline: none; font-size: 12px; color: #333; background: transparent; min-width: 0; }
   .search-bar input::placeholder { color: #bbb; }
-  .search-bar button { width: 36px; height: 36px; border-radius: 50%; background: #b31919; color: #fff; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; transition: background 0.15s; }
+  .search-bar button { width: 36px; height: 36px; border-radius: 50%; background: #8B0000; color: #fff; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; transition: background 0.15s; }
   .search-bar button:hover { background: #8b1313; }
   .data-card { background: var(--card); border-radius: var(--radius-sm); box-shadow: var(--shadow); overflow: hidden; }
   .data-table { width: 100%; border-collapse: collapse; font-size: 11px; }
@@ -180,9 +180,7 @@
   .table-footer .pagination .page-num:hover { background: rgba(255,255,255,0.2); }
   .table-footer .pagination .page-num.active { background: #fff; color: #8B0000; font-weight: 700; border-radius: 50%; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; padding: 0; font-size: 9px; }
   .table-footer .pagination .page-ellipsis { color: #fff; font-size: 10px; padding: 0 2px; }
-  .type-toggle { display: flex; gap: 3px; }
-  .type-toggle button, .type-toggle .toggle-btn { padding: 4px 10px; border-radius: 6px; border: 1.5px solid var(--border); background: var(--card); font-size: 10px; font-weight: 600; cursor: pointer; color: var(--text-muted); transition: all 0.15s; text-decoration: none; }
-  .type-toggle button.active, .type-toggle .toggle-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .type-toggle .toggle-btn.active, .type-toggle button.active { background: #8B0000; color: #fff; border-color: #8B0000; }
   .frame-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; padding: 0 0 10px; }
   .frame-item { background: var(--card); border-radius: var(--radius-sm); box-shadow: var(--shadow); overflow: hidden; cursor: pointer; }
   .frame-item .frame-thumb { height: 70px; background: #ddd; display: flex; align-items: center; justify-content: center; color: #aaa; font-size: 24px; }
@@ -292,8 +290,8 @@
   .page-title {
     font-size: 24px;
     font-weight: 800;
-    color: #8b1d2c;
-    border-bottom: 3px solid #8b1d2c;
+    color: #8B0000;
+    border-bottom: 3px solid #8B0000;
     padding-bottom: 12px;
     margin-bottom: 20px;
   }
@@ -315,7 +313,7 @@
   .search-wrapper input::placeholder { color: #999; }
   .search-wrapper i { color: #8B0000; font-size: 11px; }
   .btn-search { padding: 6px 14px; background: #8B0000; color: #fff; border: none; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
-  .btn-search:hover { background: #a32234; }
+  .btn-search:hover { background: #6B0000; }
   .filter-group { display: flex; align-items: center; gap: 5px; }
   .filter-group label { font-size: 11px; color: #666; font-weight: 600; white-space: nowrap; }
   .select-wrapper { position: relative; display: flex; align-items: center; gap: 6px; background: white; border: 1.5px solid #8B0000; border-radius: 6px; padding: 5px 10px; font-size: 11px; color: #333; }
