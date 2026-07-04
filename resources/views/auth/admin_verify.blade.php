@@ -88,6 +88,7 @@
                         <tr>
                             <th>SR Code</th>
                             <th>Full Name</th>
+                            <th>Plate #</th>
                             <th>Type</th>
                             <th>Submission Date</th>
                             <th>View Requirements</th>
@@ -99,10 +100,20 @@
                         @php
                             $sr = $req->user->sr_code ?? ($req->form_data['sr_code'] ?? '—');
                             $nm = $req->user->name ?? (trim(($req->form_data['first_name'] ?? '') . ' ' . ($req->form_data['middle_name'] ?? '') . ' ' . ($req->form_data['last_name'] ?? '')) ?: '—');
+                            $plate = $req->form_data['plate_number'] ?? '—';
+                            $isDuplicate = $plate !== '—' && $existingPlates->has($plate);
                         @endphp
-                        <tr class="clickable-row" data-href="{{ route('admin.verify_detail', $req->id) }}">
+                        <tr class="clickable-row {{ $isDuplicate ? 'row-duplicate-plate' : '' }}" data-href="{{ route('admin.verify_detail', $req->id) }}">
                             <td>{{ $sr }}</td>
                             <td>{{ $nm }}</td>
+                            <td>
+                                {{ $plate }}
+                                @if($isDuplicate)
+                                    <span class="duplicate-badge" title="Plate number already registered">
+                                        <i class="fa-solid fa-triangle-exclamation"></i>
+                                    </span>
+                                @endif
+                            </td>
                             <td>{{ $req->type === 'additional_vehicle' ? 'Additional Vehicle' : ucfirst($req->type) }}</td>
                             <td>{{ \Carbon\Carbon::parse($req->created_at)->format('m/d/y') }}</td>
                             <td class="text-center">
@@ -141,7 +152,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="6" class="empty-cell">No pending requests.</td>
+                            <td colspan="7" class="empty-cell">No pending requests.</td>
                         </tr>
                         @endforelse
                     </tbody>

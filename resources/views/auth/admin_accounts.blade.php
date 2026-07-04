@@ -38,6 +38,13 @@
 
             <h2 class="page-title">Manage Account</h2>
 
+            @if(session('success'))
+                <div class="alert-success">{{ session('success') }}</div>
+            @endif
+            @if(session('error'))
+                <div class="alert-error">{{ session('error') }}</div>
+            @endif
+
             <form method="GET" action="{{ route('admin.manage_accounts') }}" class="filters-row">
                 <div class="filters-left">
                     <div class="search-wrapper">
@@ -139,6 +146,12 @@
             row.addEventListener('click', function(e) {
                 if (e.target.closest('.row-actions')) return;
                 window.location = this.dataset.url;
+            });
+        });
+
+        document.querySelectorAll('.row-actions form').forEach(function(form) {
+            form.addEventListener('click', function(e) {
+                e.stopPropagation();
             });
         });
     });

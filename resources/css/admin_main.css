@@ -669,6 +669,27 @@
 }
 .btn-reject:hover { background: #6e0000; }
 
+/* Duplicate plate indicator */
+.duplicate-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff3cd;
+    border: 1px solid #e6a800;
+    margin-left: 6px;
+    vertical-align: middle;
+}
+.duplicate-badge i {
+    font-size: 11px;
+    color: #e6a800;
+}
+.row-duplicate-plate {
+    background: #fffdf0 !important;
+}
+
 /* Modal overlay */
 .modal-overlay {
     display: none;

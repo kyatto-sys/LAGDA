@@ -51,9 +51,11 @@ class ManageAccountsController extends Controller
     {
         try {
             $user->update(['is_active' => false]);
-            return redirect()->back()->with('success', 'Account deactivated successfully.');
+            return redirect()->route('admin.manage_accounts')
+                ->with('success', 'Account deactivated successfully.');
         } catch (\Throwable $e) {
-            return redirect()->back()->with('error', 'Failed to deactivate account.');
+            return redirect()->route('admin.manage_accounts')
+                ->with('error', 'Failed to deactivate account.');
         }
     }
 
@@ -61,9 +63,11 @@ class ManageAccountsController extends Controller
     {
         try {
             $user->update(['is_active' => true]);
-            return redirect()->back()->with('success', 'Account activated successfully.');
+            return redirect()->route('admin.manage_accounts')
+                ->with('success', 'Account activated successfully.');
         } catch (\Throwable $e) {
-            return redirect()->back()->with('error', 'Failed to activate account.');
+            return redirect()->route('admin.manage_accounts')
+                ->with('error', 'Failed to activate account.');
         }
     }
 

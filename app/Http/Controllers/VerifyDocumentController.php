@@ -37,18 +37,34 @@ class VerifyDocumentController extends Controller
                 $q->orWhere('form_data->sr_code', 'like', '%' . $search . '%');
                 $q->orWhere('form_data->first_name', 'like', '%' . $search . '%');
                 $q->orWhere('form_data->last_name', 'like', '%' . $search . '%');
+                $q->orWhere('form_data->plate_number', 'like', '%' . $search . '%');
             });
         }
 
         $requests = $query->latest()->paginate(10);
 
-        return view('auth.admin_verify', compact('requests'));
+        $existingPlates = Vehicle::whereNotNull('plate_number')
+            ->pluck('plate_number')
+            ->flip();
+
+        return view('auth.admin_verify', compact('requests', 'existingPlates'));
     }
 
     public function show($id)
     {
         $req = RegistrationRequest::with('user')->findOrFail($id);
-        return view('auth.admin_verify_show', compact('req'));
+
+        $data = $req->form_data ?? [];
+        $plateNumber = $data['plate_number'] ?? null;
+
+        $duplicatePlate = null;
+        if ($plateNumber) {
+            $duplicatePlate = Vehicle::with('user')
+                ->where('plate_number', $plateNumber)
+                ->first();
+        }
+
+        return view('auth.admin_verify_show', compact('req', 'duplicatePlate'));
     }
 
     public function approve($id)
@@ -68,6 +84,14 @@ class VerifyDocumentController extends Controller
         $gsuite = $data['gsuite_account'] ?? null;
         $isNewUser = false;
         $isNewVehicle = false;
+
+        if ($plateNumber) {
+            $existingVehicle = Vehicle::where('plate_number', $plateNumber)->first();
+            if ($existingVehicle) {
+                $ownerName = $existingVehicle->user->name ?? 'another student';
+                return redirect()->back()->with('error', "Plate number \"$plateNumber\" is already registered to $ownerName. Duplicate plate numbers are not allowed.");
+            }
+        }
 
         // additional_vehicle: user already exists, linked via user_id
         if ($req->type === 'additional_vehicle') {

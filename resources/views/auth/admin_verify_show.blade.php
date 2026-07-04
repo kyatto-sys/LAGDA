@@ -163,6 +163,20 @@
                     @endif
 
                     <h2 class="section-title">Vehicle Information</h2>
+
+                    @if($duplicatePlate && $req->status === 'pending')
+                    <div class="plate-duplicate-warning">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span>
+                            <strong>Duplicate Plate Number:</strong>
+                            "{{ $data['plate_number'] ?? '' }}" is already registered to
+                            <strong>{{ $duplicatePlate->user->name ?? 'another student' }}</strong>
+                            (SR Code: {{ $duplicatePlate->user->sr_code ?? '—' }}).
+                            Approving this will overwrite the existing record.
+                        </span>
+                    </div>
+                    @endif
+
                     <div class="row row-2">
                         <input type="text" value="{{ $data['plate_number'] ?? '' }}" readonly>
                         <input type="text" value="{{ $data['vehicle_color'] ?? '' }}" readonly>

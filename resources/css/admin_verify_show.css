@@ -188,3 +188,28 @@ input[readonly] {
 .btn-reject {
     background: #8B0000 !important;
 }
+
+/* Duplicate plate warning */
+.plate-duplicate-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: #fff3cd;
+    border: 1px solid #ffc107;
+    border-left: 4px solid #e6a800;
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    color: #664d03;
+    line-height: 1.5;
+}
+.plate-duplicate-warning i {
+    color: #e6a800;
+    font-size: 18px;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+.plate-duplicate-warning strong {
+    color: #664d03;
+}
