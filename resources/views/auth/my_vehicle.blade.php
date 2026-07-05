@@ -63,10 +63,12 @@
                     <li>&#9658; BS Information Technology</li>
                     <li>&#9658; {{ optional($vehicle)->vehicle_type ?? 'Vehicle Type' }}</li>
                     <li>&#9658; {{ optional($vehicle)->sticker_number ?? '—' }} | {{ optional($vehicle)->plate_number ?? '—' }}</li>
+                    <li style="margin-top:4px;">
+                        <span class="status-badge {{ (optional($vehicle)->status ?? '') === 'approved' ? 'registered' : 'pending' }}">
+                            &#9658; {{ strtoupper(optional($vehicle)->status ?? 'UNREGISTERED') }}
+                        </span>
+                    </li>
                 </ul>
-                <span class="status-badge {{ (optional($vehicle)->status ?? '') === 'approved' ? 'registered' : 'pending' }}">
-                    {{ strtoupper(optional($vehicle)->status ?? 'UNREGISTERED') }}
-                </span>
             </div>
         </div>
         <div class="hero-right">
@@ -285,7 +287,7 @@
         }
         var badge = document.querySelector('.hero-left .status-badge');
         if (badge) {
-            badge.textContent = v.status === 'approved' ? 'REGISTERED' : v.status.toUpperCase();
+            badge.textContent = '▶ ' + (v.status === 'approved' ? 'REGISTERED' : v.status.toUpperCase());
             badge.className = 'status-badge ' + (v.status === 'approved' ? 'registered' : 'pending');
         }
         var statusEl = document.querySelector('.right-col .info-box:first-child .info-row:first-child span');

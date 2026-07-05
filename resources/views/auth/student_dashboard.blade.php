@@ -76,7 +76,7 @@
                     <li>&#9658; {{ optional($vehicle)->sticker_number ?? '—' }} | {{ optional($vehicle)->plate_number ?? '—' }}</li>
                     <li style="margin-top:4px;">
                         <span class="status-badge {{ (optional($vehicle)->status ?? '') === 'approved' ? 'registered' : 'pending' }}">
-                            {{ strtoupper(optional($vehicle)->status ?? 'UNREGISTERED') }}
+                            &#9658; {{ strtoupper(optional($vehicle)->status ?? 'UNREGISTERED') }}
                         </span>
                     </li>
                 </ul>
@@ -263,7 +263,7 @@
             }
             var badge = document.querySelector('.hero-left .status-badge');
             if (badge) {
-                badge.textContent = v.status === 'approved' ? 'REGISTERED' : v.status.toUpperCase();
+                badge.textContent = '▶ ' + (v.status === 'approved' ? 'REGISTERED' : v.status.toUpperCase());
                 badge.className = 'status-badge ' + (v.status === 'approved' ? 'registered' : 'pending');
             }
             document.querySelector('.sr-code-box .sr-code').textContent = v.sticker;

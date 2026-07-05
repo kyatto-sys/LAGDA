@@ -57,10 +57,12 @@
                     <li>&#9658; {{ auth()->user()->sr_code ?? '—' }}</li>
                     <li>&#9658; <span id="vehicleInfoType">{{ optional($vehicles->first())->vehicle_type ?? '—' }}</span></li>
                     <li>&#9658; <span id="vehicleInfoSticker">{{ optional($vehicles->first())->sticker_number ?? '—' }} | {{ optional($vehicles->first())->plate_number ?? '—' }}</span></li>
+                    <li style="margin-top:4px;">
+                        <span class="status-badge {{ (optional($vehicles->first())->status ?? '') === 'approved' ? 'registered' : 'pending' }}" id="vehicleInfoStatus">
+                            &#9658; {{ strtoupper(optional($vehicles->first())->status ?? 'UNREGISTERED') }}
+                        </span>
+                    </li>
                 </ul>
-                <span class="status-badge {{ (optional($vehicles->first())->status ?? '') === 'approved' ? 'registered' : 'pending' }}" id="vehicleInfoStatus">
-                    {{ strtoupper(optional($vehicles->first())->status ?? 'UNREGISTERED') }}
-                </span>
             </div>
         </div>
         <div class="hero-right">
@@ -233,7 +235,7 @@
         document.getElementById('vehicleInfoType').textContent = v.type;
         document.getElementById('vehicleInfoSticker').textContent = v.sticker + ' | ' + v.plate;
         var badge = document.getElementById('vehicleInfoStatus');
-        badge.textContent = v.status === 'approved' ? 'REGISTERED' : v.status.toUpperCase();
+        badge.textContent = '▶ ' + (v.status === 'approved' ? 'REGISTERED' : v.status.toUpperCase());
         badge.className = 'status-badge ' + (v.status === 'approved' ? 'registered' : 'pending');
         var link = document.getElementById('downloadLink');
         if (v.qr) { link.dataset.url = v.downloadUrl; link.style.display = ''; }
