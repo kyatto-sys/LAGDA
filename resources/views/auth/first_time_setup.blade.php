@@ -98,12 +98,12 @@
                     <label>Choose Department</label>
                         <select name="department" required>
                             <option value="" disabled selected>Select Department</option>
-                            <option value="CET">CET</option>
-                            <option value="CTE">CTE</option>
-                            <option value="CABEIHM">CABEIHM</option>
-                            <option value="CICS">CICS</option>
-                            <option value="CAS">CAS</option>
-                            <option value="CCJE">CCJE</option>
+                            <option value="CET">College of Engineering and Technology - JPLPC Malvar Campus</option>
+                            <option value="CTE">College of Teacher Education - JPLPC Malvar Campus</option>
+                            <option value="CABEIHM">College of Accountancy, Business, Economics and International Hospitality Management - JPLPC Malvar Campus</option>
+                            <option value="CICS">College of Informatics and Computing Sciences - JPLPC Malvar Campus</option>
+                            <option value="CAS">College of Arts and Sciences - JPLPC Malvar Campus</option>
+                            <option value="CCJE">College of Criminal Justice Education - JPLPC Malvar Campus</option>
                         </select>
                 </div>
 

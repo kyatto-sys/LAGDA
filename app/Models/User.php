@@ -67,12 +67,12 @@ class User extends Authenticatable
     public function getDepartmentFullAttribute(): string
     {
         return match ($this->department) {
-            'CET'     => 'College of Engineering and Technology',
-            'CTE'     => 'College of Teacher Education',
-            'CABEIHM' => 'College of Accountancy, Business, Economics and International Hospitality Management',
-            'CICS'    => 'College of Informatics and Computing Sciences',
-            'CAS'     => 'College of Arts and Sciences',
-            'CCJE'    => 'College of Criminal Justice Education',
+            'CET'     => 'College of Engineering and Technology - JPLPC Malvar Campus',
+            'CTE'     => 'College of Teacher Education - JPLPC Malvar Campus',
+            'CABEIHM' => 'College of Accountancy, Business, Economics and International Hospitality Management - JPLPC Malvar Campus',
+            'CICS'    => 'College of Informatics and Computing Sciences - JPLPC Malvar Campus',
+            'CAS'     => 'College of Arts and Sciences - JPLPC Malvar Campus',
+            'CCJE'    => 'College of Criminal Justice Education - JPLPC Malvar Campus',
             default   => $this->department ?? 'N/A',
         };
     }
