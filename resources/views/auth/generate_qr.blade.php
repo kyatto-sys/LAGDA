@@ -53,7 +53,7 @@
             <div class="student-info">
                 <h2>{{ strtoupper(auth()->user()->name ?? 'STUDENT NAME') }}</h2>
                 <ul>
-                    <li>&#9658; {{ auth()->user()->department ?? 'Department' }}</li>
+                    <li>&#9658; {{ auth()->user()->department_full }}</li>
                     <li>&#9658; {{ auth()->user()->sr_code ?? '—' }}</li>
                     <li>&#9658; <span id="vehicleInfoType">{{ optional($vehicles->first())->vehicle_type ?? '—' }}</span></li>
                     <li>&#9658; <span id="vehicleInfoSticker">{{ optional($vehicles->first())->sticker_number ?? '—' }} | {{ optional($vehicles->first())->plate_number ?? '—' }}</span></li>

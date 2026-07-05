@@ -63,4 +63,17 @@ class User extends Authenticatable
     {
         return $this->hasMany(Vehicle::class);
     }
+
+    public function getDepartmentFullAttribute(): string
+    {
+        return match ($this->department) {
+            'CET'     => 'College of Engineering and Technology',
+            'CTE'     => 'College of Teacher Education',
+            'CABEIHM' => 'College of Accountancy, Business, Economics and International Hospitality Management',
+            'CICS'    => 'College of Informatics and Computing Sciences',
+            'CAS'     => 'College of Arts and Sciences',
+            'CCJE'    => 'College of Criminal Justice Education',
+            default   => $this->department ?? 'N/A',
+        };
+    }
 }

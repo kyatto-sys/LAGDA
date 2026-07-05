@@ -70,14 +70,16 @@
             <div class="student-info">
                 <h2>{{ strtoupper(auth()->user()->name ?? 'STUDENT NAME') }}</h2>
                 <ul>
-                    <li>&#9658; {{ auth()->user()->department ?? 'Department' }}</li>
+                    <li>&#9658; {{ auth()->user()->department_full }}</li>
                     <li>&#9658; BS Information Technology</li>
                     <li>&#9658; {{ optional($vehicle)->vehicle_type ?? 'Vehicle Type' }}</li>
                     <li>&#9658; {{ optional($vehicle)->sticker_number ?? '—' }} | {{ optional($vehicle)->plate_number ?? '—' }}</li>
                 </ul>
-                <span class="status-badge {{ (optional($vehicle)->status ?? '') === 'approved' ? 'registered' : 'pending' }}">
-                    {{ strtoupper(optional($vehicle)->status ?? 'UNREGISTERED') }}
-                </span>
+                <div style="margin-top:8px;">
+                    <span class="status-badge {{ (optional($vehicle)->status ?? '') === 'approved' ? 'registered' : 'pending' }}">
+                        &#9658; {{ strtoupper(optional($vehicle)->status ?? 'UNREGISTERED') }}
+                    </span>
+                </div>
             </div>
         </div>
         <div class="hero-right">
