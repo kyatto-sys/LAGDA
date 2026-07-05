@@ -57,10 +57,8 @@
                     <li>&#9658; {{ auth()->user()->sr_code ?? '—' }}</li>
                     <li>&#9658; <span id="vehicleInfoType">{{ optional($vehicles->first())->vehicle_type ?? '—' }}</span></li>
                     <li>&#9658; <span id="vehicleInfoSticker">{{ optional($vehicles->first())->sticker_number ?? '—' }} | {{ optional($vehicles->first())->plate_number ?? '—' }}</span></li>
-                    <li style="margin-top:4px;">
-                        <span class="status-badge {{ (optional($vehicles->first())->status ?? '') === 'approved' ? 'registered' : 'pending' }}" id="vehicleInfoStatus">
-                            &#9658; {{ strtoupper(optional($vehicles->first())->status ?? 'UNREGISTERED') }}
-                        </span>
+                    <li class="status-badge {{ (optional($vehicles->first())->status ?? '') === 'approved' ? 'registered' : 'pending' }}" id="vehicleInfoStatus">
+                        &#9658; {{ strtoupper(optional($vehicles->first())->status ?? 'UNREGISTERED') }}
                     </li>
                 </ul>
             </div>

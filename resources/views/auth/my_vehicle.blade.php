@@ -63,10 +63,8 @@
                     <li>&#9658; BS Information Technology</li>
                     <li>&#9658; {{ optional($vehicle)->vehicle_type ?? 'Vehicle Type' }}</li>
                     <li>&#9658; {{ optional($vehicle)->sticker_number ?? '—' }} | {{ optional($vehicle)->plate_number ?? '—' }}</li>
-                    <li style="margin-top:4px;">
-                        <span class="status-badge {{ (optional($vehicle)->status ?? '') === 'approved' ? 'registered' : 'pending' }}">
-                            &#9658; {{ strtoupper(optional($vehicle)->status ?? 'UNREGISTERED') }}
-                        </span>
+                    <li class="status-badge {{ (optional($vehicle)->status ?? '') === 'approved' ? 'registered' : 'pending' }}">
+                        &#9658; {{ strtoupper(optional($vehicle)->status ?? 'UNREGISTERED') }}
                     </li>
                 </ul>
             </div>
