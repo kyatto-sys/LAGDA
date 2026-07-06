@@ -49,6 +49,7 @@
   .guard-header .logo img { width: 30px; height: 30px; object-fit: contain; flex-shrink: 0; }
   .guard-header .header-text { flex: 1; min-width: 0; }
   .guard-header .header-text h1 { font-size: 13px; color: #2b2b2b; font-weight: bold; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .guard-header .header-text .univ-tag { font-size: 8px; color: #8B0000; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
   .guard-header .header-text p { font-size: 9px; color: #555; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .guard-header .header-right { margin-left: auto; display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
   .guard-header .greeting { display: none; }
@@ -227,6 +228,7 @@
   .desktop-header .logo img { width: 44px; height: 44px; object-fit: contain; border-radius: 50%; }
   .desktop-header .header-text { flex: 1; }
   .desktop-header .header-text h1 { font-size: 18px; color: #2b2b2b; font-weight: bold; }
+  .desktop-header .header-text .univ-tag { font-size: 10px; color: #8B0000; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
   .desktop-header .header-text p { font-size: 11px; color: #555; margin-top: 2px; }
   .desktop-header .header-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
   .desktop-header .datetime { font-size: 12px; color: #444; text-align: right; line-height: 1.6; }
