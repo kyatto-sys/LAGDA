@@ -8,7 +8,7 @@
     "src": "resources/assets/logo.png"
   },
   "resources/css/admin_main.css": {
-    "file": "assets/admin_main-Dlorsqop.css",
+    "file": "assets/admin_main-B2qvq1XP.css",
     "src": "resources/css/admin_main.css",
     "isEntry": true,
     "name": "admin_main",
@@ -17,7 +17,7 @@
     ]
   },
   "resources/css/admin_verify_show.css": {
-    "file": "assets/admin_verify_show-8X3Ad_I-.css",
+    "file": "assets/admin_verify_show-Br-QJDSF.css",
     "src": "resources/css/admin_verify_show.css",
     "isEntry": true,
     "name": "admin_verify_show",
@@ -26,7 +26,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-Ce4X4fHb.css",
+    "file": "assets/app-Ikve2bVP.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -44,7 +44,7 @@
     ]
   },
   "resources/css/generate_qr.css": {
-    "file": "assets/generate_qr-C8_S95Iy.css",
+    "file": "assets/generate_qr-B7E8cDOl.css",
     "src": "resources/css/generate_qr.css",
     "isEntry": true,
     "name": "generate_qr",
@@ -71,7 +71,7 @@
     ]
   },
   "resources/css/my_vehicle.css": {
-    "file": "assets/my_vehicle-QjHr1TB4.css",
+    "file": "assets/my_vehicle-ChkW1vWy.css",
     "src": "resources/css/my_vehicle.css",
     "isEntry": true,
     "name": "my_vehicle",
@@ -80,7 +80,7 @@
     ]
   },
   "resources/css/renewal.css": {
-    "file": "assets/renewal-ndf18Tka.css",
+    "file": "assets/renewal-gNUEFLKr.css",
     "src": "resources/css/renewal.css",
     "isEntry": true,
     "name": "renewal",
@@ -89,7 +89,7 @@
     ]
   },
   "resources/css/student_dashboard.css": {
-    "file": "assets/student_dashboard-CgJNHxN0.css",
+    "file": "assets/student_dashboard-BCnlU1Uz.css",
     "src": "resources/css/student_dashboard.css",
     "isEntry": true,
     "name": "student_dashboard",
