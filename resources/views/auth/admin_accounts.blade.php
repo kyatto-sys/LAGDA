@@ -13,6 +13,7 @@
     <div class="logo"><img src="{{ Vite::asset('resources/assets/logo.png') }}" alt="BatStateU Logo"></div>
     <div class="header-text">
         <h1>Batangas State University</h1>
+        <div class="univ-tag">The National Engineering University</div>
         <p>Logging Automation for Gate-entry Acquisition System | Admin Panel</p>
     </div>
     <div class="header-right">

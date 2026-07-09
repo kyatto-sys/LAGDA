@@ -17,6 +17,7 @@
         </div>
         <div class="header-text">
             <h1>Batangas State University</h1>
+            <div class="univ-tag">The National Engineering University</div>
             <p>Logging Automation for Gate-entry Acquisition System | Admin Panel</p>
         </div>
         
@@ -60,22 +61,22 @@
                         <label>New Username</label>
                         <input type="text" name="username" placeholder="">
                     </div>
- 
+
                     <div class="input-group">
-                        <label>Old Password</label>
-                        <input type="password" name="old_password" placeholder="">
+                        <label>Old Password <span class="required">*</span></label>
+                        <input type="password" name="old_password" required>
                     </div>
- 
+
                     <div class="input-group">
-                        <label>New Password</label>
-                        <input type="password" name="new_password" placeholder="">
+                        <label>New Password <span class="required">*</span></label>
+                        <input type="password" name="new_password" required>
                     </div>
- 
+
                     <div class="input-group">
-                        <label>Confirm New Password</label>
-                        <input type="password" name="new_password_confirmation" placeholder="">
+                        <label>Confirm New Password <span class="required">*</span></label>
+                        <input type="password" name="new_password_confirmation" required>
                     </div>
- 
+
                     <button type="submit" class="btn-save">Save Changes</button>
                 </form>
             </div>
