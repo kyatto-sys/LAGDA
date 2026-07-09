@@ -130,20 +130,27 @@
                 {{-- Vehicle 1 --}}
                 @if($v1)
                 <div class="vehicle-card">
-                    <div class="vc-sticker">{{ $v1->sticker_number ?? '—' }}</div>
-                    <div class="vc-divider"></div>
-                    <div class="vc-row">{{ $v1->vehicle_type ?? '—' }}</div>
-                    <div class="vc-row">{{ $v1->model ?? '—' }}</div>
-                    <div class="vc-row">Color {{ $v1->color ?? '—' }}</div>
-                    <div class="vc-row">{{ $v1->plate_number ?? '—' }}</div>
-                    <div class="vc-spacer"></div>
-                    <div class="vc-row vc-date">Date Registered: {{ optional($v1->created_at)->format('F d, Y') ?? '—' }}</div>
-                    <div class="vc-row">
-                        Status: <span class="{{ $v1->status === 'approved' ? 'text-green' : 'text-orange' }}">
-                            {{ ucfirst($v1->status ?? 'Pending') }}
-                        </span>
+                    <div class="vc-top-row">
+                        <div class="vc-top-left">
+                            <div class="vc-sticker-label">STICKER NUMBER</div>
+                            <div class="vc-sticker">{{ $v1->sticker_number ?? '—' }}</div>
+                        </div>
+                        <div class="vc-top-right">
+                            <span class="status-badge {{ $v1->status === 'approved' ? 'registered' : 'pending' }}">{{ strtoupper($v1->status ?? 'UNREGISTERED') }}</span>
+                        </div>
                     </div>
-                    <div class="vc-row">Valid Until: {{ optional($v1->valid_until)->format('F d, Y') ?? '—' }}</div>
+                    <div class="vc-divider"></div>
+                    <div class="vc-body">
+                        <div class="vc-row"><span class="vc-label">Type:</span> {{ $v1->vehicle_type ?? '—' }}</div>
+                        <div class="vc-row"><span class="vc-label">Model:</span> {{ $v1->model ?? '—' }}</div>
+                        <div class="vc-row"><span class="vc-label">Color:</span> {{ $v1->color ?? '—' }}</div>
+                        <div class="vc-row"><span class="vc-label">Plate Number:</span> {{ $v1->plate_number ?? '—' }}</div>
+                    </div>
+                    <div class="vc-divider"></div>
+                    <div class="vc-footer">
+                        <div class="vc-row vc-date">Date Registered: {{ optional($v1->created_at)->format('F d, Y') ?? '—' }}</div>
+                        <div class="vc-row">Valid Until: {{ optional($v1->valid_until)->format('F d, Y') ?? '—' }}</div>
+                    </div>
                 </div>
                 @else
                 <div class="vehicle-card vehicle-card--empty">
@@ -154,20 +161,27 @@
                 {{-- Vehicle 2 --}}
                 @if($v2)
                 <div class="vehicle-card">
-                    <div class="vc-sticker">{{ $v2->sticker_number ?? '—' }}</div>
-                    <div class="vc-divider"></div>
-                    <div class="vc-row">{{ $v2->vehicle_type ?? '—' }}</div>
-                    <div class="vc-row">{{ $v2->model ?? '—' }}</div>
-                    <div class="vc-row">Color {{ $v2->color ?? '—' }}</div>
-                    <div class="vc-row">{{ $v2->plate_number ?? '—' }}</div>
-                    <div class="vc-spacer"></div>
-                    <div class="vc-row vc-date">Date Registered: {{ optional($v2->created_at)->format('F d, Y') ?? '—' }}</div>
-                    <div class="vc-row">
-                        Status: <span class="{{ $v2->status === 'approved' ? 'text-green' : 'text-orange' }}">
-                            {{ ucfirst($v2->status ?? 'Pending') }}
-                        </span>
+                    <div class="vc-top-row">
+                        <div class="vc-top-left">
+                            <div class="vc-sticker-label">STICKER NUMBER</div>
+                            <div class="vc-sticker">{{ $v2->sticker_number ?? '—' }}</div>
+                        </div>
+                        <div class="vc-top-right">
+                            <span class="status-badge {{ $v2->status === 'approved' ? 'registered' : 'pending' }}">{{ strtoupper($v2->status ?? 'UNREGISTERED') }}</span>
+                        </div>
                     </div>
-                    <div class="vc-row">Valid Until: {{ optional($v2->valid_until)->format('F d, Y') ?? '—' }}</div>
+                    <div class="vc-divider"></div>
+                    <div class="vc-body">
+                        <div class="vc-row"><span class="vc-label">Type:</span> {{ $v2->vehicle_type ?? '—' }}</div>
+                        <div class="vc-row"><span class="vc-label">Model:</span> {{ $v2->model ?? '—' }}</div>
+                        <div class="vc-row"><span class="vc-label">Color:</span> {{ $v2->color ?? '—' }}</div>
+                        <div class="vc-row"><span class="vc-label">Plate Number:</span> {{ $v2->plate_number ?? '—' }}</div>
+                    </div>
+                    <div class="vc-divider"></div>
+                    <div class="vc-footer">
+                        <div class="vc-row vc-date">Date Registered: {{ optional($v2->created_at)->format('F d, Y') ?? '—' }}</div>
+                        <div class="vc-row">Valid Until: {{ optional($v2->valid_until)->format('F d, Y') ?? '—' }}</div>
+                    </div>
                 </div>
                 @elseif(count($vehicles) < 2)
                 <a href="{{ route('vehicle.additional') }}" class="vehicle-card vehicle-card--add">

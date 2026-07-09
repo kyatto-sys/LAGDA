@@ -250,13 +250,60 @@ body {
     box-shadow: 0 2px 8px rgba(0,0,0,0.08);
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
+}
+.vc-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+.vc-top-left {
+    display: flex;
+    flex-direction: column;
+}
+.vc-top-right {
+    display: flex;
+    align-items: center;
+    padding-top: 4px;
+}
+.vc-top-right .status-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 14px;
+    border-radius: 50px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.vc-top-right .status-badge.registered {
+    background: #e6f9e6;
+    color: #008000;
+}
+.vc-top-right .status-badge.pending {
+    background: #fff3e0;
+    color: #cc7700;
+}
+.vc-sticker-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 1px;
 }
 .vc-sticker {
-    font-size: 20px;
+    font-size: 24px;
     font-weight: bold;
     color: #8B0000;
-    margin-bottom: 4px;
+}
+.vc-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.vc-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
 }
 .vc-divider {
     height: 1px;
@@ -268,7 +315,10 @@ body {
     color: #333;
     margin-bottom: 2px;
 }
-.vc-spacer { height: 12px; }
+.vc-label {
+    font-weight: 600;
+    color: #555;
+}
 .vc-date {
     color: #8B0000;
     text-decoration: underline;
