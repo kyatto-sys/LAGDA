@@ -54,6 +54,12 @@
 
             <h2 class="page-title">Generate QR Code for Guest</h2>
 
+            <div style="margin-bottom: 16px;">
+                <a href="{{ route('admin.temp_qrcode.print_all') }}" target="_blank" class="btn-print-all">
+                    <i class="fa-solid fa-print"></i> Print All QR Codes
+                </a>
+            </div>
+
             <!-- Top Section: Form + QR Preview -->
             <div class="top-section">
 
@@ -107,7 +113,6 @@
                         @if(session('assigned_qr'))
                             <img src="{{ session('assigned_qr') }}" alt="QR Code" class="qr-image" id="previewQrImg">
                             <p class="qr-slot-label">{{ session('assigned_slot') }}</p>
-                            <p class="qr-url" id="previewUrlLabel">{{ session('guest_qr_url') }}</p>
                             <button class="btn-print" onclick="printQR()">Print</button>
                         @else
                             <div class="qr-placeholder" id="qrPlaceholder">
@@ -115,7 +120,6 @@
                             </div>
                             <img src="" alt="QR Code" class="qr-image is-hidden" id="previewQrImg">
                             <p class="qr-slot-label is-hidden" id="previewSlotLabel"></p>
-                            <p class="qr-url is-hidden" id="previewUrlLabel"></p>
                         @endif
                     </div>
                 </div>
@@ -147,23 +151,40 @@
                     </thead>
                     <tbody>
                         @forelse($slots as $slot)
-                        <tr class="slot-row" data-slot-id="{{ $slot->id }}" data-slot-code="{{ $slot->slot_code }}" data-status="{{ $slot->status }}">
+                        <tr class="slot-row" data-slot-id="{{ $slot->id }}" data-slot-code="{{ $slot->slot_code }}" data-status="{{ $slot->status }}" data-qr-src="{{ $slot->qr_code ? 'data:image/svg+xml;base64,' . base64_encode($slot->qr_code) : '' }}">
                             <td>{{ $loop->iteration + ($slots->currentPage() - 1) * $slots->perPage() }}</td>
                             <td>{{ $slot->guest_name ?? '' }}</td>
                             <td>{{ $slot->slot_code }}</td>
                             <td>
                                 @if($slot->status === 'OCCUPIED')
                                     <span class="badge badge-occupied">OCCUPIED</span>
+                                @elseif($slot->status === 'DEACTIVATED')
+                                    <span class="badge badge-deactivated">DEACTIVATED</span>
                                 @else
                                     <span class="badge badge-empty">EMPTY</span>
                                 @endif
                             </td>
                             <td>
-                                <form method="POST" action="{{ route('admin.temp_qrcode.delete', $slot->id) }}" onsubmit="return confirm('Delete this slot?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn-delete">DELETE</button>
-                                </form>
+                                @if($slot->status === 'OCCUPIED')
+                                    <div class="action-btns">
+                                        <form method="POST" action="{{ route('admin.temp_qrcode.deactivate', $slot->id) }}" style="display:inline">
+                                            @csrf
+                                            <button type="button" class="btn-deactivate" onclick="showModal('deactivate', '{{ $slot->slot_code }}', '{{ $slot->guest_name }}', this.closest('form'))">Deactivate</button>
+                                        </form>
+                                        <form method="POST" action="{{ route('admin.temp_qrcode.delete', $slot->id) }}" style="display:inline">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="button" class="btn-return" onclick="showModal('return', '{{ $slot->slot_code }}', '{{ $slot->guest_name }}', this.closest('form'))">Return</button>
+                                        </form>
+                                    </div>
+                                @elseif($slot->status === 'DEACTIVATED')
+                                    <div class="action-btns">
+                                        <form method="POST" action="{{ route('admin.temp_qrcode.reactivate', $slot->id) }}" style="display:inline">
+                                            @csrf
+                                            <button type="button" class="btn-activate" onclick="showModal('activate', '{{ $slot->slot_code }}', '{{ $slot->guest_name }}', this.closest('form'))">Activate</button>
+                                        </form>
+                                    </div>
+                                @endif
                             </td>
                         </tr>
                         @empty
@@ -209,6 +230,20 @@
         </div>
     </div>
 
+    <!-- Confirmation Modal -->
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal-box">
+            <div class="modal-icon" id="modalIcon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <h3 class="modal-title" id="modalTitle">Confirm Action</h3>
+            <p class="modal-text" id="modalText"></p>
+            <p class="modal-subtext" id="modalSubtext"></p>
+            <div class="modal-actions">
+                <button type="button" class="modal-btn modal-btn-cancel" onclick="closeModal()">Cancel</button>
+                <button type="button" class="modal-btn modal-btn-confirm" id="modalConfirmBtn">Confirm</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         function updateDateTime() {
             const now = new Date();
@@ -222,7 +257,6 @@
         function printQR() {
             const qrImg = document.getElementById('previewQrImg');
             const slotLabel = document.getElementById('previewSlotLabel')?.textContent || '';
-            const urlLabel = document.getElementById('previewUrlLabel')?.textContent || '';
             if (!qrImg || !qrImg.src) return;
             const win = window.open('', '_blank');
             win.document.write(`
@@ -231,13 +265,11 @@
                     body { text-align:center; padding:40px; font-family:Arial,sans-serif; }
                     img { width:200px; height:200px; }
                     .qr-label { font-size:16px; font-weight:bold; margin-top:10px; }
-                    .qr-url { font-size:12px; color:#666; margin-top:5px; }
                 </style>
                 </head>
                 <body>
                     <img src="${qrImg.src}">
                     <p class="qr-label">${slotLabel}</p>
-                    <p class="qr-url">${urlLabel}</p>
                 </body></html>
             `);
             win.document.close();
@@ -251,33 +283,36 @@
                 if (e.target.closest('form') || e.target.closest('.btn-delete')) return;
 
                 document.querySelectorAll('.slot-row').forEach(r => r.classList.remove('selected-row'));
-
                 this.classList.add('selected-row');
+
+                var flashMsgs = document.querySelectorAll('.assigned-msg, .error-msg');
+                flashMsgs.forEach(function(el) { el.style.display = 'none'; });
 
                 const slotId = this.dataset.slotId;
                 const slotCode = this.dataset.slotCode;
-                const status = this.dataset.status;
+                const qrSrc = this.dataset.qrSrc;
 
                 selectedSlotId = slotId;
                 document.getElementById('selectedSlotId').value = slotId;
-
                 document.getElementById('selectedSlotCode').textContent = slotCode;
                 document.getElementById('selectedSlotInfo').style.display = 'block';
 
                 const placeholder = document.getElementById('qrPlaceholder');
                 const img = document.getElementById('previewQrImg');
                 const label = document.getElementById('previewSlotLabel');
-                const urlLabel = document.getElementById('previewUrlLabel');
 
-                if (placeholder) placeholder.style.display = 'none';
-                img.style.display = 'block';
-                label.style.display = 'block';
-                label.textContent = slotCode;
-
-                const publicUrl = '/guest-qr/' + encodeURIComponent(slotCode);
-                img.src = publicUrl;
-                urlLabel.textContent = publicUrl;
-                urlLabel.style.display = 'block';
+                if (qrSrc) {
+                    if (placeholder) placeholder.style.display = 'none';
+                    img.src = qrSrc;
+                    img.style.display = 'block';
+                    label.textContent = slotCode;
+                    label.style.display = 'block';
+                } else {
+                    img.src = '';
+                    img.style.display = 'none';
+                    label.style.display = 'none';
+                    if (placeholder) placeholder.style.display = 'flex';
+                }
             });
         });
 
@@ -293,6 +328,43 @@
                 alert('Please fill out the guest name first.');
                 return;
             }
+        });
+
+        var modalForm = null;
+        function showModal(action, slotCode, guestName, form) {
+            modalForm = form;
+            var title, text, subtext, btnText;
+            if (action === 'deactivate') {
+                title = 'Deactivate QR Code';
+                text = 'Are you sure you want to deactivate the QR code for <strong>' + slotCode + '</strong> (' + (guestName || '—') + ')?';
+                subtext = 'The QR code will no longer work for entry.';
+                btnText = 'Deactivate';
+            } else if (action === 'activate') {
+                title = 'Activate QR Code';
+                text = 'Are you sure you want to reactivate the QR code for <strong>' + slotCode + '</strong> (' + (guestName || '—') + ')?';
+                subtext = 'The QR code will work for entry again.';
+                btnText = 'Activate';
+            } else {
+                title = 'Return Slot';
+                text = 'Are you sure you want to return slot <strong>' + slotCode + '</strong> (' + (guestName || '—') + ')?';
+                subtext = 'The guest QR will be cleared and the slot will become empty.';
+                btnText = 'Return';
+            }
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalText').innerHTML = text;
+            document.getElementById('modalSubtext').textContent = subtext;
+            document.getElementById('modalConfirmBtn').textContent = btnText;
+            document.getElementById('confirmModal').classList.add('modal-show');
+        }
+        function closeModal() {
+            document.getElementById('confirmModal').classList.remove('modal-show');
+            modalForm = null;
+        }
+        document.getElementById('modalConfirmBtn').addEventListener('click', function() {
+            if (modalForm) modalForm.submit();
+        });
+        document.getElementById('confirmModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
         });
     </script>
 

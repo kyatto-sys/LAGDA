@@ -268,6 +268,11 @@
     color: #fff;
 }
 
+.badge-deactivated {
+    background: #e74c3c;
+    color: #fff;
+}
+
 .btn-delete {
     background: #8B0000;
     color: #fff;
@@ -281,6 +286,156 @@
 }
 
 .btn-delete:hover {
+    background: #6e0000;
+}
+
+.action-btns {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+}
+
+.btn-deactivate {
+    background: #fff3cd;
+    color: #664d03;
+    border: 1px solid #ffc107;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.btn-deactivate:hover {
+    background: #ffe69c;
+}
+
+.btn-return {
+    background: #d1e7dd;
+    color: #0f5132;
+    border: 1px solid #badbcc;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.btn-return:hover {
+    background: #bbf7d0;
+}
+
+.btn-activate {
+    background: #dbeafe;
+    color: #1e40af;
+    border: 1px solid #93c5fd;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.btn-activate:hover {
+    background: #bfdbfe;
+}
+
+/* ── Modal ── */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+}
+.modal-overlay.modal-show {
+    display: flex;
+}
+.modal-box {
+    background: #fff;
+    border-radius: 12px;
+    padding: 32px;
+    max-width: 400px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+.modal-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #fff3cd;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+}
+.modal-icon i {
+    font-size: 24px;
+    color: #e6a800;
+}
+.modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #333;
+    margin: 0 0 8px;
+}
+.modal-text {
+    font-size: 14px;
+    color: #555;
+    margin: 0 0 4px;
+}
+.modal-subtext {
+    font-size: 13px;
+    color: #888;
+    margin: 0 0 20px;
+}
+.modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+.modal-btn {
+    padding: 8px 20px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: background 0.2s;
+}
+.modal-btn-cancel {
+    background: #e9ecef;
+    color: #555;
+}
+.modal-btn-cancel:hover {
+    background: #dee2e6;
+}
+.modal-btn-confirm {
+    background: #8B0000;
+    color: #fff;
+}
+.modal-btn-confirm:hover {
+    background: #6e0000;
+}
+
+/* ── Print All Button ── */
+.btn-print-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: #8B0000;
+    color: #fff;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s;
+}
+.btn-print-all:hover {
     background: #6e0000;
 }
 

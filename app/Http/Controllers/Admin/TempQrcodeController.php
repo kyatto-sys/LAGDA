@@ -5,9 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\GuestSlot;
-use Endroid\QrCode\Builder\Builder;
-use Endroid\QrCode\Writer\SvgWriter;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
 
 class TempQrcodeController extends Controller
 {
@@ -42,25 +40,15 @@ class TempQrcodeController extends Controller
             'status' => 'OCCUPIED',
         ]);
 
-        try {
-            $publicUrl = $this->publicUrlForSlot($slot->slot_code);
-            $result = (new Builder(
-                data: $publicUrl,
-                writer: new SvgWriter(),
-                size: 200,
-            ))->build();
+        $dataUri = $slot->qr_code
+            ? 'data:image/svg+xml;base64,' . base64_encode($slot->qr_code)
+            : null;
 
-            $this->storeSvgFile($slot->slot_code, $result->getString());
-
-            return back()->with([
-                'assigned_slot' => $slot->slot_code,
-                'assigned_qr' => $result->getDataUri(),
-                'assigned_name' => $request->guest_name,
-                'guest_qr_url' => $publicUrl,
-            ]);
-        } catch (\Throwable $e) {
-            return back()->with('error', 'Failed to generate QR code. Please try again.');
-        }
+        return back()->with([
+            'assigned_slot' => $slot->slot_code,
+            'assigned_qr' => $dataUri,
+            'assigned_name' => $request->guest_name,
+        ]);
     }
 
     public function destroy($id)
@@ -68,60 +56,52 @@ class TempQrcodeController extends Controller
         try {
             $slot = GuestSlot::findOrFail($id);
             $slot->update(['guest_name' => null, 'status' => 'EMPTY']);
-            return back()->with('success', 'Slot cleared.');
+            return back()->with('success', 'Slot returned to EMPTY.');
         } catch (\Throwable $e) {
-            return back()->with('error', 'Failed to clear slot.');
+            return back()->with('error', 'Failed to return slot.');
         }
     }
 
-    public function qrSvg($slotCode)
+    public function deactivate($id)
     {
         try {
-            $path = 'guest_qr/' . $slotCode . '.svg';
-            if (Storage::disk('public')->exists($path)) {
-                return response(Storage::disk('public')->get($path), 200, ['Content-Type' => 'image/svg+xml']);
+            $slot = GuestSlot::findOrFail($id);
+
+            if ($slot->status !== 'OCCUPIED') {
+                return back()->with('error', 'Only occupied slots can be deactivated.');
             }
 
-            $publicUrl = $this->publicUrlForSlot($slotCode);
-            $result = (new Builder(
-                data: $publicUrl,
-                writer: new SvgWriter(),
-                size: 200,
-            ))->build();
+            $slot->update(['status' => 'DEACTIVATED', 'guest_name' => null]);
 
-            $this->storeSvgFile($slotCode, $result->getString());
-
-            return response($result->getString(), 200, ['Content-Type' => 'image/svg+xml']);
+            return back()->with('success', $slot->slot_code . ' has been deactivated.');
         } catch (\Throwable $e) {
-            abort(404, 'QR code not found.');
+            Log::error('Guest QR deactivation failed for slot ' . $slot->slot_code . ': ' . $e->getMessage());
+            return back()->with('error', 'Failed to deactivate slot.');
         }
     }
 
-    public static function publicUrlForSlot($slotCode)
+    public function reactivate($id)
     {
-        return url('/guest-qr/' . $slotCode);
+        try {
+            $slot = GuestSlot::findOrFail($id);
+
+            if ($slot->status !== 'DEACTIVATED') {
+                return back()->with('error', 'Only deactivated slots can be reactivated.');
+            }
+
+            $slot->update(['status' => 'OCCUPIED']);
+
+            return back()->with('success', $slot->slot_code . ' has been reactivated.');
+        } catch (\Throwable $e) {
+            Log::error('Guest QR reactivation failed for slot ' . $slot->slot_code . ': ' . $e->getMessage());
+            return back()->with('error', 'Failed to reactivate slot.');
+        }
     }
 
-    public static function storeSvgFile($slotCode, $svgContent)
+    public function printAll()
     {
-        Storage::disk('public')->put('guest_qr/' . $slotCode . '.svg', $svgContent);
-    }
+        $slots = GuestSlot::orderBy('slot_code')->get();
 
-    public static function generateAndStoreAll()
-    {
-        if (!is_dir(storage_path('app/public/guest_qr'))) {
-            mkdir(storage_path('app/public/guest_qr'), 0755, true);
-        }
-
-        $codes = GuestSlot::pluck('slot_code');
-        foreach ($codes as $code) {
-            $publicUrl = self::publicUrlForSlot($code);
-            $result = (new Builder(
-                data: $publicUrl,
-                writer: new SvgWriter(),
-                size: 200,
-            ))->build();
-            self::storeSvgFile($code, $result->getString());
-        }
+        return view('auth.admin_qr_print', compact('slots'));
     }
 }

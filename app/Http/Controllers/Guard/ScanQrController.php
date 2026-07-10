@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Guard;
 use App\Http\Controllers\Controller;
 use App\Models\EntryRecord;
 use App\Models\EntryLog;
+use App\Models\GuestRecord;
+use App\Models\GuestSlot;
 use App\Models\Vehicle;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -24,13 +26,35 @@ class ScanQrController extends Controller
         ]);
 
         $qrCode = trim($request->qr_code);
-        $vehicle = null;
 
-        // Try decryption first (new format)
+        // Try decryption first
         try {
             $decrypted = Crypt::decryptString($qrCode);
             $parts = explode('|', $decrypted);
 
+            // Guest QR format: guest|SLOT_CODE
+            if (count($parts) === 2 && $parts[0] === 'guest') {
+                $slotCode = $parts[1];
+                $slot = GuestSlot::where('slot_code', $slotCode)->first();
+
+                if ($slot && $slot->guest_name && $slot->status !== 'DEACTIVATED') {
+                    GuestRecord::create([
+                        'full_name'  => $slot->guest_name,
+                        'qr_code'    => $slotCode,
+                        'entry_date' => today(),
+                        'entry_time' => now()->format('H:i:s'),
+                    ]);
+
+                    return redirect()->route('guard.records', [
+                        'search'   => $slot->guest_name,
+                        'user_type' => 'guest',
+                    ]);
+                }
+
+                return back()->with('error', 'Guest slot not found or not occupied.')->withInput();
+            }
+
+            // Student QR format: sr_code|vehicle_id
             if (count($parts) === 2) {
                 $srCode = $parts[0];
                 $vehicleId = $parts[1];

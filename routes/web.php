@@ -59,6 +59,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/qr/svg/{slotCode}', [TempQrcodeController::class, 'qrSvg'])->name('temp_qrcode.svg');
         Route::post('/qr/assign',        [TempQrcodeController::class, 'assign'])->name('temp_qrcode.assign');
         Route::delete('/qr/{id}',        [TempQrcodeController::class, 'destroy'])->name('temp_qrcode.delete');
+        Route::post('/qr/{id}/deactivate', [TempQrcodeController::class, 'deactivate'])->name('temp_qrcode.deactivate');
+        Route::post('/qr/{id}/reactivate', [TempQrcodeController::class, 'reactivate'])->name('temp_qrcode.reactivate');
+        Route::get('/qr/print-all', [TempQrcodeController::class, 'printAll'])->name('temp_qrcode.print_all');
 
         Route::get('/frames', [CapturedFramesController::class, 'index'])->name('captured_frames');
         Route::get('/update-password', fn() => view('auth.admin_update_password'))->name('update_password');
@@ -108,8 +111,7 @@ Route::middleware(['auth', 'inactivity'])->group(function () {
     Route::get('/additional-vehicle',   [RegistrationController::class, 'showAdditional'])->name('vehicle.additional');
     Route::post('/additional-vehicle',  [RegistrationController::class, 'storeAdditional'])->name('vehicle.additional.post');
 });
-// Public route for guest QR codes — no auth required so groupmates can scan them
-Route::get('/guest-qr/{slotCode}', [TempQrcodeController::class, 'qrSvg'])->name('guest.qr.svg');
+// Guest QR codes are now encrypted and stored in DB — no public route needed
 
 // ── Email previews (dev only) ──
 use App\Mail\AdditionalVehicleMail;
