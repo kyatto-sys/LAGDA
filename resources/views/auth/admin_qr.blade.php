@@ -19,7 +19,7 @@
         <div class="header-text">
             <h1>Batangas State University</h1>
             <div class="univ-tag">The National Engineering University</div>
-            <p>Logging Automation for Gate-entry Acquisition System | Admin Panel</p>
+            <p>Logging Automation for Gate-entry Data Acquisition System | Admin Panel</p>
         </div>
         <div class="header-right">
             @include('partials.admin_sidebar_toggle')
