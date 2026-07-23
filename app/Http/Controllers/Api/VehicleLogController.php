@@ -15,28 +15,32 @@ class VehicleLogController extends Controller
 {
     public function recentScan(Request $request)
     {
-        $request->validate([
-            'plate_number' => 'required|string',
-        ]);
+        $oneMinuteAgo = now()->subMinute();
 
-        $vehicle = Vehicle::where('plate_number', $request->plate_number)
-            ->with('user')
-            ->first();
+        if ($request->filled('plate_number')) {
+            $vehicle = Vehicle::where('plate_number', $request->plate_number)
+                ->with('user')
+                ->first();
 
-        if (!$vehicle || !$vehicle->user) {
-            return response()->json(['scanned' => false]);
+            if (!$vehicle || !$vehicle->user) {
+                return response()->json(['scanned' => false]);
+            }
+
+            $recent = EntryLog::where('sr_code', $vehicle->user->sr_code)
+                ->where('scanned_at', '>=', $oneMinuteAgo)
+                ->latest('scanned_at')
+                ->first();
+        } else {
+            $recent = EntryLog::where('scanned_at', '>=', $oneMinuteAgo)
+                ->latest('scanned_at')
+                ->first();
         }
-
-        $recent = EntryLog::where('sr_code', $vehicle->user->sr_code)
-            ->where('scanned_at', '>=', now()->subMinutes(5))
-            ->latest('scanned_at')
-            ->first();
 
         if ($recent) {
             return response()->json([
                 'scanned'    => true,
-                'student_id' => $vehicle->user->sr_code,
-                'full_name'  => $vehicle->user->name,
+                'student_id' => $recent->sr_code,
+                'full_name'  => $recent->full_name,
                 'scanned_at' => $recent->scanned_at->toIso8601String(),
             ]);
         }
