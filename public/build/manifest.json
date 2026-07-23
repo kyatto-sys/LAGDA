@@ -8,7 +8,7 @@
     "src": "resources/assets/logo.png"
   },
   "resources/css/admin_main.css": {
-    "file": "assets/admin_main-B2qvq1XP.css",
+    "file": "assets/admin_main-jvJ-l1Z1.css",
     "src": "resources/css/admin_main.css",
     "isEntry": true,
     "name": "admin_main",
@@ -26,7 +26,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-Ikve2bVP.css",
+    "file": "assets/app-qPdwNnmx.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -44,7 +44,7 @@
     ]
   },
   "resources/css/generate_qr.css": {
-    "file": "assets/generate_qr-B7E8cDOl.css",
+    "file": "assets/generate_qr-RNwK2QT2.css",
     "src": "resources/css/generate_qr.css",
     "isEntry": true,
     "name": "generate_qr",
@@ -53,7 +53,7 @@
     ]
   },
   "resources/css/header_sidebar.css": {
-    "file": "assets/header_sidebar-BrL3FNMU.css",
+    "file": "assets/header_sidebar-DwRfrfpu.css",
     "src": "resources/css/header_sidebar.css",
     "isEntry": true,
     "name": "header_sidebar",
@@ -71,7 +71,7 @@
     ]
   },
   "resources/css/my_vehicle.css": {
-    "file": "assets/my_vehicle-ChkW1vWy.css",
+    "file": "assets/my_vehicle-ZgF6MDrw.css",
     "src": "resources/css/my_vehicle.css",
     "isEntry": true,
     "name": "my_vehicle",
@@ -80,7 +80,7 @@
     ]
   },
   "resources/css/renewal.css": {
-    "file": "assets/renewal-gNUEFLKr.css",
+    "file": "assets/renewal-D-dLk_Rt.css",
     "src": "resources/css/renewal.css",
     "isEntry": true,
     "name": "renewal",
@@ -89,7 +89,7 @@
     ]
   },
   "resources/css/student_dashboard.css": {
-    "file": "assets/student_dashboard-BCnlU1Uz.css",
+    "file": "assets/student_dashboard-DeJFNGmZ.css",
     "src": "resources/css/student_dashboard.css",
     "isEntry": true,
     "name": "student_dashboard",
@@ -98,7 +98,7 @@
     ]
   },
   "resources/css/temp_qrcode.css": {
-    "file": "assets/temp_qrcode-CSObYTff.css",
+    "file": "assets/temp_qrcode-D8gnGbm2.css",
     "src": "resources/css/temp_qrcode.css",
     "isEntry": true,
     "name": "temp_qrcode",

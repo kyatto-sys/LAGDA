@@ -11,6 +11,7 @@ use App\Models\Vehicle;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Log;
 
 class ScanQrController extends Controller
 {
@@ -26,14 +27,35 @@ class ScanQrController extends Controller
         ]);
 
         $qrCode = trim($request->qr_code);
+        $vehicle = null;
+        $user = null;
 
         // Try decryption first
         try {
             $decrypted = Crypt::decryptString($qrCode);
+
+            // Try profile QR format (JSON)
+            $profileData = json_decode($decrypted, true);
+            if (is_array($profileData) && isset($profileData['sr_code'])) {
+                $srCode = $profileData['sr_code'];
+                $user = User::where('sr_code', $srCode)->first();
+                if ($user) {
+                    $vehicle = $user->vehicles()->first();
+                }
+                if ($vehicle) {
+                    return $this->logEntry($vehicle, $user);
+                }
+                if ($user) {
+                    return back()->with('error', "Student found ($srCode) but has no registered vehicles.")->withInput();
+                }
+                return back()->with('error', "No student found with SR code: $srCode")->withInput();
+            }
+
+            // Pipe-delimited format: guest|SLOT_CODE or sr_code|vehicle_id
             $parts = explode('|', $decrypted);
 
-            // Guest QR format: guest|SLOT_CODE
             if (count($parts) === 2 && $parts[0] === 'guest') {
+                // Guest QR
                 $slotCode = $parts[1];
                 $slot = GuestSlot::where('slot_code', $slotCode)->first();
 
@@ -46,7 +68,7 @@ class ScanQrController extends Controller
                     ]);
 
                     return redirect()->route('guard.records', [
-                        'search'   => $slot->guest_name,
+                        'search'    => $slot->guest_name,
                         'user_type' => 'guest',
                     ]);
                 }
@@ -54,53 +76,68 @@ class ScanQrController extends Controller
                 return back()->with('error', 'Guest slot not found or not occupied.')->withInput();
             }
 
-            // Student QR format: sr_code|vehicle_id
+            // Student QR: sr_code|vehicle_id
             if (count($parts) === 2) {
                 $srCode = $parts[0];
                 $vehicleId = $parts[1];
 
                 $vehicle = Vehicle::with('user')->find($vehicleId);
-
                 if (!$vehicle || !$vehicle->user || $vehicle->user->sr_code !== $srCode) {
                     $vehicle = null;
                 }
             }
         } catch (\Throwable $e) {
-            // Not encrypted — fall through to plain text handling below
+            // Not encrypted — fall through
         }
 
-        // Fallback: plain text format (SR_CODE|VEHICLE_ID) or plate number
+        // Fallback: plain text sr_code|vehicle_id
         if (!$vehicle) {
             $parts = explode('|', $qrCode);
-
             if (count($parts) === 2) {
-                $srCode = $parts[0];
-                $vehicleId = $parts[1];
-
-                $vehicle = Vehicle::with('user')->find($vehicleId);
-
-                if (!$vehicle || !$vehicle->user || $vehicle->user->sr_code !== $srCode) {
+                $vehicle = Vehicle::with('user')->find($parts[1]);
+                if (!$vehicle || !$vehicle->user || $vehicle->user->sr_code !== $parts[0]) {
                     $vehicle = null;
                 }
             }
         }
 
+        // Fallback: manual SR code entry (prefixed with sr:)
+        if (!$vehicle && str_starts_with($qrCode, 'sr:')) {
+            $srCode = substr($qrCode, 3);
+            $user = User::where('sr_code', $srCode)->first();
+            if ($user) {
+                $vehicle = $user->vehicles()->first();
+                if (!$vehicle) {
+                    return back()->with('error', "Student found ($srCode) but has no registered vehicles.")->withInput();
+                }
+                return $this->logEntry($vehicle, $user);
+            }
+            return back()->with('error', "No student found with SR code: $srCode")->withInput();
+        }
+
+        // Fallback: plate number
         if (!$vehicle) {
             $vehicle = Vehicle::with('user')->where('plate_number', $qrCode)->first();
         }
 
         if (!$vehicle || !$vehicle->user) {
+            Log::warning('Guard scan failed — no vehicle found for QR code', ['qr_prefix' => substr($qrCode, 0, 30)]);
             return back()->with('error', 'No vehicle found for the scanned QR code.')->withInput();
         }
 
+        return $this->logEntry($vehicle, $vehicle->user);
+    }
+
+    private function logEntry($vehicle, $user)
+    {
         $stickerValidity = $vehicle->valid_until
             ? ($vehicle->valid_until->isFuture() ? 'Valid' : 'Expired')
             : 'N/A';
 
         EntryRecord::create([
-            'sr_code'          => $vehicle->user->sr_code,
-            'full_name'        => $vehicle->user->name,
-            'dept'             => $vehicle->user->department,
+            'sr_code'          => $user->sr_code,
+            'full_name'        => $user->name,
+            'dept'             => $user->department,
             'vehicle_type'     => $vehicle->vehicle_type,
             'entry_date'       => today(),
             'entry_time'       => now()->format('H:i:s'),
@@ -109,15 +146,15 @@ class ScanQrController extends Controller
         ]);
 
         EntryLog::create([
-            'sr_code'      => $vehicle->user->sr_code,
-            'full_name'    => $vehicle->user->name,
-            'department'   => $vehicle->user->department,
+            'sr_code'      => $user->sr_code,
+            'full_name'    => $user->name,
+            'department'   => $user->department,
             'vehicle_type' => $vehicle->vehicle_type,
             'scanned_at'   => now(),
         ]);
 
         return redirect()->route('guard.records', [
-            'search'   => $vehicle->user->sr_code,
+            'search'    => $user->sr_code,
             'user_type' => 'student',
         ]);
     }
