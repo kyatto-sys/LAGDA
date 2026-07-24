@@ -66,9 +66,12 @@
                 <div class="table-section">
                     <div class="frame-gallery">
                         @forelse($frames ?? [] as $frame)
-                        <div class="frame-card" onclick="openImgModal({{ $frame->id }}, '{{ $frame->captured_date?->format('F d, Y') ?? '—' }}')">
+                        <div class="frame-card" onclick="openImgModal({{ $frame->id }}, '{{ $frame->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $frame->image_path) }}')">
                             <div class="frame-placeholder">
-                                <i class="fa-solid fa-camera"></i>
+                                @if($frame->image_path)
+                                <img src="{{ asset('storage/' . $frame->image_path) }}" alt="Frame {{ $frame->id }}" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;">
+                                @endif
+                                <i class="fa-solid fa-camera" @if($frame->image_path) style="display:none" @endif></i>
                                 <span class="cam-label">{{ $frame->camera_name ?? 'Gate Camera' }}</span>
                             </div>
                             <div class="frame-meta">
@@ -115,7 +118,8 @@
         <div class="img-modal-box">
             <h3 id="imgModalTitle">Captured Frame</h3>
             <div class="img-modal-placeholder">
-                <i class="fa-solid fa-camera"></i>
+                <img id="imgModalSrc" src="" alt="Captured Frame" style="max-width:100%;max-height:70vh;display:none;">
+                <i class="fa-solid fa-camera" id="imgModalIcon"></i>
             </div>
             <button class="btn-close-img" onclick="closeImgModal()">Close</button>
         </div>
@@ -131,8 +135,18 @@
         updateDateTime();
         setInterval(updateDateTime, 1000);
 
-        function openImgModal(id, date) {
+        function openImgModal(id, date, imgUrl) {
             document.getElementById('imgModalTitle').textContent = `Captured Frame — ID ${id} | ${date}`;
+            var img = document.getElementById('imgModalSrc');
+            var icon = document.getElementById('imgModalIcon');
+            if (imgUrl) {
+                img.src = imgUrl;
+                img.style.display = 'block';
+                icon.style.display = 'none';
+            } else {
+                img.style.display = 'none';
+                icon.style.display = 'block';
+            }
             document.getElementById('imgModal').classList.add('active');
         }
         function closeImgModal() { document.getElementById('imgModal').classList.remove('active'); }

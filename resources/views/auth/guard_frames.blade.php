@@ -76,9 +76,12 @@
                 <div class="table-section">
                     <div class="frame-gallery">
                         @forelse($frames ?? [] as $frame)
-                        <div class="frame-card" onclick="openDeskModal({{ $frame->id }}, '{{ $frame->captured_date?->format('F d, Y') ?? '—' }}')">
+                        <div class="frame-card" onclick="openDeskModal({{ $frame->id }}, '{{ $frame->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $frame->image_path) }}')">
                             <div class="frame-placeholder">
-                                <i class="fa-solid fa-camera"></i>
+                                @if($frame->image_path)
+                                <img src="{{ asset('storage/' . $frame->image_path) }}" alt="Frame {{ $frame->id }}" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;">
+                                @endif
+                                <i class="fa-solid fa-camera" @if($frame->image_path) style="display:none" @endif></i>
                                 <span class="cam-label">{{ $frame->camera_name ?? 'Gate Camera' }}</span>
                             </div>
                             <div class="frame-meta">
@@ -122,7 +125,10 @@
     <div class="modal-overlay" id="deskFrameModal">
         <div class="img-modal-box">
             <h3 id="deskModalTitle">Captured Frame</h3>
-            <div class="img-modal-placeholder"><i class="fa-solid fa-camera"></i></div>
+            <div class="img-modal-placeholder">
+                <img id="deskModalImg" src="" alt="Captured Frame" style="max-width:100%;max-height:70vh;display:none;">
+                <i class="fa-solid fa-camera" id="deskModalIcon"></i>
+            </div>
             <button class="btn-close-img" onclick="closeDeskModal()">Close</button>
         </div>
     </div>
@@ -167,7 +173,7 @@
                             <td>{{ $frame->captured_date?->format('F d, Y') ?? '—' }}</td>
                             <td>{{ $frame->captured_time ?? '—' }}</td>
                             <td>{{ $frame->camera_name ?? 'Gate Camera' }}</td>
-                            <td><a href="#" onclick="openMobModal({{ $frame->id }}, '{{ $frame->captured_date?->format('F d, Y') ?? '—' }}')" class="view-image-link">View Image</a></td>
+                            <td><a href="#" onclick="openMobModal({{ $frame->id }}, '{{ $frame->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $frame->image_path) }}')" class="view-image-link">View Image</a></td>
                         </tr>
                         @empty
                         <tr><td colspan="5" class="empty-state">No frames found.</td></tr>
@@ -196,7 +202,10 @@
     <div class="modal-overlay" id="mobFrameModal">
         <div class="modal-box">
             <h3 id="mobModalTitle">Captured Frame</h3>
-            <div class="modal-placeholder"><i class="fa-solid fa-camera"></i></div>
+            <div class="modal-placeholder">
+                <img id="mobModalImg" src="" alt="Captured Frame" style="max-width:100%;max-height:70vh;display:none;">
+                <i class="fa-solid fa-camera" id="mobModalIcon"></i>
+            </div>
             <button class="modal-close" onclick="closeMobModal()">Close</button>
         </div>
     </div>
@@ -221,11 +230,25 @@
         updateClock();
         setInterval(updateClock, 1000);
 
-        function openDeskModal(id, date) { document.getElementById('deskModalTitle').textContent = 'Captured Frame — ID ' + id + ' | ' + date; document.getElementById('deskFrameModal').classList.add('active'); }
+        function openDeskModal(id, date, imgUrl) {
+            document.getElementById('deskModalTitle').textContent = 'Captured Frame — ID ' + id + ' | ' + date;
+            var img = document.getElementById('deskModalImg');
+            var icon = document.getElementById('deskModalIcon');
+            if (imgUrl) { img.src = imgUrl; img.style.display = 'block'; icon.style.display = 'none'; }
+            else { img.style.display = 'none'; icon.style.display = 'block'; }
+            document.getElementById('deskFrameModal').classList.add('active');
+        }
         function closeDeskModal() { document.getElementById('deskFrameModal').classList.remove('active'); }
         document.getElementById('deskFrameModal').addEventListener('click', function(e) { if (e.target === this) closeDeskModal(); });
 
-        function openMobModal(id, date) { document.getElementById('mobModalTitle').textContent = 'Captured Frame — ID ' + id + ' | ' + date; document.getElementById('mobFrameModal').classList.add('active'); }
+        function openMobModal(id, date, imgUrl) {
+            document.getElementById('mobModalTitle').textContent = 'Captured Frame — ID ' + id + ' | ' + date;
+            var img = document.getElementById('mobModalImg');
+            var icon = document.getElementById('mobModalIcon');
+            if (imgUrl) { img.src = imgUrl; img.style.display = 'block'; icon.style.display = 'none'; }
+            else { img.style.display = 'none'; icon.style.display = 'block'; }
+            document.getElementById('mobFrameModal').classList.add('active');
+        }
         function closeMobModal() { document.getElementById('mobFrameModal').classList.remove('active'); }
         document.getElementById('mobFrameModal').addEventListener('click', function(e) { if (e.target === this) closeMobModal(); });
     </script>
