@@ -5,11 +5,11 @@ namespace App\Helpers;
 class CodingDay
 {
     protected static $map = [
-        'Monday'    => [8, 7],
-        'Tuesday'   => [6, 5],
-        'Wednesday' => [4, 3],
-        'Thursday'  => [2, 1],
-        'Friday'    => [0, 9],
+        'Monday'    => [0, 9],
+        'Tuesday'   => [7, 8],
+        'Wednesday' => [5, 6],
+        'Thursday'  => [3, 4],
+        'Friday'    => [1, 2],
     ];
 
     public static function forSticker(string $stickerNumber): string
