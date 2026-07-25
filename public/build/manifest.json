@@ -8,7 +8,7 @@
     "src": "resources/assets/logo.png"
   },
   "resources/css/admin_main.css": {
-    "file": "assets/admin_main-BfuArLBZ.css",
+    "file": "assets/admin_main-BHbPIV1E.css",
     "src": "resources/css/admin_main.css",
     "isEntry": true,
     "name": "admin_main",
@@ -98,7 +98,7 @@
     ]
   },
   "resources/css/temp_qrcode.css": {
-    "file": "assets/temp_qrcode-D8gnGbm2.css",
+    "file": "assets/temp_qrcode-HZc68ulT.css",
     "src": "resources/css/temp_qrcode.css",
     "isEntry": true,
     "name": "temp_qrcode",

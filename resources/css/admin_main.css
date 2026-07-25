@@ -113,12 +113,12 @@
 .select-wrapper {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     background: white;
     border: 1.5px solid #8B0000;
-    border-radius: 20px;
-    padding: 6px 14px;
-    font-size: 13px;
+    border-radius: 16px;
+    padding: 4px 10px;
+    font-size: 11px;
     color: #333;
     position: relative;
     transition: box-shadow 0.15s;
@@ -129,18 +129,18 @@
 .select-wrapper select {
     border: none; outline: none;
     background: transparent;
-    font-size: 12px; color: #8B0000;
+    font-size: 11px; color: #8B0000;
     font-weight: 700;
     cursor: pointer; appearance: none;
-    padding: 4px 16px 4px 6px;
+    padding: 2px 12px 2px 4px;
 }
-.select-wrapper .arrow { font-size: 10px; color: #8B0000; pointer-events: none; }
-.select-wrapper i.fa-calendar-days { color: #8B0000; font-size: 13px; }
+.select-wrapper .arrow { font-size: 9px; color: #8B0000; pointer-events: none; }
+.select-wrapper i.fa-calendar-days { color: #8B0000; font-size: 11px; }
 
 .btn-search {
     background: #8B0000; color: white;
-    border: none; padding: 8px 28px;
-    border-radius: 20px; font-size: 12px;
+    border: none; padding: 5px 18px;
+    border-radius: 16px; font-size: 11px;
     font-weight: 700; cursor: pointer;
     transition: background 0.15s;
 }
@@ -238,8 +238,9 @@
 .filters-right {
     display: flex;
     align-items: flex-end;
-    gap: 16px;
+    gap: 8px;
     margin-left: auto;
+    flex-wrap: wrap;
 }
 
 .search-wrapper {
@@ -247,9 +248,8 @@
     align-items: center;
     background: white;
     border: 1.5px solid #8B0000;
-    border-radius: 20px;
-    padding: 0 14px;
-    gap: 8px;
+    border-radius: 16px;
+    padding: 0 10px;
     transition: box-shadow 0.15s;
 }
 .search-wrapper:focus-within {
@@ -257,12 +257,11 @@
 }
 .search-wrapper input {
     border: none; outline: none;
-    padding: 8px 0;
-    font-size: 12px; width: 200px;
+    padding: 5px 0;
+    font-size: 11px; width: 160px;
     color: #333;
 }
 .search-wrapper input::placeholder { color: #999; }
-.search-wrapper i { color: #8B0000; font-size: 13px; }
 
 .select-wrapper input[type="date"],
 .select-wrapper input[type="text"],
@@ -274,13 +273,14 @@
 
 .type-toggle {
     display: flex;
-    border-radius: 6px;
+    border-radius: 5px;
     overflow: hidden;
     border: 1.5px solid #8B0000;
+    margin-left: auto;
 }
 .toggle-btn {
-    padding: 8px 18px;
-    font-size: 13px;
+    padding: 4px 12px;
+    font-size: 11px;
     font-weight: 600;
     border: none;
     cursor: pointer;
@@ -297,15 +297,16 @@
     background: white;
     color: #8B0000;
     border: 1.5px solid #8B0000;
-    padding: 8px 18px;
-    border-radius: 6px;
-    font-size: 13px;
+    padding: 4px 12px;
+    border-radius: 5px;
+    font-size: 11px;
     font-weight: 600;
     cursor: pointer;
     text-decoration: none;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
+    white-space: nowrap;
     transition: background 0.15s;
 }
 .btn-export:hover {
@@ -975,13 +976,17 @@
         flex-wrap: wrap;
         align-items: flex-end;
     }
-    .filters-left,
-    .filters-right {
+    .filters-left {
         margin-left: 0;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
         gap: 8px;
     }
-    .search-wrapper { width: 100%; }
+    .filters-right {
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-left: auto;
+    }
+    .search-wrapper { flex: 1; min-width: 0; }
     .search-wrapper input { width: 100%; }
 
     .select-wrapper { min-width: 0; flex: 1; padding: 4px 10px; }

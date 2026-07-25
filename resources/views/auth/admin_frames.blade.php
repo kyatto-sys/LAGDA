@@ -49,8 +49,7 @@
                 <form method="GET" action="{{ route('admin.captured_frames') }}" class="filters-row">
                     <div class="filters-left">
                         <div class="search-wrapper">
-                            <input type="text" name="search" placeholder="Search" value="{{ request('search') }}">
-                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" name="search" placeholder="Search" value="{{ request('search') }}" class="live-search-input">
                         </div>
                         <button type="submit" class="btn-search">Search</button>
                     </div>
@@ -130,6 +129,15 @@
         }
         updateDateTime();
         setInterval(updateDateTime, 1000);
+
+        document.querySelectorAll('.live-search-input').forEach(function(input) {
+            var timer;
+            input.addEventListener('input', function() {
+                clearTimeout(timer);
+                var form = input.closest('form');
+                timer = setTimeout(function() { form.submit(); }, 500);
+            });
+        });
 
         function openImgModal(id, date, imgUrl) {
             document.getElementById('imgModalTitle').textContent = `Captured Frame — ID ${id} | ${date}`;

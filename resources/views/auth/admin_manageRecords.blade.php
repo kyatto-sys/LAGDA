@@ -55,8 +55,7 @@
         <form method="GET" action="{{ route('admin.manage_records') }}" class="filters-row">
             <div class="filters-left">
                 <div class="search-wrapper">
-                    <input type="text" name="search" placeholder="Search" value="{{ request('search') }}">
-                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" name="search" placeholder="Search" value="{{ request('search') }}" class="live-search-input">
                 </div>
                 <button type="submit" class="btn-search">Search</button>
             </div>
@@ -70,21 +69,21 @@
                     </div>
                 </div>
 
-                {{-- Student / Guest toggle --}}
-                <div class="type-toggle">
-                    <button type="submit" name="user_type" value="student"
-                        class="toggle-btn {{ request('user_type', 'student') === 'student' ? 'active' : '' }}">
-                        Student
-                    </button>
-                    <button type="submit" name="user_type" value="guest"
-                        class="toggle-btn {{ request('user_type') === 'guest' ? 'active' : '' }}">
-                        Guest
-                    </button>
-                </div>
-
                 <a href="{{ route('admin.manage_records.export', request()->query()) }}" class="btn-export">
                     <i class="fa-solid fa-file-export"></i> Export CSV
                 </a>
+            </div>
+
+            {{-- Student / Guest toggle --}}
+            <div class="type-toggle">
+                <button type="submit" name="user_type" value="student"
+                    class="toggle-btn {{ request('user_type', 'student') === 'student' ? 'active' : '' }}">
+                    Student
+                </button>
+                <button type="submit" name="user_type" value="guest"
+                    class="toggle-btn {{ request('user_type') === 'guest' ? 'active' : '' }}">
+                    Guest
+                </button>
             </div>
         </form>
 
@@ -188,6 +187,15 @@
     }
     updateDateTime();
     setInterval(updateDateTime, 1000);
+
+    document.querySelectorAll('.live-search-input').forEach(function(input) {
+        var timer;
+        input.addEventListener('input', function() {
+            clearTimeout(timer);
+            var form = input.closest('form');
+            timer = setTimeout(function() { form.submit(); }, 500);
+        });
+    });
 </script>
 
 </body>
