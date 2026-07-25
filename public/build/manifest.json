@@ -8,7 +8,7 @@
     "src": "resources/assets/logo.png"
   },
   "resources/css/admin_main.css": {
-    "file": "assets/admin_main-jvJ-l1Z1.css",
+    "file": "assets/admin_main-BfuArLBZ.css",
     "src": "resources/css/admin_main.css",
     "isEntry": true,
     "name": "admin_main",
@@ -26,7 +26,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-qPdwNnmx.css",
+    "file": "assets/app-C0gpkkcT.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -44,7 +44,7 @@
     ]
   },
   "resources/css/generate_qr.css": {
-    "file": "assets/generate_qr-RNwK2QT2.css",
+    "file": "assets/generate_qr-DyG3Qknw.css",
     "src": "resources/css/generate_qr.css",
     "isEntry": true,
     "name": "generate_qr",
@@ -53,7 +53,7 @@
     ]
   },
   "resources/css/header_sidebar.css": {
-    "file": "assets/header_sidebar-DwRfrfpu.css",
+    "file": "assets/header_sidebar-BGD8Jtzq.css",
     "src": "resources/css/header_sidebar.css",
     "isEntry": true,
     "name": "header_sidebar",
@@ -62,7 +62,7 @@
     ]
   },
   "resources/css/login.css": {
-    "file": "assets/login-CjT_3-er.css",
+    "file": "assets/login-BjIDUh7s.css",
     "src": "resources/css/login.css",
     "isEntry": true,
     "name": "login",
@@ -71,7 +71,7 @@
     ]
   },
   "resources/css/my_vehicle.css": {
-    "file": "assets/my_vehicle-ZgF6MDrw.css",
+    "file": "assets/my_vehicle-mBDs3-4W.css",
     "src": "resources/css/my_vehicle.css",
     "isEntry": true,
     "name": "my_vehicle",
@@ -80,7 +80,7 @@
     ]
   },
   "resources/css/renewal.css": {
-    "file": "assets/renewal-D-dLk_Rt.css",
+    "file": "assets/renewal-SvYPq-Kw.css",
     "src": "resources/css/renewal.css",
     "isEntry": true,
     "name": "renewal",
@@ -89,7 +89,7 @@
     ]
   },
   "resources/css/student_dashboard.css": {
-    "file": "assets/student_dashboard-DeJFNGmZ.css",
+    "file": "assets/student_dashboard-D2cyRPTq.css",
     "src": "resources/css/student_dashboard.css",
     "isEntry": true,
     "name": "student_dashboard",

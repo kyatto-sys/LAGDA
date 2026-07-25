@@ -69,6 +69,35 @@ body {
     letter-spacing: 0.5px;
 }
 
+/* ── Responsive ── */
+@media (max-width: 768px) and (orientation: portrait) {
+    .header {
+        flex-wrap: wrap;
+        padding: 10px 12px;
+        gap: 6px;
+    }
+    .header-text { flex: 1; min-width: 0; }
+    .header-text .univ-name { font-size: 13px; }
+    .header-text .univ-tag { font-size: 8px; }
+    .header-text .sys-desc { font-size: 10px; }
+    .header-badge { margin-left: auto; font-size: 10px; padding: 4px 10px; }
+    .logo { width: 36px; height: 36px; }
+    .logo img { width: 36px; height: 36px; }
+}
+
+@media (max-width: 480px) {
+    .logo { width: 32px; height: 32px; }
+    .logo img { width: 32px; height: 32px; }
+    .header-text .univ-name { font-size: 12px; }
+    .header-text .univ-tag { font-size: 7px; letter-spacing: 0.5px; }
+    .header-text .sys-desc { display: none; }
+    .header-badge { font-size: 9px; padding: 3px 8px; }
+    .card { padding: 24px 20px 20px; }
+    .card-header h2 { font-size: 18px; }
+    .links { gap: 16px; }
+    .links a { font-size: 12px; }
+}
+
 /* Main - background photo */
 .main {
     flex: 1;

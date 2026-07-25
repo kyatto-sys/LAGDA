@@ -56,25 +56,27 @@
 
     <!-- Header -->
     <div class="header">
-        <div class="logo">
-            <img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo">
-        </div>
-        <div class="header-text">
-            <h1>Batangas State University</h1>
-            <div class="univ-tag">The National Engineering University</div>
-            <p>Logging Automation for Gate-entry Data Acquisition System | Admin Panel</p>
+        <div class="header-left">
+            <div class="logo">
+                <img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo">
+            </div>
+            <div class="header-text">
+                <h1>Batangas State University</h1>
+                <div class="univ-tag">The National Engineering University</div>
+                <p>Logging Automation for Gate-entry Data Acquisition System | Admin Panel</p>
+            </div>
         </div>
         <div class="header-right">
             @include('partials.admin_sidebar_toggle')
-            <div class="datetime">
-                <span id="date"></span><br>
-                <span id="time"></span>
-            </div>
             <div class="user-info">
                 <div class="user-avatar">
                     <i class="fa-solid fa-circle-user"></i>
                 </div>
-                <div>Hello<br><strong>Admin!</strong></div>
+                <div class="user-name">Hello<br><strong>Admin!</strong></div>
+            </div>
+            <div class="datetime">
+                <span id="date"></span><br>
+                <span id="time"></span>
             </div>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf

@@ -11,17 +11,15 @@
 
     <!-- Header -->
     <div class="header">
-        <div class="logo"><img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo"></div>
-        <div class="header-text">
-            <h1>Batangas State University</h1>
-            <div class="univ-tag">The National Engineering University</div>
-            <p>Logging Automation for Gate-entry Data Acquisition System | Student Panel</p>
+        <div class="header-left">
+            <div class="logo"><img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo"></div>
+            <div class="header-text">
+                <h1>Batangas State University</h1>
+                <div class="univ-tag">The National Engineering University</div>
+                <p>Logging Automation for Gate-entry Data Acquisition System | Student Panel</p>
+            </div>
         </div>
         <div class="header-right">
-            <div class="datetime">
-                <span id="date"></span>
-                <span id="time"></span>
-            </div>
             <div class="user-info">
                 <div class="user-avatar">
                     @if(auth()->user()->photo)
@@ -30,7 +28,11 @@
                         👤
                     @endif
                 </div>
-                <div>Hello<br><strong>{{ auth()->user()->name ?? 'Student' }}!</strong></div>
+                <div class="user-name">Hello<br><strong>{{ auth()->user()->name ?? 'Student' }}!</strong></div>
+            </div>
+            <div class="datetime">
+                <span id="date"></span>
+                <span id="time"></span>
             </div>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
@@ -55,7 +57,7 @@
                 <h2>{{ strtoupper(auth()->user()->name ?? 'STUDENT NAME') }}</h2>
                 <ul>
                     <li>&#9658; {{ auth()->user()->department_full }}</li>
-                    <li>&#9658; {{ auth()->user()->sr_code ?? '—' }}</li>
+                    <li>&#9658; BS Information Technology</li>
                     <li>&#9658; <span id="vehicleInfoType">{{ optional($vehicles->first())->vehicle_type ?? '—' }}</span></li>
                     <li>&#9658; <span id="vehicleInfoSticker">{{ optional($vehicles->first())->sticker_number ?? '—' }} | {{ optional($vehicles->first())->plate_number ?? '—' }}</span></li>
                     <li class="status-badge {{ (optional($vehicles->first())->status ?? '') === 'approved' ? 'registered' : 'pending' }}" id="vehicleInfoStatus">

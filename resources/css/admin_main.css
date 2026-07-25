@@ -398,8 +398,10 @@
     flex: 1;
     border: 1.5px solid #ddd;
     border-radius: 10px;
-    overflow: hidden;
     box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+.table-scroll {
+    overflow-x: auto;
 }
 .data-table {
     width: 100%;
@@ -453,69 +455,57 @@
 
 /* Table footer / Pagination (QR-page style, shared) */
 .pagination-row {
-    background: #8B0000;
-    padding: 9px 16px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
+    padding: 10px 12px;
+    gap: 12px;
 }
 .pagination-row .showing-text {
-    font-size: 12px;
-    color: #fff;
+    font-size: 10px;
+    color: #666;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
 }
 .pagination-row .pagination {
     display: flex;
     align-items: center;
     gap: 4px;
+    margin-left: auto;
 }
 .pagination-row .page-btn {
-    font-size: 11px;
-    color: #fff;
+    font-size: 12px;
+    color: #555;
     text-decoration: none;
     padding: 4px 10px;
-    border: 1px solid rgba(255,255,255,0.5);
-    border-radius: 50px;
-    transition: background 0.2s;
-    background: transparent;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: #fff;
     cursor: pointer;
 }
 .pagination-row .page-btn:hover {
-    background: rgba(255,255,255,0.2);
+    background: #f5f5f5;
 }
 .pagination-row .page-btn.disabled {
-    opacity: 0.5;
+    opacity: 0.4;
     cursor: default;
     pointer-events: none;
 }
 .pagination-row .page-num {
     font-size: 12px;
-    color: #fff;
+    color: #333;
     text-decoration: none;
-    padding: 3px 8px;
+    padding: 4px 10px;
     border-radius: 4px;
-    transition: background 0.2s;
 }
 .pagination-row .page-num:hover {
-    background: rgba(255,255,255,0.2);
+    background: #f0f0f0;
 }
 .pagination-row .page-num.active {
-    background: #fff;
-    color: #8B0000;
-    font-weight: 700;
-    border-radius: 50%;
-    width: 24px;
-    height: 24px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-}
-.pagination-row .page-ellipsis {
+    background: #8B0000;
     color: #fff;
-    font-size: 12px;
-    padding: 0 2px;
+    font-weight: 700;
 }
 
 /* ── Breadcrumb ── */
@@ -974,17 +964,16 @@
     .page-title { font-size: 18px; }
 
     .stat-cards {
-        flex-direction: column;
         gap: 10px;
     }
-    .stat-card { padding: 14px 12px; }
-    .stat-value { font-size: 22px; }
-    .stat-label { font-size: 12px; }
+    .stat-card { flex: 1 1 0; min-width: 0; padding: 8px 6px; }
+    .stat-value { font-size: 14px; }
+    .stat-label { font-size: 9px; margin-bottom: 6px; }
 
     .filters,
     .filters-row {
-        flex-direction: column;
-        align-items: stretch;
+        flex-wrap: wrap;
+        align-items: flex-end;
     }
     .filters-left,
     .filters-right {
@@ -995,26 +984,35 @@
     .search-wrapper { width: 100%; }
     .search-wrapper input { width: 100%; }
 
-    .select-wrapper { width: 100%; }
-    .select-wrapper select { width: 100%; }
+    .select-wrapper { min-width: 0; flex: 1; padding: 4px 10px; }
+    .select-wrapper select { width: 100%; font-size: 11px; padding: 2px 10px 2px 4px; }
 
     .data-row {
-        flex-direction: column;
+        flex-direction: row;
+        gap: 12px;
     }
-    .table-section { overflow-x: auto; }
+    .table-section { flex: 1; min-width: 0; }
     .data-table thead th,
     .data-table tbody td {
-        padding: 8px 10px;
-        font-size: 11px;
+        padding: 6px 8px;
+        font-size: 10px;
         white-space: nowrap;
     }
 
-    .chart-section { min-width: unset; width: 100%; }
+    .chart-section { min-width: 0; flex: 0 0 auto; padding: 10px; }
+    .chart-section canvas { width: 140px !important; height: 140px !important; }
 
     .pagination-row {
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
+        gap: 8px;
+    }
+    .pagination-row .pagination {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .pagination-row .page-btn,
+    .pagination-row .page-num {
+        padding: 3px 7px;
+        font-size: 11px;
     }
 
     .detail-grid {
@@ -1030,8 +1028,8 @@
     .modal-box { width: 95vw; padding: 18px 16px; }
     .frame-gallery { grid-template-columns: 1fr; }
 
-    .filters { gap: 10px; }
-    .btn-search { width: 100%; justify-content: center; }
+    .filters { gap: 8px; flex-wrap: wrap; }
+    .btn-search { flex-shrink: 0; padding: 5px 14px; font-size: 11px; }
 
     .panel-header { flex-direction: column; gap: 10px; }
     .sticker-edit { flex-direction: column; align-items: stretch; }

@@ -14,25 +14,27 @@
 
     <!-- Header -->
     <div class="header">
-        <div class="logo">
-            <img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo">
-        </div>
-        <div class="header-text">
-            <h1>Batangas State University</h1>
-            <div class="univ-tag">The National Engineering University</div>
-            <p>Logging Automation for Gate-entry Data Acquisition System | Admin Panel</p>
+        <div class="header-left">
+            <div class="logo">
+                <img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo">
+            </div>
+            <div class="header-text">
+                <h1>Batangas State University</h1>
+                <div class="univ-tag">The National Engineering University</div>
+                <p>Logging Automation for Gate-entry Data Acquisition System | Admin Panel</p>
+            </div>
         </div>
         <div class="header-right">
             @include('partials.admin_sidebar_toggle')
-            <div class="datetime">
-                <span id="date"></span><br>
-                <span id="time"></span>
-            </div>
             <div class="user-info">
                 <div class="user-avatar">
                     <i class="fa-solid fa-circle-user"></i>
                 </div>
-                <div>Hello<br><strong>Admin!</strong></div>
+                <div class="user-name">Hello<br><strong>Admin!</strong></div>
+            </div>
+            <div class="datetime">
+                <span id="date"></span><br>
+                <span id="time"></span>
             </div>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
@@ -79,7 +81,6 @@
                         <i class="fa-solid fa-chevron-down arrow"></i>
                     </div>
                 </div>
-                <button type="submit" class="btn-search">Search</button>
             </form>
 
             <!-- Stat Cards -->
@@ -103,6 +104,7 @@
 
                 <!-- Daily Log Table -->
                 <div class="table-section">
+                    <div class="table-scroll">
                     <table class="data-table">
                         <thead>
                             <tr>
@@ -111,7 +113,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @forelse($dailyLogs ?? [] as $log)
+                            @forelse($dailyLogs->items() as $log)
                             <tr>
                                 <td>{{ $log->day }}</td>
                                 <td>{{ number_format($log->total) }}</td>
@@ -121,9 +123,10 @@
                             @endforelse
                         </tbody>
                     </table>
+                    </div>
 
                     <div class="pagination-row">
-                        <span class="showing-text">Showing {{ $dailyLogs->count() }} of {{ $daysInMonth ?? 0 }} days</span>
+                        {{ $dailyLogs->links('pagination::dashboard') }}
                     </div>
                 </div>
 

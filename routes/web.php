@@ -14,9 +14,7 @@ use App\Http\Controllers\Student\DashboardController as StudentDashboardControll
 use App\Http\Controllers\Student\VehicleController;
 use App\Http\Controllers\Student\RegistrationController;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::redirect('/', '/login');
 
 Route::redirect('/vehicle/renewal', '/vehiclerenewal');
 Route::get('/vehiclerenewal', fn() => view('auth.vehicleRenewal'))->name('vehicle.renewal');

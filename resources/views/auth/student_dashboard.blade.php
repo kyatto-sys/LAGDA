@@ -13,17 +13,15 @@
     
     <!-- Header -->
     <div class="header">
-        <div class="logo"><img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo"></div>
-        <div class="header-text">
-            <h1>Batangas State University</h1>
-            <div class="univ-tag">The National Engineering University</div>
-            <p>Logging Automation for Gate-entry Data Acquisition System | Student Panel</p>
+        <div class="header-left">
+            <div class="logo"><img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo"></div>
+            <div class="header-text">
+                <h1>Batangas State University</h1>
+                <div class="univ-tag">The National Engineering University</div>
+                <p>Logging Automation for Gate-entry Data Acquisition System | Student Panel</p>
+            </div>
         </div>
         <div class="header-right">
-            <div class="datetime">
-                <span id="date"></span>
-                <span id="time"></span>
-            </div>
             <div class="user-info">
                 <div class="user-avatar">
                 @if(auth()->user()->photo)
@@ -32,7 +30,11 @@
                     👤
                 @endif
                 </div>
-                <div>Hello<br><strong>{{ auth()->user()->name ?? 'Student' }}!</strong></div>
+                <div class="user-name">Hello<br><strong>{{ auth()->user()->name ?? 'Student' }}!</strong></div>
+            </div>
+            <div class="datetime">
+                <span id="date"></span>
+                <span id="time"></span>
             </div>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
@@ -158,7 +160,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse($entryLogs ?? [] as $log)
+                        @forelse($entryLogs as $log)
                         <tr>
                             <td>{{ \Carbon\Carbon::parse($log->scanned_at)->format('F d, Y') }}</td>
                             <td>{{ \Carbon\Carbon::parse($log->scanned_at)->format('h:i A') }}</td>
@@ -172,6 +174,25 @@
                         @endforelse
                     </tbody>
                 </table>
+
+                <div class="pagination-row">
+                    <span class="showing-text">
+                        Showing {{ $entryLogs->firstItem() ?? 0 }}–{{ $entryLogs->lastItem() ?? 0 }} of {{ $entryLogs->total() }}
+                    </span>
+                    <div class="pagination">
+                        @if($entryLogs->onFirstPage())
+                            <span class="page-btn disabled">&lt; Prev</span>
+                        @else
+                            <a href="{{ $entryLogs->previousPageUrl() }}" class="page-btn">&lt; Prev</a>
+                        @endif
+                        <span class="page-current">{{ $entryLogs->currentPage() }} / {{ $entryLogs->lastPage() }}</span>
+                        @if($entryLogs->hasMorePages())
+                            <a href="{{ $entryLogs->nextPageUrl() }}" class="page-btn">Next &gt;</a>
+                        @else
+                            <span class="page-btn disabled">Next &gt;</span>
+                        @endif
+                    </div>
+                </div>
             </div>
 
         </div>
@@ -311,6 +332,7 @@
             }
         }
         setTimeout(dismissAlert, 8000);
+    </script>
     </script>
 
 </body>

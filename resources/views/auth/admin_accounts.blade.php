@@ -10,19 +10,21 @@
 <body>
 
 <div class="header">
-    <div class="logo"><img src="{{ Vite::asset('resources/assets/logo.png') }}" alt="BatStateU Logo"></div>
-    <div class="header-text">
-        <h1>Batangas State University</h1>
-        <div class="univ-tag">The National Engineering University</div>
-        <p>Logging Automation for Gate-entry Data Acquisition System | Admin Panel</p>
+    <div class="header-left">
+        <div class="logo"><img src="{{ Vite::asset('resources/assets/logo.png') }}" alt="BatStateU Logo"></div>
+        <div class="header-text">
+            <h1>Batangas State University</h1>
+            <div class="univ-tag">The National Engineering University</div>
+            <p>Logging Automation for Gate-entry Data Acquisition System | Admin Panel</p>
+        </div>
     </div>
     <div class="header-right">
         @include('partials.admin_sidebar_toggle')
-        <div class="datetime"><span id="date"></span><br><span id="time"></span></div>
         <div class="user-info">
             <div class="user-avatar"><i class="fa-solid fa-circle-user"></i></div>
-            <div>Hello<br><strong>Admin!</strong></div>
+            <div class="user-name">Hello<br><strong>Admin!</strong></div>
         </div>
+        <div class="datetime"><span id="date"></span><br><span id="time"></span></div>
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit" class="btn-logout">Logout</button>
@@ -57,6 +59,7 @@
             </form>
 
             <div class="table-section">
+                <div class="table-scroll">
                 <table class="data-table">
                     <thead>
                         <tr>
@@ -98,6 +101,7 @@
                         @endforelse
                     </tbody>
                 </table>
+                </div>
 
                 @if(method_exists($vehicles, 'firstItem'))
                 <div class="pagination-row">
@@ -106,25 +110,17 @@
                     </span>
                     <div class="pagination">
                         @if($vehicles->onFirstPage())
-                            <span class="page-btn disabled">&lt; Previous Page</span>
+                            <span class="page-btn disabled">&laquo;</span>
                         @else
-                            <a href="{{ $vehicles->previousPageUrl() }}" class="page-btn">&lt; Previous Page</a>
+                            <a href="{{ $vehicles->previousPageUrl() }}" class="page-btn">&laquo;</a>
                         @endif
 
-                        @foreach($vehicles->getUrlRange(1, $vehicles->lastPage()) as $page => $url)
-                            @if($page == $vehicles->currentPage())
-                                <span class="page-num active">{{ $page }}</span>
-                            @elseif($page == 1 || $page == $vehicles->lastPage() || abs($page - $vehicles->currentPage()) <= 1)
-                                <a href="{{ $url }}" class="page-num">{{ $page }}</a>
-                            @elseif(abs($page - $vehicles->currentPage()) == 2)
-                                <span class="page-ellipsis">...</span>
-                            @endif
-                        @endforeach
+                        <span class="page-num active">{{ $vehicles->currentPage() }}</span>
 
                         @if($vehicles->hasMorePages())
-                            <a href="{{ $vehicles->nextPageUrl() }}" class="page-btn">Next Page &gt;</a>
+                            <a href="{{ $vehicles->nextPageUrl() }}" class="page-btn">&raquo;</a>
                         @else
-                            <span class="page-btn disabled">Next Page &gt;</span>
+                            <span class="page-btn disabled">&raquo;</span>
                         @endif
                     </div>
                 </div>

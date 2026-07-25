@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\EntryRecord;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class DashboardController extends Controller
 {
@@ -30,9 +31,20 @@ class DashboardController extends Controller
             return (object) ['day' => $day, 'total' => $found ? $found->total : 0];
         });
 
-        // Stat cards
+        // Stat cards (from full month data before pagination)
         $totalVehicles = $dailyLogs->sum('total');
         $averageDaily  = $daysInMonth > 0 ? round($totalVehicles / $daysInMonth, 1) : 0;
+
+        // Paginate daily logs (10 per page)
+        $perPage = 10;
+        $currentPage = $request->input('page', 1);
+        $dailyLogs = new LengthAwarePaginator(
+            $dailyLogs->forPage($currentPage, $perPage),
+            $dailyLogs->count(),
+            $perPage,
+            $currentPage,
+            ['path' => $request->url(), 'query' => $request->query()]
+        );
 
         // Vehicle type distribution for pie chart
         $typeCounts = EntryRecord::whereYear('entry_date', $year)

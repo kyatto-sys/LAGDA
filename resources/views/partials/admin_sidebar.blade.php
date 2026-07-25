@@ -1,4 +1,10 @@
 <div class="sidebar">
+    <div class="sidebar-header">
+        <span class="sidebar-title">Menu</span>
+        <button type="button" class="sidebar-close" id="sidebarClose" aria-label="Close sidebar">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
     <div class="sidebar-top">
         <div class="sidebar-group-label">Reports</div>
         <ul>

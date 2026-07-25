@@ -12,25 +12,27 @@
 
     <!-- Header -->
     <div class="header">
-        <div class="logo">
-            <img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo">
-        </div>
-        <div class="header-text">
-            <h1>Batangas State University</h1>
-            <div class="univ-tag">The National Engineering University</div>
-            <p>Logging Automation for Gate-entry Data Acquisition System | Admin Panel</p>
+        <div class="header-left">
+            <div class="logo">
+                <img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo">
+            </div>
+            <div class="header-text">
+                <h1>Batangas State University</h1>
+                <div class="univ-tag">The National Engineering University</div>
+                <p>Logging Automation for Gate-entry Data Acquisition System | Admin Panel</p>
+            </div>
         </div>
         <div class="header-right">
             @include('partials.admin_sidebar_toggle')
-            <div class="datetime">
-                <span id="date"></span><br>
-                <span id="time"></span>
-            </div>
             <div class="user-info">
                 <div class="user-avatar">
                     <i class="fa-solid fa-circle-user"></i>
                 </div>
-                <div>Hello<br><strong>Admin!</strong></div>
+                <div class="user-name">Hello<br><strong>Admin!</strong></div>
+            </div>
+            <div class="datetime">
+                <span id="date"></span><br>
+                <span id="time"></span>
             </div>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
@@ -84,6 +86,7 @@
 
             <!-- Table -->
             <div class="table-section">
+                <div class="table-scroll">
                 <table class="data-table">
                     <thead>
                         <tr>
@@ -158,6 +161,7 @@
                         @endforelse
                     </tbody>
                 </table>
+                </div>
 
                 <!-- Pagination -->
                 @if(method_exists($requests, 'firstItem'))
@@ -167,25 +171,17 @@
                     </span>
                     <div class="pagination">
                         @if($requests->onFirstPage())
-                            <span class="page-btn disabled">&lt; Previous Page</span>
+                            <span class="page-btn disabled">&laquo;</span>
                         @else
-                            <a href="{{ $requests->previousPageUrl() }}" class="page-btn">&lt; Previous Page</a>
+                            <a href="{{ $requests->previousPageUrl() }}" class="page-btn">&laquo;</a>
                         @endif
 
-                        @foreach($requests->getUrlRange(1, $requests->lastPage()) as $page => $url)
-                            @if($page == $requests->currentPage())
-                                <span class="page-num active">{{ $page }}</span>
-                            @elseif($page == 1 || $page == $requests->lastPage() || abs($page - $requests->currentPage()) <= 1)
-                                <a href="{{ $url }}" class="page-num">{{ $page }}</a>
-                            @elseif(abs($page - $requests->currentPage()) == 2)
-                                <span class="page-ellipsis">...</span>
-                            @endif
-                        @endforeach
+                        <span class="page-num active">{{ $requests->currentPage() }}</span>
 
                         @if($requests->hasMorePages())
-                            <a href="{{ $requests->nextPageUrl() }}" class="page-btn">Next Page &gt;</a>
+                            <a href="{{ $requests->nextPageUrl() }}" class="page-btn">&raquo;</a>
                         @else
-                            <span class="page-btn disabled">Next Page &gt;</span>
+                            <span class="page-btn disabled">&raquo;</span>
                         @endif
                     </div>
                 </div>

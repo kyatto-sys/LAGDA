@@ -17,7 +17,7 @@ class DashboardController extends Controller
         $user = auth()->user();
         $vehicles = $user->vehicles()->oldest()->get();
         $vehicle = $vehicles->first();
-        $entryLogs = EntryLog::where('sr_code', $user->sr_code)->latest()->limit(10)->get();
+        $entryLogs = EntryLog::where('sr_code', $user->sr_code)->latest()->paginate(5);
         $lastEntry = $entryLogs->first();
 
         $this->ensureProfileQr($user, $vehicle);

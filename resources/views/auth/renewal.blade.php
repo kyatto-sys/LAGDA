@@ -10,17 +10,15 @@
 
     <!-- Header -->
     <div class="header">
-        <div class="logo"><img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo"></div>
-        <div class="header-text">
-            <h1>Batangas State University</h1>
-            <div class="univ-tag">The National Engineering University</div>
-            <p>Logging Automation for Gate-entry Data Acquisition System | Student Panel</p>
+        <div class="header-left">
+            <div class="logo"><img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo"></div>
+            <div class="header-text">
+                <h1>Batangas State University</h1>
+                <div class="univ-tag">The National Engineering University</div>
+                <p>Logging Automation for Gate-entry Data Acquisition System | Student Panel</p>
+            </div>
         </div>
         <div class="header-right">
-            <div class="datetime">
-                <span id="date"></span>
-                <span id="time"></span>
-            </div>
             <div class="user-info">
                 <div class="user-avatar">
                     @if(auth()->user()->photo)
@@ -29,7 +27,11 @@
                         👤
                     @endif
                 </div>
-                <div>Hello<br><strong>{{ auth()->user()->name ?? 'Student' }}!</strong></div>
+                <div class="user-name">Hello<br><strong>{{ auth()->user()->name ?? 'Student' }}!</strong></div>
+            </div>
+            <div class="datetime">
+                <span id="date"></span>
+                <span id="time"></span>
             </div>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf

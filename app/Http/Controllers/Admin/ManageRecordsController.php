@@ -42,7 +42,7 @@ class ManageRecordsController extends Controller
             $query->whereDate('entry_date', $request->date);
         }
 
-        $records = $query->latest('entry_date')->paginate(10)->withQueryString();
+            $records = $query->latest('entry_date')->paginate(10)->withQueryString();
         return view('auth.admin_manageRecords', compact('records', 'userType'));
     }
 

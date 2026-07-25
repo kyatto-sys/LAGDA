@@ -10,23 +10,25 @@
 <body>
 
     <div class="header">
-        <div class="logo">
-            <img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo">
-        </div>
-        <div class="header-text">
-            <h1>Batangas State University</h1>
-            <div class="univ-tag">The National Engineering University</div>
-            <p>Logging Automation for Gate-entry Data Acquisition System | Admin Panel</p>
+        <div class="header-left">
+            <div class="logo">
+                <img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo">
+            </div>
+            <div class="header-text">
+                <h1>Batangas State University</h1>
+                <div class="univ-tag">The National Engineering University</div>
+                <p>Logging Automation for Gate-entry Data Acquisition System | Admin Panel</p>
+            </div>
         </div>
         <div class="header-right">
             @include('partials.admin_sidebar_toggle')
+            <div class="user-info">
+                <div class="user-avatar"><i class="fa-solid fa-circle-user"></i></div>
+                <div class="user-name">Hello<br><strong>Admin!</strong></div>
+            </div>
             <div class="datetime">
                 <span id="date"></span><br>
                 <span id="time"></span>
-            </div>
-            <div class="user-info">
-                <div class="user-avatar"><i class="fa-solid fa-circle-user"></i></div>
-                <div>Hello<br><strong>Admin!</strong></div>
             </div>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
@@ -88,23 +90,17 @@
                         <span class="showing-text">Showing {{ $frames->firstItem() ?? 0 }}–{{ $frames->lastItem() ?? 0 }} of {{ $frames->total() ?? 0 }} results</span>
                         <div class="pagination">
                             @if ($frames->onFirstPage())
-                                <span class="page-btn disabled">&lt; Previous Page</span>
+                                <span class="page-btn disabled">&laquo;</span>
                             @else
-                                <a href="{{ $frames->previousPageUrl() }}" class="page-btn">&lt; Previous Page</a>
+                                <a href="{{ $frames->previousPageUrl() }}" class="page-btn">&laquo;</a>
                             @endif
 
-                            @foreach ($frames->getUrlRange(1, $frames->lastPage()) as $page => $url)
-                                @if ($page == $frames->currentPage())
-                                    <span class="page-num active">{{ $page }}</span>
-                                @else
-                                    <a href="{{ $url }}" class="page-num">{{ $page }}</a>
-                                @endif
-                            @endforeach
+                            <span class="page-num active">{{ $frames->currentPage() }}</span>
 
                             @if ($frames->hasMorePages())
-                                <a href="{{ $frames->nextPageUrl() }}" class="page-btn">Next Page &gt;</a>
+                                <a href="{{ $frames->nextPageUrl() }}" class="page-btn">&raquo;</a>
                             @else
-                                <span class="page-btn disabled">Next Page &gt;</span>
+                                <span class="page-btn disabled">&raquo;</span>
                             @endif
                         </div>
                     </div>
