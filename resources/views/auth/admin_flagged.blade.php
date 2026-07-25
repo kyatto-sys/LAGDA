@@ -97,12 +97,10 @@
                             <td>{{ $entry->vehicle_type }}</td>
                             <td>{{ $entry->flag_reason }}</td>
                             <td class="actions">
-                                <form method="POST" action="{{ route('admin.flagged_entries.unflag', $entry->id) }}">
-                                    @csrf @method('PATCH')
-                                    <button type="submit" class="btn-edit" title="Unflag">
-                                        <i class="fa-solid fa-flag"></i>
-                                    </button>
-                                </form>
+                                <button type="button" class="btn-edit" title="Unflag"
+                                    onclick="openUnflagModal({{ $entry->id }}, '{{ addslashes($entry->full_name) }}')">
+                                    <i class="fa-solid fa-flag"></i>
+                                </button>
                             </td>
                         </tr>
                         @empty
@@ -140,6 +138,22 @@
         </div>
     </div>
 
+    {{-- Unflag Confirmation Modal --}}
+    <div class="modal-overlay" id="unflagModal">
+        <div class="modal-box">
+            <h3>Unflag Entry</h3>
+            <p>Are you sure you want to unflag <strong id="unflagName"></strong>?</p>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeUnflagModal()">Cancel</button>
+                <button type="button" class="btn-confirm-unflag" onclick="submitUnflag()">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <form id="unflagForm" method="POST" style="display:none;">
+        @csrf @method('PATCH')
+    </form>
+
     <script>
         function updateDateTime() {
             const now = new Date();
@@ -156,6 +170,29 @@
                 var form = input.closest('form');
                 timer = setTimeout(function() { form.submit(); }, 500);
             });
+        });
+
+        var currentUnflagId = null;
+
+        function openUnflagModal(id, name) {
+            currentUnflagId = id;
+            document.getElementById('unflagName').textContent = name;
+            document.getElementById('unflagModal').classList.add('active');
+        }
+
+        function closeUnflagModal() {
+            document.getElementById('unflagModal').classList.remove('active');
+            currentUnflagId = null;
+        }
+
+        function submitUnflag() {
+            var form = document.getElementById('unflagForm');
+            form.action = '{{ url("admin/flagged") }}/' + currentUnflagId + '/unflag';
+            form.submit();
+        }
+
+        document.getElementById('unflagModal').addEventListener('click', function(e) {
+            if (e.target === this) closeUnflagModal();
         });
     </script>
 

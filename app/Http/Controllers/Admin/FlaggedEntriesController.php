@@ -11,13 +11,19 @@ class FlaggedEntriesController extends Controller
     public function index(Request $request)
     {
         $flagged = EntryLog::where('is_flagged', true)
+            ->whereRaw('id IN (
+                SELECT MAX(id) FROM entry_logs
+                WHERE is_flagged = 1
+                GROUP BY sr_code, DATE(scanned_at)
+            )')
             ->when($request->search, function ($q) use ($request) {
                 $q->where('full_name', 'like', "%{$request->search}%")
                   ->orWhere('sr_code', 'like', "%{$request->search}%");
             })
             ->when($request->date, function ($q) use ($request) {
-                $q->whereDate('created_at', $request->date);
+                $q->whereDate('scanned_at', $request->date);
             })
+            ->latest('scanned_at')
             ->paginate(6)
             ->withQueryString();
 
@@ -26,12 +32,8 @@ class FlaggedEntriesController extends Controller
 
     public function unflag($id)
     {
-        try {
-            $entry = EntryLog::findOrFail($id);
-            $entry->update(['is_flagged' => false]);
-            return back()->with('success', 'Entry unflagged.');
-        } catch (\Throwable $e) {
-            return back()->with('error', 'Failed to unflag entry.');
-        }
+        $entry = EntryLog::findOrFail($id);
+        $entry->update(['is_flagged' => false, 'flag_reason' => null]);
+        return back()->with('success', 'Entry unflagged.');
     }
 }

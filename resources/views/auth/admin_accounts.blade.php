@@ -130,12 +130,6 @@
     </div>
 </div>
 
-<style>
-    .clickable-row { cursor: pointer; }
-    .clickable-row:hover { background: #f5f0f0 !important; }
-    .row-actions { pointer-events: none; }
-    .row-actions form, .row-actions button { pointer-events: auto; }
-</style>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         document.querySelectorAll('.clickable-row').forEach(function(row) {

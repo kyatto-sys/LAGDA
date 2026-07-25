@@ -89,43 +89,6 @@
         </div>
     </div>
 
-    <style>
-        .doc-section {
-            background: #f9f9f9;
-            border: 1px solid #e0d0d0;
-            border-radius: 8px;
-            padding: 16px 20px;
-            margin: 0 0 20px;
-        }
-        .doc-section-header {
-            font-size: 16px;
-            font-weight: 700;
-            color: #8b1d2c;
-            margin-bottom: 4px;
-        }
-        .btn-submit-additional {
-            display: block;
-            width: 100%;
-            max-width: 220px;
-            margin: 0 auto 10px;
-            padding: 14px;
-            background: #8B0000;
-            color: #fff;
-            font-size: 16px;
-            font-weight: 700;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: background 0.15s ease;
-        }
-        .btn-submit-additional:hover {
-            background: #a32234;
-        }
-        .card form {
-            padding: 10px 0;
-        }
-    </style>
-
     <script>
         document.getElementById('additionalVehicleForm')?.addEventListener('submit', function (e) {
             var textFields = this.querySelectorAll('input[required], select[required]');

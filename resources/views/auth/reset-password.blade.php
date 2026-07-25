@@ -86,19 +86,6 @@
         </div>
     </div>
 
-    <style>
-        .pwd-requirements {
-            list-style: none;
-            padding: 0;
-            margin: -6px 0 12px;
-            font-size: 12px;
-            color: #b00;
-        }
-        .pwd-requirements li {
-            margin-bottom: 2px;
-        }
-    </style>
-
     <script>
         function togglePassword(inputId, iconId) {
             const input = document.getElementById(inputId);

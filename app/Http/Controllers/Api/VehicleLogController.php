@@ -123,8 +123,6 @@ class VehicleLogController extends Controller
             'full_name'    => $user?->name ?? 'Unknown',
             'department'   => $user?->department ?? 'N/A',
             'vehicle_type' => $vehicle?->vehicle_type ?? 'Unknown',
-            'flag_reason'  => 'Illegal passing - no QR scan detected',
-            'is_flagged'   => true,
             'scanned_at'   => $violationTime,
         ]);
 

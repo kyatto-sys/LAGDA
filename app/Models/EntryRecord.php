@@ -9,7 +9,7 @@ class EntryRecord extends Model
     protected $fillable = [
         'sr_code', 'full_name', 'dept', 'vehicle_type',
         'entry_date', 'entry_time',
-        'sticker_no', 'sticker_validity',
+        'sticker_no', 'sticker_validity', 'flag_reason',
     ];
 
     protected $casts = [

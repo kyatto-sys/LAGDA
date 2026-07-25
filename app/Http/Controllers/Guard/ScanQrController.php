@@ -130,6 +130,24 @@ class ScanQrController extends Controller
 
     private function logEntry($vehicle, $user)
     {
+        $flagReason = null;
+
+        $todayEntryCount = EntryRecord::where('sr_code', $user->sr_code)
+            ->whereDate('entry_date', today())
+            ->count();
+
+        if ($todayEntryCount > 0) {
+            $flagReason = 'Multiple Entries';
+
+            EntryRecord::where('sr_code', $user->sr_code)
+                ->whereDate('entry_date', today())
+                ->update(['flag_reason' => null]);
+
+            EntryLog::where('sr_code', $user->sr_code)
+                ->whereDate('scanned_at', today())
+                ->update(['flag_reason' => null, 'is_flagged' => false]);
+        }
+
         $stickerValidity = $vehicle->valid_until
             ? ($vehicle->valid_until->isFuture() ? 'Valid' : 'Expired')
             : 'N/A';
@@ -143,6 +161,7 @@ class ScanQrController extends Controller
             'entry_time'       => now()->format('H:i:s'),
             'sticker_no'       => $vehicle->sticker_number,
             'sticker_validity' => $stickerValidity,
+            'flag_reason'      => $flagReason,
         ]);
 
         EntryLog::create([
@@ -150,6 +169,8 @@ class ScanQrController extends Controller
             'full_name'    => $user->name,
             'department'   => $user->department,
             'vehicle_type' => $vehicle->vehicle_type,
+            'flag_reason'  => $flagReason,
+            'is_flagged'   => $flagReason !== null,
             'scanned_at'   => now(),
         ]);
 

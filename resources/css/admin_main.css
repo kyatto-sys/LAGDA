@@ -1041,3 +1041,32 @@
     .sticker-form { flex-direction: column; }
     .sticker-input { max-width: 100%; }
 }
+
+/* Admin accounts - clickable rows */
+.clickable-row { cursor: pointer; }
+.clickable-row:hover { background: #f5f0f0 !important; }
+.row-actions { pointer-events: none; }
+.row-actions form, .row-actions button { pointer-events: auto; }
+
+/* Flagged entries - unflag modal */
+.modal-overlay {
+    display: none; position: fixed; inset: 0; z-index: 999;
+    background: rgba(0,0,0,0.5); align-items: center; justify-content: center;
+}
+.modal-overlay.active { display: flex; }
+.modal-box {
+    background: #fff; border-radius: 12px; padding: 28px 32px;
+    max-width: 400px; width: 90%; text-align: center;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+}
+.modal-box h3 { font-size: 16px; color: #8B0000; margin-bottom: 6px; }
+.modal-box p { font-size: 13px; color: #555; margin-bottom: 20px; }
+.modal-actions { display: flex; gap: 10px; justify-content: center; }
+.modal-actions button {
+    padding: 8px 24px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    border: none; cursor: pointer;
+}
+.btn-cancel { background: #e5e7eb; color: #374151; }
+.btn-cancel:hover { background: #d1d5db; }
+.btn-confirm-unflag { background: #8B0000; color: #fff; }
+.btn-confirm-unflag:hover { background: #6e0000; }

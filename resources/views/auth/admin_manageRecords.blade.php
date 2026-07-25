@@ -106,6 +106,7 @@
                     <th>Entry Date</th>
                     <th>Entry Time</th>
                     <th>Sticker No. & Validity</th>
+                    <th>Status</th>
                     <th>Actions</th>
                 @endif
             </tr>
@@ -126,6 +127,13 @@
                     <td>{{ $record->entry_date->format('F d, Y') }}</td>
                     <td>{{ $record->entry_time }}</td>
                     <td>{{ $record->sticker_no }} — {{ $record->sticker_validity }}</td>
+                    <td>
+                        @if($record->flag_reason)
+                            <span style="color:#b91c1c;font-weight:600;font-size:11px;">{{ $record->flag_reason }}</span>
+                        @else
+                            <span style="color:#16a34a;font-size:11px;">Normal</span>
+                        @endif
+                    </td>
                     <td class="actions">
                         <a href="{{ route('admin.manage_records.edit', $record) }}" class="btn-edit">
                             <i class="fa-solid fa-pen"></i>
@@ -142,7 +150,7 @@
             </tr>
             @empty
             <tr>
-                <td colspan="{{ $userType === 'guest' ? 4 : 8 }}" class="empty-cell">
+                <td colspan="{{ $userType === 'guest' ? 4 : 9 }}" class="empty-cell">
                     No records found.
                 </td>
             </tr>

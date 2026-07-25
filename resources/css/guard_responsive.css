@@ -506,3 +506,81 @@
   .qr-cell { font-size: 11px; max-width: 100px; overflow: hidden; text-overflow: ellipsis; }
   .mob-qr-cell { font-size: 10px; max-width: 80px; overflow: hidden; text-overflow: ellipsis; }
 }
+
+/* Scan QR page */
+.scan-box {
+    width: 100%; background: #000; border-radius: 14px; overflow: hidden;
+    position: relative;
+}
+.scan-box video { width: 100% !important; display: block; }
+#scannerBox { aspect-ratio: 1/1; max-width: 480px; margin: 0 auto 16px; }
+
+.scan-loading {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px;
+    color: rgba(255,255,255,0.5); font-size: 13px; background: #111;
+}
+.scan-loading i { font-size: 28px; animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
+
+.scan-error-msg {
+    position: absolute; inset: 0; display: none; flex-direction: column;
+    align-items: center; justify-content: center; gap: 8px;
+    color: #f87171; font-size: 13px; background: #111; padding: 20px; text-align: center;
+}
+.scan-error-msg i { font-size: 32px; }
+
+.scan-hint-bar {
+    text-align: center; padding: 8px 14px; font-size: 12px; color: #9ca3af;
+    background: #1a1a1a; border-top: 1px solid #333;
+}
+
+.scan-wrap { max-width: 520px; margin: 0 auto; padding: 0 16px; }
+.manual-input-wrap { margin-top: 16px; padding: 16px 20px; background: #f9fafb; border: 1.5px solid #e5e7eb; border-radius: 12px; }
+.manual-label { display: block; font-size: 13px; font-weight: 700; color: #374151; margin-bottom: 8px; }
+.manual-input-row { display: flex; gap: 10px; }
+.manual-input {
+    flex: 1; padding: 12px 16px; border: 1.5px solid #d1d5db; border-radius: 10px;
+    font-size: 14px; outline: none; font-family: inherit; background: #fff;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.manual-input:focus { border-color: #8B0000; box-shadow: 0 0 0 3px rgba(139,0,0,0.08); }
+.manual-submit {
+    padding: 12px 24px; background: #8B0000; color: #fff; border: none; border-radius: 10px;
+    font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    transition: background 0.2s, transform 0.1s;
+}
+.manual-submit:hover { background: #6e0000; }
+.manual-submit:active { transform: scale(0.97); }
+
+@media (max-width: 767px) {
+    #scannerBox { aspect-ratio: unset; max-width: 100%; min-height: 250px; border-radius: 10px; }
+    .scan-wrap { padding: 0; max-width: 100%; }
+    .scan-box { border-radius: 10px; }
+    .manual-input-wrap { margin-top: 0; border-radius: 0; border: none; border-top: 1px solid #e5e7eb; padding: 12px 14px; }
+    .manual-label { font-size: 12px; margin-bottom: 6px; }
+    .manual-input { font-size: 13px; padding: 9px 12px; }
+    .manual-submit { font-size: 12px; padding: 9px 16px; }
+}
+@media (max-width: 359px) {
+    .manual-input-row { flex-direction: column; gap: 6px; }
+    .manual-submit { width: 100%; }
+}
+@media (min-width: 600px) and (max-width: 767px) {
+    .manual-input-wrap { padding: 14px 16px; }
+    .manual-label { font-size: 13px; }
+    .manual-input { font-size: 14px; padding: 10px 14px; }
+    .manual-submit { font-size: 13px; padding: 10px 18px; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+    .scan-wrap { max-width: 440px; }
+}
+@media (min-width: 1024px) {
+    .scan-wrap { max-width: 560px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+    .scan-wrap { display: flex; flex-wrap: wrap; }
+    .scan-box { flex: 1 1 50%; min-width: 200px; min-height: 150px; }
+    .scan-hint-bar { flex: 1 1 100%; padding: 4px 14px; font-size: 11px; }
+    .manual-input-wrap { flex: 1 1 100%; padding: 8px 14px; }
+}
