@@ -32,6 +32,11 @@ class RegistrationController extends Controller
             'vehicle_color'   => 'required|string|max:50',
             'vehicle_model'   => 'required|string|max:255',
             'vehicle_type'    => 'required|string|max:50',
+            'guardian_authorization_letter'    => 'nullable|file|mimes:pdf|max:10240',
+            'guardian_valid_id'                => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:10240',
+            'vehicle_official_receipt'         => 'nullable|file|mimes:pdf|max:10240',
+            'vehicle_certificate_registration' => 'nullable|file|mimes:pdf|max:10240',
+            'vehicle_drivers_license'          => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:10240',
         ]);
 
         $existingUser = \App\Models\User::where('sr_code', $validated['sr_code'])->first();
@@ -63,12 +68,8 @@ class RegistrationController extends Controller
 
         foreach ($fileFields as $field => $label) {
             if ($request->hasFile($field)) {
-                $file = $request->file($field);
-                if ($file->getSize() > 10 * 1024 * 1024) {
-                    return redirect()->back()->withErrors(["$label exceeds the 10MB file size limit."])->withInput();
-                }
                 try {
-                    $path = $file->store('registration_docs', 'public');
+                    $path = $request->file($field)->store('registration_docs', 'public');
                     $documents[] = ['label' => $label, 'path' => $path, 'type' => $field];
                 } catch (\Throwable $e) {
                     return redirect()->back()->withErrors(["Failed to upload $label. Please try again."])->withInput();
@@ -178,6 +179,11 @@ class RegistrationController extends Controller
             'plate_number'   => 'required|string',
             'vehicle_color'  => 'required|string',
             'vehicle_model'  => 'required|string',
+            'guardian_authorization_letter'    => 'nullable|file|mimes:pdf|max:10240',
+            'guardian_valid_id'                => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:10240',
+            'vehicle_official_receipt'         => 'nullable|file|mimes:pdf|max:10240',
+            'vehicle_certificate_registration' => 'nullable|file|mimes:pdf|max:10240',
+            'vehicle_drivers_license'          => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:10240',
         ]);
 
         $documents = [];
@@ -192,12 +198,8 @@ class RegistrationController extends Controller
 
         foreach ($fileFields as $field => $label) {
             if ($request->hasFile($field)) {
-                $file = $request->file($field);
-                if ($file->getSize() > 10 * 1024 * 1024) {
-                    return redirect()->back()->withErrors(["$label exceeds the 10MB file size limit."])->withInput();
-                }
                 try {
-                    $path = $file->store('registration_docs', 'public');
+                    $path = $request->file($field)->store('registration_docs', 'public');
                     $documents[] = ['label' => $label, 'path' => $path, 'type' => $field];
                 } catch (\Throwable $e) {
                     return redirect()->back()->withErrors(["Failed to upload $label. Please try again."])->withInput();
