@@ -171,6 +171,8 @@ class RegistrationController extends Controller
 
     public function storeRenewal(Request $request)
     {
+        $request->merge(['sr_code' => auth()->user()->sr_code]);
+
         $validated = $request->validate([
             'sr_code'        => 'required|string|max:8',
             'first_name'     => 'required|string',
