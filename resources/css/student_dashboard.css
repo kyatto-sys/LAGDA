@@ -26,6 +26,10 @@ body {
     background: #c62828;
     color: #fff;
 }
+.alert-bar.alert-warning {
+    background: #e65100;
+    color: #fff;
+}
 .alert-bar span { flex: 1; }
 .alert-close {
     background: none;

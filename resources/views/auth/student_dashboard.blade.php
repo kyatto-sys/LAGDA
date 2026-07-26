@@ -60,6 +60,24 @@
     </div>
     @endif
 
+    @php
+        $user = auth()->user();
+        $regExpired = $user->expiration_date && $user->expiration_date->isPast();
+        $stickerExpired = $vehicles->some(fn($v) => $v->valid_until && $v->valid_until->isPast());
+    @endphp
+
+    @if($regExpired)
+    <div class="alert-bar alert-error">
+        <span>Your registration expired on {{ $user->expiration_date->format('F j, Y') }}. Please renew to continue using campus access.</span>
+    </div>
+    @endif
+
+    @if($stickerExpired)
+    <div class="alert-bar alert-warning">
+        <span>One or more of your vehicle stickers have expired. Please renew to avoid access issues at the gate.</span>
+    </div>
+    @endif
+
     <!-- Hero / Profile Section -->
     <div class="hero">
         <div class="hero-left">
