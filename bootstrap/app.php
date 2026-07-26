@@ -17,6 +17,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'auth.guard' => \App\Http\Middleware\EnsureGuardIsAuthenticated::class,
             'guest' => \App\Http\Middleware\RedirectIfAuthenticated::class,
             'inactivity' => \App\Http\Middleware\CheckStudentInactivity::class,
+            'yolo.token' => \App\Http\Middleware\EnsureYoloApiToken::class,
+        ]);
+
+        $middleware->api(prepend: [
+            \Illuminate\Routing\Middleware\ThrottleRequests::class.':60,1',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

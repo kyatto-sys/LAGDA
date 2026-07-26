@@ -68,6 +68,28 @@ class VehicleLogController extends Controller
         }
 
         $user = $vehicle->user;
+
+        if (!$user->is_active) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Access denied: Account is deactivated.',
+            ], 403);
+        }
+
+        if ($user->expiration_date && $user->expiration_date->isPast()) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Access denied: Registration expired on ' . $user->expiration_date->format('F j, Y') . '.',
+            ], 403);
+        }
+
+        if ($vehicle->valid_until && $vehicle->valid_until->isPast()) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Access denied: Vehicle sticker expired on ' . $vehicle->valid_until->format('F j, Y') . '.',
+            ], 403);
+        }
+
         $entryDate = now()->parse($request->timestamp);
         $stickerValidity = $vehicle->valid_until
             ? ($vehicle->valid_until->isFuture() ? 'Valid' : 'Expired')

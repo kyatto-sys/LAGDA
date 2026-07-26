@@ -123,4 +123,6 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    'yolo_api_token' => env('YOLO_API_TOKEN'),
+
 ];

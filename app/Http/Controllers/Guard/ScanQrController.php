@@ -130,6 +130,18 @@ class ScanQrController extends Controller
 
     private function logEntry($vehicle, $user)
     {
+        if (!$user->is_active) {
+            return back()->with('error', 'Access denied: Account is deactivated. Contact the admin.')->withInput();
+        }
+
+        if ($user->expiration_date && $user->expiration_date->isPast()) {
+            return back()->with('error', 'Access denied: Registration expired on ' . $user->expiration_date->format('F j, Y') . '. Please renew.')->withInput();
+        }
+
+        if ($vehicle->valid_until && $vehicle->valid_until->isPast()) {
+            return back()->with('error', 'Access denied: Vehicle sticker expired on ' . $vehicle->valid_until->format('F j, Y') . '. Please renew.')->withInput();
+        }
+
         $flagReason = null;
 
         $todayEntryCount = EntryRecord::where('sr_code', $user->sr_code)
