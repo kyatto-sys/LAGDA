@@ -173,10 +173,17 @@ class RegistrationController extends Controller
     {
         $request->merge(['sr_code' => auth()->user()->sr_code]);
 
-        $validated = $request->validate([
+        $request->validate([
             'sr_code'        => 'required|string|max:8',
             'first_name'     => 'required|string',
+            'middle_name'    => 'nullable|string',
             'last_name'      => 'required|string',
+            'contact_number' => 'required|string|max:11',
+            'own_vehicle'    => 'nullable|string',
+            'guardian_name'       => 'nullable|string|max:255',
+            'guardian_middle_name'=> 'nullable|string|max:255',
+            'guardian_last_name'  => 'nullable|string|max:255',
+            'guardian_contact'    => 'nullable|string|max:11',
             'vehicle_type'   => 'required|string',
             'plate_number'   => 'required|string',
             'vehicle_color'  => 'required|string',
@@ -187,6 +194,27 @@ class RegistrationController extends Controller
             'vehicle_certificate_registration' => 'nullable|file|mimes:pdf|max:10240',
             'vehicle_drivers_license'          => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:10240',
         ]);
+
+        $guardianName = trim(implode(' ', array_filter([
+            $request->guardian_name,
+            $request->guardian_middle_name,
+            $request->guardian_last_name,
+        ])));
+
+        $formData = [
+            'sr_code'         => $request->sr_code,
+            'first_name'      => $request->first_name,
+            'middle_name'     => $request->middle_name,
+            'last_name'       => $request->last_name,
+            'contact_number'  => $request->contact_number,
+            'own_vehicle'     => $request->own_vehicle,
+            'guardian_name'   => $guardianName ?: null,
+            'guardian_contact'=> $request->guardian_contact,
+            'plate_number'    => $request->plate_number,
+            'vehicle_color'   => $request->vehicle_color,
+            'vehicle_model'   => $request->vehicle_model,
+            'vehicle_type'    => $request->vehicle_type,
+        ];
 
         $documents = [];
 
@@ -215,7 +243,7 @@ class RegistrationController extends Controller
                 'type'      => 'renewal',
                 'status'    => 'pending',
                 'documents' => $documents,
-                'form_data' => $validated,
+                'form_data' => $formData,
             ]);
         } catch (\Throwable $e) {
             return redirect()->back()->withErrors(['Failed to submit renewal. Please try again.'])->withInput();
