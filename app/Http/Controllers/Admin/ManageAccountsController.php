@@ -3,14 +3,17 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
+use App\Models\AdminAuditLog;
+use App\Models\RegistrationRequest;
+use App\Models\Vehicle;
 use App\Models\User;
 use App\Models\EntryRecord;
 use App\Models\EntryLog;
-use App\Models\RegistrationRequest;
-use App\Models\Vehicle;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class ManageAccountsController extends Controller
 {
@@ -47,10 +50,24 @@ class ManageAccountsController extends Controller
         return view('auth.admin_accounts_show', compact('user', 'req', 'vehicle', 'vehicles'));
     }
 
+    private function audit(string $action, ?string $description = null, ?string $targetType = null, ?int $targetId = null): void
+    {
+        $admin = Auth::guard('admin')->user();
+        AdminAuditLog::create([
+            'admin_id'    => $admin?->id,
+            'admin_name'  => $admin?->name ?? 'Unknown',
+            'action'      => $action,
+            'description' => $description,
+            'target_type' => $targetType,
+            'target_id'   => $targetId,
+        ]);
+    }
+
     public function deactivate(User $user)
     {
         try {
             $user->update(['is_active' => false]);
+            $this->audit('deactivate', "Deactivated account of {$user->name} ({$user->sr_code})", 'user', $user->id);
             return redirect()->route('admin.manage_accounts')
                 ->with('success', 'Account deactivated successfully.');
         } catch (\Throwable $e) {
@@ -63,6 +80,7 @@ class ManageAccountsController extends Controller
     {
         try {
             $user->update(['is_active' => true]);
+            $this->audit('activate', "Activated account of {$user->name} ({$user->sr_code})", 'user', $user->id);
             return redirect()->route('admin.manage_accounts')
                 ->with('success', 'Account activated successfully.');
         } catch (\Throwable $e) {
@@ -90,6 +108,8 @@ class ManageAccountsController extends Controller
             $vehicle->update(['sticker_number' => $request->sticker_number]);
             $user->update(['sticker_no' => $request->sticker_number]);
 
+            $this->audit('update_sticker', "Updated sticker for {$user->name} ({$user->sr_code}) to {$request->sticker_number}", 'user', $user->id);
+
             return redirect()->back()->with('success', 'Sticker number updated successfully.');
         } catch (\Throwable $e) {
             return redirect()->back()->with('error', 'Failed to update sticker number.');
@@ -103,22 +123,44 @@ class ManageAccountsController extends Controller
 
             $srCode = $user->sr_code;
             $email  = $user->email;
+            $userId = $user->id;
+            $userName = $user->name;
+
+            // Clean up files
+            if ($user->photo) {
+                Storage::disk('public')->delete($user->photo);
+            }
+
+            $regRequests = RegistrationRequest::where('user_id', $userId)->orWhere(function ($q) use ($srCode) {
+                $q->where('form_data->sr_code', $srCode);
+            })->get();
+
+            foreach ($regRequests as $req) {
+                $docs = $req->documents ?? [];
+                foreach ($docs as $doc) {
+                    if (!empty($doc['path'])) {
+                        Storage::disk('public')->delete($doc['path']);
+                    }
+                }
+            }
 
             EntryRecord::where('sr_code', $srCode)->delete();
             EntryLog::where('sr_code', $srCode)->delete();
 
             DB::table('password_reset_tokens')->where('email', $email)->delete();
-            DB::table('sessions')->where('user_id', $user->id)->delete();
+            DB::table('sessions')->where('user_id', $userId)->delete();
 
             $user->delete();
 
             DB::commit();
 
+            $this->audit('delete', "Deleted account of {$userName} ({$srCode})", 'user', $userId);
+
             return redirect()->route('admin.manage_accounts')
                 ->with('success', 'Account and all related records deleted successfully.');
         } catch (\Throwable $e) {
             DB::rollBack();
-            Log::error('Failed to delete account ' . $user->id . ': ' . $e->getMessage());
+            Log::error('Failed to delete account: ' . $e->getMessage());
             return redirect()->back()->with('error', 'Failed to delete account.');
         }
     }

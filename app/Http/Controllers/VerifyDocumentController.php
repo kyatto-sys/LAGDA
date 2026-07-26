@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Mail\AdditionalVehicleMail;
 use App\Mail\CredentialsMail;
 use App\Mail\VehicleAddedMail;
+use App\Models\AdminAuditLog;
 use App\Models\RegistrationRequest;
 use App\Models\User;
 use App\Models\Vehicle;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
@@ -67,6 +69,19 @@ class VerifyDocumentController extends Controller
         return view('auth.admin_verify_show', compact('req', 'duplicatePlate'));
     }
 
+    private function audit(string $action, ?string $description = null, ?string $targetType = null, ?int $targetId = null): void
+    {
+        $admin = Auth::guard('admin')->user();
+        AdminAuditLog::create([
+            'admin_id'    => $admin?->id,
+            'admin_name'  => $admin?->name ?? 'Unknown',
+            'action'      => $action,
+            'description' => $description,
+            'target_type' => $targetType,
+            'target_id'   => $targetId,
+        ]);
+    }
+
     public function approve($id)
     {
         $req = RegistrationRequest::findOrFail($id);
@@ -79,7 +94,7 @@ class VerifyDocumentController extends Controller
 
         $nameParts = array_filter([$data['first_name'] ?? '', $data['middle_name'] ?? '', $data['last_name'] ?? '']);
         $fullName = implode(' ', $nameParts);
-        $srCode = $data['sr_code'] ?? null;
+        $srCode = $data['sr_code'] ?? ($req->user?->sr_code ?? null);
         $plateNumber = $data['plate_number'] ?? null;
         $gsuite = $data['gsuite_account'] ?? null;
         $isNewUser = false;
@@ -177,6 +192,13 @@ class VerifyDocumentController extends Controller
 
         $req->update(['status' => 'approved', 'user_id' => $user->id]);
 
+        $this->audit(
+            'approve',
+            "Approved {$req->type} for {$fullName} ({$srCode}), plate: {$plateNumber}",
+            'registration_request',
+            $req->id,
+        );
+
         if ($gsuite && $isNewVehicle) {
             try {
                 if ($isNewUser) {
@@ -226,11 +248,20 @@ class VerifyDocumentController extends Controller
 
         $req->update(['status' => 'rejected']);
 
+        $data = $req->form_data ?? [];
+        $nameParts = array_filter([$data['first_name'] ?? '', $data['middle_name'] ?? '', $data['last_name'] ?? '']);
+        $fullName = implode(' ', $nameParts);
+        $srCode = $data['sr_code'] ?? ($req->user?->sr_code ?? null);
+
+        $this->audit(
+            'reject',
+            "Rejected {$req->type} for {$fullName} ({$srCode})",
+            'registration_request',
+            $req->id,
+        );
+
         if ($req->type === 'additional_vehicle') {
-            $data = $req->form_data ?? [];
             $gsuite = $data['gsuite_account'] ?? null;
-            $nameParts = array_filter([$data['first_name'] ?? '', $data['middle_name'] ?? '', $data['last_name'] ?? '']);
-            $fullName = implode(' ', $nameParts);
             $plateNumber = $data['plate_number'] ?? '—';
 
             if ($gsuite) {
