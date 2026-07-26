@@ -155,7 +155,6 @@ class VerifyDocumentController extends Controller
         }
 
         if (!$vehicle) {
-            $stickerNo = now()->format('y') . '-' . str_pad(mt_rand(0, 999), 3, '0', STR_PAD_LEFT);
             $vehicle = Vehicle::create([
                 'user_id'        => $user->id,
                 'plate_number'   => $plateNumber,
@@ -163,9 +162,12 @@ class VerifyDocumentController extends Controller
                 'model'          => $data['vehicle_model'] ?? null,
                 'color'          => $data['vehicle_color'] ?? null,
                 'status'         => 'approved',
-                'sticker_number' => $stickerNo,
                 'valid_until'    => now()->addYear()->toDateString(),
             ]);
+
+            $stickerNo = 'LAG-' . now()->format('y') . '-' . str_pad($vehicle->id, 4, '0', STR_PAD_LEFT);
+            $vehicle->update(['sticker_number' => $stickerNo]);
+
             if (!$user->sticker_no) {
                 $user->update(['sticker_no' => $stickerNo]);
             }
