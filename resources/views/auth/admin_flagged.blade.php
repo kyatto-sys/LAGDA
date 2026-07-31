@@ -84,6 +84,8 @@
                             <th>Full Name</th>
                             <th>Dept.</th>
                             <th>Vehicle Type</th>
+                            <th>Date</th>
+                            <th>Time</th>
                             <th>Flag Reason</th>
                             <th>Actions</th>
                         </tr>
@@ -95,6 +97,8 @@
                             <td>{{ $entry->full_name }}</td>
                             <td>{{ $entry->department }}</td>
                             <td>{{ $entry->vehicle_type }}</td>
+                            <td>{{ $entry->scanned_at->format('M d, Y') }}</td>
+                            <td>{{ $entry->scanned_at->format('h:i A') }}</td>
                             <td>{{ $entry->flag_reason }}</td>
                             <td class="actions">
                                 <button type="button" class="btn-edit" title="Unflag"
@@ -105,7 +109,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="6" class="empty-cell">No flagged entries found.</td>
+                            <td colspan="8" class="empty-cell">No flagged entries found.</td>
                         </tr>
                         @endforelse
                     </tbody>

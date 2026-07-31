@@ -26,7 +26,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-D7dSzA4U.css",
+    "file": "assets/app-po4fwCoS.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -89,7 +89,7 @@
     ]
   },
   "resources/css/student_dashboard.css": {
-    "file": "assets/student_dashboard-D2cyRPTq.css",
+    "file": "assets/student_dashboard-GJPcJK7h.css",
     "src": "resources/css/student_dashboard.css",
     "isEntry": true,
     "name": "student_dashboard",
@@ -107,7 +107,7 @@
     ]
   },
   "resources/css/vehicleRegistration.css": {
-    "file": "assets/vehicleRegistration-BiKUPi87.css",
+    "file": "assets/vehicleRegistration-BLB7xyQJ.css",
     "src": "resources/css/vehicleRegistration.css",
     "isEntry": true,
     "name": "vehicleRegistration",
@@ -116,7 +116,7 @@
     ]
   },
   "resources/css/vehicleRenewal.css": {
-    "file": "assets/vehicleRenewal-bfUy3cgN.css",
+    "file": "assets/vehicleRenewal-BNhaMDyY.css",
     "src": "resources/css/vehicleRenewal.css",
     "isEntry": true,
     "name": "vehicleRenewal",

@@ -62,7 +62,7 @@
 
                 <h2 class="section-title">Vehicle Information</h2>
                 <div class="row row-2 renewal-row">
-                    <input type="text" name="plate_number" placeholder="Plate Number *" value="{{ old('plate_number') }}" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase()">
+                    <input type="text" name="plate_number" placeholder="Plate Number *" value="{{ old('plate_number') }}" oninput="this.value=this.value.toUpperCase()">
                     <input type="text" name="vehicle_color" placeholder="Vehicle Color *" value="{{ old('vehicle_color') }}">
                 </div>
 
@@ -113,6 +113,7 @@
                     <p>Upload the signed authorization letter here (PDF).</p>
                 </div>
                 <input type="file" name="guardian_authorization_letter" accept=".pdf" form="vehicleRegistrationForm">
+                <span class="upload-status"></span>
             </div>
 
             <div class="upload-item">
@@ -121,6 +122,11 @@
                     <p>Upload the valid ID showing the 3 signature placements here (JPG or PDF).</p>
                 </div>
                 <input type="file" name="guardian_valid_id" accept=".jpg,.jpeg,.pdf" form="vehicleRegistrationForm">
+                <span class="upload-status"></span>
+            </div>
+
+            <div class="upload-success" id="guardianUploadSuccess" hidden>
+                <i class="fa-solid fa-circle-check"></i> Uploaded Successfully
             </div>
 
             <div class="upload-modal__footer">
@@ -145,6 +151,7 @@
                     <p>Upload the OR file here (PDF).</p>
                 </div>
                 <input type="file" name="vehicle_official_receipt" accept=".pdf" form="vehicleRegistrationForm">
+                <span class="upload-status"></span>
             </div>
 
             <div class="upload-item">
@@ -153,6 +160,7 @@
                     <p>Upload the CR file here (PDF).</p>
                 </div>
                 <input type="file" name="vehicle_certificate_registration" accept=".pdf" form="vehicleRegistrationForm">
+                <span class="upload-status"></span>
             </div>
 
             <div class="upload-item">
@@ -161,6 +169,11 @@
                     <p>Upload the applicant's driver's license here (JPG or PDF).</p>
                 </div>
                 <input type="file" name="vehicle_drivers_license" accept=".jpg,.jpeg,.pdf" form="vehicleRegistrationForm">
+                <span class="upload-status"></span>
+            </div>
+
+            <div class="upload-success" id="vehicleUploadSuccess" hidden>
+                <i class="fa-solid fa-circle-check"></i> Uploaded Successfully
             </div>
 
             <div class="upload-modal__footer">
@@ -310,6 +323,7 @@
                 const selectedFile = input.files && input.files[0];
 
                 if (!selectedFile) {
+                    updateUploadStatus(input);
                     return;
                 }
 
@@ -319,8 +333,45 @@
                     alert('Only PNG, JPEG, DOCX, and PDF files are allowed.');
                     input.value = '';
                 }
+
+                updateUploadStatus(input);
             });
         });
+
+        function updateUploadStatus(input) {
+            const modal = input.closest('.upload-modal');
+            if (!modal) return;
+
+            const items = modal.querySelectorAll('.upload-item');
+
+            items.forEach((item) => {
+                const fileInput = item.querySelector('input[type="file"]');
+                const statusEl = item.querySelector('.upload-status');
+
+                if (fileInput && fileInput.files && fileInput.files.length > 0) {
+                    item.classList.add('is-uploaded');
+                    if (statusEl) {
+                        statusEl.innerHTML = '<button type="button" class="upload-change">Replace File</button><span class="upload-filename">' + fileInput.files[0].name + '</span>';
+                        statusEl.querySelector('.upload-change').addEventListener('click', () => {
+                            fileInput.click();
+                        });
+                    }
+                } else {
+                    item.classList.remove('is-uploaded');
+                    if (statusEl) statusEl.innerHTML = '';
+                }
+            });
+
+            const allUploaded = Array.from(items).every((item) => {
+                const fileInput = item.querySelector('input[type="file"]');
+                return fileInput && fileInput.files && fileInput.files.length > 0;
+            });
+
+            const successEl = modal.querySelector('.upload-success');
+            if (successEl) {
+                successEl.hidden = !allUploaded;
+            }
+        }
 
         function syncGuardianVisibility() {
             guardianSection.style.display = ownVehicleCheck.checked ? 'none' : 'block';

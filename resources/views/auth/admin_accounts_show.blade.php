@@ -101,11 +101,10 @@
                     <span class="detail-badge">Type: <strong>{{ ucfirst($req->type) }}</strong></span>
                     <span class="detail-badge">Registered: <strong>{{ $user->created_at?->format('m/d/Y h:i A') }}</strong></span>
 
-                    <form method="POST" action="{{ route('admin.manage_accounts.destroy', $user) }}" class="detail-delete-form"
-                          onsubmit="return confirm('Delete this account and ALL related records (entry logs, vehicles, registration requests)? This cannot be undone.');">
+                    <form method="POST" action="{{ route('admin.manage_accounts.destroy', $user) }}" class="detail-delete-form" id="deleteAccountForm">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="btn-delete-account"><i class="fa-solid fa-trash-can"></i> Delete Account</button>
+                        <button type="button" class="btn-delete-account" onclick="openDeleteModal()"><i class="fa-solid fa-trash-can"></i> Delete Account</button>
                     </form>
                 </div>
 
@@ -324,6 +323,18 @@
 
     </div>
 
+    {{-- Delete Account Confirmation Modal --}}
+    <div class="modal-overlay" id="deleteModal">
+        <div class="modal-box">
+            <h3>Delete Account</h3>
+            <p>Delete this account and ALL related records (entry logs, vehicles, registration requests)? This cannot be undone.</p>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+                <button type="button" class="btn-confirm-unflag" onclick="submitDelete()">Confirm</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         function updateDateTime() {
             const now = new Date();
@@ -333,6 +344,22 @@
         }
         updateDateTime();
         setInterval(updateDateTime, 1000);
+
+        function openDeleteModal() {
+            document.getElementById('deleteModal').classList.add('active');
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').classList.remove('active');
+        }
+
+        function submitDelete() {
+            document.getElementById('deleteAccountForm').submit();
+        }
+
+        document.getElementById('deleteModal').addEventListener('click', function(e) {
+            if (e.target === this) closeDeleteModal();
+        });
     </script>
 
 </body>

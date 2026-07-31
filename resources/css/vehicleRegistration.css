@@ -377,10 +377,14 @@ select:valid { color: #333; }
 .upload-item {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 18px;
     padding: 16px 0;
     border-top: 1px solid #ead8d8;
+}
+
+.upload-item > div:first-child {
+    flex: 1;
+    min-width: 0;
 }
 
 .upload-item strong {
@@ -394,9 +398,98 @@ select:valid { color: #333; }
     font-size: 13px;
 }
 
-.upload-item input[type="file"] {
-    max-width: 260px;
-    width: 100%;
+.upload-field {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.upload-field input[type="file"] {
+    flex-shrink: 0;
+    visibility: hidden;
+}
+
+.upload-item:not(.is-uploaded) .upload-field input[type="file"] {
+    visibility: visible;
+}
+
+.upload-field input[type="file"]::file-selector-button {
+    background: #f0f0f0;
+    color: #333;
+    border: 1px solid #999;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 10px;
+    cursor: pointer;
+    margin-right: 8px;
+    transition: background 0.15s;
+}
+
+.upload-field input[type="file"]::file-selector-button:hover {
+    background: #e0e0e0;
+}
+
+.upload-item.is-uploaded {
+    background: #f2fbf4;
+    border-radius: 6px;
+}
+
+.upload-status {
+    display: none;
+    position: absolute;
+    inset: 0;
+    align-items: center;
+    gap: 10px;
+}
+
+.upload-item.is-uploaded .upload-status {
+    display: flex;
+}
+
+.upload-status .upload-filename {
+    color: #2fa84f;
+    font-size: 12px;
+    font-weight: 600;
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.upload-status .upload-change {
+    background: #f0f0f0;
+    color: #333;
+    border: 1px solid #999;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 10px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s;
+}
+
+.upload-status .upload-change:hover {
+    background: #e0e0e0;
+}
+
+.upload-success {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 14px;
+    padding: 12px;
+    background: #e6f6ea;
+    border: 1px solid #bfe8c8;
+    border-radius: 8px;
+    color: #1c7a34;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.upload-success[hidden] {
+    display: none;
 }
 
 .upload-modal__footer {
