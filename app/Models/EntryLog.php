@@ -11,11 +11,13 @@ class EntryLog extends Model
     protected $fillable = [
         'sr_code', 'full_name', 'department', 'vehicle_type',
         'flag_reason', 'is_flagged', 'scanned_at',
+        'source', 'consumed_at',
     ];
 
     protected $casts = [
         'is_flagged' => 'boolean',
         'scanned_at' => 'datetime',
+        'consumed_at' => 'datetime',
     ];
 
     public function user(): BelongsTo

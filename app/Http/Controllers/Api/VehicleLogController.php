@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CapturedFrame;
 use App\Models\EntryLog;
 use App\Models\EntryRecord;
+use App\Models\User;
 use App\Models\Vehicle;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -17,6 +18,13 @@ class VehicleLogController extends Controller
     {
         $oneMinuteAgo = now()->subMinute();
 
+        // Only real QR scans count (source = 'qr'), and only if they have
+        // NOT been consumed yet. A scan is consumed when a vehicle pass
+        // claims it, so one QR scan can only authorize one vehicle pass.
+        $query = EntryLog::where('source', 'qr')
+            ->whereNull('consumed_at')
+            ->where('scanned_at', '>=', $oneMinuteAgo);
+
         if ($request->filled('plate_number')) {
             $vehicle = Vehicle::where('plate_number', $request->plate_number)
                 ->with('user')
@@ -26,17 +34,15 @@ class VehicleLogController extends Controller
                 return response()->json(['scanned' => false]);
             }
 
-            $recent = EntryLog::where('sr_code', $vehicle->user->sr_code)
-                ->where('scanned_at', '>=', $oneMinuteAgo)
-                ->latest('scanned_at')
-                ->first();
-        } else {
-            $recent = EntryLog::where('scanned_at', '>=', $oneMinuteAgo)
-                ->latest('scanned_at')
-                ->first();
+            $query->where('sr_code', $vehicle->user->sr_code);
         }
 
+        $recent = $query->latest('scanned_at')->first();
+
         if ($recent) {
+            // Claim the scan right away so the next vehicle can't reuse it.
+            $recent->update(['consumed_at' => now()]);
+
             return response()->json([
                 'scanned'    => true,
                 'student_id' => $recent->sr_code,
@@ -60,14 +66,22 @@ class VehicleLogController extends Controller
             ->with('user')
             ->first();
 
-        if (!$vehicle || !$vehicle->user) {
+        $user = $vehicle?->user;
+
+        // The YOLO gate has no license-plate recognition, so plate_number is
+        // always "UNKNOWN". If the plate isn't registered, fall back to the
+        // student_id from the QR scan so the entry can still be linked to
+        // the correct student.
+        if (!$user && $request->filled('student_id')) {
+            $user = User::where('sr_code', $request->student_id)->first();
+        }
+
+        if (!$user) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'No vehicle or owner found for plate number.',
             ], 404);
         }
-
-        $user = $vehicle->user;
 
         if (!$user->is_active) {
             return response()->json([
@@ -83,7 +97,7 @@ class VehicleLogController extends Controller
             ], 403);
         }
 
-        if ($vehicle->valid_until && $vehicle->valid_until->isPast()) {
+        if ($vehicle?->valid_until && $vehicle->valid_until->isPast()) {
             return response()->json([
                 'status' => 'error',
                 'message' => 'Access denied: Vehicle sticker expired on ' . $vehicle->valid_until->format('F j, Y') . '.',
@@ -91,7 +105,7 @@ class VehicleLogController extends Controller
         }
 
         $entryDate = now()->parse($request->timestamp);
-        $stickerValidity = $vehicle->valid_until
+        $stickerValidity = $vehicle?->valid_until
             ? ($vehicle->valid_until->isFuture() ? 'Valid' : 'Expired')
             : 'N/A';
 
@@ -99,10 +113,10 @@ class VehicleLogController extends Controller
             'sr_code'          => $user->sr_code,
             'full_name'        => $user->name,
             'dept'             => $user->department,
-            'vehicle_type'     => $vehicle->vehicle_type,
+            'vehicle_type'     => $vehicle?->vehicle_type ?? 'Unknown',
             'entry_date'       => $entryDate->toDateString(),
             'entry_time'       => $entryDate->format('H:i:s'),
-            'sticker_no'       => $vehicle->sticker_number,
+            'sticker_no'       => $vehicle?->sticker_number ?? $user->sticker_no,
             'sticker_validity' => $stickerValidity,
         ]);
 
@@ -110,8 +124,9 @@ class VehicleLogController extends Controller
             'sr_code'      => $user->sr_code,
             'full_name'    => $user->name,
             'department'   => $user->department,
-            'vehicle_type' => $vehicle->vehicle_type,
+            'vehicle_type' => $vehicle?->vehicle_type ?? 'Unknown',
             'scanned_at'   => $entryDate,
+            'source'       => 'yolo',
         ]);
 
         Log::info('YOLO logged compliant entry', [
@@ -146,6 +161,7 @@ class VehicleLogController extends Controller
             'department'   => $user?->department ?? 'N/A',
             'vehicle_type' => $vehicle?->vehicle_type ?? 'Unknown',
             'scanned_at'   => $violationTime,
+            'source'       => 'yolo',
         ]);
 
         $path = $request->file('evidence')->store('violations', 'public');

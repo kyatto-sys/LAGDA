@@ -184,6 +184,7 @@ class ScanQrController extends Controller
             'flag_reason'  => $flagReason,
             'is_flagged'   => $flagReason !== null,
             'scanned_at'   => now(),
+            'source'       => 'qr',
         ]);
 
         return redirect()->route('guard.records', [
