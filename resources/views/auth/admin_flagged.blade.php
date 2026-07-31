@@ -53,9 +53,8 @@
             @endif
 
             {{-- Search & Filter --}}
-            <form method="GET" action="{{ route('admin.flagged_entries') }}" class="filters">
-                <div class="filters-row">
-                    <div class="filters-left">
+            <form method="GET" action="{{ route('admin.flagged_entries') }}" class="filters-row">
+                <div class="filters-left">
                         <div class="search-wrapper">
                             <input type="text" name="search" placeholder="Search" value="{{ request('search') }}" class="live-search-input">
                         </div>
@@ -71,7 +70,6 @@
                             </div>
                         </div>
                     </div>
-                </div>
             </form>
 
             {{-- Table --}}
@@ -123,17 +121,17 @@
                     </span>
                     <div class="pagination">
                         @if($flagged->onFirstPage())
-                            <span class="page-btn disabled">&laquo;</span>
+                            <span class="page-btn disabled"><i class="fa-solid fa-chevron-left"></i></span>
                         @else
-                            <a href="{{ $flagged->previousPageUrl() }}" class="page-btn">&laquo;</a>
+                            <a href="{{ $flagged->previousPageUrl() }}" class="page-btn"><i class="fa-solid fa-chevron-left"></i></a>
                         @endif
 
                         <span class="page-num active">{{ $flagged->currentPage() }}</span>
 
                         @if($flagged->hasMorePages())
-                            <a href="{{ $flagged->nextPageUrl() }}" class="page-btn">&raquo;</a>
+                            <a href="{{ $flagged->nextPageUrl() }}" class="page-btn"><i class="fa-solid fa-chevron-right"></i></a>
                         @else
-                            <span class="page-btn disabled">&raquo;</span>
+                            <span class="page-btn disabled"><i class="fa-solid fa-chevron-right"></i></span>
                         @endif
                     </div>
                 </div>

@@ -2,66 +2,62 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LAGDA - Scan QR Code</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    @vite(['resources/css/header_sidebar.css'])
+    @vite(['resources/css/admin_main.css'])
     @vite(['resources/css/guard_responsive.css'])
 </head>
 <body>
 
-    {{-- ===== DESKTOP HEADER ===== --}}
-    <header class="desktop-header">
-        <div class="logo"><img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo"></div>
-        <div class="header-text">
-            <h1>Batangas State University</h1>
-            <div class="univ-tag">The National Engineering University</div>
-            <p>Logging Automation for Gate-entry Data Acquisition System | Guard Panel</p>
+    {{-- ===== MOBILE HEADER ===== --}}
+    <div class="header guard-mobile-header">
+        <div class="header-left">
+            <div class="logo"><img src="{{ asset('images/logo.png') }}" alt="BatStateU"></div>
+            <div class="header-text">
+                <h1>Batangas State University</h1>
+                <div class="univ-tag">The National Engineering University</div>
+            </div>
         </div>
         <div class="header-right">
-            <div class="datetime">
-                <span id="deskDate"></span><br><span id="deskTime"></span>
+            <form method="POST" action="{{ route('guard.logout') }}">
+                @csrf
+                <button type="submit" class="btn-logout">Logout</button>
+            </form>
+        </div>
+    </div>
+
+    {{-- ===== HEADER ===== --}}
+    <div class="header">
+        <div class="header-left">
+            <div class="logo"><img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo"></div>
+            <div class="header-text">
+                <h1>Batangas State University</h1>
+                <div class="univ-tag">The National Engineering University</div>
+                <p>Logging Automation for Gate-entry Data Acquisition System | Guard Panel</p>
             </div>
+        </div>
+        <div class="header-right">
+            @include('partials.admin_sidebar_toggle')
             <div class="user-info">
                 <div class="user-avatar"><i class="fa-solid fa-circle-user"></i></div>
-                <div>Hello<br><strong>Guard!</strong></div>
+                <div class="user-name">Hello<br><strong>Guard!</strong></div>
             </div>
-            <form method="POST" action="{{ route('guard.logout') }}" class="form-inline">
+            <div class="datetime">
+                <span id="date"></span><br><span id="time"></span>
+            </div>
+            <form method="POST" action="{{ route('guard.logout') }}">
                 @csrf
                 <button type="submit" class="btn-logout">Logout</button>
             </form>
         </div>
-    </header>
+    </div>
 
-    {{-- ===== MOBILE HEADER ===== --}}
-    <header class="guard-header">
-        <div class="logo"><img src="{{ asset('images/logo.png') }}" alt="BatStateU"></div>
-        <div class="header-text">
-            <h1>Batangas State University</h1>
-            <div class="univ-tag">The National Engineering University</div>
-            <p>Logging Automation for Gate-entry Data Acquisition System | Guard Panel</p>
-        </div>
-        <div class="header-right">
-            <div class="greeting">Hello<strong> Guard!</strong><div class="datetime-stamp" id="mobDtStamp"></div></div>
-            <form method="POST" action="{{ route('guard.logout') }}" class="form-inline">
-                @csrf
-                <button type="submit" class="btn-logout">Logout</button>
-            </form>
-        </div>
-    </header>
-
-    {{-- ===== DESKTOP LAYOUT ===== --}}
-    <div class="desktop-layout">
-        <aside class="desktop-sidebar">
-            <div class="sidebar-top">
-                <div class="sidebar-group-label">Management</div>
-                <ul>
-                    <li><a href="{{ route('guard.records') }}"><i class="fa-solid fa-folder"></i><span>Manage Records</span></a></li>
-                    <li class="active"><a href="{{ route('guard.scan_qr') }}"><i class="fa-solid fa-qrcode"></i><span>Scan QR Code</span></a></li>
-                    <li><a href="{{ route('guard.frames') }}"><i class="fa-solid fa-camera"></i><span>Captured Frames</span></a></li>
-                </ul>
-            </div>
-        </aside>
+    {{-- ===== LAYOUT ===== --}}
+    <div class="layout">
+        @include('partials.guard_sidebar')
 
         <main class="main-content">
             <div class="records-panel">
@@ -72,15 +68,26 @@
                 @if(session('success'))
                     <div class="alert-success">{{ session('success') }}</div>
                 @endif
-                <div id="scanSlot"></div>
+
+                <div class="scan-wrap">
+                    <div class="scan-box" id="scannerBox">
+                        <div class="scan-loading" id="scanLoading"><i class="fa-solid fa-video"></i> Starting camera...</div>
+                        <div class="scan-error-msg" id="scanError"><i class="fa-solid fa-video-slash"></i><span id="scanErrorText"></span></div>
+                    </div>
+                    <div class="scan-hint-bar">
+                        <span>Position QR code within the frame</span>
+                    </div>
+                    <div class="manual-input-wrap">
+                        <label class="manual-label">Or enter SR Code manually:</label>
+                        <div class="manual-input-row">
+                            <input type="text" id="manualQrInput" class="manual-input" placeholder="Enter SR Code (e.g. 23-64458)...">
+                            <button type="button" class="manual-submit" onclick="submitManualQr()">Log Entry</button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </main>
     </div>
-
-    {{-- ===== MOBILE CONTENT ===== --}}
-    <main class="guard-content">
-        <div class="scan-container" id="scanSlotMobile"></div>
-    </main>
 
     {{-- ===== BOTTOM NAV ===== --}}
     <nav class="guard-nav">
@@ -89,52 +96,9 @@
         <a href="{{ route('guard.frames') }}"><i class="fa-solid fa-eye"></i><span>Captured Frames</span></a>
     </nav>
 
-    {{-- ===== SINGLE SCANNER CONTENT (moved between layouts) ===== --}}
-    <template id="scanContentTmpl">
-        <div class="scan-wrap">
-            <div class="scan-box" id="scannerBox">
-                <div class="scan-loading" id="scanLoading"><i class="fa-solid fa-video"></i> Starting camera...</div>
-                <div class="scan-error-msg" id="scanError"><i class="fa-solid fa-video-slash"></i><span id="scanErrorText"></span></div>
-            </div>
-            <div class="scan-hint-bar">
-                <span>Position QR code within the frame</span>
-            </div>
-            <div class="manual-input-wrap">
-                <label class="manual-label">Or enter SR Code manually:</label>
-                <div class="manual-input-row">
-                    <input type="text" id="manualQrInput" class="manual-input" placeholder="Enter SR Code (e.g. 23-64458)...">
-                    <button type="button" class="manual-submit" onclick="submitManualQr()">Log Entry</button>
-                </div>
-            </div>
-        </div>
-    </template>
-
     <script>
         var scanLocked = false;
         var activeScanner = null;
-
-        function moveScanContent() {
-            var isDesktop = window.innerWidth >= 768;
-            var tmpl = document.getElementById('scanContentTmpl');
-            var target = isDesktop ? document.getElementById('scanSlot') : document.getElementById('scanSlotMobile');
-            if (!tmpl || !target) return;
-
-            var existing = document.querySelector('.scan-wrap');
-            if (existing) existing.remove();
-
-            var frag = tmpl.content.cloneNode(true);
-            target.appendChild(frag);
-        }
-
-        function updateClock() {
-            var now = new Date();
-            var opts = { weekday:'long', year:'numeric', month:'numeric', day:'numeric' };
-            var d = now.toLocaleDateString('en-US', opts);
-            var t = now.toLocaleTimeString('en-US');
-            var el = document.getElementById('deskDate'); if (el) el.textContent = d;
-            el = document.getElementById('deskTime'); if (el) el.textContent = t;
-            el = document.getElementById('mobDtStamp'); if (el) el.textContent = d + ' ' + t;
-        }
 
         function postScan(qrCode) {
             if (scanLocked) return;
@@ -196,7 +160,6 @@
 
         function initScanner() {
             stopActiveScanner();
-            moveScanContent();
 
             var box = document.getElementById('scannerBox');
             if (!box) return;
@@ -245,8 +208,6 @@
         }
 
         document.addEventListener('DOMContentLoaded', function() {
-            updateClock();
-            setInterval(updateClock, 1000);
             initScanner();
         });
 
@@ -254,6 +215,14 @@
             clearTimeout(window._resizeTimer);
             window._resizeTimer = setTimeout(initScanner, 400);
         });
+
+        function updateDateTime() {
+            const now = new Date();
+            document.getElementById('date').textContent = now.toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'numeric', day:'numeric' });
+            document.getElementById('time').textContent = now.toLocaleTimeString('en-US');
+        }
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
     </script>
 
 </body>

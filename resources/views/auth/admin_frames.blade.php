@@ -89,17 +89,17 @@
                         <span class="showing-text">Showing {{ $frames->firstItem() ?? 0 }}–{{ $frames->lastItem() ?? 0 }} of {{ $frames->total() ?? 0 }} results</span>
                         <div class="pagination">
                             @if ($frames->onFirstPage())
-                                <span class="page-btn disabled">&laquo;</span>
+                                <span class="page-btn disabled"><i class="fa-solid fa-chevron-left"></i></span>
                             @else
-                                <a href="{{ $frames->previousPageUrl() }}" class="page-btn">&laquo;</a>
+                                <a href="{{ $frames->previousPageUrl() }}" class="page-btn"><i class="fa-solid fa-chevron-left"></i></a>
                             @endif
 
                             <span class="page-num active">{{ $frames->currentPage() }}</span>
 
                             @if ($frames->hasMorePages())
-                                <a href="{{ $frames->nextPageUrl() }}" class="page-btn">&raquo;</a>
+                                <a href="{{ $frames->nextPageUrl() }}" class="page-btn"><i class="fa-solid fa-chevron-right"></i></a>
                             @else
-                                <span class="page-btn disabled">&raquo;</span>
+                                <span class="page-btn disabled"><i class="fa-solid fa-chevron-right"></i></span>
                             @endif
                         </div>
                     </div>

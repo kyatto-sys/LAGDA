@@ -56,12 +56,6 @@
 
             <h2 class="page-title">Generate QR Code for Guest</h2>
 
-            <div style="margin-bottom: 16px;">
-                <a href="{{ route('admin.temp_qrcode.print_all') }}" target="_blank" class="btn-print-all">
-                    <i class="fa-solid fa-print"></i> Print All QR Codes
-                </a>
-            </div>
-
             <!-- Top Section: Form + QR Preview -->
             <div class="top-section">
 
@@ -136,6 +130,12 @@
                     </div>
                     <button type="submit" class="btn-search">Search</button>
                 </div>
+
+                <div class="filters-right">
+                    <a href="{{ route('admin.temp_qrcode.print_all') }}" target="_blank" class="btn-print-all">
+                        <i class="fa-solid fa-print"></i> Print All QR Codes
+                    </a>
+                </div>
             </form>
 
             <!-- Table -->
@@ -205,17 +205,17 @@
                     </span>
                     <div class="pagination">
                         @if($slots->onFirstPage())
-                            <span class="page-btn disabled">&laquo;</span>
+                            <span class="page-btn disabled"><i class="fa-solid fa-chevron-left"></i></span>
                         @else
-                            <a href="{{ $slots->previousPageUrl() }}" class="page-btn">&laquo;</a>
+                            <a href="{{ $slots->previousPageUrl() }}" class="page-btn"><i class="fa-solid fa-chevron-left"></i></a>
                         @endif
 
                         <span class="page-num active">{{ $slots->currentPage() }}</span>
 
                         @if($slots->hasMorePages())
-                            <a href="{{ $slots->nextPageUrl() }}" class="page-btn">&raquo;</a>
+                            <a href="{{ $slots->nextPageUrl() }}" class="page-btn"><i class="fa-solid fa-chevron-right"></i></a>
                         @else
-                            <span class="page-btn disabled">&raquo;</span>
+                            <span class="page-btn disabled"><i class="fa-solid fa-chevron-right"></i></span>
                         @endif
                     </div>
                 </div>

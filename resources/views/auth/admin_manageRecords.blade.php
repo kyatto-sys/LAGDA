@@ -164,23 +164,21 @@
         <span class="showing-text">
             Showing {{ $records->firstItem() ?? 0 }}–{{ $records->lastItem() ?? 0 }} of {{ $records->total() }} results
         </span>
-        @if($records->hasPages())
         <div class="pagination">
             @if($records->onFirstPage())
-                <span class="page-btn disabled">&laquo;</span>
+                <span class="page-btn disabled"><i class="fa-solid fa-chevron-left"></i></span>
             @else
-                <a href="{{ $records->previousPageUrl() }}" class="page-btn">&laquo;</a>
+                <a href="{{ $records->previousPageUrl() }}" class="page-btn"><i class="fa-solid fa-chevron-left"></i></a>
             @endif
 
             <span class="page-num active">{{ $records->currentPage() }}</span>
 
             @if($records->hasMorePages())
-                <a href="{{ $records->nextPageUrl() }}" class="page-btn">&raquo;</a>
+                <a href="{{ $records->nextPageUrl() }}" class="page-btn"><i class="fa-solid fa-chevron-right"></i></a>
             @else
-                <span class="page-btn disabled">&raquo;</span>
+                <span class="page-btn disabled"><i class="fa-solid fa-chevron-right"></i></span>
             @endif
         </div>
-        @endif
     </div>
 </div>
 

@@ -54,7 +54,7 @@
             <h2 class="page-title">Monthly Vehicle Summary</h2>
 
             <!-- Filters -->
-            <form method="GET" action="{{ route('admin.dashboard') }}" class="filters">
+            <form method="GET" action="{{ route('admin.dashboard') }}" class="filters-row dashboard-filters">
                 <div class="filter-group">
                     <label>Select Month:</label>
                     <div class="select-wrapper">

@@ -109,17 +109,17 @@
                     </span>
                     <div class="pagination">
                         @if($vehicles->onFirstPage())
-                            <span class="page-btn disabled">&laquo;</span>
+                            <span class="page-btn disabled"><i class="fa-solid fa-chevron-left"></i></span>
                         @else
-                            <a href="{{ $vehicles->previousPageUrl() }}" class="page-btn">&laquo;</a>
+                            <a href="{{ $vehicles->previousPageUrl() }}" class="page-btn"><i class="fa-solid fa-chevron-left"></i></a>
                         @endif
 
                         <span class="page-num active">{{ $vehicles->currentPage() }}</span>
 
                         @if($vehicles->hasMorePages())
-                            <a href="{{ $vehicles->nextPageUrl() }}" class="page-btn">&raquo;</a>
+                            <a href="{{ $vehicles->nextPageUrl() }}" class="page-btn"><i class="fa-solid fa-chevron-right"></i></a>
                         @else
-                            <span class="page-btn disabled">&raquo;</span>
+                            <span class="page-btn disabled"><i class="fa-solid fa-chevron-right"></i></span>
                         @endif
                     </div>
                 </div>

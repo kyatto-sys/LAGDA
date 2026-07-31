@@ -3,10 +3,10 @@
 
 
 .page-title {
-    font-size: 18px;
+    font-size: 22px;
     font-weight: 700;
     color: #8B0000;
-    margin-bottom: 14px;
+    margin-bottom: 16px;
 }
 
 /* Top section: form + qr side by side */
@@ -422,18 +422,22 @@
 }
 
 /* ── Print All Button ── */
+.records-panel .filters-right {
+    margin-left: auto;
+}
+
 .btn-print-all {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 4px 10px;
     background: #8B0000;
     color: #fff;
-    border-radius: 5px;
-    font-size: 10px;
-    font-weight: 600;
     text-decoration: none;
     transition: background 0.2s;
+    height: 36px;
+    border-radius: 8px;
+    font-size: 13px;
+    padding: 0 18px;
 }
 .btn-print-all:hover {
     background: #6e0000;
