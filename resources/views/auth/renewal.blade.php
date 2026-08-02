@@ -119,6 +119,7 @@
 
                     @php
                         $daysLeft = $v->valid_until ? now()->diffInDays($v->valid_until, false) : null;
+                        $hoursLeft = $v->valid_until ? round(now()->diffInMinutes($v->valid_until, false) / 60, 2) : null;
                         $canRenew = $daysLeft !== null && $daysLeft <= 30 && $daysLeft >= 0;
                         $expired  = $daysLeft !== null && $daysLeft < 0;
                     @endphp
@@ -141,7 +142,7 @@
                             @if($canRenew || $expired)
                                 <a href="{{ route('vehicle.renewal') }}" class="btn-renew">Renew Registration</a>
                                 @if($daysLeft !== null && $daysLeft >= 0)
-                                    <div class="rc-expires">Expires in {{ $daysLeft }} days</div>
+                                    <div class="rc-expires">Expires in {{ $hoursLeft < 24 ? number_format($hoursLeft, 2) . ' hours' : $daysLeft . ' days' }}</div>
                                 @endif
                             @else
                                 <button class="btn-not-available" disabled>Renewal Not Available Yet</button>

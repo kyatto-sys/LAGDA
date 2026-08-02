@@ -17,7 +17,12 @@ use App\Http\Controllers\Student\RegistrationController;
 Route::redirect('/', '/login');
 
 Route::redirect('/vehicle/renewal', '/vehiclerenewal');
-Route::get('/vehiclerenewal', fn() => view('auth.vehicleRenewal'))->name('vehicle.renewal');
+Route::get('/vehiclerenewal', function () {
+    $user = auth()->user();
+    $vehicles = $user->vehicles()->oldest()->get();
+    $vehicle = $vehicles->first();
+    return view('auth.vehicleRenewal', compact('user', 'vehicle', 'vehicles'));
+})->name('vehicle.renewal');
 Route::get('/vehicleregistration', fn() => view('auth.vehicleRegistration'))->name('vehicle.register');
 Route::post('/vehicleregistration', [RegistrationController::class, 'store'])->name('vehicle.register.post');
 

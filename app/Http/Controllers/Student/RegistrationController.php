@@ -99,7 +99,14 @@ class RegistrationController extends Controller
             return redirect()->route('vehicle.show')
                 ->with('error', 'You already have 2 registered vehicles.');
         }
-        return view('auth.additional_vehicle');
+
+        $req = \App\Models\RegistrationRequest::where('user_id', $user->id)
+            ->where('status', 'approved')
+            ->latest()
+            ->first();
+        $data = $req->form_data ?? [];
+
+        return view('auth.additional_vehicle', compact('data'));
     }
 
     public function storeAdditional(Request $request)
@@ -116,20 +123,53 @@ class RegistrationController extends Controller
             'vehicle_color' => 'required|string|max:50',
             'vehicle_model' => 'required|string|max:255',
             'vehicle_type'  => 'required|string|max:50',
+            'own_vehicle'   => 'nullable|string',
+            'guardian_name'         => 'nullable|string|max:255',
+            'guardian_contact'      => 'nullable|string|max:11',
+            'guardian_address_street'     => 'nullable|string|max:255',
+            'guardian_address_province'   => 'nullable|string|max:100',
+            'guardian_address_city'       => 'nullable|string|max:100',
+            'guardian_postal_code'        => 'nullable|string|max:4',
             'vehicle_official_receipt'       => 'required|file|mimes:pdf|max:10240',
             'vehicle_certificate_registration' => 'required|file|mimes:pdf|max:10240',
             'vehicle_drivers_license'        => 'required|file|mimes:jpg,jpeg,png,pdf|max:10240',
+            'guardian_authorization_letter'  => 'nullable|file|mimes:pdf|max:10240',
+            'guardian_valid_id'              => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:10240',
         ]);
 
+        // Carry over full personal info from original registration
+        $origReq = \App\Models\RegistrationRequest::where('user_id', $user->id)
+            ->where('status', 'approved')
+            ->latest()
+            ->first();
+        $origData = $origReq->form_data ?? [];
+
         $formData = [
-            'sr_code'       => $user->sr_code,
-            'gsuite_account'=> $user->email,
-            'first_name'    => $user->name,
-            'plate_number'  => $validated['plate_number'],
-            'vehicle_color' => $validated['vehicle_color'],
-            'vehicle_model' => $validated['vehicle_model'],
-            'vehicle_type'  => $validated['vehicle_type'],
+            'sr_code'              => $origData['sr_code'] ?? $user->sr_code,
+            'gsuite_account'       => $origData['gsuite_account'] ?? $user->email,
+            'first_name'           => $origData['first_name'] ?? $user->name,
+            'middle_name'          => $origData['middle_name'] ?? null,
+            'last_name'            => $origData['last_name'] ?? null,
+            'contact_number'       => $origData['contact_number'] ?? null,
+            'full_address_street'  => $origData['full_address_street'] ?? null,
+            'full_address_province'=> $origData['full_address_province'] ?? null,
+            'full_address_city'    => $origData['full_address_city'] ?? null,
+            'postal_code'          => $origData['postal_code'] ?? null,
+            'own_vehicle'          => $request->own_vehicle,
+            'plate_number'         => $validated['plate_number'],
+            'vehicle_color'        => $validated['vehicle_color'],
+            'vehicle_model'        => $validated['vehicle_model'],
+            'vehicle_type'         => $validated['vehicle_type'],
         ];
+
+        if ($request->own_vehicle !== 'on') {
+            $formData['guardian_name']              = $validated['guardian_name'] ?? null;
+            $formData['guardian_contact']           = $validated['guardian_contact'] ?? null;
+            $formData['guardian_address_street']    = $validated['guardian_address_street'] ?? null;
+            $formData['guardian_address_province']  = $validated['guardian_address_province'] ?? null;
+            $formData['guardian_address_city']      = $validated['guardian_address_city'] ?? null;
+            $formData['guardian_postal_code']       = $validated['guardian_postal_code'] ?? null;
+        }
 
         $documents = [];
         $fileFields = [
@@ -137,6 +177,11 @@ class RegistrationController extends Controller
             'vehicle_certificate_registration' => 'Certificate of Registration',
             'vehicle_drivers_license'        => "Driver's License",
         ];
+
+        if ($request->own_vehicle !== 'on') {
+            $fileFields['guardian_authorization_letter'] = 'Authorization Letter';
+            $fileFields['guardian_valid_id'] = 'Guardian Valid ID';
+        }
 
         foreach ($fileFields as $field => $label) {
             if ($request->hasFile($field)) {
@@ -180,10 +225,12 @@ class RegistrationController extends Controller
             'last_name'      => 'required|string',
             'contact_number' => 'required|string|max:11',
             'own_vehicle'    => 'nullable|string',
-            'guardian_name'       => 'nullable|string|max:255',
-            'guardian_middle_name'=> 'nullable|string|max:255',
-            'guardian_last_name'  => 'nullable|string|max:255',
-            'guardian_contact'    => 'nullable|string|max:11',
+            'guardian_name'            => 'nullable|string|max:255',
+            'guardian_contact'         => 'nullable|string|max:11',
+            'guardian_address_street'  => 'nullable|string|max:255',
+            'guardian_address_province'=> 'nullable|string|max:255',
+            'guardian_address_city'    => 'nullable|string|max:255',
+            'guardian_postal_code'     => 'nullable|string|max:4',
             'vehicle_type'   => 'required|string',
             'plate_number'   => 'required|string',
             'vehicle_color'  => 'required|string',
@@ -195,25 +242,23 @@ class RegistrationController extends Controller
             'vehicle_drivers_license'          => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:10240',
         ]);
 
-        $guardianName = trim(implode(' ', array_filter([
-            $request->guardian_name,
-            $request->guardian_middle_name,
-            $request->guardian_last_name,
-        ])));
-
         $formData = [
-            'sr_code'         => $request->sr_code,
-            'first_name'      => $request->first_name,
-            'middle_name'     => $request->middle_name,
-            'last_name'       => $request->last_name,
-            'contact_number'  => $request->contact_number,
-            'own_vehicle'     => $request->own_vehicle,
-            'guardian_name'   => $guardianName ?: null,
-            'guardian_contact'=> $request->guardian_contact,
-            'plate_number'    => $request->plate_number,
-            'vehicle_color'   => $request->vehicle_color,
-            'vehicle_model'   => $request->vehicle_model,
-            'vehicle_type'    => $request->vehicle_type,
+            'sr_code'                  => $request->sr_code,
+            'first_name'               => $request->first_name,
+            'middle_name'              => $request->middle_name,
+            'last_name'                => $request->last_name,
+            'contact_number'           => $request->contact_number,
+            'own_vehicle'              => $request->own_vehicle,
+            'guardian_name'            => $request->guardian_name,
+            'guardian_contact'         => $request->guardian_contact,
+            'guardian_address_street'  => $request->guardian_address_street,
+            'guardian_address_province'=> $request->guardian_address_province,
+            'guardian_address_city'    => $request->guardian_address_city,
+            'guardian_postal_code'     => $request->guardian_postal_code,
+            'plate_number'             => $request->plate_number,
+            'vehicle_color'            => $request->vehicle_color,
+            'vehicle_model'            => $request->vehicle_model,
+            'vehicle_type'             => $request->vehicle_type,
         ];
 
         $documents = [];

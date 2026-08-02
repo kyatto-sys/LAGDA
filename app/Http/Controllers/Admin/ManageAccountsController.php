@@ -44,10 +44,17 @@ class ManageAccountsController extends Controller
             return redirect()->back()->with('error', 'No registration form found for this account.');
         }
 
+        // Get the original registration request for account type
+        $originalReq = RegistrationRequest::where('user_id', $user->id)
+            ->where('status', 'approved')
+            ->where('type', 'registration')
+            ->latest()
+            ->first();
+
         $vehicles = Vehicle::where('user_id', $user->id)->oldest()->get();
         $vehicle = $vehicles->first();
 
-        return view('auth.admin_accounts_show', compact('user', 'req', 'vehicle', 'vehicles'));
+        return view('auth.admin_accounts_show', compact('user', 'req', 'vehicle', 'vehicles', 'originalReq'));
     }
 
     private function audit(string $action, ?string $description = null, ?string $targetType = null, ?int $targetId = null): void

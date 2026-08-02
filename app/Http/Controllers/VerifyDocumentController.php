@@ -100,7 +100,7 @@ class VerifyDocumentController extends Controller
         $isNewUser = false;
         $isNewVehicle = false;
 
-        if ($plateNumber) {
+        if ($plateNumber && $req->type !== 'renewal') {
             $existingVehicle = Vehicle::where('plate_number', $plateNumber)->first();
             if ($existingVehicle) {
                 $ownerName = $existingVehicle->user->name ?? 'another student';
@@ -142,6 +142,23 @@ class VerifyDocumentController extends Controller
                 if (!$user->expiration_date) {
                     $user->expiration_date = now()->addYear()->toDateString();
                     $user->save();
+                }
+            }
+
+            if ($req->type === 'renewal') {
+                $user->update([
+                    'name'  => $fullName ?: $user->name,
+                    'email' => $gsuite ?: $user->email,
+                ]);
+                $vehicleForRenewal = Vehicle::where('user_id', $user->id)
+                    ->where('plate_number', $plateNumber)
+                    ->first();
+                if ($vehicleForRenewal) {
+                    $vehicleForRenewal->update([
+                        'vehicle_type' => $data['vehicle_type'] ?? $vehicleForRenewal->vehicle_type,
+                        'model'        => $data['vehicle_model'] ?? $vehicleForRenewal->model,
+                        'color'        => $data['vehicle_color'] ?? $vehicleForRenewal->color,
+                    ]);
                 }
             }
         }
@@ -194,7 +211,19 @@ class VerifyDocumentController extends Controller
         }
 
         if (!$vehicle->valid_until || $vehicle->valid_until->isPast()) {
-            $vehicle->update(['valid_until' => now()->addYear()->toDateString()]);
+            $yearCode = now()->format('y');
+            $lastSticker = Vehicle::where('sticker_number', 'like', "S{$yearCode}-%")
+                ->orderByRaw("CAST(SUBSTRING_INDEX(sticker_number, '-', -1) AS UNSIGNED) DESC")
+                ->first();
+            $nextNumber = $lastSticker ? ((int) substr($lastSticker->sticker_number, -3)) + 1 : 1;
+            $newSticker = 'S' . $yearCode . '-' . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+
+            $vehicle->update([
+                'valid_until'    => now()->addYear()->toDateString(),
+                'sticker_number' => $newSticker,
+            ]);
+
+            $user->update(['sticker_no' => $newSticker]);
         }
 
         $req->update(['status' => 'approved', 'user_id' => $user->id]);

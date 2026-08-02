@@ -98,7 +98,7 @@
 
                 <div class="detail-info">
                     <span class="detail-badge">Status: <strong>{{ $user->is_active ? 'Active' : 'Inactive' }}</strong></span>
-                    <span class="detail-badge">Type: <strong>{{ ucfirst($req->type) }}</strong></span>
+                    <span class="detail-badge">Type: <strong id="accountTypeBadge">Registration</strong></span>
                     <span class="detail-badge">Registered: <strong>{{ $user->created_at?->format('m/d/Y h:i A') }}</strong></span>
 
                     <form method="POST" action="{{ route('admin.manage_accounts.destroy', $user) }}" class="detail-delete-form" id="deleteAccountForm">
@@ -222,6 +222,8 @@
                             document.getElementById('vehicleColor').value = v.color;
                             document.getElementById('vehicleModel').value = v.model;
                             document.getElementById('vehicleType').value = v.type;
+                            var badge = document.getElementById('accountTypeBadge');
+                            if (badge) badge.textContent = index === 0 ? 'Registration' : 'Additional Vehicle';
                         }
                     </script>
                     @endif

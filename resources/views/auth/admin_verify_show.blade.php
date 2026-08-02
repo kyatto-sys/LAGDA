@@ -117,7 +117,6 @@
                 <div class="form-wrapper">
                     <h1 class="form-title-readonly">{{ $req->type === 'additional_vehicle' ? 'Application for Additional Vehicle' : 'Vehicle Registration' }}</h1>
 
-                    @if($req->type !== 'additional_vehicle')
                     <h2 class="section-title">Personal Information</h2>
                     <div class="row row-4">
                         <input type="text" value="{{ $data['first_name'] ?? '' }}" readonly>
@@ -163,7 +162,6 @@
                             <input type="text" value="{{ $data['guardian_postal_code'] ?? '' }}" readonly>
                         </div>
                     </div>
-                    @endif
 
                     <h2 class="section-title">Vehicle Information</h2>
 

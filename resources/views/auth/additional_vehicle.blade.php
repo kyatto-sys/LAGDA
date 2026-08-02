@@ -21,89 +21,414 @@
 
                 <p class="required-notice">Fields marked with <span class="ast">*</span> are required.</p>
 
-                <h2 class="section-title">Applicant Information</h2>
-                <div class="row row-2">
-                    <input type="text" value="{{ auth()->user()->name }}" readonly>
-                    <input type="text" value="{{ auth()->user()->sr_code }}" readonly>
+                @php
+                    $provinceMap = [
+                        'MM'=>'Metro Manila','ABR'=>'Abra','APA'=>'Apayao','BEN'=>'Benguet','IFU'=>'Ifugao',
+                        'KAL'=>'Kalinga','MOU'=>'Mountain Province','ILN'=>'Ilocos Norte','ILS'=>'Ilocos Sur',
+                        'LUN'=>'La Union','PAN'=>'Pangasinan','BTN'=>'Batanes','CAG'=>'Cagayan','ISA'=>'Isabela',
+                        'NUV'=>'Nueva Vizcaya','QUI'=>'Quirino','AUR'=>'Aurora','BAN'=>'Bataan','BUL'=>'Bulacan',
+                        'NUE'=>'Nueva Ecija','PAM'=>'Pampanga','TAR'=>'Tarlac','ZMB'=>'Zambales','BTG'=>'Batangas',
+                        'CAV'=>'Cavite','LAG'=>'Laguna','QUE'=>'Quezon','RIZ'=>'Rizal','MAD'=>'Marinduque',
+                        'MDC'=>'Occidental Mindoro','MDR'=>'Oriental Mindoro','PLW'=>'Palawan','ROM'=>'Romblon',
+                        'ALB'=>'Albay','CAN'=>'Camarines Norte','CAS'=>'Camarines Sur','CAT'=>'Catanduanes',
+                        'MAS'=>'Masbate','SOR'=>'Sorsogon','AKL'=>'Aklan','ANT'=>'Antique','CAP'=>'Capiz',
+                        'GUI'=>'Guimaras','ILI'=>'Iloilo','NEC'=>'Negros Occidental','BOH'=>'Bohol','CEB'=>'Cebu',
+                        'NER'=>'Negros Oriental','SIG'=>'Siquijor','BIL'=>'Biliran','EAS'=>'Eastern Samar',
+                        'LEY'=>'Leyte','NSA'=>'Northern Samar','WSA'=>'Samar','SLE'=>'Southern Leyte',
+                        'ZAN'=>'Zamboanga del Norte','ZAS'=>'Zamboanga del Sur','ZSI'=>'Zamboanga Sibugay',
+                        'BUK'=>'Bukidnon','CAM'=>'Camiguin','LAN'=>'Lanao del Norte','MSC'=>'Misamis Occidental',
+                        'MSR'=>'Misamis Oriental','COM'=>'Compostela Valley','DAV'=>'Davao del Norte',
+                        'DAS'=>'Davao del Sur','DAC'=>'Davao Occidental','DAO'=>'Davao Oriental','NCO'=>'Cotabato',
+                        'SAR'=>'Sarangani','SCO'=>'South Cotabato','SUK'=>'Sultan Kudarat','AGN'=>'Agusan del Norte',
+                        'AGS'=>'Agusan del Sur','DIN'=>'Dinagat Islands','SUN'=>'Surigao del Norte',
+                        'SUR'=>'Surigao del Sur','BAS'=>'Basilan','LAS'=>'Lanao del Sur','MAG'=>'Maguindanao',
+                        'SLU'=>'Sulu','TAW'=>'Tawi-tawi',
+                    ];
+                    foreach (['full_address_province', 'guardian_address_province'] as $f) {
+                        if (!empty($data[$f]) && isset($provinceMap[strtoupper($data[$f])])) {
+                            $data[$f] = $provinceMap[strtoupper($data[$f])];
+                        }
+                    }
+                @endphp
+
+                <h2 class="section-title">Personal Information</h2>
+                <div class="row row-4">
+                    <input type="text" value="{{ $data['first_name'] ?? '' }}" readonly>
+                    <input type="text" value="{{ $data['middle_name'] ?? '' }}" readonly placeholder="Middle Name (optional)">
+                    <input type="text" value="{{ $data['last_name'] ?? '' }}" readonly>
+                    <input type="text" value="{{ $data['sr_code'] ?? '' }}" readonly>
                 </div>
+
+                <div class="row row-2">
+                    <input type="email" value="{{ $data['gsuite_account'] ?? '' }}" readonly>
+                    <input type="text" value="{{ $data['contact_number'] ?? '' }}" readonly>
+                </div>
+
                 <div class="row row-1">
-                    <input type="email" value="{{ auth()->user()->email }}" readonly>
+                    <input type="text" value="{{ $data['full_address_street'] ?? '' }}" readonly>
+                </div>
+
+                <div class="address-group">
+                    <input type="text" value="{{ $data['full_address_province'] ?? '' }}" readonly>
+                    <input type="text" value="{{ $data['full_address_city'] ?? '' }}" readonly>
+                    <input type="text" value="{{ $data['postal_code'] ?? '' }}" readonly>
+                </div>
+
+                <label class="checkbox-row">
+                    <input type="checkbox" id="ownVehicleCheck" name="own_vehicle">
+                    <span>Vehicle is registered under my name</span>
+                </label>
+
+                <div id="guardianSection">
+                    <h2 class="section-title">Guardian Information</h2>
+                    <div class="row row-2">
+                        <input type="text" name="guardian_name" placeholder="Full Name *" value="{{ old('guardian_name') }}" data-titlecase oninput="this.value=this.value.replace(/[0-9]/g,'')">
+                        <input type="text" name="guardian_contact" placeholder="Contact Number *" value="{{ old('guardian_contact') }}" inputmode="numeric" pattern="\d{11}" maxlength="11" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)">
+                    </div>
+
+                    <div class="row row-1">
+                        <input type="text" name="guardian_address_street" placeholder="Street / House No., Barangay *" value="{{ old('guardian_address_street') }}" data-titlecase>
+                    </div>
+
+                    <div class="address-group">
+                        <select
+                            name="guardian_address_province"
+                            id="guardian_address_province"
+                            data-philippines-province-select
+                            data-city-select-id="guardian_address_city"
+                            data-selected-value="{{ old('guardian_address_province') }}"
+                            required
+                        >
+                            <option value="" disabled selected hidden>Select Province *</option>
+                        </select>
+                        <select
+                            name="guardian_address_city"
+                            id="guardian_address_city"
+                            data-philippines-city-select
+                            data-selected-value="{{ old('guardian_address_city') }}"
+                            required
+                        >
+                            <option value="" disabled selected hidden>Select City *</option>
+                        </select>
+                        <input type="text" name="guardian_postal_code" placeholder="Postal Code *" value="{{ old('guardian_postal_code') }}" inputmode="numeric" pattern="\d{4}" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)">
+                    </div>
+
+                    <div class="note-row">
+                        <p class="note-text">
+                            Note: If the vehicle is not registered under the applicant's name,
+                            an <strong>authorization letter</strong> and a <strong>valid ID with signature</strong>
+                            of the guardian are required for consent verification.
+                        </p>
+                        <button type="button" class="upload-btn js-open-upload-modal" data-modal-target="guardianRequirementsModal">
+                            <span class="upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></span> Upload Requirements
+                        </button>
+                    </div>
                 </div>
 
                 <h2 class="section-title">Vehicle Information</h2>
                 <div class="row row-2">
-                    <input type="text" name="plate_number" placeholder="Plate Number *" value="{{ old('plate_number') }}" required oninput="this.value=this.value.toUpperCase()">
-                    <input type="text" name="vehicle_color" placeholder="Vehicle Color *" value="{{ old('vehicle_color') }}" required>
+                    <input type="text" name="plate_number" placeholder="Plate Number *" value="{{ old('plate_number') }}" oninput="this.value=this.value.toUpperCase()">
+                    <input type="text" name="vehicle_color" placeholder="Vehicle Color *" value="{{ old('vehicle_color') }}" data-titlecase>
                 </div>
 
                 <div class="row row-2">
-                    <input type="text" name="vehicle_model" placeholder="Vehicle Model *" value="{{ old('vehicle_model') }}" required>
+                    <input type="text" name="vehicle_model" placeholder="Vehicle Model *" value="{{ old('vehicle_model') }}" data-titlecase>
                     <select name="vehicle_type" required>
-                        <option value="" disabled {{ old('vehicle_type') ? '' : 'selected' }}>Vehicle Type *</option>
-                        <option value="Car" {{ old('vehicle_type') === 'Car' ? 'selected' : '' }}>Car</option>
-                        <option value="Motorcycle" {{ old('vehicle_type') === 'Motorcycle' ? 'selected' : '' }}>Motorcycle</option>
-                        <option value="Tricycle" {{ old('vehicle_type') === 'Tricycle' ? 'selected' : '' }}>Tricycle</option>
-                        <option value="Others" {{ old('vehicle_type') === 'Others' ? 'selected' : '' }}>Others</option>
+                        <option value="" disabled selected hidden>Vehicle Type *</option>
+                        <option value="Car">Car</option>
+                        <option value="Motorcycle">Motorcycle</option>
+                        <option value="Tricycle">Tricycle</option>
+                        <option value="Others">Others</option>
                     </select>
                 </div>
 
-                <h2 class="section-title">Upload Documents</h2>
-
-                <div class="doc-section">
-                    <div class="doc-section-header">Vehicle Requirements</div>
-                    <div class="upload-item">
-                        <div>
-                            <strong>1. Official Receipt (OR)</strong>
-                            <p>Upload the OR file here (PDF).</p>
-                        </div>
-                        <input type="file" name="vehicle_official_receipt" accept=".pdf">
-                    </div>
-                    <div class="upload-item">
-                        <div>
-                            <strong>2. Certificate of Registration (CR)</strong>
-                            <p>Upload the CR file here (PDF).</p>
-                        </div>
-                        <input type="file" name="vehicle_certificate_registration" accept=".pdf">
-                    </div>
-                    <div class="upload-item">
-                        <div>
-                            <strong>3. Driver's License</strong>
-                            <p>Upload the applicant's driver's license here (JPG or PDF).</p>
-                        </div>
-                        <input type="file" name="vehicle_drivers_license" accept=".jpg,.jpeg,.png,.pdf">
-                    </div>
+                <div class="note-row">
+                    <p class="note-text">
+                        Ensure that all required documents are uploaded before submission,
+                        including the <strong>Official Receipt</strong> (OR), <strong>Certificate of Registration</strong> (CR),
+                        and the applicant's <strong>Driver's License</strong>.
+                    </p>
+                    <button type="button" class="upload-btn js-open-upload-modal" data-modal-target="vehicleRequirementsModal">
+                        <span class="upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></span> Upload Requirements
+                    </button>
                 </div>
 
-                @if($errors->any())
-                <div class="alert-error" style="background: #f8d7da; color: #721c24; padding: 12px 16px; border-radius: 6px; margin: 0 0 16px; font-size: 14px;">
-                    <ul style="margin: 0; padding-left: 18px;">
-                        @foreach($errors->all() as $err)
-                        <li>{{ $err }}</li>
-                        @endforeach
-                    </ul>
-                </div>
+                @if ($errors->any())
+                    <p class="error-text">{{ $errors->first() }}</p>
                 @endif
 
-                <button type="submit" class="btn-submit-additional">Submit Application</button>
+                <button type="submit" class="btn-submit">Submit</button>
             </form>
         </div>
     </div>
 
+    <div class="upload-modal" id="guardianRequirementsModal" aria-hidden="true">
+        <div class="upload-modal__backdrop js-close-upload-modal"></div>
+        <div class="upload-modal__panel" role="dialog" aria-modal="true" aria-labelledby="guardianRequirementsTitle">
+            <div class="upload-modal__header">
+                <h3 id="guardianRequirementsTitle">Guardian Requirements</h3>
+                <button type="button" class="upload-modal__close js-close-upload-modal" aria-label="Close popup">&times;</button>
+            </div>
+
+            <p class="upload-modal__description">Upload the files in the correct slots below.</p>
+
+            <div class="upload-item">
+                <div>
+                    <strong>1. Authorization Letter</strong>
+                    <p>Upload the signed authorization letter here (PDF).</p>
+                </div>
+                <div class="upload-field">
+                    <input type="file" name="guardian_authorization_letter" accept=".pdf" form="additionalVehicleForm">
+                    <span class="upload-status"></span>
+                </div>
+            </div>
+
+            <div class="upload-item">
+                <div>
+                    <strong>2. Valid ID with 3 Signatures</strong>
+                    <p>Upload the valid ID showing the 3 signature placements here (JPG or PDF).</p>
+                </div>
+                <div class="upload-field">
+                    <input type="file" name="guardian_valid_id" accept=".jpg,.jpeg,.pdf" form="additionalVehicleForm">
+                    <span class="upload-status"></span>
+                </div>
+            </div>
+
+            <div class="upload-success" id="guardianUploadSuccess" hidden>
+                <i class="fa-solid fa-circle-check"></i> Uploaded Successfully
+            </div>
+
+            <div class="upload-modal__footer">
+                <button type="button" class="upload-modal__secondary js-close-upload-modal">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="upload-modal" id="vehicleRequirementsModal" aria-hidden="true">
+        <div class="upload-modal__backdrop js-close-upload-modal"></div>
+        <div class="upload-modal__panel" role="dialog" aria-modal="true" aria-labelledby="vehicleRequirementsTitle">
+            <div class="upload-modal__header">
+                <h3 id="vehicleRequirementsTitle">Vehicle Requirements</h3>
+                <button type="button" class="upload-modal__close js-close-upload-modal" aria-label="Close popup">&times;</button>
+            </div>
+
+            <p class="upload-modal__description">Upload each document in the matching slot below.</p>
+
+            <div class="upload-item">
+                <div>
+                    <strong>1. Official Receipt (OR)</strong>
+                    <p>Upload the OR file here (PDF).</p>
+                </div>
+                <div class="upload-field">
+                    <input type="file" name="vehicle_official_receipt" accept=".pdf" form="additionalVehicleForm">
+                    <span class="upload-status"></span>
+                </div>
+            </div>
+
+            <div class="upload-item">
+                <div>
+                    <strong>2. Certificate of Registration (CR)</strong>
+                    <p>Upload the CR file here (PDF).</p>
+                </div>
+                <div class="upload-field">
+                    <input type="file" name="vehicle_certificate_registration" accept=".pdf" form="additionalVehicleForm">
+                    <span class="upload-status"></span>
+                </div>
+            </div>
+
+            <div class="upload-item">
+                <div>
+                    <strong>3. Driver's License</strong>
+                    <p>Upload the applicant's driver's license here (JPG or PDF).</p>
+                </div>
+                <div class="upload-field">
+                    <input type="file" name="vehicle_drivers_license" accept=".jpg,.jpeg,.pdf" form="additionalVehicleForm">
+                    <span class="upload-status"></span>
+                </div>
+            </div>
+
+            <div class="upload-success" id="vehicleUploadSuccess" hidden>
+                <i class="fa-solid fa-circle-check"></i> Uploaded Successfully
+            </div>
+
+            <div class="upload-modal__footer">
+                <button type="button" class="upload-modal__secondary js-close-upload-modal">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="upload-modal" id="incompleteModal" aria-hidden="true">
+        <div class="upload-modal__backdrop js-close-upload-modal"></div>
+        <div class="upload-modal__panel" role="dialog" aria-modal="true" aria-labelledby="incompleteTitle">
+            <div class="upload-modal__header">
+                <h3 id="incompleteTitle">Incomplete Form</h3>
+                <button type="button" class="upload-modal__close js-close-upload-modal" aria-label="Close popup">&times;</button>
+            </div>
+
+            <p class="upload-modal__description">Please complete the following required fields before submitting:</p>
+            <ul id="incompleteList" class="incomplete-list"></ul>
+
+            <div class="upload-modal__footer">
+                <button type="button" class="upload-modal__secondary js-close-upload-modal">OK</button>
+            </div>
+        </div>
+    </div>
+
     <script>
-        document.getElementById('additionalVehicleForm')?.addEventListener('submit', function (e) {
-            var textFields = this.querySelectorAll('input[required], select[required]');
-            var valid = true;
-            textFields.forEach(function (el) {
-                if (!el.value.trim()) {
-                    el.style.borderColor = '#e74c3c';
-                    valid = false;
+        const ownVehicleCheck = document.getElementById('ownVehicleCheck');
+        const guardianSection = document.getElementById('guardianSection');
+        const uploadModals = document.querySelectorAll('.upload-modal');
+
+        function openUploadModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
+            clearTimeout(modal.closeTimer);
+            modal.classList.remove('is-closing');
+            modal.style.display = 'flex';
+            modal.classList.add('is-open');
+            modal.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeUploadModals() {
+            document.activeElement?.blur();
+            uploadModals.forEach((modal) => {
+                if (!modal.classList.contains('is-open')) return;
+                modal.classList.add('is-closing');
+                modal.classList.remove('is-open');
+                modal.setAttribute('aria-hidden', 'true');
+                clearTimeout(modal.closeTimer);
+                modal.closeTimer = setTimeout(() => {
+                    modal.style.display = 'none';
+                    modal.classList.remove('is-closing');
+                }, 160);
+            });
+        }
+
+        document.querySelectorAll('.js-open-upload-modal').forEach((button) => {
+            button.addEventListener('click', () => openUploadModal(button.dataset.modalTarget));
+        });
+
+        document.querySelectorAll('.js-close-upload-modal').forEach((button) => {
+            button.addEventListener('click', closeUploadModals);
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') closeUploadModals();
+        });
+
+        function toTitleCase(str) {
+            return str.replace(/\w\S*/g, (txt) => txt.charAt(0).toUpperCase() + txt.slice(1).toLowerCase());
+        }
+
+        const allowedExtensions = ['png', 'jpg', 'jpeg', 'docx', 'pdf'];
+
+        document.querySelectorAll('input[data-titlecase]').forEach((input) => {
+            input.addEventListener('input', function () {
+                const start = this.selectionStart;
+                const end = this.selectionEnd;
+                this.value = toTitleCase(this.value);
+                this.setSelectionRange(start, end);
+            });
+        });
+
+        document.querySelectorAll('.upload-modal input[type="file"]').forEach((input) => {
+            input.addEventListener('change', () => {
+                const selectedFile = input.files && input.files[0];
+                if (!selectedFile) { updateUploadStatus(input); return; }
+                const extension = selectedFile.name.split('.').pop().toLowerCase();
+                if (!allowedExtensions.includes(extension)) {
+                    alert('Only PNG, JPEG, DOCX, and PDF files are allowed.');
+                    input.value = '';
+                }
+                updateUploadStatus(input);
+            });
+        });
+
+        function updateUploadStatus(input) {
+            const modal = input.closest('.upload-modal');
+            if (!modal) return;
+            const items = modal.querySelectorAll('.upload-item');
+            items.forEach((item) => {
+                const fileInput = item.querySelector('input[type="file"]');
+                const statusEl = item.querySelector('.upload-status');
+                if (fileInput && fileInput.files && fileInput.files.length > 0) {
+                    item.classList.add('is-uploaded');
+                    if (statusEl) {
+                        statusEl.innerHTML = '<button type="button" class="upload-change">Replace File</button><span class="upload-filename">' + fileInput.files[0].name + '</span>';
+                        statusEl.querySelector('.upload-change').addEventListener('click', () => fileInput.click());
+                    }
                 } else {
-                    el.style.borderColor = '';
+                    item.classList.remove('is-uploaded');
+                    if (statusEl) statusEl.innerHTML = '';
                 }
             });
-            if (!valid) {
+            const allUploaded = Array.from(items).every((item) => {
+                const fileInput = item.querySelector('input[type="file"]');
+                return fileInput && fileInput.files && fileInput.files.length > 0;
+            });
+            const successEl = modal.querySelector('.upload-success');
+            if (successEl) successEl.hidden = !allUploaded;
+        }
+
+        function syncGuardianVisibility() {
+            guardianSection.style.display = ownVehicleCheck.checked ? 'none' : 'block';
+        }
+
+        ownVehicleCheck.addEventListener('change', syncGuardianVisibility);
+        syncGuardianVisibility();
+
+        const form = document.getElementById('additionalVehicleForm');
+        form.addEventListener('keydown', function(e) { if (e.key === 'Enter') e.preventDefault(); });
+        form.addEventListener('submit', function(e) {
+            const missingItems = [];
+
+            const required = ['plate_number', 'vehicle_color', 'vehicle_model', 'vehicle_type'];
+
+            if (guardianSection.style.display !== 'none') {
+                required.push('guardian_name', 'guardian_contact', 'guardian_address_street',
+                    'guardian_address_city', 'guardian_address_province', 'guardian_postal_code');
+            }
+
+            const labels = {
+                plate_number: 'Plate Number', vehicle_color: 'Vehicle Color', vehicle_model: 'Vehicle Model', vehicle_type: 'Vehicle Type',
+                guardian_name: 'Guardian Full Name', guardian_contact: 'Guardian Contact Number', guardian_address_street: 'Guardian Street / House No., Barangay',
+                guardian_address_city: 'Guardian City', guardian_address_province: 'Guardian Province', guardian_postal_code: 'Guardian Postal Code'
+            };
+
+            required.forEach((name) => {
+                const el = form.querySelector('[name="' + name + '"]');
+                if (!el) return;
+                const val = (el.value || '').toString().trim();
+                if (val === '') missingItems.push(labels[name] || name);
+            });
+
+            const requiredFiles = [
+                { name: 'vehicle_official_receipt', label: 'Official Receipt (OR)' },
+                { name: 'vehicle_certificate_registration', label: 'Certificate of Registration (CR)' },
+                { name: 'vehicle_drivers_license', label: "Driver's License" }
+            ];
+
+            if (guardianSection.style.display !== 'none') {
+                requiredFiles.push({ name: 'guardian_authorization_letter', label: 'Authorization Letter' });
+                requiredFiles.push({ name: 'guardian_valid_id', label: 'Guardian Valid ID' });
+            }
+
+            requiredFiles.forEach((f) => {
+                const input = document.querySelector('input[name="' + f.name + '"]');
+                if (!input || !input.files || input.files.length === 0) missingItems.push(f.label);
+            });
+
+            if (missingItems.length > 0) {
                 e.preventDefault();
-                alert('Please fill in all required fields.');
+                const list = document.getElementById('incompleteList');
+                list.innerHTML = '';
+                missingItems.forEach((item) => {
+                    const li = document.createElement('li');
+                    li.textContent = item;
+                    list.appendChild(li);
+                });
+                openUploadModal('incompleteModal');
+                return;
             }
         });
     </script>
