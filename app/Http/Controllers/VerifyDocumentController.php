@@ -165,7 +165,12 @@ class VerifyDocumentController extends Controller
                 'valid_until'    => now()->addYear()->toDateString(),
             ]);
 
-            $stickerNo = 'S' . now()->format('y') . '-' . str_pad($vehicle->id, 3, '0', STR_PAD_LEFT);
+            $yearCode = now()->format('y');
+            $lastSticker = Vehicle::where('sticker_number', 'like', "S{$yearCode}-%")
+                ->orderByRaw("CAST(SUBSTRING_INDEX(sticker_number, '-', -1) AS UNSIGNED) DESC")
+                ->first();
+            $nextNumber = $lastSticker ? ((int) substr($lastSticker->sticker_number, -3)) + 1 : 1;
+            $stickerNo = 'S' . $yearCode . '-' . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
             $vehicle->update(['sticker_number' => $stickerNo]);
 
             if (!$user->sticker_no) {
