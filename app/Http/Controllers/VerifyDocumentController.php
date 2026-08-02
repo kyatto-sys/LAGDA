@@ -165,7 +165,7 @@ class VerifyDocumentController extends Controller
                 'valid_until'    => now()->addYear()->toDateString(),
             ]);
 
-            $stickerNo = 'LAG-' . now()->format('y') . '-' . str_pad($vehicle->id, 4, '0', STR_PAD_LEFT);
+            $stickerNo = 'S' . now()->format('y') . '-' . str_pad($vehicle->id, 3, '0', STR_PAD_LEFT);
             $vehicle->update(['sticker_number' => $stickerNo]);
 
             if (!$user->sticker_no) {

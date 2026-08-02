@@ -9,18 +9,7 @@ class EntryRecordSeeder extends Seeder
 {
     public function run(): void
     {
-        $records = [
-            ['sr_code' => 'CICS-2024-001', 'full_name' => 'Juan Dela Cruz', 'dept' => 'CICS', 'vehicle_type' => 'Car', 'entry_status' => 'In', 'sticker_no' => 'STK-2026-001', 'sticker_validity' => 'Valid'],
-            ['sr_code' => 'CICS-2024-002', 'full_name' => 'Maria Santos', 'dept' => 'CICS', 'vehicle_type' => 'Motorcycle', 'entry_status' => 'In', 'sticker_no' => 'STK-2026-002', 'sticker_validity' => 'Valid'],
-            ['sr_code' => 'CET-2024-010', 'full_name' => 'Pedro Reyes', 'dept' => 'CET', 'vehicle_type' => 'Car', 'entry_status' => 'Out', 'sticker_no' => 'STK-2026-003', 'sticker_validity' => 'Expired'],
-            ['sr_code' => 'CAS-2024-015', 'full_name' => 'Ana Gonzales', 'dept' => 'CAS', 'vehicle_type' => 'Tricycle', 'entry_status' => 'In', 'sticker_no' => 'STK-2026-004', 'sticker_validity' => 'Valid'],
-            ['sr_code' => 'CABEIHM-2024-022', 'full_name' => 'Jose Garcia', 'dept' => 'CABEIHM', 'vehicle_type' => 'Car', 'entry_status' => 'In', 'sticker_no' => 'STK-2026-005', 'sticker_validity' => 'Invalid'],
-            ['sr_code' => 'CTE-2024-008', 'full_name' => 'Elena Fernandez', 'dept' => 'CTE', 'vehicle_type' => 'Motorcycle', 'entry_status' => 'Out', 'sticker_no' => 'STK-2026-006', 'sticker_validity' => 'Valid'],
-            ['sr_code' => 'CICS-2024-033', 'full_name' => 'Carlos Lim', 'dept' => 'CICS', 'vehicle_type' => 'Car', 'entry_status' => 'In', 'sticker_no' => 'STK-2026-007', 'sticker_validity' => 'Valid'],
-            ['sr_code' => 'CCJE-2024-007', 'full_name' => 'Sofia Reyes', 'dept' => 'CCJE', 'vehicle_type' => 'Motorcycle', 'entry_status' => 'In', 'sticker_no' => 'STK-2026-008', 'sticker_validity' => 'Expired'],
-            ['sr_code' => 'CAS-2024-019', 'full_name' => 'Mateo Cruz', 'dept' => 'CAS', 'vehicle_type' => 'Car', 'entry_status' => 'Out', 'sticker_no' => 'STK-2026-009', 'sticker_validity' => 'Valid'],
-            ['sr_code' => 'CICS-2024-045', 'full_name' => 'Isabella Torres', 'dept' => 'CICS', 'vehicle_type' => 'Tricycle', 'entry_status' => 'In', 'sticker_no' => 'STK-2026-010', 'sticker_validity' => 'Valid'],
-        ];
+        $records = [];
 
         $dates = [];
         for ($d = 0; $d < 60; $d++) {
