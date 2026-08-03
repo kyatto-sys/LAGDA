@@ -110,7 +110,7 @@
                 <div class="detail-info">
                     <span class="detail-badge">Status: <strong>{{ ucfirst($req->status) }}</strong></span>
                     <span class="detail-badge">Type: <strong>{{ $req->type === 'additional_vehicle' ? 'Additional Vehicle' : ucfirst($req->type) }}</strong></span>
-                    <span class="detail-badge">Submitted: <strong>{{ \Carbon\Carbon::parse($req->created_at)->format('m/d/Y h:i A') }}</strong></span>
+                    <span class="detail-badge">Submitted: <strong>{{ \Carbon\Carbon::parse($req->created_at)->format('m/d/Y h:i:s A') }}</strong></span>
                 </div>
 
                 <!-- Registration Form (read-only) -->

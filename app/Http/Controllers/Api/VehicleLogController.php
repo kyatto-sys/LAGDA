@@ -34,6 +34,10 @@ class VehicleLogController extends Controller
                 return response()->json(['scanned' => false]);
             }
 
+            if ($vehicle->isExpired()) {
+                return response()->json(['scanned' => false, 'reason' => 'vehicle_expired']);
+            }
+
             $query->where('sr_code', $vehicle->user->sr_code);
         }
 

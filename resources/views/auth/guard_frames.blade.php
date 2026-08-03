@@ -103,7 +103,7 @@
                                 <tr onclick="openImgModal({{ $frame->id }}, '{{ $frame->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $frame->image_path) }}')">
                                     <td>#{{ $frame->id }}</td>
                                     <td>{{ $frame->captured_date?->format('F d, Y') ?? '—' }}</td>
-                                    <td>{{ $frame->captured_time ?? '—' }}</td>
+                                    <td>{{ $frame->captured_time ? \Carbon\Carbon::parse($frame->captured_time)->format('h:i:s A') : '—' }}</td>
                                     <td>{{ $frame->camera_name ?? 'Gate Camera' }}</td>
                                     <td><span class="view-photo-link"><i class="fa-solid fa-eye"></i> View Photo</span></td>
                                 </tr>
@@ -126,7 +126,7 @@
                             </div>
                             <div class="frame-meta">
                                 <span class="fid">Frame #{{ $frame->id }}</span>
-                                <span class="fdatetime">{{ $frame->captured_date?->format('F d, Y') ?? '—' }} &middot; {{ $frame->captured_time ?? '—' }}</span>
+                                <span class="fdatetime">{{ $frame->captured_date?->format('F d, Y') ?? '—' }} &middot; {{ $frame->captured_time ? \Carbon\Carbon::parse($frame->captured_time)->format('h:i:s A') : '—' }}</span>
                             </div>
                         </div>
                         @empty

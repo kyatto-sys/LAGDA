@@ -51,7 +51,7 @@ class ScanQrController extends Controller
                 return back()->with('error', "No student found with SR code: $srCode")->withInput();
             }
 
-            // Pipe-delimited format: guest|SLOT_CODE or sr_code|vehicle_id
+            // Pipe-delimited format: guest|SLOT_CODE or sticker|STICKER_NUMBER
             $parts = explode('|', $decrypted);
 
             if (count($parts) === 2 && $parts[0] === 'guest') {
@@ -76,7 +76,17 @@ class ScanQrController extends Controller
                 return back()->with('error', 'Guest slot not found or not occupied.')->withInput();
             }
 
-            // Student QR: sr_code|vehicle_id
+            // Sticker QR: sticker|STICKER_NUMBER
+            if (count($parts) === 2 && $parts[0] === 'sticker') {
+                $stickerNumber = $parts[1];
+                $vehicle = Vehicle::with('user')->where('sticker_number', $stickerNumber)->first();
+                if ($vehicle && $vehicle->user) {
+                    return $this->logEntry($vehicle, $vehicle->user);
+                }
+                return back()->with('error', "No vehicle found for sticker: $stickerNumber")->withInput();
+            }
+
+            // Legacy format: sr_code|vehicle_id
             if (count($parts) === 2) {
                 $srCode = $parts[0];
                 $vehicleId = $parts[1];
@@ -90,15 +100,9 @@ class ScanQrController extends Controller
             // Not encrypted — fall through
         }
 
-        // Fallback: plain text sr_code|vehicle_id
+        // Fallback: plain text sticker number
         if (!$vehicle) {
-            $parts = explode('|', $qrCode);
-            if (count($parts) === 2) {
-                $vehicle = Vehicle::with('user')->find($parts[1]);
-                if (!$vehicle || !$vehicle->user || $vehicle->user->sr_code !== $parts[0]) {
-                    $vehicle = null;
-                }
-            }
+            $vehicle = Vehicle::with('user')->where('sticker_number', $qrCode)->first();
         }
 
         // Fallback: manual SR code entry (prefixed with sr:)

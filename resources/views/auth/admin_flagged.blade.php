@@ -96,7 +96,7 @@
                             <td>{{ $entry->department }}</td>
                             <td>{{ $entry->vehicle_type }}</td>
                             <td>{{ $entry->scanned_at->format('M d, Y') }}</td>
-                            <td>{{ $entry->scanned_at->format('h:i A') }}</td>
+                            <td>{{ $entry->scanned_at->format('h:i:s A') }}</td>
                             <td>{{ $entry->flag_reason }}</td>
                             <td class="actions">
                                 <button type="button" class="btn-edit" title="Unflag"

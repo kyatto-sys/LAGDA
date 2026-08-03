@@ -66,8 +66,8 @@
                     <li>&#9658; BS Information Technology</li>
                     <li>&#9658; {{ optional($vehicle)->vehicle_type ?? 'Vehicle Type' }}</li>
                     <li>&#9658; {{ optional($vehicle)->sticker_number ?? '—' }} | {{ optional($vehicle)->plate_number ?? '—' }}</li>
-                    <li class="status-badge {{ (optional($vehicle)->status ?? '') === 'approved' ? 'registered' : 'pending' }}">
-                        &#9658; {{ strtoupper(optional($vehicle)->status ?? 'UNREGISTERED') }}
+                    <li class="status-badge registered">
+                        &#9658; APPROVED
                     </li>
                 </ul>
             </div>
@@ -97,7 +97,7 @@
                             <div class="qr-placeholder">No QR Code yet</div>
                         @endif
                     </div>
-                    <div class="qr-status valid">VALID</div>
+                    <div class="qr-status {{ $v->isExpired() ? 'expired' : 'valid' }}">{{ $v->isExpired() ? 'EXPIRED' : 'VALID' }}</div>
                     <div class="qr-expiry">Expiration: {{ optional($v->valid_until)->format('F d, Y') ?? '—' }}</div>
                 </div>
                 @endforeach
@@ -138,7 +138,7 @@
                             <div class="vc-sticker">{{ $v1->sticker_number ?? '—' }}</div>
                         </div>
                         <div class="vc-top-right">
-                            <span class="status-badge {{ $v1->status === 'approved' ? 'registered' : 'pending' }}">{{ strtoupper($v1->status ?? 'UNREGISTERED') }}</span>
+                            <span class="status-badge {{ $v1->effective_status === 'approved' ? 'registered' : ($v1->effective_status === 'expired' ? 'expired' : 'pending') }}">{{ $v1->effective_status === 'expired' ? 'EXPIRED' : strtoupper($v1->status ?? 'UNREGISTERED') }}</span>
                         </div>
                     </div>
                     <div class="vc-divider"></div>
@@ -152,6 +152,7 @@
                     <div class="vc-footer">
                         <div class="vc-row vc-date">Date Registered: {{ optional($v1->created_at)->format('F d, Y') ?? '—' }}</div>
                         <div class="vc-row">Valid Until: {{ optional($v1->valid_until)->format('F d, Y') ?? '—' }}</div>
+
                     </div>
                 </div>
                 @else
@@ -169,7 +170,7 @@
                             <div class="vc-sticker">{{ $v2->sticker_number ?? '—' }}</div>
                         </div>
                         <div class="vc-top-right">
-                            <span class="status-badge {{ $v2->status === 'approved' ? 'registered' : 'pending' }}">{{ strtoupper($v2->status ?? 'UNREGISTERED') }}</span>
+                            <span class="status-badge {{ $v2->effective_status === 'approved' ? 'registered' : ($v2->effective_status === 'expired' ? 'expired' : 'pending') }}">{{ $v2->effective_status === 'expired' ? 'EXPIRED' : strtoupper($v2->status ?? 'UNREGISTERED') }}</span>
                         </div>
                     </div>
                     <div class="vc-divider"></div>
@@ -212,8 +213,8 @@
             <div class="info-box">
                 <div class="info-box-title">Registration Validity</div>
                 <div class="info-row">
-                    Status: <span class="{{ (optional($vehicle)->status ?? '') === 'approved' ? 'text-green' : 'text-red' }}">
-                        {{ (optional($vehicle)->status ?? '') === 'approved' ? 'Registered' : 'Unregistered' }}
+                    Status: <span class="{{ optional($vehicle)->effective_status === 'approved' ? 'text-green' : 'text-red' }}">
+                        @if(optional($vehicle)->effective_status === 'expired') EXPIRED @elseif(optional($vehicle)->effective_status === 'approved') Registered @else Unregistered @endif
                     </span>
                 </div>
                 <div class="info-row">
@@ -228,7 +229,7 @@
                         {{ \Carbon\Carbon::parse($lastEntry->scanned_at)->isToday() ? 'Today' : \Carbon\Carbon::parse($lastEntry->scanned_at)->format('F d, Y') }}
                     </div>
                     <div class="last-entry-time text-red">
-                        {{ \Carbon\Carbon::parse($lastEntry->scanned_at)->format('F d, Y | h:i A') }}
+                        {{ \Carbon\Carbon::parse($lastEntry->scanned_at)->format('F d, Y | h:i:s A') }}
                     </div>
                 @else
                     <div class="last-entry-day">No entries yet.</div>
@@ -246,6 +247,7 @@
                 'plate' => $v->plate_number ?? '—',
                 'type' => $v->vehicle_type ?? '—',
                 'status' => $v->status ?? 'unregistered',
+                'effective_status' => $v->effective_status,
                 'valid' => $v->valid_until ? $v->valid_until->format('F d, Y') : '—',
             ];
         });
@@ -302,13 +304,13 @@
         }
         var badge = document.querySelector('.hero-left .status-badge');
         if (badge) {
-            badge.textContent = '▶ ' + (v.status === 'approved' ? 'REGISTERED' : v.status.toUpperCase());
-            badge.className = 'status-badge ' + (v.status === 'approved' ? 'registered' : 'pending');
+            badge.textContent = '▶ APPROVED';
+            badge.className = 'status-badge registered';
         }
         var statusEl = document.querySelector('.right-col .info-box:first-child .info-row:first-child span');
         if (statusEl) {
-            statusEl.textContent = v.status === 'approved' ? 'Registered' : 'Unregistered';
-            statusEl.className = v.status === 'approved' ? 'text-green' : 'text-red';
+            statusEl.textContent = v.effective_status === 'approved' ? 'Registered' : (v.effective_status === 'expired' ? 'EXPIRED' : 'Unregistered');
+            statusEl.className = v.effective_status === 'approved' ? 'text-green' : 'text-red';
         }
         var validEl = document.querySelector('.right-col .info-box:first-child .info-row:last-child');
         if (validEl) validEl.innerHTML = 'Valid Until: ' + v.valid;

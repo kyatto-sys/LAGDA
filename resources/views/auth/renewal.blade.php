@@ -59,8 +59,8 @@
                     <li>&#9658; BS Information Technology</li>
                     <li>&#9658; {{ optional($vehicle)->vehicle_type ?? 'Vehicle Type' }}</li>
                     <li>&#9658; {{ optional($vehicle)->sticker_number ?? '—' }} | {{ optional($vehicle)->plate_number ?? '—' }}</li>
-                    <li class="status-badge {{ (optional($vehicle)->status ?? '') === 'approved' ? 'registered' : 'pending' }}">
-                        &#9658; {{ strtoupper(optional($vehicle)->status ?? 'UNREGISTERED') }}
+                    <li class="status-badge registered">
+                        &#9658; APPROVED
                     </li>
                 </ul>
             </div>
@@ -90,7 +90,7 @@
                             <div class="qr-placeholder">No QR Code yet</div>
                         @endif
                     </div>
-                    <div class="qr-status valid">VALID</div>
+                    <div class="qr-status {{ $v->isExpired() ? 'expired' : 'valid' }}">{{ $v->isExpired() ? 'EXPIRED' : 'VALID' }}</div>
                     <div class="qr-expiry">Expiration: {{ optional($v->valid_until)->format('F d, Y') ?? '—' }}</div>
                 </div>
                 @endforeach
@@ -128,7 +128,7 @@
                         <div class="rc-title">VEHICLE {{ $index + 1 }}</div>
 
                         <div class="rc-row">
-                            Status: <span class="text-green">{{ strtoupper($v->status ?? 'REGISTERED') }}</span>
+                            Status: <span class="{{ $v->effective_status === 'approved' ? 'text-green' : 'text-red' }}">{{ strtoupper($v->effective_status === 'expired' ? 'EXPIRED' : ($v->status ?? 'REGISTERED')) }}</span>
                             @if($canRenew)
                                 <span class="for-renewal">(For Renewal)</span>
                             @endif
@@ -195,8 +195,8 @@
             <div class="info-box">
                 <div class="info-box-title">Registration Validity</div>
                 <div class="info-row">
-                    Status: <span class="{{ (optional($vehicle)->status ?? '') === 'approved' ? 'text-green' : 'text-red' }}">
-                        {{ (optional($vehicle)->status ?? '') === 'approved' ? 'Registered' : 'Unregistered' }}
+                    Status: <span class="{{ optional($vehicle)->effective_status === 'approved' ? 'text-green' : 'text-red' }}">
+                        @if(optional($vehicle)->effective_status === 'expired') EXPIRED @elseif(optional($vehicle)->effective_status === 'approved') Registered @else Unregistered @endif
                     </span>
                 </div>
                 <div class="info-row">
@@ -211,7 +211,7 @@
                         {{ \Carbon\Carbon::parse($lastEntry->scanned_at)->isToday() ? 'Today' : \Carbon\Carbon::parse($lastEntry->scanned_at)->format('F d, Y') }}
                     </div>
                     <div class="last-entry-time text-red">
-                        {{ \Carbon\Carbon::parse($lastEntry->scanned_at)->format('F d, Y | h:i A') }}
+                        {{ \Carbon\Carbon::parse($lastEntry->scanned_at)->format('F d, Y | h:i:s A') }}
                     </div>
                 @else
                     <div class="last-entry-day">No entries yet.</div>
@@ -229,6 +229,7 @@
                 'plate' => $v->plate_number ?? '—',
                 'type' => $v->vehicle_type ?? '—',
                 'status' => $v->status ?? 'unregistered',
+                'effective_status' => $v->effective_status,
                 'valid' => $v->valid_until ? $v->valid_until->format('F d, Y') : '—',
             ];
         });
@@ -266,8 +267,8 @@
         }
         var badge = document.querySelector('.hero-left .status-badge');
         if (badge) {
-            badge.textContent = '▶ ' + (v.status === 'approved' ? 'REGISTERED' : v.status.toUpperCase());
-            badge.className = 'status-badge ' + (v.status === 'approved' ? 'registered' : 'pending');
+            badge.textContent = '▶ APPROVED';
+            badge.className = 'status-badge registered';
         }
         document.querySelector('.sr-code-box .sr-code').textContent = v.sticker;
             var codingDayEl = document.querySelector('.sr-code-box .coding-day');
@@ -290,8 +291,8 @@
             }
         var statusEl = document.querySelector('.right-col .info-box:first-child .info-row:first-child span');
         if (statusEl) {
-            statusEl.textContent = v.status === 'approved' ? 'Registered' : 'Unregistered';
-            statusEl.className = v.status === 'approved' ? 'text-green' : 'text-red';
+            statusEl.textContent = v.effective_status === 'approved' ? 'Registered' : (v.effective_status === 'expired' ? 'EXPIRED' : 'Unregistered');
+            statusEl.className = v.effective_status === 'approved' ? 'text-green' : 'text-red';
         }
         var validEl = document.querySelector('.right-col .info-box:first-child .info-row:last-child');
         if (validEl) validEl.innerHTML = 'Valid Until: ' + v.valid;

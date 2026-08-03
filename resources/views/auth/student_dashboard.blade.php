@@ -73,8 +73,9 @@
     @endif
 
     @if($stickerExpired)
-    <div class="alert-bar alert-warning">
+    <div class="alert-bar alert-warning" id="stickerExpiredBanner" style="display:none; position:relative; overflow:hidden;">
         <span>One or more of your vehicle stickers have expired. Please renew to avoid access issues at the gate.</span>
+        <div id="stickerExpiredProgress" style="position:absolute;bottom:0;left:0;height:3px;width:100%;background:#fff;transition:none;"></div>
     </div>
     @endif
 
@@ -95,8 +96,8 @@
                     <li>&#9658; BS Information Technology</li>
                     <li>&#9658; {{ optional($vehicle)->vehicle_type ?? 'Vehicle Type' }}</li>
                     <li>&#9658; {{ optional($vehicle)->sticker_number ?? '—' }} | {{ optional($vehicle)->plate_number ?? '—' }}</li>
-                    <li class="status-badge {{ (optional($vehicle)->status ?? '') === 'approved' ? 'registered' : 'pending' }}">
-                        &#9658; {{ strtoupper(optional($vehicle)->status ?? 'UNREGISTERED') }}
+                    <li class="status-badge registered">
+                        &#9658; APPROVED
                     </li>
                 </ul>
             </div>
@@ -126,7 +127,7 @@
                             <div class="qr-placeholder">No QR Code yet</div>
                         @endif
                     </div>
-                    <div class="qr-status valid">VALID</div>
+                    <div class="qr-status {{ $v->isExpired() ? 'expired' : 'valid' }}">{{ $v->isExpired() ? 'EXPIRED' : 'VALID' }}</div>
                     <div class="qr-expiry">Expiration: {{ optional($v->valid_until)->format('F d, Y') ?? '—' }}</div>
                 </div>
                 @endforeach
@@ -181,7 +182,7 @@
                         @forelse($entryLogs as $log)
                         <tr>
                             <td>{{ \Carbon\Carbon::parse($log->scanned_at)->format('F d, Y') }}</td>
-                            <td>{{ \Carbon\Carbon::parse($log->scanned_at)->format('h:i A') }}</td>
+                            <td>{{ \Carbon\Carbon::parse($log->scanned_at)->format('h:i:s A') }}</td>
                             <td>{{ $log->vehicle->vehicle_type ?? '—' }}</td>
                             <td>{{ $log->vehicle->sticker_number ?? '—' }}</td>
                         </tr>
@@ -228,8 +229,8 @@
             <div class="info-box">
                 <div class="info-box-title">Registration Validity</div>
                 <div class="info-row">
-                    Status: <span class="{{ (optional($vehicle)->status ?? '') === 'approved' ? 'text-green' : 'text-red' }}">
-                        {{ (optional($vehicle)->status ?? '') === 'approved' ? 'Registered' : 'Unregistered' }}
+                    Status: <span class="{{ optional($vehicle)->effective_status === 'approved' ? 'text-green' : 'text-red' }}">
+                        @if(optional($vehicle)->effective_status === 'expired') EXPIRED @elseif(optional($vehicle)->effective_status === 'approved') Registered @else Unregistered @endif
                     </span>
                 </div>
                 <div class="info-row">
@@ -245,7 +246,7 @@
                         {{ \Carbon\Carbon::parse($lastEntry->scanned_at)->isToday() ? 'Today' : \Carbon\Carbon::parse($lastEntry->scanned_at)->format('F d, Y') }}
                     </div>
                     <div class="last-entry-time text-red">
-                        {{ \Carbon\Carbon::parse($lastEntry->scanned_at)->format('F d, Y | h:i A') }}
+                        {{ \Carbon\Carbon::parse($lastEntry->scanned_at)->format('F d, Y | h:i:s A') }}
                     </div>
                 @else
                     <div class="last-entry-day">No entries yet.</div>
@@ -263,6 +264,7 @@
                 'plate' => $v->plate_number ?? '—',
                 'type' => $v->vehicle_type ?? '—',
                 'status' => $v->status ?? 'unregistered',
+                'effective_status' => $v->effective_status,
                 'valid' => $v->valid_until ? $v->valid_until->format('F d, Y') : '—',
                 'qr' => $v->qr_code ? 'data:image/svg+xml;base64,' . base64_encode($v->qr_code) : '',
             ];
@@ -301,8 +303,8 @@
             }
             var badge = document.querySelector('.hero-left .status-badge');
             if (badge) {
-                badge.textContent = '▶ ' + (v.status === 'approved' ? 'REGISTERED' : v.status.toUpperCase());
-                badge.className = 'status-badge ' + (v.status === 'approved' ? 'registered' : 'pending');
+                badge.textContent = '▶ APPROVED';
+                badge.className = 'status-badge registered';
             }
             document.querySelector('.sr-code-box .sr-code').textContent = v.sticker;
             var codingDayEl = document.querySelector('.sr-code-box .coding-day');
@@ -325,8 +327,8 @@
             }
             var statusEl = document.querySelector('.info-box:first-child .info-row:first-child span');
             if (statusEl) {
-                statusEl.textContent = v.status === 'approved' ? 'Registered' : 'Unregistered';
-                statusEl.className = v.status === 'approved' ? 'text-green' : 'text-red';
+                statusEl.textContent = v.effective_status === 'approved' ? 'Registered' : (v.effective_status === 'expired' ? 'EXPIRED' : 'Unregistered');
+                statusEl.className = v.effective_status === 'approved' ? 'text-green' : 'text-red';
             }
             var validEl = document.querySelector('.info-box:first-child .info-row:last-child');
             if (validEl) validEl.innerHTML = 'Valid Until: ' + v.valid;
@@ -350,7 +352,31 @@
             }
         }
         setTimeout(dismissAlert, 8000);
-    </script>
+
+        (function() {
+            var banner = document.getElementById('stickerExpiredBanner');
+            if (!banner) return;
+            if (!sessionStorage.getItem('stickerExpiredSeen')) {
+                banner.style.display = '';
+                sessionStorage.setItem('stickerExpiredSeen', '1');
+                var bar = document.getElementById('stickerExpiredProgress');
+                var duration = 8000;
+                var start = Date.now();
+                function animate() {
+                    var elapsed = Date.now() - start;
+                    var pct = Math.max(0, 100 - (elapsed / duration * 100));
+                    if (bar) bar.style.width = pct + '%';
+                    if (pct > 0) {
+                        requestAnimationFrame(animate);
+                    } else {
+                        banner.style.transition = 'opacity 0.3s';
+                        banner.style.opacity = '0';
+                        setTimeout(function() { banner.style.display = 'none'; }, 300);
+                    }
+                }
+                requestAnimationFrame(animate);
+            }
+        })();
     </script>
 
 </body>

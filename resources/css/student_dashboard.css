@@ -143,6 +143,7 @@ body {
 }
 .status-badge.registered { color: #00cc00; }
 .status-badge.pending    { color: #ffcc00; }
+.status-badge.expired    { color: #dc2626; }
 
 /* QR Panel */
 .hero-right { 

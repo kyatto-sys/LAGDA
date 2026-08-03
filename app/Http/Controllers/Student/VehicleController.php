@@ -56,13 +56,13 @@ class VehicleController extends Controller
         foreach ($vehicles as $v) {
             if (!$v->qr_code) {
                 try {
-                    $qrData = Crypt::encryptString($user->sr_code . '|' . $v->id);
-                    $result = (new Builder(
-                        data: $qrData,
-                        writer: new SvgWriter(),
-                        size: 200,
-                    ))->build();
-                    $v->update(['qr_code' => $result->getString()]);
+                $qrData = Crypt::encryptString('sticker|' . $v->sticker_number);
+                $result = (new Builder(
+                    data: $qrData,
+                    writer: new SvgWriter(),
+                    size: 200,
+                ))->build();
+                $v->update(['qr_code' => $result->getString()]);
                 } catch (\Throwable $e) {
                     Log::error('QR generation failed for vehicle ' . $v->id . ': ' . $e->getMessage());
                 }
@@ -81,7 +81,7 @@ class VehicleController extends Controller
             abort(403);
         }
 
-        $qrData = Crypt::encryptString($user->sr_code . '|' . $vehicle->id);
+        $qrData = Crypt::encryptString('sticker|' . $vehicle->sticker_number);
 
         $result = (new Builder(
             data: $qrData,

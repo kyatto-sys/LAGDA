@@ -20,4 +20,18 @@ class Vehicle extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function isExpired(): bool
+    {
+        return $this->valid_until && $this->valid_until->isPast();
+    }
+
+    public function getEffectiveStatusAttribute(): string
+    {
+        if ($this->isExpired()) {
+            return 'expired';
+        }
+
+        return $this->status ?? 'pending';
+    }
 }

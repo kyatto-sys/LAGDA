@@ -78,9 +78,9 @@
                         <span>Position QR code within the frame</span>
                     </div>
                     <div class="manual-input-wrap">
-                        <label class="manual-label">Or enter SR Code manually:</label>
+                        <label class="manual-label">Or enter Sticker Number manually:</label>
                         <div class="manual-input-row">
-                            <input type="text" id="manualQrInput" class="manual-input" placeholder="Enter SR Code (e.g. 23-64458)...">
+                            <input type="text" id="manualQrInput" class="manual-input" placeholder="Enter Sticker Number (e.g. S26-001)...">
                             <button type="button" class="manual-submit" onclick="submitManualQr()">Log Entry</button>
                         </div>
                     </div>
@@ -135,10 +135,10 @@
         function submitManualQr() {
             var input = document.getElementById('manualQrInput');
             if (!input || !input.value.trim()) {
-                alert('Please enter an SR Code.');
+                alert('Please enter a Sticker Number.');
                 return;
             }
-            postScan('sr:' + input.value.trim());
+            postScan(input.value.trim());
         }
 
         function getQrboxSize() {

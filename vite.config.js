@@ -20,6 +20,7 @@ export default defineConfig({
                 'resources/css/renewal.css',
                 'resources/css/temp_qrcode.css',
                 'resources/css/admin_verify_show.css',
+                'resources/css/guard_responsive.css',
                 'resources/js/app.js',
                 'resources/js/bootstrap.js',
                 'resources/js/philippinesLocations.js',

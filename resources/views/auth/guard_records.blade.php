@@ -113,14 +113,14 @@
                                     <td>{{ $record->full_name }}</td>
                                     <td class="qr-cell">{{ $record->qr_code }}</td>
                                     <td>{{ $record->entry_date->format('F d, Y') }}</td>
-                                    <td>{{ $record->entry_time }}</td>
+                                    <td>{{ \Carbon\Carbon::parse($record->entry_time)->format('h:i:s A') }}</td>
                                 @else
                                 <td>{{ $record->sr_code }}</td>
                                 <td>{{ $record->full_name }}</td>
                                 <td>{{ $record->dept }}</td>
                                 <td>{{ $record->vehicle_type }}</td>
                                 <td>{{ $record->entry_date->format('F d, Y') }}</td>
-                                <td>{{ $record->entry_time }}</td>
+                                <td>{{ \Carbon\Carbon::parse($record->entry_time)->format('h:i:s A') }}</td>
                                 <td>{{ $record->sticker_no }}</td>
                                 @endif
                             </tr>

@@ -60,8 +60,8 @@
                     <li>&#9658; BS Information Technology</li>
                     <li>&#9658; <span id="vehicleInfoType">{{ optional($vehicles->first())->vehicle_type ?? '—' }}</span></li>
                     <li>&#9658; <span id="vehicleInfoSticker">{{ optional($vehicles->first())->sticker_number ?? '—' }} | {{ optional($vehicles->first())->plate_number ?? '—' }}</span></li>
-                    <li class="status-badge {{ (optional($vehicles->first())->status ?? '') === 'approved' ? 'registered' : 'pending' }}" id="vehicleInfoStatus">
-                        &#9658; {{ strtoupper(optional($vehicles->first())->status ?? 'UNREGISTERED') }}
+                    <li class="status-badge registered" id="vehicleInfoStatus">
+                        &#9658; APPROVED
                     </li>
                 </ul>
             </div>
@@ -94,7 +94,7 @@
                             <div class="qr-placeholder">No QR Code yet</div>
                         @endif
                     </div>
-                    <div class="qr-status valid">VALID</div>
+                    <div class="qr-status {{ $v->isExpired() ? 'expired' : 'valid' }}">{{ $v->isExpired() ? 'EXPIRED' : 'VALID' }}</div>
                     <div class="qr-expiry">Expiration: {{ optional($v->valid_until)->format('F d, Y') ?? '—' }}</div>
                 </div>
                 @endforeach
@@ -165,8 +165,8 @@
             <div class="info-box">
                 <div class="info-box-title">Registration Validity</div>
                 <div class="info-row">
-                    Status: <span id="infoStatusText" class="{{ (optional($vehicles->first())->status ?? '') === 'approved' ? 'text-green' : 'text-red' }}">
-                        {{ (optional($vehicles->first())->status ?? '') === 'approved' ? 'Registered' : 'Unregistered' }}
+                    Status: <span id="infoStatusText" class="{{ (optional($vehicles->first())->effective_status ?? '') === 'approved' ? 'text-green' : 'text-red' }}">
+                        @if(optional($vehicles->first())->effective_status === 'expired') EXPIRED @elseif(optional($vehicles->first())->effective_status === 'approved') Registered @else Unregistered @endif
                     </span>
                 </div>
                 <div class="info-row">
@@ -181,7 +181,7 @@
                         {{ \Carbon\Carbon::parse($lastEntry->scanned_at)->isToday() ? 'Today' : \Carbon\Carbon::parse($lastEntry->scanned_at)->format('F d, Y') }}
                     </div>
                     <div class="last-entry-time text-red">
-                        {{ \Carbon\Carbon::parse($lastEntry->scanned_at)->format('F d, Y | h:i A') }}
+                        {{ \Carbon\Carbon::parse($lastEntry->scanned_at)->format('F d, Y | h:i:s A') }}
                     </div>
                 @else
                     <div class="last-entry-day">No entries yet.</div>
@@ -200,6 +200,7 @@
                 'plate' => $v->plate_number ?? '—',
                 'type' => $v->vehicle_type ?? '—',
                 'status' => $v->status ?? 'unregistered',
+                'effective_status' => $v->effective_status,
                 'valid' => $v->valid_until ? $v->valid_until->format('F d, Y') : '—',
                 'qr' => $v->qr_code ? 'data:image/svg+xml;base64,' . base64_encode($v->qr_code) : '',
                 'downloadUrl' => route('vehicle.qr.png', $v),
@@ -236,13 +237,13 @@
         document.getElementById('vehicleInfoType').textContent = v.type;
         document.getElementById('vehicleInfoSticker').textContent = v.sticker + ' | ' + v.plate;
         var badge = document.getElementById('vehicleInfoStatus');
-        badge.textContent = '▶ ' + (v.status === 'approved' ? 'REGISTERED' : v.status.toUpperCase());
-        badge.className = 'status-badge ' + (v.status === 'approved' ? 'registered' : 'pending');
+        badge.textContent = '▶ APPROVED';
+        badge.className = 'status-badge registered';
         var link = document.getElementById('downloadLink');
         if (v.qr) { link.dataset.url = v.downloadUrl; link.style.display = ''; }
         else { link.dataset.url = ''; link.style.display = 'none'; }
-        document.getElementById('infoStatusText').textContent = v.status === 'approved' ? 'Registered' : 'Unregistered';
-        document.getElementById('infoStatusText').className = v.status === 'approved' ? 'text-green' : 'text-red';
+        document.getElementById('infoStatusText').textContent = v.effective_status === 'approved' ? 'Registered' : (v.effective_status === 'expired' ? 'EXPIRED' : 'Unregistered');
+        document.getElementById('infoStatusText').className = v.effective_status === 'approved' ? 'text-green' : 'text-red';
         document.getElementById('infoValidUntil').textContent = v.valid;
         document.querySelector('.qr-panel-title').textContent = v.sticker;
         document.getElementById('srCodeBoxSticker').textContent = v.sticker;

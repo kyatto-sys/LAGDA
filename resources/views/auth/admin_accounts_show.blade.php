@@ -99,7 +99,7 @@
                 <div class="detail-info">
                     <span class="detail-badge">Status: <strong>{{ $user->is_active ? 'Active' : 'Inactive' }}</strong></span>
                     <span class="detail-badge">Type: <strong id="accountTypeBadge">Registration</strong></span>
-                    <span class="detail-badge">Registered: <strong>{{ $user->created_at?->format('m/d/Y h:i A') }}</strong></span>
+                    <span class="detail-badge">Registered: <strong>{{ $user->created_at?->format('m/d/Y h:i:s A') }}</strong></span>
 
                     <form method="POST" action="{{ route('admin.manage_accounts.destroy', $user) }}" class="detail-delete-form" id="deleteAccountForm">
                         @csrf
