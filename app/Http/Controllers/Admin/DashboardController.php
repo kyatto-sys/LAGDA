@@ -18,17 +18,15 @@ class DashboardController extends Controller
         $daysInMonth = Carbon::createFromDate($year, $month)->daysInMonth;
 
         // Daily counts
-        $dailyLogs = EntryRecord::selectRaw('DAY(entry_date) as day, COUNT(*) as total')
-            ->whereYear('entry_date', $year)
+        $dailyLogs = EntryRecord::whereYear('entry_date', $year)
             ->whereMonth('entry_date', $month)
-            ->groupBy('day')
-            ->orderBy('day')
-            ->get();
+            ->get(['entry_date'])
+            ->groupBy(fn ($record) => (int) $record->entry_date->format('j'))
+            ->map(fn ($records) => $records->count());
 
         // Fill in missing days with zero
         $dailyLogs = collect(range(1, $daysInMonth))->map(function ($day) use ($dailyLogs) {
-            $found = $dailyLogs->firstWhere('day', $day);
-            return (object) ['day' => $day, 'total' => $found ? $found->total : 0];
+            return (object) ['day' => $day, 'total' => $dailyLogs[$day] ?? 0];
         });
 
         // Stat cards (from full month data before pagination)

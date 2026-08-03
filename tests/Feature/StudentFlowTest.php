@@ -1,0 +1,165 @@
+<?php
+
+use App\Models\User;
+use App\Models\Vehicle;
+use App\Models\RegistrationRequest;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+
+beforeEach(function () {
+    Storage::fake('public');
+});
+
+test('student can submit a vehicle registration request', function () {
+    $response = $this->post(route('vehicle.register.post'), [
+        'sr_code'        => '23-11234',
+        'first_name'     => 'Maria',
+        'middle_name'    => 'Dela',
+        'last_name'      => 'Santos',
+        'gsuite_account' => 'maria.santos@test.com',
+        'contact_number' => '09171234567',
+        'plate_number'   => 'XYZ-8899',
+        'vehicle_color'  => 'Black',
+        'vehicle_model'  => 'Mirage',
+        'vehicle_type'   => 'Car',
+    ]);
+
+    $response->assertRedirect(route('login'));
+    $response->assertSessionHas('success');
+
+    $req = RegistrationRequest::first();
+    expect($req)->not->toBeNull();
+    expect($req->type)->toBe('registration');
+    expect($req->status)->toBe('pending');
+    expect($req->form_data['sr_code'])->toBe('23-11234');
+    expect($req->form_data['plate_number'])->toBe('XYZ-8899');
+});
+
+test('registration rejects duplicate sr code with 2 vehicles', function () {
+    $user = User::factory()->create(['sr_code' => '23-44556']);
+    Vehicle::factory()->count(2)->create(['user_id' => $user->id]);
+
+    $response = $this->post(route('vehicle.register.post'), [
+        'sr_code'        => '23-44556',
+        'first_name'     => 'X',
+        'last_name'      => 'Y',
+        'gsuite_account' => 'x@test.com',
+        'contact_number' => '09171234567',
+        'plate_number'   => 'AAA-0001',
+        'vehicle_color'  => 'Red',
+        'vehicle_model'  => 'Sedan',
+        'vehicle_type'   => 'Car',
+    ]);
+
+    $response->assertSessionHasErrors('sr_code');
+    expect(RegistrationRequest::count())->toBe(0);
+});
+
+test('student renewal request submits with sr_code injected', function () {
+    $user = User::factory()->create(['sr_code' => '23-77889']);
+    $this->actingAs($user);
+
+    $response = $this->post(route('vehicle.renewal.post'), [
+        'first_name'     => 'Juan',
+        'last_name'      => 'Cruz',
+        'contact_number' => '09171234567',
+        'plate_number'   => 'REN-1234',
+        'vehicle_color'  => 'White',
+        'vehicle_model'  => 'Corolla',
+        'vehicle_type'   => 'Car',
+    ]);
+
+    $response->assertRedirect(route('dashboard'));
+    $response->assertSessionHas('success');
+
+    $req = RegistrationRequest::first();
+    expect($req)->not->toBeNull();
+    expect($req->type)->toBe('renewal');
+    expect($req->status)->toBe('pending');
+    expect($req->user_id)->toBe($user->id);
+    expect($req->form_data['sr_code'])->toBe('23-77889');
+});
+
+test('additional vehicle request blocked when user has 2 vehicles', function () {
+    $user = User::factory()->create(['sr_code' => '23-33445']);
+    Vehicle::factory()->count(2)->create(['user_id' => $user->id]);
+    $this->actingAs($user);
+
+    $response = $this->post(route('vehicle.additional.post'), [
+        'plate_number'  => 'ADD-5555',
+        'vehicle_color' => 'Blue',
+        'vehicle_model' => 'Jazz',
+        'vehicle_type'  => 'Car',
+        'vehicle_official_receipt' => UploadedFile::fake()->create('or.pdf', 100),
+        'vehicle_certificate_registration' => UploadedFile::fake()->create('cr.pdf', 100),
+        'vehicle_drivers_license' => UploadedFile::fake()->image('dl.jpg'),
+    ]);
+
+    $response->assertRedirect(route('vehicle.show'));
+    $response->assertSessionHas('error');
+    expect(RegistrationRequest::count())->toBe(0);
+});
+
+test('additional vehicle request submits when user has 1 vehicle', function () {
+    $user = User::factory()->create(['sr_code' => '23-66778']);
+    Vehicle::factory()->create(['user_id' => $user->id]);
+
+    RegistrationRequest::create([
+        'user_id' => $user->id,
+        'type' => 'registration',
+        'status' => 'approved',
+        'form_data' => [
+            'sr_code' => '23-66778',
+            'gsuite_account' => 'user@test.com',
+            'first_name' => 'Anna',
+            'last_name' => 'Reyes',
+            'contact_number' => '09171234567',
+        ],
+    ]);
+
+    $this->actingAs($user);
+
+    $response = $this->post(route('vehicle.additional.post'), [
+        'plate_number'  => 'ADD-7777',
+        'vehicle_color' => 'Green',
+        'vehicle_model' => 'Fortuner',
+        'vehicle_type'  => 'SUV',
+        'own_vehicle'   => 'on',
+        'vehicle_official_receipt' => UploadedFile::fake()->create('or.pdf', 100),
+        'vehicle_certificate_registration' => UploadedFile::fake()->create('cr.pdf', 100),
+        'vehicle_drivers_license' => UploadedFile::fake()->image('dl.jpg'),
+    ]);
+
+    $response->assertRedirect(route('dashboard'));
+    $response->assertSessionHas('success');
+
+    $req = RegistrationRequest::where('type', 'additional_vehicle')->first();
+    expect($req)->not->toBeNull();
+    expect($req->user_id)->toBe($user->id);
+    expect($req->form_data['plate_number'])->toBe('ADD-7777');
+});
+
+test('student can view generate-qr page and QR is generated', function () {
+    $user = User::factory()->create(['sr_code' => '23-99887']);
+    $vehicle = Vehicle::factory()->create([
+        'user_id' => $user->id,
+        'qr_code' => null,
+    ]);
+    $this->actingAs($user);
+
+    $response = $this->get(route('qr.generate'));
+    $response->assertStatus(200);
+
+    expect($vehicle->fresh()->qr_code)->not->toBeNull();
+    expect($vehicle->fresh()->qr_code)->toContain('<?xml');
+});
+
+test('student cannot download another students QR', function () {
+    $owner = User::factory()->create(['sr_code' => '23-11223']);
+    $other = User::factory()->create(['sr_code' => '23-44557']);
+    $vehicle = Vehicle::factory()->create(['user_id' => $owner->id]);
+
+    $this->actingAs($other);
+    $response = $this->get(route('vehicle.qr.png', $vehicle));
+    $response->assertStatus(403);
+});

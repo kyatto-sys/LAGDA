@@ -1,0 +1,104 @@
+<?php
+
+use App\Models\Guard;
+use App\Models\User;
+use App\Models\Vehicle;
+use App\Models\GuestSlot;
+use App\Models\GuestRecord;
+use App\Models\EntryRecord;
+use App\Models\EntryLog;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Hash;
+
+test('guard can login via guard login page', function () {
+    $guard = Guard::factory()->create(['password' => Hash::make('password')]);
+
+    $response = $this->post(route('guard.login.post'), [
+        'email' => $guard->email,
+        'password' => 'password',
+    ]);
+
+    $response->assertRedirect(route('guard.scan_qr'));
+    $this->assertAuthenticatedAs($guard, 'guard');
+});
+
+test('guard cannot login with wrong password', function () {
+    $guard = Guard::factory()->create();
+
+    $this->post(route('guard.login.post'), [
+        'email' => $guard->email,
+        'password' => 'wrongpass',
+    ])->assertSessionHasErrors('email');
+});
+
+test('guard protected routes require guard auth', function () {
+    $this->get(route('guard.records'))->assertRedirect(route('guard.login'));
+});
+
+test('guard manual scan via encrypted student QR logs entry', function () {
+    $user = User::factory()->create(['sr_code' => '23-61617', 'name' => 'Pedro Santos', 'department' => 'CICS']);
+    $vehicle = Vehicle::factory()->create([
+        'user_id' => $user->id,
+        'sticker_number' => 'S26-010',
+        'valid_until' => now()->addYear(),
+    ]);
+    $guard = Guard::factory()->create();
+    $this->actingAs($guard, 'guard');
+
+    $qr = Crypt::encryptString($user->sr_code . '|' . $vehicle->id);
+
+    $response = $this->post(route('guard.scan_qr.post'), ['qr_code' => $qr]);
+
+    $response->assertRedirect();
+    expect(EntryRecord::where('sr_code', $user->sr_code)->count())->toBe(1);
+    expect(EntryLog::where('sr_code', $user->sr_code)->count())->toBe(1);
+    expect(EntryRecord::first()->sticker_no)->toBe('S26-010');
+});
+
+test('guard guest QR scan logs a guest record', function () {
+    $slot = GuestSlot::create([
+        'slot_code' => 'GUEST-001',
+        'guest_name' => 'Guest Visitor',
+        'status' => 'OCCUPIED',
+        'qr_code' => 'fake-qr',
+    ]);
+    $guard = Guard::factory()->create();
+    $this->actingAs($guard, 'guard');
+
+    $qr = Crypt::encryptString('guest|GUEST-001');
+
+    $this->post(route('guard.scan_qr.post'), ['qr_code' => $qr])
+        ->assertRedirect();
+
+    expect(GuestRecord::where('full_name', 'Guest Visitor')->count())->toBe(1);
+});
+
+test('guard scan of unknown QR shows error', function () {
+    $guard = Guard::factory()->create();
+    $this->actingAs($guard, 'guard');
+
+    $this->from('/guard/scan-qr')
+        ->post(route('guard.scan_qr.post'), ['qr_code' => 'not-a-real-code'])
+        ->assertRedirect('/guard/scan-qr')
+        ->assertSessionHas('error');
+});
+
+test('guard scan flags multiple entries', function () {
+    $user = User::factory()->create(['sr_code' => '23-72727', 'name' => 'Liza Soberano']);
+    $vehicle = Vehicle::factory()->create([
+        'user_id' => $user->id,
+        'sticker_number' => 'S26-020',
+        'valid_until' => now()->addYear(),
+    ]);
+    $guard = Guard::factory()->create();
+    $this->actingAs($guard, 'guard');
+
+    $qr = Crypt::encryptString($user->sr_code . '|' . $vehicle->id);
+
+    $this->post(route('guard.scan_qr.post'), ['qr_code' => $qr]);
+    $this->post(route('guard.scan_qr.post'), ['qr_code' => $qr]);
+
+    $records = EntryRecord::where('sr_code', $user->sr_code)->get();
+    expect($records->count())->toBe(2);
+    expect(EntryLog::where('sr_code', $user->sr_code)->where('is_flagged', true)->count())->toBe(1);
+});

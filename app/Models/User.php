@@ -57,6 +57,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'expiration_date' => 'date',
             'is_active' => 'boolean',
+            'setup_completed' => 'boolean',
         ];
     }
 

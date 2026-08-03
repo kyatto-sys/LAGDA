@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('slot_code')->unique();
             $table->string('guest_name')->nullable();
-            $table->enum('status', ['OCCUPIED', 'EMPTY'])->default('EMPTY');
+            $table->string('status')->default('EMPTY');
             $table->timestamps();
         });
     }

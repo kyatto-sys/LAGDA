@@ -184,9 +184,10 @@ class VerifyDocumentController extends Controller
 
             $yearCode = now()->format('y');
             $lastSticker = Vehicle::where('sticker_number', 'like', "S{$yearCode}-%")
-                ->orderByRaw("CAST(SUBSTRING_INDEX(sticker_number, '-', -1) AS UNSIGNED) DESC")
-                ->first();
-            $nextNumber = $lastSticker ? ((int) substr($lastSticker->sticker_number, -3)) + 1 : 1;
+                ->pluck('sticker_number')
+                ->map(fn ($s) => (int) substr((string) $s, -3))
+                ->max();
+            $nextNumber = $lastSticker ? $lastSticker + 1 : 1;
             $stickerNo = 'S' . $yearCode . '-' . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
             $vehicle->update(['sticker_number' => $stickerNo]);
 
@@ -198,7 +199,7 @@ class VerifyDocumentController extends Controller
 
         if (!$vehicle->qr_code) {
             try {
-                $qrData = Crypt::encryptString('sticker|' . $vehicle->sticker_number);
+                $qrData = Crypt::encryptString($user->sr_code . '|' . $vehicle->id);
                 $result = (new Builder(
                     data: $qrData,
                     writer: new SvgWriter(),
@@ -213,9 +214,10 @@ class VerifyDocumentController extends Controller
         if (!$vehicle->valid_until || $vehicle->valid_until->isPast()) {
             $yearCode = now()->format('y');
             $lastSticker = Vehicle::where('sticker_number', 'like', "S{$yearCode}-%")
-                ->orderByRaw("CAST(SUBSTRING_INDEX(sticker_number, '-', -1) AS UNSIGNED) DESC")
-                ->first();
-            $nextNumber = $lastSticker ? ((int) substr($lastSticker->sticker_number, -3)) + 1 : 1;
+                ->pluck('sticker_number')
+                ->map(fn ($s) => (int) substr((string) $s, -3))
+                ->max();
+            $nextNumber = $lastSticker ? $lastSticker + 1 : 1;
             $newSticker = 'S' . $yearCode . '-' . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
 
             $vehicle->update([

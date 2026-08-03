@@ -3,10 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Vehicle extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
         'user_id', 'vehicle_type', 'sticker_number', 'plate_number',
         'model', 'color', 'status', 'qr_code', 'valid_until',

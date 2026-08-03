@@ -52,7 +52,7 @@ class ScanQrController extends Controller
                 return back()->with('error', "No student found with SR code: $srCode")->withInput();
             }
 
-            // Pipe-delimited format: guest|SLOT_CODE or sticker|STICKER_NUMBER
+            // Pipe-delimited format: guest|SLOT_CODE or sr_code|vehicle_id
             $parts = explode('|', $decrypted);
 
             if (count($parts) === 2 && $parts[0] === 'guest') {
@@ -77,17 +77,7 @@ class ScanQrController extends Controller
                 return back()->with('error', 'Guest slot not found or not occupied.')->withInput();
             }
 
-            // Sticker QR: sticker|STICKER_NUMBER
-            if (count($parts) === 2 && $parts[0] === 'sticker') {
-                $stickerNumber = $parts[1];
-                $vehicle = Vehicle::with('user')->where('sticker_number', $stickerNumber)->first();
-                if ($vehicle && $vehicle->user) {
-                    return $this->logEntry($vehicle, $vehicle->user);
-                }
-                return back()->with('error', "No vehicle found for sticker: $stickerNumber")->withInput();
-            }
-
-            // Legacy format: sr_code|vehicle_id
+            // Student QR: sr_code|vehicle_id
             if (count($parts) === 2) {
                 $srCode = $parts[0];
                 $vehicleId = $parts[1];
@@ -99,6 +89,17 @@ class ScanQrController extends Controller
             }
         } catch (\Throwable $e) {
             // Not encrypted — fall through
+        }
+
+        // Fallback: plain text sr_code|vehicle_id
+        if (!$vehicle) {
+            $parts = explode('|', $qrCode);
+            if (count($parts) === 2) {
+                $vehicle = Vehicle::with('user')->find($parts[1]);
+                if (!$vehicle || !$vehicle->user || $vehicle->user->sr_code !== $parts[0]) {
+                    $vehicle = null;
+                }
+            }
         }
 
         // Fallback: plain text sticker number
@@ -199,101 +200,149 @@ class ScanQrController extends Controller
     }
 
     public function apiLookup(Request $request)
-{
-    $request->validate([
-        'qr_code' => 'required|string',
-    ]);
-
-    $__t0 = microtime(true);
-
-    try {
-
-        // Decrypt QR
-        $decrypted = Crypt::decryptString($request->qr_code);
-
-        // Expected: sr_code|vehicle_id
-        $parts = explode('|', $decrypted);
-
-        if (count($parts) !== 2) {
-            return response()->json([
-                'status' => 'DENIED',
-                'message' => 'Invalid QR format.'
-            ]);
-        }
-
-        $srCode = $parts[0];
-        $vehicleId = $parts[1];
-
-        $vehicle = Vehicle::with('user')->find($vehicleId);
-
-        if (!$vehicle || !$vehicle->user) {
-            return response()->json([
-                'status' => 'DENIED',
-                'message' => 'Vehicle not found.'
-            ]);
-        }
-
-        $user = $vehicle->user;
-
-        if ($user->sr_code !== $srCode) {
-            return response()->json([
-                'status' => 'DENIED',
-                'message' => 'QR does not match owner.'
-            ]);
-        }
-
-        $nameParts = preg_split('/\s+/', trim($user->name));
-
-        $lastName = array_pop($nameParts);
-
-        $firstName = array_shift($nameParts);
-
-            $middleInitial = '';
-
-        if (!empty($nameParts)) {
-        $middleInitial = strtoupper(substr($nameParts[0], 0, 1)) . '.';
-        }
-
-        $codingDay = CodingDay::forSticker($vehicle->sticker_number);
-        $today = now()->format('l');
-
-        if ($codingDay === $today) {
-            return response()->json([
-                'status' => 'DENIED',
-                'reason' => 'CODING_DAY',
-                'message' => 'Vehicle is coding today.',
-            ]);
-        }
-
-        return response()->json([
-            'status' => 'GRANTED',
-
-            'last_name' => strtoupper($lastName),
-            'first_name_mi' => trim($firstName . ' ' . $middleInitial),
-
-            'sticker_number' => $vehicle->sticker_number,
-            'coding_day' => CodingDay::forSticker($vehicle->sticker_number),
-
-            'expiring_in_days' => $vehicle->valid_until
-                ? (int) ceil(now()->diffInDays($vehicle->valid_until, false))
-                : 0,
-
-            'registration_status' => $vehicle->valid_until
-                ? ($vehicle->valid_until->isFuture() ? 'ACTIVE' : 'EXPIRED')
-                : 'UNKNOWN',
-
-            'photo' => $user->photo
-                ? asset('storage/'.$user->photo)
-                : null,
+    {
+        $request->validate([
+            'qr_code' => 'required|string',
         ]);
 
-    } catch (\Throwable $e) {
+        try {
+            $decrypted = Crypt::decryptString($request->qr_code);
 
-        return response()->json([
-            'status' => 'DENIED',
-            'message' => $e->getMessage(),
-        ], 400);
+            $parts = explode('|', $decrypted);
 
+            if (count($parts) !== 2) {
+                return response()->json([
+                    'status' => 'DENIED',
+                    'message' => 'Invalid QR format.',
+                ]);
+            }
+
+            $srCode = $parts[0];
+            $vehicleId = $parts[1];
+
+            $vehicle = Vehicle::with('user')->find($vehicleId);
+
+            if (!$vehicle || !$vehicle->user) {
+                return response()->json([
+                    'status' => 'DENIED',
+                    'message' => 'Vehicle not found.',
+                ]);
+            }
+
+            $user = $vehicle->user;
+
+            if ($user->sr_code !== $srCode) {
+                return response()->json([
+                    'status' => 'DENIED',
+                    'message' => 'QR does not match owner.',
+                ]);
+            }
+
+            if (!$user->is_active) {
+                return response()->json([
+                    'status' => 'DENIED',
+                    'reason' => 'ACCOUNT_DEACTIVATED',
+                    'message' => 'Account is deactivated.',
+                ]);
+            }
+
+            if ($user->expiration_date && $user->expiration_date->isPast()) {
+                return response()->json([
+                    'status' => 'DENIED',
+                    'reason' => 'REGISTRATION_EXPIRED',
+                    'message' => 'Registration expired on ' . $user->expiration_date->format('F j, Y') . '.',
+                ]);
+            }
+
+            if ($vehicle->isExpired()) {
+                return response()->json([
+                    'status' => 'DENIED',
+                    'reason' => 'STICKER_EXPIRED',
+                    'message' => 'Vehicle sticker expired on ' . $vehicle->valid_until->format('F j, Y') . '.',
+                ]);
+            }
+
+            $codingDay = CodingDay::forSticker($vehicle->sticker_number);
+            $today = now()->format('l');
+
+            if ($codingDay === $today) {
+                return response()->json([
+                    'status' => 'DENIED',
+                    'reason' => 'CODING_DAY',
+                    'message' => 'Vehicle is coding today.',
+                ]);
+            }
+
+            $nameParts = preg_split('/\s+/', trim($user->name));
+            $lastName = array_pop($nameParts);
+            $firstName = array_shift($nameParts);
+            $middleInitial = '';
+            if (!empty($nameParts)) {
+                $middleInitial = strtoupper(substr($nameParts[0], 0, 1)) . '.';
+            }
+
+            $flagReason = null;
+            $todayEntryCount = EntryRecord::where('sr_code', $user->sr_code)
+                ->whereDate('entry_date', today())
+                ->count();
+
+            if ($todayEntryCount > 0) {
+                $flagReason = 'Multiple Entries';
+                EntryRecord::where('sr_code', $user->sr_code)
+                    ->whereDate('entry_date', today())
+                    ->update(['flag_reason' => null]);
+                EntryLog::where('sr_code', $user->sr_code)
+                    ->whereDate('scanned_at', today())
+                    ->update(['flag_reason' => null, 'is_flagged' => false]);
+            }
+
+            $stickerValidity = $vehicle->valid_until
+                ? ($vehicle->valid_until->isFuture() ? 'Valid' : 'Expired')
+                : 'N/A';
+
+            EntryRecord::create([
+                'sr_code'          => $user->sr_code,
+                'full_name'        => $user->name,
+                'dept'             => $user->department,
+                'vehicle_type'     => $vehicle->vehicle_type,
+                'entry_date'       => today(),
+                'entry_time'       => now()->format('H:i:s'),
+                'sticker_no'       => $vehicle->sticker_number,
+                'sticker_validity' => $stickerValidity,
+                'flag_reason'      => $flagReason,
+            ]);
+
+            EntryLog::create([
+                'sr_code'      => $user->sr_code,
+                'full_name'    => $user->name,
+                'department'   => $user->department,
+                'vehicle_type' => $vehicle->vehicle_type,
+                'flag_reason'  => $flagReason,
+                'is_flagged'   => $flagReason !== null,
+                'scanned_at'   => now(),
+                'source'       => 'api',
+            ]);
+
+            return response()->json([
+                'status' => 'GRANTED',
+                'last_name' => strtoupper($lastName),
+                'first_name_mi' => trim($firstName . ' ' . $middleInitial),
+                'sticker_number' => $vehicle->sticker_number,
+                'coding_day' => $codingDay,
+                'expiring_in_days' => $vehicle->valid_until
+                    ? (int) ceil(now()->diffInDays($vehicle->valid_until, false))
+                    : 0,
+                'registration_status' => 'ACTIVE',
+                'photo' => $user->photo
+                    ? asset('storage/' . $user->photo)
+                    : null,
+            ]);
+
+        } catch (\Throwable $e) {
+            return response()->json([
+                'status' => 'DENIED',
+                'message' => $e->getMessage(),
+            ], 400);
+        }
     }
-}
 }
