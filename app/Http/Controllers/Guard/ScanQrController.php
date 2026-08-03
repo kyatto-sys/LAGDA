@@ -12,6 +12,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Log;
+use App\Helpers\CodingDay;
 
 class ScanQrController extends Controller
 {
@@ -196,4 +197,103 @@ class ScanQrController extends Controller
             'user_type' => 'student',
         ]);
     }
+
+    public function apiLookup(Request $request)
+{
+    $request->validate([
+        'qr_code' => 'required|string',
+    ]);
+
+    $__t0 = microtime(true);
+
+    try {
+
+        // Decrypt QR
+        $decrypted = Crypt::decryptString($request->qr_code);
+
+        // Expected: sr_code|vehicle_id
+        $parts = explode('|', $decrypted);
+
+        if (count($parts) !== 2) {
+            return response()->json([
+                'status' => 'DENIED',
+                'message' => 'Invalid QR format.'
+            ]);
+        }
+
+        $srCode = $parts[0];
+        $vehicleId = $parts[1];
+
+        $vehicle = Vehicle::with('user')->find($vehicleId);
+
+        if (!$vehicle || !$vehicle->user) {
+            return response()->json([
+                'status' => 'DENIED',
+                'message' => 'Vehicle not found.'
+            ]);
+        }
+
+        $user = $vehicle->user;
+
+        if ($user->sr_code !== $srCode) {
+            return response()->json([
+                'status' => 'DENIED',
+                'message' => 'QR does not match owner.'
+            ]);
+        }
+
+        $nameParts = preg_split('/\s+/', trim($user->name));
+
+        $lastName = array_pop($nameParts);
+
+        $firstName = array_shift($nameParts);
+
+            $middleInitial = '';
+
+        if (!empty($nameParts)) {
+        $middleInitial = strtoupper(substr($nameParts[0], 0, 1)) . '.';
+        }
+
+        $codingDay = CodingDay::forSticker($vehicle->sticker_number);
+        $today = now()->format('l');
+
+        if ($codingDay === $today) {
+            return response()->json([
+                'status' => 'DENIED',
+                'reason' => 'CODING_DAY',
+                'message' => 'Vehicle is coding today.',
+            ]);
+        }
+
+        return response()->json([
+            'status' => 'GRANTED',
+
+            'last_name' => strtoupper($lastName),
+            'first_name_mi' => trim($firstName . ' ' . $middleInitial),
+
+            'sticker_number' => $vehicle->sticker_number,
+            'coding_day' => CodingDay::forSticker($vehicle->sticker_number),
+
+            'expiring_in_days' => $vehicle->valid_until
+                ? (int) ceil(now()->diffInDays($vehicle->valid_until, false))
+                : 0,
+
+            'registration_status' => $vehicle->valid_until
+                ? ($vehicle->valid_until->isFuture() ? 'ACTIVE' : 'EXPIRED')
+                : 'UNKNOWN',
+
+            'photo' => $user->photo
+                ? asset('storage/'.$user->photo)
+                : null,
+        ]);
+
+    } catch (\Throwable $e) {
+
+        return response()->json([
+            'status' => 'DENIED',
+            'message' => $e->getMessage(),
+        ], 400);
+
+    }
+}
 }
