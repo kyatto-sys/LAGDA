@@ -356,9 +356,9 @@
         (function() {
             var banner = document.getElementById('stickerExpiredBanner');
             if (!banner) return;
-            if (!sessionStorage.getItem('stickerExpiredSeen')) {
-                banner.style.display = '';
-                sessionStorage.setItem('stickerExpiredSeen', '1');
+                if (!sessionStorage.getItem('stickerExpiredSeen')) {
+                    banner.style.display = '';
+                    sessionStorage.setItem('stickerExpiredSeen', '1');
                 var bar = document.getElementById('stickerExpiredProgress');
                 var duration = 8000;
                 var start = Date.now();
