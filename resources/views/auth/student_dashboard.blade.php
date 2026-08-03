@@ -356,26 +356,25 @@
         (function() {
             var banner = document.getElementById('stickerExpiredBanner');
             if (!banner) return;
-                if (!sessionStorage.getItem('stickerExpiredSeen')) {
-                    banner.style.display = '';
-                    sessionStorage.setItem('stickerExpiredSeen', '1');
-                var bar = document.getElementById('stickerExpiredProgress');
-                var duration = 8000;
-                var start = Date.now();
-                function animate() {
-                    var elapsed = Date.now() - start;
-                    var pct = Math.max(0, 100 - (elapsed / duration * 100));
-                    if (bar) bar.style.width = pct + '%';
-                    if (pct > 0) {
-                        requestAnimationFrame(animate);
-                    } else {
-                        banner.style.transition = 'opacity 0.3s';
-                        banner.style.opacity = '0';
-                        setTimeout(function() { banner.style.display = 'none'; }, 300);
-                    }
+            if (sessionStorage.getItem('stickerExpiredSeen')) return;
+            banner.style.display = '';
+            sessionStorage.setItem('stickerExpiredSeen', '1');
+            var bar = document.getElementById('stickerExpiredProgress');
+            var duration = 8000;
+            var start = Date.now();
+            function animate() {
+                var elapsed = Date.now() - start;
+                var pct = Math.max(0, 100 - (elapsed / duration * 100));
+                if (bar) bar.style.width = pct + '%';
+                if (pct > 0) {
+                    requestAnimationFrame(animate);
+                } else {
+                    banner.style.transition = 'opacity 0.3s';
+                    banner.style.opacity = '0';
+                    setTimeout(function() { banner.style.display = 'none'; }, 300);
                 }
-                requestAnimationFrame(animate);
             }
+            requestAnimationFrame(animate);
         })();
     </script>
 

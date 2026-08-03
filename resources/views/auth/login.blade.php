@@ -78,6 +78,8 @@
     </div>
 
     <script>
+        sessionStorage.removeItem('stickerExpiredSeen');
+
         function togglePassword(inputId, iconId) {
             const input = document.getElementById(inputId);
             const icon  = document.getElementById(iconId);
