@@ -103,7 +103,10 @@
         function postScan(qrCode) {
             if (scanLocked) return;
             scanLocked = true;
-            if (activeScanner) { activeScanner.stop().catch(function(){}); }
+            if (activeScanner) {
+                try { activeScanner.stop().catch(function(){}); } catch(e) {}
+                activeScanner = null;
+            }
 
             fetch('{{ route("guard.scan_qr.post") }}', {
                 method: 'POST',
@@ -152,8 +155,7 @@
 
         function stopActiveScanner() {
             if (activeScanner) {
-                activeScanner.stop().catch(function(){});
-                activeScanner.clear();
+                try { activeScanner.stop().catch(function(){}); } catch(e) {}
                 activeScanner = null;
             }
         }
@@ -169,6 +171,14 @@
 
             loading.style.display = 'flex';
             error.style.display = 'none';
+
+            if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+                loading.style.display = 'none';
+                error.style.display = 'flex';
+                errorText.innerHTML = '<i class="fa-solid fa-lock" style="font-size:28px;margin-bottom:4px"></i>' +
+                    'Camera requires HTTPS.<br><span style="font-size:11px;color:#999;margin-top:6px;display:block">Use the manual sticker input below.</span>';
+                return;
+            }
 
             var qrbox = getQrboxSize();
             var html5QrCode = new Html5Qrcode('scannerBox');
@@ -203,7 +213,8 @@
             }).catch(function(err) {
                 loading.style.display = 'none';
                 error.style.display = 'flex';
-                errorText.textContent = 'Cannot access cameras: ' + err;
+                errorText.innerHTML = '<i class="fa-solid fa-video-slash" style="font-size:28px;margin-bottom:4px"></i>' +
+                    'Cannot access camera.<br><span style="font-size:11px;color:#999;margin-top:6px;display:block">Use the manual sticker input below.</span>';
             });
         }
 
