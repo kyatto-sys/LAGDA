@@ -199,7 +199,7 @@ class VerifyDocumentController extends Controller
 
         if (!$vehicle->qr_code) {
             try {
-                $qrData = Crypt::encryptString($user->sr_code . '|' . $vehicle->id);
+                $qrData = Crypt::encryptString($user->sr_code . '|' . ($vehicle->sticker_number ?? ''));
                 $result = (new Builder(
                     data: $qrData,
                     writer: new SvgWriter(),

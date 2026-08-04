@@ -45,7 +45,7 @@ test('guard manual scan via encrypted student QR logs entry', function () {
     $guard = Guard::factory()->create();
     $this->actingAs($guard, 'guard');
 
-    $qr = Crypt::encryptString($user->sr_code . '|' . $vehicle->id);
+    $qr = Crypt::encryptString($user->sr_code . '|' . $vehicle->sticker_number);
 
     $response = $this->post(route('guard.scan_qr.post'), ['qr_code' => $qr]);
 
@@ -93,7 +93,7 @@ test('guard scan flags multiple entries', function () {
     $guard = Guard::factory()->create();
     $this->actingAs($guard, 'guard');
 
-    $qr = Crypt::encryptString($user->sr_code . '|' . $vehicle->id);
+    $qr = Crypt::encryptString($user->sr_code . '|' . $vehicle->sticker_number);
 
     $this->post(route('guard.scan_qr.post'), ['qr_code' => $qr]);
     $this->post(route('guard.scan_qr.post'), ['qr_code' => $qr]);

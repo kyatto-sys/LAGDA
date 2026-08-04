@@ -56,7 +56,7 @@ class VehicleController extends Controller
         foreach ($vehicles as $v) {
             if (!$v->qr_code) {
                 try {
-                $qrData = Crypt::encryptString($user->sr_code . '|' . $v->id);
+                $qrData = Crypt::encryptString($user->sr_code . '|' . ($v->sticker_number ?? ''));
                 $result = (new Builder(
                     data: $qrData,
                     writer: new SvgWriter(),
@@ -81,7 +81,7 @@ class VehicleController extends Controller
             abort(403);
         }
 
-        $qrData = Crypt::encryptString($user->sr_code . '|' . $vehicle->id);
+        $qrData = Crypt::encryptString($user->sr_code . '|' . ($vehicle->sticker_number ?? ''));
 
         $result = (new Builder(
             data: $qrData,

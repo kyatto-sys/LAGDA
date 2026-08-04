@@ -24,8 +24,8 @@ beforeEach(function () {
     ]);
 });
 
-test('guard can scan a valid encrypted sr_code|vehicle_id QR', function () {
-    $qr = Crypt::encryptString($this->user->sr_code . '|' . $this->vehicle->id);
+test('guard can scan a valid encrypted sr_code|sticker_number QR', function () {
+    $qr = Crypt::encryptString($this->user->sr_code . '|' . $this->vehicle->sticker_number);
 
     $response = $this->post('/guard/scan-qr', ['qr_code' => $qr]);
 
@@ -50,8 +50,8 @@ test('guard can scan a plain text sticker number', function () {
     ]);
 });
 
-test('guard can scan a plain text sr_code|vehicle_id', function () {
-    $response = $this->post('/guard/scan-qr', ['qr_code' => $this->user->sr_code . '|' . $this->vehicle->id]);
+test('guard can scan a plain text sr_code|sticker_number', function () {
+    $response = $this->post('/guard/scan-qr', ['qr_code' => $this->user->sr_code . '|' . $this->vehicle->sticker_number]);
 
     $response->assertSessionHasNoErrors();
     $this->assertDatabaseHas('entry_records', [
@@ -62,7 +62,7 @@ test('guard can scan a plain text sr_code|vehicle_id', function () {
 
 test('guard scanning an expired sticker is denied', function () {
     $this->vehicle->update(['valid_until' => now()->subDay()]);
-    $qr = Crypt::encryptString($this->user->sr_code . '|' . $this->vehicle->id);
+    $qr = Crypt::encryptString($this->user->sr_code . '|' . $this->vehicle->sticker_number);
 
     $response = $this->post('/guard/scan-qr', ['qr_code' => $qr]);
 
@@ -72,7 +72,7 @@ test('guard scanning an expired sticker is denied', function () {
 
 test('guard scanning a deactivated account is denied', function () {
     $this->user->update(['is_active' => false]);
-    $qr = Crypt::encryptString($this->user->sr_code . '|' . $this->vehicle->id);
+    $qr = Crypt::encryptString($this->user->sr_code . '|' . $this->vehicle->sticker_number);
 
     $response = $this->post('/guard/scan-qr', ['qr_code' => $qr]);
 
@@ -81,7 +81,7 @@ test('guard scanning a deactivated account is denied', function () {
 });
 
 test('guard scanning an unknown QR returns error', function () {
-    $qr = Crypt::encryptString('00-00000|999999');
+    $qr = Crypt::encryptString('00-00000|XX-000');
 
     $response = $this->post('/guard/scan-qr', ['qr_code' => $qr]);
 
