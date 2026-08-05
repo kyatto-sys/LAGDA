@@ -9,7 +9,9 @@
 ```
 composer run setup
 ```
-Runs: `composer install` → copies `.env` → `key:generate` → `migrate` → `npm install` → `npm run build`.
+Runs: `composer install` → (keeps existing `.env` — warns if missing) → `migrate` → `storage:link` → `guest_slots` seed → `npm install` → `npm run build`.
+
+> **IMPORTANT — do NOT regenerate the app key.** Existing QR codes (vehicle + guest) are encrypted with the current `APP_KEY`. Copying `.env.example` or running `php artisan key:generate` will make every stored QR code undecryptable. Always reuse the original `.env` file (shared with groupmates) so the `APP_KEY` stays the same.
 
 ## Dev server
 ```
@@ -45,6 +47,7 @@ Single test: `php artisan test --filter "test name"`
 ## Config conventions
 - `.env` uses `DB_CONNECTION=mysql` with database `lagda_2026`
 - `.env.example` defaults to `sqlite` — only copy when creating fresh project
+- **Never** copy `.env.example` over an existing `.env` and **never** run `php artisan key:generate` — the `APP_KEY` must stay the same or all existing QR codes break
 - Photo storage: `student_photos` on `public` disk
 
 ## Testing conventions

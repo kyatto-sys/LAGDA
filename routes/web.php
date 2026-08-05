@@ -86,6 +86,9 @@ Route::prefix('guard')->name('guard.')->group(function () {
 
         Route::get('/records', [\App\Http\Controllers\Guard\RecordsController::class, 'index'])->name('records');
         Route::get('/scan-qr', [\App\Http\Controllers\Guard\ScanQrController::class, 'index'])->name('scan_qr');
+        Route::get('/scan-qr/token', function () {
+            return response()->json(['token' => csrf_token()]);
+        })->name('scan_qr.token');
         Route::post('/scan-qr', [\App\Http\Controllers\Guard\ScanQrController::class, 'lookup'])->name('scan_qr.post');
         Route::get('/frames', [\App\Http\Controllers\Guard\FramesController::class, 'index'])->name('frames');
         Route::post('/logout', [\App\Http\Controllers\Guard\AuthController::class, 'destroy'])->name('logout');

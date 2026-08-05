@@ -38,8 +38,7 @@
     "scripts": {
         "setup": [
             "composer install",
-            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
-            "@php artisan key:generate",
+            "@php -r \"file_exists('.env') || print('WARNING: .env missing. Reuse the original .env file so the APP_KEY stays the same (existing QR codes depend on it). Do NOT copy .env.example and do NOT run key:generate.\\n');\"",
             "@php artisan migrate --force",
             "@php artisan storage:link",
             "@php artisan db:seed --class=GuestSlotSeeder --force",
@@ -62,7 +61,7 @@
             "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
         ],
         "post-root-package-install": [
-            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+            "@php -r \"file_exists('.env') || print('WARNING: .env missing. Reuse the original .env file (APP_KEY must stay the same) instead of copying .env.example.\\n');\""
         ],
         "post-create-project-cmd": [
             "@php artisan key:generate --ansi",

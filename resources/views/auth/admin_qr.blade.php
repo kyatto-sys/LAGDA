@@ -153,7 +153,7 @@
                     </thead>
                     <tbody>
                         @forelse($slots as $slot)
-                        <tr class="slot-row" data-slot-id="{{ $slot->id }}" data-slot-code="{{ $slot->slot_code }}" data-status="{{ $slot->status }}" data-qr-src="{{ $slot->qr_code ? 'data:image/svg+xml;base64,' . base64_encode($slot->qr_code) : '' }}">
+                        <tr class="slot-row" data-slot-id="{{ $slot->id }}" data-slot-code="{{ $slot->slot_code }}" data-status="{{ $slot->status }}" data-guest-name="{{ $slot->guest_name ?? '' }}" data-qr-src="{{ $slot->qr_code ? 'data:image/svg+xml;base64,' . base64_encode($slot->qr_code) : '' }}">
                             <td>{{ $loop->iteration + ($slots->currentPage() - 1) * $slots->perPage() }}</td>
                             <td>{{ $slot->guest_name ?? '' }}</td>
                             <td>{{ $slot->slot_code }}</td>
@@ -295,12 +295,31 @@
 
                 const slotId = this.dataset.slotId;
                 const slotCode = this.dataset.slotCode;
+                const status = this.dataset.status;
+                const guestName = this.dataset.guestName || '';
                 const qrSrc = this.dataset.qrSrc;
 
                 selectedSlotId = slotId;
                 document.getElementById('selectedSlotId').value = slotId;
                 document.getElementById('selectedSlotCode').textContent = slotCode;
                 document.getElementById('selectedSlotInfo').style.display = 'block';
+
+                const nameInput = document.getElementById('guestName');
+                const assignBtn = document.querySelector('.btn-assign');
+
+                if (status === 'OCCUPIED') {
+                    nameInput.value = guestName;
+                    nameInput.readOnly = true;
+                    assignBtn.textContent = 'Assigned';
+                    assignBtn.disabled = true;
+                    assignBtn.classList.add('is-assigned');
+                } else {
+                    nameInput.value = '';
+                    nameInput.readOnly = false;
+                    assignBtn.textContent = 'Assign to Selected Slot';
+                    assignBtn.disabled = false;
+                    assignBtn.classList.remove('is-assigned');
+                }
 
                 const placeholder = document.getElementById('qrPlaceholder');
                 const img = document.getElementById('previewQrImg');

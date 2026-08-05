@@ -93,7 +93,13 @@
 }
 
 .btn-assign:disabled {
-    opacity: 0.5;
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn-assign.is-assigned {
+    background: #2a7a2a;
+    opacity: 1;
     cursor: not-allowed;
 }
 

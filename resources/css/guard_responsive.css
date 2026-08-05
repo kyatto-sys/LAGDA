@@ -286,7 +286,20 @@
     position: relative;
 }
 .scan-box video { width: 100% !important; display: block; }
-#scannerBox { aspect-ratio: 1/1; max-width: 400px; margin: 0 auto 16px; }
+#scannerBox {
+    width: 100%; max-width: 400px; margin: 0 auto 16px;
+    aspect-ratio: 1 / 1;
+    overflow: hidden; position: relative; background: #000;
+}
+#scannerBox > div {
+    position: absolute !important; inset: 0 !important;
+    width: 100% !important; height: 100% !important;
+    overflow: hidden !important;
+}
+#scannerBox video {
+    width: 100% !important; height: 100% !important;
+    object-fit: cover !important; display: block !important;
+}
 
 .scan-loading {
     position: absolute; inset: 0; display: flex; flex-direction: column;
@@ -327,7 +340,7 @@
 .manual-submit:active { transform: scale(0.97); }
 
 @media (max-width: 767px) {
-    #scannerBox { aspect-ratio: unset; max-width: 100%; min-height: 280px; border-radius: 10px; }
+    #scannerBox { max-width: 100%; aspect-ratio: 1 / 1; max-height: 60vh; border-radius: 10px; overflow: hidden; }
     .scan-wrap { padding: 0; max-width: 100%; }
     .scan-box { border-radius: 10px; }
     .manual-input-wrap { margin-top: 0; border-radius: 0; border: none; border-top: 1px solid #e5e7eb; padding: 14px 16px; }

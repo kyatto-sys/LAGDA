@@ -108,27 +108,43 @@
                 activeScanner = null;
             }
 
-            fetch('{{ route("guard.scan_qr.post") }}', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: 'qr_code=' + encodeURIComponent(qrCode)
-            }).then(function(response) {
-                if (response.redirected) {
-                    window.location.href = response.url;
-                } else {
-                    response.text().then(function(txt) {
-                        alert('Scan failed: ' + txt);
-                        scanLocked = false;
-                    });
-                }
-            }).catch(function() {
-                alert('Network error. Please try again.');
-                scanLocked = false;
-            });
+            function send() {
+                fetch('{{ route("guard.scan_qr.post") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRF-TOKEN': window.LAGDA_CSRF,
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: 'qr_code=' + encodeURIComponent(qrCode)
+                }).then(function(response) {
+                    if (response.redirected) {
+                        window.location.href = response.url;
+                    } else if (response.status === 419) {
+                        window.location.reload();
+                    } else {
+                        response.text().then(function(txt) {
+                            alert('Scan failed: ' + txt);
+                            scanLocked = false;
+                        });
+                    }
+                }).catch(function() {
+                    alert('Network error. Please try again.');
+                    scanLocked = false;
+                });
+            }
+
+            // Fetch a fresh CSRF token to avoid stale-token (419) mismatches.
+            fetch('{{ route("guard.scan_qr.token") }}')
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    window.LAGDA_CSRF = data.token;
+                    send();
+                })
+                .catch(function() {
+                    window.LAGDA_CSRF = '{{ csrf_token() }}';
+                    send();
+                });
         }
 
         function onScanSuccess(decodedText) {
@@ -142,6 +158,27 @@
                 return;
             }
             postScan(input.value.trim());
+        }
+
+        function fixCameraVideo() {
+            var box = document.getElementById('scannerBox');
+            if (!box) return;
+            var all = box.querySelectorAll('*');
+            for (var i = 0; i < all.length; i++) {
+                var el = all[i];
+                el.style.setProperty('width', '100%', 'important');
+                el.style.setProperty('height', '100%', 'important');
+                el.style.setProperty('max-height', '100%', 'important');
+                el.style.setProperty('overflow', 'hidden', 'important');
+                if (el.tagName === 'VIDEO') {
+                    el.style.setProperty('object-fit', 'cover', 'important');
+                    el.style.setProperty('display', 'block', 'important');
+                }
+                if (el.tagName === 'DIV' && el !== box) {
+                    el.style.setProperty('position', 'absolute', 'important');
+                    el.style.setProperty('inset', '0', 'important');
+                }
+            }
         }
 
         function getQrboxSize() {
@@ -169,10 +206,12 @@
             var error = document.getElementById('scanError');
             var errorText = document.getElementById('scanErrorText');
 
+            fixCameraVideo();
+
             loading.style.display = 'flex';
             error.style.display = 'none';
 
-            if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+            if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1' && !/^192\.168\./.test(location.hostname) && !/^10\./.test(location.hostname) && location.hostname !== '0.0.0.0') {
                 loading.style.display = 'none';
                 error.style.display = 'flex';
                 errorText.innerHTML = '<i class="fa-solid fa-lock" style="font-size:28px;margin-bottom:4px"></i>' +
@@ -205,6 +244,7 @@
                     function() {}
                 ).then(function() {
                     loading.style.display = 'none';
+                    fixCameraVideo();
                 }).catch(function(err) {
                     loading.style.display = 'none';
                     error.style.display = 'flex';
