@@ -1,3 +1,6 @@
+{{--
+    PUBLIC FORM (BAGONG estudyante): Ang REGISTRATION form — ito ang pinupuntahan ng estudyanteng wala pang account (hindi naka-login).
+--}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

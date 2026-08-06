@@ -1,3 +1,6 @@
+{{--
+    PUBLIC FORM (Lumang bersyon): Ang renewal form para sa HINDI pa naka-login (kasalukuyang naka-redirect sa /renewal ng naka-login na flow).
+--}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

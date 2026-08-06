@@ -1,3 +1,6 @@
+{{--
+    EMAIL (HTML): Additional vehicle approved/rejected — ipinapadala sa estudyante kapag na-proseso ang pangalawang sasakyan.
+--}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

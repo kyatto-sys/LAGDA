@@ -1,5 +1,16 @@
 <?php
 
+// ============================================================
+// CONFIG: AUTH — ang authentication setup.
+// ANG PINAKAMAHALAGANG DAGDAG NATIN: ang TATLONG GUARDS —
+// - 'web'   -> estudyante (users table) — ang default
+// - 'admin' -> admin (admins table)
+// - 'guard' -> guard sa gate (guards table)
+// Bawat isa ay may sariling provider (kung saang model/table nanggagaling)
+// at sariling session — kaya pwedeng magkasabay na naka-login
+// ang admin at estudyante nang hindi nagkakagulo.
+// ============================================================
+
 use App\Models\User;
 
 return [

@@ -1,5 +1,10 @@
 <?php
 
+// MIGRATION: guest_slots table — ang mga pwesto para sa mga bisita.
+// Bawat slot ay may unique na slot_code (hal. GUEST-001). Ang status:
+// 'EMPTY' (walang naka-assign), 'OCCUPIED' (may bisita na), o
+// 'DEACTIVATED' (na-disable ng admin). Idinagdag ang qr_code sa ibang migration.
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

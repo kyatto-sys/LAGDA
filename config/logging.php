@@ -1,3 +1,6 @@
+﻿// ============================================================
+// CONFIG: LOGGING — ang log system (storage/logs/laravel.log). Standard ito.
+// ============================================================
 <?php
 
 use Monolog\Handler\NullHandler;

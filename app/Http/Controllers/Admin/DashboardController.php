@@ -8,8 +8,14 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 
+// CONTROLLER NG DASHBOARD (Admin)
+// Ang home page ng admin — nagpapakita ng STATISTICS:
+// kung ilang sasakyan ang pumasok kada araw sa isang buwan,
+// ang average kada araw, at ang distribution ng vehicle type (pie chart).
 class DashboardController extends Controller
 {
+    // Main page: kukunin ang buwan/taon na pinili, i-compute ang counts,
+    // at ipapasa sa admin_dashboard view.
     public function index(Request $request)
     {
         $month = $request->input('month', now()->month);

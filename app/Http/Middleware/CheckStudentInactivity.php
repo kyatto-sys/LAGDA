@@ -7,6 +7,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
+// MIDDLEWARE: CHECK STUDENT INACTIVITY
+// Ang middleware ay parang "security guard" na humaharang bago makarating
+// ang request sa isang page. Ito ang sumusubaybay sa estudyante:
+// kung 10 minutong walang ginagawa, AWTOMATIKONG MAGLOLOG-OUT.
+// Sa 9 na minuto, may warning na ipinapakita (flash message) —
+// "ikaw ay ma-logout sa X segundo". Matatagpuan ito sa admin pages ng estudyante.
 class CheckStudentInactivity
 {
     public function handle(Request $request, Closure $next): Response
@@ -16,8 +22,8 @@ class CheckStudentInactivity
             $now = time();
             $elapsed = $now - $lastActivity;
 
-            $timeout = 600; // 10 minutes
-            $warningAt = 540; // 9 minutes
+            $timeout = 600; // 10 minutes — kung lampas dito, logout.
+            $warningAt = 540; // 9 minutes — paalala lang muna.
 
             if ($lastActivity > 0 && $elapsed >= $timeout) {
                 Auth::guard('web')->logout();

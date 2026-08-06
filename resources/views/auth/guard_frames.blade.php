@@ -1,3 +1,6 @@
+{{--
+    PAGE NG GUARD: Ang mga larawang nakuha ng camera — para makita ng guard kung anong sasakyan ang dumaan.
+--}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

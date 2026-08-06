@@ -1,3 +1,6 @@
+{{--
+    EMAIL (Plain text): Ang plain-text na bersyon ng credentials email.
+--}}
 Hello {{ $srCode }},
 
 Your vehicle registration has been approved. You can now log in to your account using the credentials below:

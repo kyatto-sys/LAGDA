@@ -1,3 +1,6 @@
+{{--
+    PAGE NG ADMIN: Ang mga larawang nakuha ng LAGDA-YOLO camera (captured frames) — may search sa camera name at filter sa petsa.
+--}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

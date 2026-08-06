@@ -1,5 +1,11 @@
 <?php
 
+// MIGRATION: entry_logs table — ang ONLINE na tala ng pagpasok.
+// Ito ang ginagawa kapag may direktang nag-scan sa browser ng guard,
+// at ang pinagmumulan din ng "records" ng guard at ng flagged entries.
+// (Ang scanned_at, source, consumed_at, at client_id ay idinagdag
+// sa mga sumunod na migration.)
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

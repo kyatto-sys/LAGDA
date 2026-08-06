@@ -10,11 +10,17 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use App\Models\RegistrationRequest;
 
+// MODELO NG USER — ang ESTUDYANTE (ang pinakamahalagang user ng sistema).
+// Bawat estudyante ay may SR code (hal. 23-64458), sticker number,
+// department, at photo. Ito ang hinahanap ng guard tuwing mag-scan ng QR.
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    // Pinapalitan nito ang default email template ng Laravel para sa
+    // "forgot password" — ginagamit natin ang sariling template (CustomResetPassword)
+    // para tugma sa itsura ng LAGDA.
     public function sendPasswordResetNotification($token): void
     {
         $this->notify(new \App\Notifications\CustomResetPassword($token));
@@ -63,14 +69,18 @@ class User extends Authenticatable
 
     public function vehicles(): HasMany
     {
+        // Isang estudyante ay maaaring magkaroon ng maraming sasakyan.
         return $this->hasMany(Vehicle::class);
     }
 
     public function registrationRequests(): HasMany
     {
+        // Isang estudyante ay maaaring magsumite ng maraming application.
         return $this->hasMany(RegistrationRequest::class);
     }
 
+    // "Accessor" — tuwing babasahin ang $user->department_full, ire-render
+    // nito ang buong pangalan ng college (hal. 'CICS' -> buong pangalan).
     public function getDepartmentFullAttribute(): string
     {
         return match ($this->department) {

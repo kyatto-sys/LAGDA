@@ -9,6 +9,10 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 /**
  * @extends Factory<Vehicle>
  */
+// FACTORY: VEHICLE — para sa MGA TEST lang.
+// Gumagawa ng pekeng sasakyan na naka-link sa isang (pekeng) user.
+// Awtomatiko na itong APPROVED at may sticker number (S26-XXX format)
+// at valid_until na +1 taon — tulad ng totoong na-approve na sasakyan.
 class VehicleFactory extends Factory
 {
     protected $model = Vehicle::class;

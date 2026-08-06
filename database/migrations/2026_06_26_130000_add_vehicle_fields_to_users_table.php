@@ -1,5 +1,10 @@
 <?php
 
+// MIGRATION: dagdag na sr_code at sticker_no sa users table.
+// - sr_code: ang school ID number ng estudyante (hal. 23-64458) — unique
+// - sticker_no: ang kasalukuyang sticker number ng estudyante
+// (Ang qr_code ng profile ay idinagdag sa ibang migration.)
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

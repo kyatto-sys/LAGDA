@@ -1,0 +1,10 @@
+# Raspberry Pi / Linux only – extras on top of requirements.txt.
+#   pip install -r requirements.txt
+#   pip install -r requirements-pi.txt
+#
+# Note: requires 64-bit Raspberry Pi OS for prebuilt torch wheels.
+# If torch fails to install, use the official ARM instructions:
+#   https://docs.ultralytics.com/guides/raspberry-pi/
+
+-r requirements.txt
+RPi.GPIO>=0.7.1

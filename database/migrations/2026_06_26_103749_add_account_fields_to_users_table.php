@@ -1,5 +1,10 @@
 <?php
 
+// MIGRATION: dagdag na expiration_date at is_active sa users table.
+// - expiration_date: hanggang kailan valid ang account (1 taon mula sa paggawa)
+// - is_active: kung deactivated ang estudyante, hindi na sila makakapasok
+// Nag-ssesed rin ito ng expiration date para sa mga umiiral nang users.
+
 use App\Models\User;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;

@@ -1,3 +1,6 @@
+{{--
+    PARTIAL (Breeze): Ang DELETE ACCOUNT section ng profile page — kailangan ng password confirmation.
+--}}
 <section class="space-y-6">
     <header>
         <h2 class="text-lg font-medium text-gray-900">

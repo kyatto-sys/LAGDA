@@ -1,3 +1,6 @@
+{{--
+    PAGE NG ADMIN: Ang GUEST SLOTS management — dito ina-assign ang bisita sa isang slot (magiging OCCUPIED), nirereset sa EMPTY, dini-deactivate, at iniprint ang mga QR.
+--}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

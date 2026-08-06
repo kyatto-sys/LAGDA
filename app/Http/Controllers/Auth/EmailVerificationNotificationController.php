@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
+// CONTROLLER NG EMAIL VERIFICATION — galing sa Breeze.
+// Kapag pinindot ng estudyante ang "I-send muli ang verification link",
+// ito ang magpapadala ng bagong link sa email nila.
 class EmailVerificationNotificationController extends Controller
 {
     /**

@@ -1,5 +1,12 @@
 <?php
 
+// ============================================================
+// TEST: STUDENT FLOW — ang buong daloy ng estudyante.
+// Sumusubok sa: pag-submit ng registration (bagong estudyante, walang
+// account), pagtanggi ng duplicate sr_code na may 2 sasakyan,
+// pag-submit ng renewal, at pag-submit ng additional vehicle.
+// ============================================================
+
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Models\RegistrationRequest;

@@ -1,3 +1,6 @@
+{{--
+    PAGE NG ADMIN: Ang talaan ng LAHAT ng entry records (estudyante o guest) — may search, date filter, edit/delete, at EXPORT TO CSV button.
+--}}
 {{-- resources/views/admin/manage_records.blade.php --}}
 <!DOCTYPE html>
 <html lang="en">

@@ -1,5 +1,13 @@
 <?php
 
+// ============================================================
+// TEST: GUARD FLOW — sumusubok sa buong daloy ng guard:
+// login (tama at mali), proteksyon ng routes, at ang MGA PAG-SCAN:
+// - scan ng encrypted student QR (sr_code|sticker) -> may entry log
+// - scan ng guest QR (guest|code) -> may guest record
+// - scan ng deactivated/expired -> hindi papasok
+// ============================================================
+
 use App\Models\Guard;
 use App\Models\User;
 use App\Models\Vehicle;

@@ -1,3 +1,6 @@
+{{--
+    ERROR PAGE: Ang 419 (Session expired) — ipinapakita kapag nag-expire na ang session ng user (karaniwan sa pag-login).
+--}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

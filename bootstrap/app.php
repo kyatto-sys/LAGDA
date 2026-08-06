@@ -1,5 +1,18 @@
 <?php
 
+// ============================================================
+// BOOTSTRAP/APP — ang "pagsisimula" ng buong application.
+// Dito naka-setup ang:
+// 1. ALIASES ng ating mga middleware — dito nagkakaroon ng pangalan
+//    ang 'auth.admin', 'auth.guard', 'inactivity', at 'yolo.token'
+//    para magamit sa routes.
+// 2. API throttling — 60 requests kada minuto sa API (para hindi
+//    mabaha ang server ng requests).
+// 3. CUSTOM ERROR HANDLING — sa halip na maliit na error page, ang
+//    mga karaniwang error (malaking file, 404, DB error, atbp.) ay
+//    may maayos na mensahe na ibinabalik sa home page.
+// ============================================================
+
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;

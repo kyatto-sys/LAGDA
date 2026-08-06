@@ -1,3 +1,6 @@
+{{--
+    PAGE NG ESTUDYANTE: My Vehicle — ang detalye ng kanilang sasakyan (plate, sticker, validity) at ang huling pagpasok sa gate.
+--}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

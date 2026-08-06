@@ -1,3 +1,6 @@
+{{--
+    COMPONENT (Breeze): Ang generic na MODAL window (may Alpine.js) — ginagamit sa confirmations tulad ng pag-delete.
+--}}
 @props([
     'name',
     'show' => false,

@@ -1,3 +1,6 @@
+{{--
+    PAGE NG GUARD: Ang mga entry records ngayong araw — ang log ng lahat ng na-scan ng guard.
+--}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

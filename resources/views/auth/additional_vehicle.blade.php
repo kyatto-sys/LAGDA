@@ -1,3 +1,6 @@
+{{--
+    FORM NG ESTUDYANTE: Pangalawang sasakyan (additional vehicle). Ipinapakita kung wala pang 2 sasakyan ang estudyante — nilalaman nito ang detalye ng bagong sasakyan + requirements uploads.
+--}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

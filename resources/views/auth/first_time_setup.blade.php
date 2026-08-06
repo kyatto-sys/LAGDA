@@ -1,3 +1,6 @@
+{{--
+    PAGE NG ESTUDYANTE (Unang login): Ang SETUP form — dito itinatakda ang sariling password, photo (para makilala ng guard), at department/college.
+--}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

@@ -1,5 +1,11 @@
 <?php
 
+// MIGRATION (unang lamesa): users + password_reset_tokens + sessions.
+// Ang migration ay parang "blueprint" ng database — `php artisan migrate`
+// ang magpapatakbo nito. Ang `users` table ang mga ESTUDYANTE.
+// (Tandaan: ang department, photo, at setup_completed ay nandito na kaagad —
+// ito ay idinagdag natin sa default na migration ng Laravel.)
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

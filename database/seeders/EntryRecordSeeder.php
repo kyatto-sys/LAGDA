@@ -5,6 +5,10 @@ namespace Database\Seeders;
 use App\Models\EntryRecord;
 use Illuminate\Database\Seeder;
 
+// SEEDER: ENTRY RECORD — naglalagay ng mga pekeng "offline" entry records.
+// (TANDAAN: ang $records array ay walang laman ngayon, kaya wala itong
+// nililikha — malamang naka-disable ito pansamantala. Hindi na ito
+// ginagamit nang madalas kasi ang totoong records ay galing sa kiosk.)
 class EntryRecordSeeder extends Seeder
 {
     public function run(): void

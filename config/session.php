@@ -1,3 +1,6 @@
+﻿// ============================================================
+// CONFIG: SESSION — ang session driver (database sa ating setup). Standard ito.
+// ============================================================
 <?php
 
 use Illuminate\Support\Str;

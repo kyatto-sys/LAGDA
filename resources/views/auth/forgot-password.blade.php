@@ -1,3 +1,6 @@
+{{--
+    PAGE NG ESTUDYANTE (Breeze + dagdag): Forgot password — nagta-type ng email O SR code para makatanggap ng reset link.
+--}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

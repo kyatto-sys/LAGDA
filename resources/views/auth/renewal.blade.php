@@ -1,3 +1,6 @@
+{{--
+    PAGE NG ESTUDYANTE: Ang RENEWAL form — para mag-renew ng sticker (ang nasa loob ng naka-login na flow).
+--}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

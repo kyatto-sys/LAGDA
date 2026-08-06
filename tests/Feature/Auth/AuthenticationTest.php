@@ -1,5 +1,11 @@
 <?php
 
+// TEST: AUTHENTICATION — galing sa Breeze (default tests ng login).
+// Sumusubok sa: pagbubukas ng login page, pag-login gamit ang tama
+// at maling credentials, at pag-logout.
+// (Tandaan: sa system natin, ang estudyante ay pwedeng mag-login
+// gamit ang email O ang sr_code.)
+
 use App\Models\User;
 
 test('login screen can be rendered', function () {

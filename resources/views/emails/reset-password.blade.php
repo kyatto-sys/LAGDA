@@ -1,3 +1,6 @@
+{{--
+    EMAIL (HTML): Forgot password — ang CUSTOM na template natin ng reset link (may SR code at pangalan ng estudyante).
+--}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

@@ -1,5 +1,9 @@
 <?php
 
+// MIGRATION: captured_frames table — ang mga larawan ng LAGDA-YOLO camera.
+// Dito naka-save ang image_path (kung nasaan ang file sa storage),
+// kung saang camera galing, at kailan ito nakuha.
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

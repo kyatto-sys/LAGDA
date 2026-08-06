@@ -1,3 +1,6 @@
+{{--
+    COMPONENT (Breeze): Ang red error message na lumalabas sa ilalim ng isang input kapag may mali (hal. maling password).
+--}}
 @props(['messages'])
 
 @if ($messages)

@@ -6,8 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\EntryRecord;
 use Illuminate\Http\Request;
 
+// CONTROLLER NG MANAGE RECORDS (Admin)
+// Ang talaan ng lahat ng "entry" (pagpasok ng sasakyan sa gate).
+// Pwedeng i-filter ang listahan: estudyante o guest, search, at petsa.
+// May mga aksyon din dito: mag-edit ng record, mag-delete, at mag-EXPORT
+// ng buong listahan bilang CSV file (mabubuksan sa Excel).
 class ManageRecordsController extends Controller
 {
+    // Main page: listahan ng entry records (student o guest) na may filters.
     public function index(Request $request)
     {
         $userType = $request->input('user_type', 'student');
@@ -46,6 +52,7 @@ class ManageRecordsController extends Controller
         return view('auth.admin_manageRecords', compact('records', 'userType'));
     }
 
+    // AKSIYON: burahin ang isang entry record.
     public function destroy(EntryRecord $entryRecord)
     {
         try {
@@ -56,11 +63,13 @@ class ManageRecordsController extends Controller
         }
     }
 
+    // AKSIYON: ipakita ang edit form ng isang record.
     public function edit(EntryRecord $entryRecord)
     {
         return view('admin.edit_record', compact('entryRecord'));
     }
 
+    // AKSIYON: i-save ang mga binagong detalye ng record.
     public function update(Request $request, EntryRecord $entryRecord)
     {
         try {
@@ -82,6 +91,7 @@ class ManageRecordsController extends Controller
         }
     }
 
+    // AKSIYON: i-download ang lahat ng records bilang CSV file (Excel-friendly).
     public function export(Request $request)
     {
         try {

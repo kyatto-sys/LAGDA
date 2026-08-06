@@ -1,3 +1,6 @@
+{{--
+    COMPONENT (Breeze): Ang navigation link na may active state highlight.
+--}}
 @props(['active'])
 
 @php

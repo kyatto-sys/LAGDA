@@ -1,5 +1,13 @@
 <?php
 
+// ============================================================
+// PUBLIC/INDEX.PHP — ang "pintuan" ng buong website.
+// Ito ang unang tumatanggap ng bawat request (galing sa web server
+// tulad ng Apache/XAMPP). Ang gawain nito: buksan ang Laravel
+// application at iabot ang request para ma-proseso ng mga routes.
+// (Hindi ito kailangang baguhin — standard ito.)
+// ============================================================
+
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 

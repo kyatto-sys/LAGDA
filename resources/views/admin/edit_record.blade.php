@@ -1,3 +1,6 @@
+{{--
+    PAGE NG ADMIN: Ang EDIT form ng isang entry record — dito binabago ng admin ang detalye ng isang naitalang pagpasok.
+--}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

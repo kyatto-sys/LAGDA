@@ -7,6 +7,9 @@ use Illuminate\Auth\Events\Verified;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\RedirectResponse;
 
+// CONTROLLER NG EMAIL VERIFY — galing sa Breeze.
+// Kapag pinindot ng estudyante ang verification link sa email nila,
+// ito ang magmamarka ng kanilang email bilang verified.
 class VerifyEmailController extends Controller
 {
     /**

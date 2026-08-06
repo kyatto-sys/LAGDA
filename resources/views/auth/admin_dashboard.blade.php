@@ -1,3 +1,6 @@
+{{--
+    PAGE NG ADMIN (Home): Ang dashboard na may STATISTICS — daily entry chart para sa buwan, average kada araw, at pie chart ng vehicle types.
+--}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

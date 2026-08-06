@@ -1,5 +1,13 @@
 <?php
 
+// ============================================================
+// CONFIG: APP — ang pangunahing config ng application.
+// Ang config files ay parang "settings panel" ng Laravel. Karamihan
+// ay naka-ENV (galing sa .env file). ANG DAGDAG NATIN: ang
+// 'yolo_api_token' sa dulo — ito ang sikretong token ng LAGDA-YOLO
+// (nakasalalay sa YOLO_API_TOKEN sa .env) na ginagamit ng API.
+// ============================================================
+
 return [
 
     /*

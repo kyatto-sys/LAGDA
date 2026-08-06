@@ -1,3 +1,6 @@
+{{--
+    PAGE NG ESTUDYANTE (Breeze): Confirm password — hinihingi ang password bago ang mga delikadong aksyon (hal. pag-delete ng account).
+--}}
 <x-guest-layout>
     <div class="mb-4 text-sm text-gray-600">
         {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}

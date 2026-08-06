@@ -1,5 +1,9 @@
 <?php
 
+// TEST: PASSWORD CONFIRMATION — galing sa Breeze (default tests).
+// Sumusubok sa confirm-password page (kailangan bago ang mga
+// delikadong aksyon tulad ng pag-delete ng account).
+
 use App\Models\User;
 
 test('confirm password screen can be rendered', function () {

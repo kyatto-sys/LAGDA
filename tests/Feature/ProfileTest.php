@@ -1,5 +1,12 @@
 <?php
 
+// ============================================================
+// TEST: PROFILE — galing sa Breeze (default tests ng profile page).
+// Sumusubok sa: pagbubukas ng profile page, pag-update ng pangalan/email
+// (kung nagbago ang email, dapat mawala ang email_verified_at), at
+// pag-delete ng account (nangangailangan ng password).
+// ============================================================
+
 use App\Models\User;
 
 test('profile page is displayed', function () {

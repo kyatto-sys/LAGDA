@@ -8,6 +8,11 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
+// MAIL CLASS: VEHICLE ADDED EMAIL
+// Ang email na ipinapadala sa ESTUDYANTE kapag may bagong sasakyan na
+// naidagdag sa kanilang account (sa unang registration na may umiiral
+// nang user, o sa bagong sasakyan pagkatapos ng approval).
+// Kasama ang sticker number at kung ilan na ang kabuuang sasakyan nila.
 class VehicleAddedMail extends Mailable
 {
     use Queueable, SerializesModels;

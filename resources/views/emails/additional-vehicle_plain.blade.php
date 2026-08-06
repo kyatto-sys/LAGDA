@@ -1,3 +1,6 @@
+{{--
+    EMAIL (Plain text): Ang plain-text na bersyon ng additional vehicle email (para sa mga email client na hindi nagre-render ng HTML).
+--}}
 Hello {{ $studentName }},
 
 Your application for an additional vehicle has been {{ $action }}.

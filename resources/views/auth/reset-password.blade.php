@@ -1,3 +1,6 @@
+{{--
+    PAGE NG ESTUDYANTE (Breeze): Reset password — dito itinatakda ang bagong password pagkatapos i-click ang link sa email.
+--}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

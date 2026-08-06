@@ -5,6 +5,9 @@ namespace Database\Seeders;
 use App\Models\CapturedFrame;
 use Illuminate\Database\Seeder;
 
+// SEEDER: CAPTURED FRAME — gumagawa ng 24 na pekeng camera frames.
+// Para may makita ang admin sa frames page habang nasa development.
+// (Sa totoong buhay, ang LAGDA-YOLO camera ang siyang gumagawa nito.)
 class CapturedFrameSeeder extends Seeder
 {
     public function run(): void

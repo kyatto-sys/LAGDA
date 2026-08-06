@@ -1,5 +1,10 @@
 <?php
 
+// MIGRATION: nilinis ang lahat ng qr_code sa vehicles table.
+// Ginawa ito nang baguhin natin ang QR format — ang mga lumang QR
+// ay hindi na tugma, kaya tinanggal para mabuo uli ang mga bago
+// (awtomatikong mabubuo kapag binisita ng estudyante ang QR page).
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 

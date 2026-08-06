@@ -1,3 +1,6 @@
+﻿// ============================================================
+// CONFIG: SERVICES — para sa mga third-party services (Stripe, Mailgun, atbp.). Standard ito — hindi ginagamit.
+// ============================================================
 <?php
 
 return [

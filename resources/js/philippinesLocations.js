@@ -1,3 +1,10 @@
+// ============================================================
+// JS: PHILIPPINES LOCATIONS — para sa mga FORM ng estudyante.
+// Pinupuno nito ang Province -> City/Municipality -> Barangay dropdowns
+// (galing sa 'philippines' package) at awtomatikong nilalagay ang
+// postal code (galing sa postal_codes.json) kapag pumili ng city.
+// Ginagamit sa registration at renewal forms.
+// ============================================================
 import philippines from 'philippines';
 import postalCodes from '../../public/data/postal_codes.json';
 

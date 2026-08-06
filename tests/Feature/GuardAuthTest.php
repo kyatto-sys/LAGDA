@@ -1,5 +1,12 @@
 <?php
 
+// ============================================================
+// TEST: GUARD AUTH — mga simpleng test ng guard login.
+// Tinitiyak nito na: bumubukas ang guard login page (200), mali ang
+// pag-login ay may error, at ang lahat ng guard pages (dashboard,
+// records, scan-qr, frames) ay nangangailangan ng login.
+// ============================================================
+
 test('guard login page loads', function () {
     $response = $this->get('/guard/login');
     $response->assertStatus(200);

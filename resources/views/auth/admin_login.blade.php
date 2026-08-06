@@ -1,3 +1,6 @@
+{{--
+    LOGIN PAGE NG ADMIN: Ang hiwalay na login form para sa mga admin (email + password).
+--}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

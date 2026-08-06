@@ -1,3 +1,6 @@
+{{--
+    EMAIL (HTML): CREDENTIALS — ipinapadala sa BAGONG estudyante ang kanilang SR code at initial password pagkatapos ma-approve.
+--}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

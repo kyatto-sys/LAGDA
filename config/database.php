@@ -1,3 +1,6 @@
+﻿// ============================================================
+// CONFIG: DATABASE — ang mga koneksyon sa database (MySQL para sa dev, SQLite para sa tests). Standard ito.
+// ============================================================
 <?php
 
 use Illuminate\Support\Str;

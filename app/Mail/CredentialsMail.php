@@ -8,6 +8,11 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
+// MAIL CLASS: CREDENTIALS EMAIL
+// Ang email na ipinapadala sa BAGONG estudyante kapag na-approve ang
+// kanilang registration: naglalaman ito ng kanilang SR CODE at ang
+// initial PASSWORD (plate number muna) para makapag-login sila.
+// Pagkatapos mag-login, itatakda nila ang sariling password sa setup page.
 class CredentialsMail extends Mailable
 {
     use Queueable, SerializesModels;

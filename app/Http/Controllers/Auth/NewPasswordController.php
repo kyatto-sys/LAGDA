@@ -14,6 +14,10 @@ use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
+// CONTROLLER NG NEW PASSWORD — galing sa Breeze (may dagdag na check natin).
+// Ito ang pahina na pinupuntahan kapag pinindot ng estudyante ang
+// reset link sa email: dito nila itinatakda ang bagong password.
+// Naka-check na ang token ay may bisa pa (hindi nagamit/expired).
 class NewPasswordController extends Controller
 {
     /**

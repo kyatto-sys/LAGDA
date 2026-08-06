@@ -1,5 +1,10 @@
 <?php
 
+// MIGRATION: backfill ng qr_code sa lahat ng guest slots.
+// Ang QR ng bawat slot ay `Crypt::encryptString('guest|' . slot_code)`
+// na nire-render bilang SVG. (Ang laman ng QR ay ENCRYPTED — hindi
+// mababasa ng basta-basta kung walang susi ng server.)
+
 use Illuminate\Database\Migrations\Migration;
 use App\Models\GuestSlot;
 use Endroid\QrCode\Builder\Builder;

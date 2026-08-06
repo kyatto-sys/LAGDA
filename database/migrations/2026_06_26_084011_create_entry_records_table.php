@@ -1,5 +1,10 @@
 <?php
 
+// MIGRATION: entry_records table — ang OFFLINE na tala ng pagpasok.
+// Ito ang ipinapadala ng Pi kiosk papunta sa server kapag nag-sync.
+// (Tandaan: ang entry_status ay inalis sa ibang migration, ang vehicle_type
+// ay ginawang string, at idinagdag ang client_id para hindi ma-duplicate.)
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

@@ -1,0 +1,35 @@
+# --- Python ---
+__pycache__/
+*.py[codz]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Virtual environments ---
+venv/
+.venv/
+env/
+
+# --- LAGDA kiosk runtime ---
+lagda.db
+lagda.db-journal
+lagda.db-wal
+lagda.db-shm
+settings.json
+logs/
+photos/
+
+# --- LAGDA-YOLO runtime (gitignored upstream too) ---
+LAGDA-YOLO/config.yaml
+LAGDA-YOLO/captured_frames/
+LAGDA-YOLO/status.json
+LAGDA-YOLO/*.pt
+LAGDA-YOLO/**/*.log
+
+# --- editor / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

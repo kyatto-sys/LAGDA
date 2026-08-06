@@ -1,3 +1,6 @@
+{{--
+    LOGIN PAGE NG ESTUDYANTE (Breeze + dagdag): Ang pangunahing login — pwedeng email O SR code. (May hidden is_admin_login field para sa admin path.)
+--}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

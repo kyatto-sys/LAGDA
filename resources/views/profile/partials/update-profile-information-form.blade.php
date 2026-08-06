@@ -1,3 +1,6 @@
+{{--
+    PARTIAL (Breeze): Ang UPDATE INFO section ng profile page (pangalan + email + verification).
+--}}
 <section>
     <header>
         <h2 class="text-lg font-medium text-gray-900">

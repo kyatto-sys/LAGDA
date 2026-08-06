@@ -14,8 +14,17 @@ use App\Http\Controllers\Student\DashboardController as StudentDashboardControll
 use App\Http\Controllers\Student\VehicleController;
 use App\Http\Controllers\Student\RegistrationController;
 
+// ============================================================
+// WEB ROUTES — ang "mapa ng website".
+// Dito nakatala kung anong URL ang humahantong sa kung anong page.
+// Halimbawa: /admin/dashboard -> DashboardController.
+// (Ang routes/api.php naman ang humahawak sa mga API — hiwalay na file.)
+// ============================================================
+
 Route::redirect('/', '/login');
 
+// Mga pampublikong page ng estudyante (hindi pa naka-login):
+// ang registration form (para sa BAGONG estudyante) at ang renewal form.
 Route::redirect('/vehicle/renewal', '/vehiclerenewal');
 Route::get('/vehiclerenewal', function () {
     $user = auth()->user();
@@ -26,7 +35,12 @@ Route::get('/vehiclerenewal', function () {
 Route::get('/vehicleregistration', fn() => view('auth.vehicleRegistration'))->name('vehicle.register');
 Route::post('/vehicleregistration', [RegistrationController::class, 'store'])->name('vehicle.register.post');
 
-// Admin routes
+// ---------------------------
+// ADMIN ROUTES (prefix: /admin)
+// Lahat ng may /admin/* sa URL ay dito. Ang login page ay para sa
+// HINDI pa naka-login ('guest:admin'), at ang lahat ng iba ay
+// naka-guard ng 'auth.admin' (kailangan naka-login bilang admin).
+// ---------------------------
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', fn() => view('auth.admin_login'))
         ->middleware('guest:admin')
@@ -72,7 +86,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
     });
 });
 
-// Guard routes
+// ---------------------------
+// GUARD ROUTES (prefix: /guard)
+// Ang pages ng guard sa gate: scan page, records, at frames.
+// Naka-guard din ng 'auth.guard' ang lahat maliban sa login.
+// ---------------------------
 Route::prefix('guard')->name('guard.')->group(function () {
     Route::get('/login', [\App\Http\Controllers\Guard\AuthController::class, 'showLoginForm'])
         ->middleware('guest:guard')
@@ -107,6 +125,12 @@ Route::middleware(['auth', 'inactivity'])->group(function () {
 
 require __DIR__.'/auth.php';
 
+// ---------------------------
+// STUDENT ROUTES (naka-login bilang estudyante)
+// Naka-guard ng 'auth' (kailangan naka-login) at 'inactivity'
+// (ang 10-minute auto-logout natin). Dito ang dashboard, QR,
+// my-vehicle, renewal, at additional vehicle pages.
+// ---------------------------
 Route::middleware(['auth', 'inactivity'])->group(function () {
     Route::get('/dashboard',       [StudentDashboardController::class, 'index'])->name('dashboard');
     Route::get('/generate-qr',     [VehicleController::class, 'qr'])->name('qr.generate');

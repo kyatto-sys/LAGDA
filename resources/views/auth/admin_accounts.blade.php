@@ -1,3 +1,6 @@
+{{--
+    PAGE NG ADMIN: Listahan ng LAHAT ng estudyanteng may sasakyan (10 kada page, searchable). Dito pumapasok ang admin sa account ng estudyante o nagde-delete/activate/deactivate.
+--}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

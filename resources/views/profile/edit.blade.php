@@ -1,3 +1,6 @@
+{{--
+    PAGE NG ESTUDYANTE (Breeze): Ang PROFILE page — update name/email, change password, at delete account.
+--}}
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">

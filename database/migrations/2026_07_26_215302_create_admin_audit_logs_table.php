@@ -1,5 +1,10 @@
 <?php
 
+// MIGRATION: admin_audit_logs table — ang "talaan ng ginawa ng admin".
+// Bawat aksyon (activate, deactivate, delete, approve, reject, sticker update)
+// ay may record dito: sino ang admin, anong ginawa, kanino, at kailan.
+// May mga index para mabilis ang paghahanap ayon sa admin o sa oras.
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

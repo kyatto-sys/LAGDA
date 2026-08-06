@@ -1,3 +1,6 @@
+{{--
+    EMAIL (Plain text): Ang plain-text na bersyon ng vehicle added email.
+--}}
 Hello {{ $studentName }},
 
 A new vehicle has been added to your LAGDA account. You now have {{ $vehicleCount }} registered vehicle(s).

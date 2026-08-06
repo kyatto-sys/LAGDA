@@ -5,6 +5,9 @@ namespace Database\Seeders;
 use App\Models\EntryLog;
 use Illuminate\Database\Seeder;
 
+// SEEDER: ENTRY LOG — gumagawa ng mga pekeng "online" entry logs.
+// 5 pekeng estudyante x 10 entries = 50 logs na may random na petsa,
+// para may laman ang records page at dashboard charts sa development.
 class EntryLogSeeder extends Seeder
 {
     public function run(): void

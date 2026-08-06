@@ -1,5 +1,12 @@
 <?php
 
+// ============================================================
+// TEST: SETUP AND AUTH — ang first-time setup ng estudyante.
+// Sumusubok sa: pag-complete ng setup (password + photo + department),
+// pagtanggi sa maling department, pag-upload ng malaking file, at
+// ang inactivity timeout (10-minuto na auto-logout).
+// ============================================================
+
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;

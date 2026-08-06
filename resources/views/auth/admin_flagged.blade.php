@@ -1,3 +1,6 @@
+{{--
+    PAGE NG ADMIN: Listahan ng FLAGGED entries (may problema sa pagpasok — expired sticker, invalid, atbp.) na may search/date filter at unflag button.
+--}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

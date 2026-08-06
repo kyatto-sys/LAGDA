@@ -1,5 +1,9 @@
 <?php
 
+// MIGRATION: guest_records table — ang tala ng pagpasok ng mga BISITA.
+// Hindi ito naka-link sa users table kasi walang account ang bisita —
+// ang qr_code (hal. guest|GUEST-001) ang nagsasabi kung sino sila.
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

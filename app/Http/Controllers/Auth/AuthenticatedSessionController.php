@@ -11,15 +11,25 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
+// CONTROLLER NG LOGIN (Authenticated Session) — galing sa Breeze, PERO may
+// mga dagdag natin: kaya nitong mag-login ng TATLONG uri ng user:
+// (1) STUDENT — via email o SR code (sa 'web' guard)
+// (2) ADMIN — via admin_login page (sa 'admin' guard)
+// (3) GUARD — sa hiwalay na guard_login page (Guard\AuthController ang humahawak)
+// May mga check din: kung deactivated ang account ay bawal pumasok,
+// at kung bagong account (hindi pa tapos ang setup) ay i-redirect sa setup page.
 class AuthenticatedSessionController extends Controller
 {
+    // Ipakita ang login form ng estudyante.
     public function create(): View
     {
         return view('auth.login');
     }
 
+    // AKSIYON: i-process ang pag-login (estudyante o admin).
     public function store(Request $request): RedirectResponse
     {
+        // Hinaluan ang admin login sa parehong form (isang hidden field ang nagsasabi).
         $isAdminLogin = $request->boolean('is_admin_login');
 
         if ($isAdminLogin) {
@@ -69,6 +79,7 @@ class AuthenticatedSessionController extends Controller
         }
     }
 
+    // AKSIYON: mag-logout (kinakansela ang parehong session — admin at web).
     public function destroy(Request $request): RedirectResponse
     {
         Auth::guard('admin')->logout();

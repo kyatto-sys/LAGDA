@@ -1,3 +1,6 @@
+{{--
+    PARTIAL: Ang SIDEBAR ng guard — ang navigation ng guard pages: Scan QR, Records, Frames.
+--}}
 <div class="sidebar">
     <div class="sidebar-header">
         <span class="sidebar-title">Menu</span>

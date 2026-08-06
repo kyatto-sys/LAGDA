@@ -1,5 +1,9 @@
 <?php
 
+// TEST: EMAIL VERIFICATION — galing sa Breeze (default tests).
+// Sumusubok sa: pagbubukas ng verify page, pag-verify ng email gamit
+// ang signed link, at ang pagpapadala ng bagong verification link.
+
 use App\Models\User;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Support\Facades\Event;

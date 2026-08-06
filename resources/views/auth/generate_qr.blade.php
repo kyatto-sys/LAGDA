@@ -1,3 +1,6 @@
+{{--
+    PAGE NG ESTUDYANTE: Ang QR code ng sasakyan — dito ma-download ang QR bilang PNG (para i-print at idikit sa sasakyan).
+--}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

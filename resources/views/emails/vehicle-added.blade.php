@@ -1,3 +1,6 @@
+{{--
+    EMAIL (HTML): Vehicle added — ipinapadala kapag may bagong sasakyan na naidagdag sa account ng estudyante (kasama ang sticker number).
+--}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

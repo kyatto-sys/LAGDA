@@ -1,3 +1,6 @@
+{{--
+    LOGIN PAGE NG GUARD: Ang hiwalay na login form para sa mga guard sa gate.
+--}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

@@ -1,5 +1,10 @@
 <?php
 
+// MIGRATION: cache + cache_locks (galing sa default na Laravel).
+// Ginagamit ito ng CACHE system ng Laravel (kabilang ang rate limiting
+// sa login — kung saan iniimbak kung ilang beses ka nagkamali sa password).
+// Hindi ito hinawakan — standard ito.
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;

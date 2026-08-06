@@ -1,3 +1,6 @@
+{{--
+    PARTIAL (Breeze): Ang CHANGE PASSWORD section ng profile page.
+--}}
 <section>
     <header>
         <h2 class="text-lg font-medium text-gray-900">

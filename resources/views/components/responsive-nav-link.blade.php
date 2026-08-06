@@ -1,3 +1,6 @@
+{{--
+    COMPONENT (Breeze): Ang navigation link para sa mobile (responsive).
+--}}
 @props(['active'])
 
 @php

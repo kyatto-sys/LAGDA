@@ -1,3 +1,6 @@
+{{--
+    PAGE NG ADMIN (Print): Print-friendly na bersyon ng LAHAT ng guest slot QR codes — para i-print at ipamigay sa mga bisita.
+--}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

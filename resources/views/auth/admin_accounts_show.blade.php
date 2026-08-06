@@ -1,3 +1,6 @@
+{{--
+    PAGE NG ADMIN: Buong detalye ng ISANG estudyante — ang kanilang registration form, mga sasakyan, at ang mga aksyon (activate/deactivate/sticker update/delete).
+--}}
 <!DOCTYPE html>
 <html lang="en">
 <head>

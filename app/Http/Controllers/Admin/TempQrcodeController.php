@@ -7,8 +7,14 @@ use Illuminate\Http\Request;
 use App\Models\GuestSlot;
 use Illuminate\Support\Facades\Log;
 
+// CONTROLLER NG TEMP QR CODE / GUEST SLOTS (Admin)
+// Dito hinahawakan ang mga GUEST SLOT — ang mga inilalaang pwesto para sa
+// mga bisita (GUEST-001, GUEST-002, ...). Bawat slot ay may sariling QR.
+// AKSIYON dito: i-assign ang pangalan ng bisita sa slot (magiging OCCUPIED),
+// i-return sa EMPTY, i-deactivate (burahin ang QR), i-reactivate, at i-print lahat.
 class TempQrcodeController extends Controller
 {
+    // Main page: listahan ng lahat ng guest slots (searchable).
     public function index(Request $request)
     {
         $slots = GuestSlot::when($request->search, function ($q) use ($request) {
@@ -22,6 +28,9 @@ class TempQrcodeController extends Controller
         return view('auth.admin_qr', compact('slots'));
     }
 
+    // AKSIYON: i-assign ang isang bisita sa isang EMPTY slot.
+    // Ang naka-imbak na QR (SVG text) ay iko-convert sa base64 para
+    // maipakita sa browser bilang larawan.
     public function assign(Request $request)
     {
         $request->validate([
@@ -51,6 +60,7 @@ class TempQrcodeController extends Controller
         ]);
     }
 
+    // AKSIYON: balik sa EMPTY ang slot (aalisin ang pangalan ng bisita).
     public function destroy($id)
     {
         try {
@@ -62,6 +72,7 @@ class TempQrcodeController extends Controller
         }
     }
 
+    // AKSIYON: i-deactivate ang slot (hindi na magagamit ang QR nito sa gate).
     public function deactivate($id)
     {
         try {
@@ -80,6 +91,7 @@ class TempQrcodeController extends Controller
         }
     }
 
+    // AKSIYON: i-reactivate ang isang deactivated slot (bumalik sa OCCUPIED).
     public function reactivate($id)
     {
         try {
@@ -98,6 +110,7 @@ class TempQrcodeController extends Controller
         }
     }
 
+    // AKSIYON: i-print lahat ng QR ng lahat ng slots (print-friendly page).
     public function printAll()
     {
         $slots = GuestSlot::orderBy('slot_code')->get();

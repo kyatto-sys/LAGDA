@@ -1,5 +1,9 @@
 <?php
 
+// MIGRATION: admins table — ang mga admin account (hiwalay sa estudyante).
+// Ang admin ay may sariling guard ('admin') sa config/auth.php,
+// kaya hiwalay ang login nila (admin_login page).
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
