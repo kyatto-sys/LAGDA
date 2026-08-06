@@ -14,7 +14,6 @@ use App\Models\EntryLog;
 use App\Models\EntryRecord;
 use App\Models\CapturedFrame;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {

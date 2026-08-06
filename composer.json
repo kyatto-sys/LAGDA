@@ -41,7 +41,7 @@
             "@php -r \"file_exists('.env') || print('WARNING: .env missing. Reuse the original .env file so the APP_KEY stays the same (existing QR codes depend on it). Do NOT copy .env.example and do NOT run key:generate.\\n');\"",
             "@php artisan migrate --force",
             "@php artisan storage:link",
-            "@php artisan db:seed --class=GuestSlotSeeder --force",
+            "@php artisan db:seed --force",
             "npm install",
             "npm run build"
         ],

@@ -14,9 +14,7 @@ use App\Models\Vehicle;
 use App\Models\RegistrationRequest;
 use App\Models\EntryRecord;
 use App\Models\EntryLog;
-use App\Models\GuestRecord;
 use App\Models\GuestSlot;
-use App\Models\CapturedFrame;
 use App\Models\AdminAuditLog;
 use Illuminate\Support\Facades\Hash;
 

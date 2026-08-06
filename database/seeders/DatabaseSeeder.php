@@ -20,9 +20,6 @@ class DatabaseSeeder extends Seeder
             AdminSeeder::class,
             GuardSeeder::class,
             GuestSlotSeeder::class,
-            EntryRecordSeeder::class,
-            EntryLogSeeder::class,
-            CapturedFrameSeeder::class,
         ]);
 
         User::create([
