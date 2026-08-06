@@ -1,6 +1,3 @@
-// ============================================================
-// CONFIG: QUEUE — ang queue system para sa mga trabahong pinagpaliban (database). Standard ito.
-// ============================================================
 <?php
 
 return [
