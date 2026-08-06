@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 // CONFIG: FILESYSTEMS — kung saan iniimbak ang mga file (public disk: student_photos, registration_docs, frames). Standard ito.
 // ============================================================
 <?php

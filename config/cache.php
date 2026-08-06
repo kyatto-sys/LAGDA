@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 // CONFIG: CACHE — mga setting ng cache system (kung saan iniimbak ang pansamantalang data: database/session). Standard ito.
 // ============================================================
 <?php
