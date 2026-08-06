@@ -28,7 +28,7 @@ class CapturedFramesController extends Controller
             $query->whereDate('captured_date', $request->date);
         }
 
-        $frames = $query->latest()->paginate(8);
+        $frames = $query->latest()->paginate(10);
 
         return view('auth.admin_frames', compact('frames'));
     }
