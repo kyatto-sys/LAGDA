@@ -1,1 +1,0 @@
-"""Vehicle pass detection package."""
