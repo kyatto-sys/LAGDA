@@ -6,10 +6,10 @@ use App\Models\Admin;
 use Illuminate\Console\Command;
 
 // ARTISAN COMMAND: admin:create
-// Isang custom na command para gumawa ng admin account:
+// A custom command to create an admin account:
 //   php artisan admin:create
-// Tatanungin ka nito ng pangalan, email, at password, at gagawa ito ng
-// admin sa database (may check na hindi pwede ang duplicate na email).
+// It will ask you for name, email, and password, and create the
+// admin in the database (with a check that duplicate emails are not allowed).
 class CreateAdmin extends Command
 {
     protected $signature = 'admin:create';

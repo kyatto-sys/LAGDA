@@ -1,5 +1,5 @@
 {{--
-    LOGIN PAGE NG GUARD: Ang hiwalay na login form para sa mga guard sa gate.
+    GUARD LOGIN PAGE: The separate login form for guards at the gate.
 --}}
 <!DOCTYPE html>
 <html lang="en">

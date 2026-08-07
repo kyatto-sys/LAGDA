@@ -1,9 +1,9 @@
 <?php
 
-// MIGRATION: dagdag na qr_code sa guest_slots table.
-// Bawat guest slot ay may sariling QR (text format na kailangang
-// TEXT dahil SVG ang laman) — ang laman nito ay `guest|<slot_code>`
-// na naka-encrypt kapag nagagamit na sa gate.
+// MIGRATION: added qr_code to the guest_slots table.
+// Each guest slot has its own QR (a text format that must be
+// TEXT because the content is SVG) — its content is `guest|<slot_code>`
+// and is encrypted once it is in use at the gate.
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;

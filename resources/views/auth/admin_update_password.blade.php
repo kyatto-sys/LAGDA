@@ -1,5 +1,5 @@
 {{--
-    PAGE NG ADMIN: Ang update account page — pwedeng palitan ang username at password (kailangan ang kasalukuyang password).
+    ADMIN PAGE: The update account page — username and password can be changed (current password required).
 --}}
 <!DOCTYPE html>
 <html lang="en">

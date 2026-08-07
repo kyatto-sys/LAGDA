@@ -1,10 +1,10 @@
 <?php
 
 // ============================================================
-// TEST: PROFILE — galing sa Breeze (default tests ng profile page).
-// Sumusubok sa: pagbubukas ng profile page, pag-update ng pangalan/email
-// (kung nagbago ang email, dapat mawala ang email_verified_at), at
-// pag-delete ng account (nangangailangan ng password).
+// TEST: PROFILE — from Breeze (default tests of the profile page).
+// Tests: opening the profile page, updating the name/email
+// (if the email changes, email_verified_at must be cleared), and
+// deleting the account (requires the password).
 // ============================================================
 
 use App\Models\User;

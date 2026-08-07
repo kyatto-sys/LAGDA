@@ -1,5 +1,5 @@
 {{--
-    PARTIAL: Ang SIDEBAR ng guard — ang navigation ng guard pages: Scan QR, Records, Frames.
+    PARTIAL: The guard SIDEBAR — the navigation of guard pages: Scan QR, Records, Frames.
 --}}
 <div class="sidebar">
     <div class="sidebar-header">

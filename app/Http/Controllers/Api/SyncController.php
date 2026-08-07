@@ -12,53 +12,53 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
 /**
- * SyncController — ang "opisina ng sync" ng website.
+ * SyncController — the website's "sync office".
  *
- * Ito ang sumasagot sa mga tawag ng Pi kiosk:
- *   - students()     -> "I-download ko ang mga students + vehicles" (GET)
- *   - storeEntries() -> "I-upload ko ang mga offline entries" (POST)
- *   - health()       -> "Online ka ba?" (GET)
+ * It answers the Pi kiosk's calls:
+ *   - students()     -> "I will download the students + vehicles" (GET)
+ *   - storeEntries() -> "I will upload the offline entries" (POST)
+ *   - health()       -> "Are you online?" (GET)
  *
- * Lahat ng endpoints na ito ay naka-protect ng `yolo.token` middleware
- * (tingnan ang routes/api.php) — kaya ang Pi lamang ang may access.
+ * All these endpoints are protected by the `yolo.token` middleware
+ * (see routes/api.php) — so only the Pi has access.
  */
 class SyncController extends Controller
 {
     /**
-     * Incremental download ng students + vehicles para sa Pi local cache.
+     * Incremental download of students + vehicles for the Pi local cache.
      * GET /api/sync/students?since=2026-08-06T00:00:00Z
      *
-     * Ang `since` param ay ang "watermark" — kung anong timestamp ang huling
-     * natanggap ng Pi. Kaya mga records na NAGBAGO lang pagkatapos nito ang
-     * ida-download — mas maliit na payload kaysa i-download ang lahat lagi.
+     * The `since` param is the "watermark" — the last timestamp the
+     * Pi received. So only records CHANGED after it are
+     * downloaded — a smaller payload than always downloading everything.
      */
     public function students(Request $request)
     {
-        // Validate: ang `since` ay dapat valid date (nullable = pwede walang since)
+        // Validate: `since` must be a valid date (nullable = no since allowed)
         $request->validate([
             'since' => 'nullable|date',
         ]);
 
-        // Kung walang since, magsimula sa taong 1900 (ibig sabihin: LAHAT ng records)
+        // If no since, start from the year 1900 (meaning: ALL records)
         $since = $request->filled('since')
             ? Carbon::parse($request->since)
             : Carbon::createFromDate(1900, 1, 1);
 
-        // Kunin ang mga users (students) na updated pagkatapos ng `since`
+        // Get the users (students) updated after `since`
         $users = User::where('updated_at', '>', $since)
             ->orderBy('updated_at')
             ->get()
             ->map(fn ($user) => $this->userPayload($user));
 
-        // Kunin din ang mga vehicles na updated pagkatapos ng `since`
+        // Also get the vehicles updated after `since`
         $vehicles = Vehicle::where('updated_at', '>', $since)
-            ->with('user')   // isama ang may-ari (para makuha ang sr_code)
+            ->with('user')   // include the owner (to get the sr_code)
             ->orderBy('updated_at')
             ->get()
             ->map(fn ($vehicle) => $this->vehiclePayload($vehicle));
 
-        // Ang server time — gagamitin ng Pi bilang bagong watermark para sa
-        // susunod na pull (para hindi maulit ang pag-download).
+        // The server time — used by the Pi as the new watermark for the
+        // next pull (so the download is not repeated).
         $serverTime = now()->toIso8601String();
 
         return response()->json([
@@ -70,16 +70,16 @@ class SyncController extends Controller
     }
 
     /**
-     * Bulk upload ng pending offline entries (Pi -> website).
+     * Bulk upload of pending offline entries (Pi -> website).
      * POST /api/sync/entries
      *
-     * Ang Pi ay nagpapadala ng hanggang 500 entries kada request. Bawat entry
-     * ay may `client_id` — ang unique ID na ginawa ng Pi — para malaman natin
-     * kung duplicate na at hindi na ito i-save ulit (dedupe).
+     * The Pi sends up to 500 entries per request. Each entry
+     * has a `client_id` — the unique ID created by the Pi — so we know
+     * if it is already a duplicate and do not save it again (dedupe).
      */
     public function storeEntries(Request $request)
     {
-        // Validate ang format ng buong request bago i-process.
+        // Validate the format of the whole request before processing.
         $request->validate([
             'entries'       => 'required|array|max:500',
             'entries.*.sr_code'       => 'required|string',
@@ -93,35 +93,35 @@ class SyncController extends Controller
             'entries.*.client_id'     => 'required|string',
         ]);
 
-        $accepted = [];   // mga client_ids na tinanggap
-        $rejected = [];   // mga client_ids na tinanggihan (may dahilan)
+        $accepted = [];   // accepted client_ids
+        $rejected = [];   // rejected client_ids (with a reason)
 
-        // I-process ang bawat entry nang isa-isa.
+        // Process each entry one by one.
         foreach ($request->entries as $entry) {
             try {
                 $scannedAt = Carbon::parse($entry['scanned_at']);
 
-                // DEDUPE: may existing na bang entry na may ganitong client_id?
-                // Kung oo, i-skip (naka-receive na natin ito dati — hindi na uulitin).
+                // DEDUPE: is there already an entry with this client_id?
+                // If yes, skip it (we have received it before — no need to repeat).
                 $exists = EntryLog::where('client_id', $entry['client_id'])->exists();
                 if ($exists) {
                     continue;
                 }
 
-                // I-verify na ang sr_code ay umiiral talaga sa database.
+                // Verify that the sr_code really exists in the database.
                 $user = User::where('sr_code', $entry['sr_code'])->first();
                 if (!$user) {
                     $rejected[] = ['client_id' => $entry['client_id'], 'reason' => 'unknown_sr_code'];
                     continue;
                 }
 
-                // sticker_validity ay ENUM ['Valid','Invalid','Expired'] sa MySQL.
-                // Huwag kailanman mag-save ng 'N/A' o empty (mag-i-error ang MySQL 1265).
+                // sticker_validity is ENUM ['Valid','Invalid','Expired'] in MySQL.
+                // Never save 'N/A' or empty (MySQL 1265 will error out).
                 $stickerValidity = in_array($entry['sticker_validity'] ?? '', ['Valid', 'Invalid', 'Expired'], true)
                     ? $entry['sticker_validity']
                     : 'Valid';
 
-                // I-record sa entry_records — ang PERMANENT na log ng entries.
+                // Record in entry_records — the PERMANENT log of entries.
                 EntryRecord::create([
                     'sr_code'          => $user->sr_code,
                     'full_name'        => $entry['full_name'] ?: $user->name,
@@ -134,7 +134,7 @@ class SyncController extends Controller
                     'flag_reason'      => $entry['flag_reason'] ?? null,
                 ]);
 
-                // I-record din sa entry_logs (na may client_id para sa dedupe).
+                // Also record in entry_logs (with a client_id for dedupe).
                 EntryLog::create([
                     'client_id'    => $entry['client_id'],
                     'sr_code'      => $user->sr_code,
@@ -149,8 +149,8 @@ class SyncController extends Controller
 
                 $accepted[] = $entry['client_id'];
             } catch (\Throwable $e) {
-                // Anumang error sa entry na ito — huwag i-crash ang buong request.
-                // I-log lang at i-report bilang rejected.
+                // Any error on this entry — do not crash the whole request.
+                // Just log it and report it as rejected.
                 Log::error('Sync entry failed', [
                     'client_id' => $entry['client_id'] ?? null,
                     'error'     => $e->getMessage(),
@@ -159,8 +159,8 @@ class SyncController extends Controller
             }
         }
 
-        // Ibalik ang resulta — ang Pi ang bahalang mag-bura sa queue nito
-        // para sa mga tinanggap (accepted).
+        // Return the result — the Pi will delete from its queue
+        // the ones that were accepted.
         return response()->json([
             'status'   => 'ok',
             'accepted' => $accepted,
@@ -169,11 +169,11 @@ class SyncController extends Controller
     }
 
     /**
-     * Lightweight connectivity check na ginagamit ng Pi connectivity manager.
+     * Lightweight connectivity check used by the Pi connectivity manager.
      * GET /api/sync/health
      *
-     * Simpleng "I'm alive" response — para malaman ng Pi kung online ang
-     * website (parang pag-tawag at pagsagot ng "hello?").
+     * A simple "I'm alive" response — so the Pi knows whether the
+     * website is online (like calling out and answering "hello?").
      */
     public function health()
     {
@@ -184,43 +184,43 @@ class SyncController extends Controller
     }
 
     /**
-     * I-format ang isang User bilang array para sa JSON response.
-     * (Ang mga column na ito ang kailangan ng Pi para sa offline verification)
+     * Format a User as an array for the JSON response.
+     * (These are the columns the Pi needs for offline verification)
      */
     private function userPayload(User $user): array
     {
         return [
             'id'              => $user->id,
-            'sr_code'         => $user->sr_code,       // kung sino ang estudyante
-            'name'            => $user->name,          // para sa LCD display
+            'sr_code'         => $user->sr_code,       // which student it is
+            'name'            => $user->name,          // for the LCD display
             'email'           => $user->email,
-            'department'      => $user->department,    // para sa LCD display
-            'photo'           => $user->photo          // profile photo URL (para sa LCD)
+            'department'      => $user->department,    // for the LCD display
+            'photo'           => $user->photo          // profile photo URL (for the LCD)
                 ? asset('storage/' . $user->photo)
                 : null,
-            'expiration_date' => $user->expiration_date?->toDateString(),  // para sa validity check
-            'is_active'       => (bool) $user->is_active,                  // para sa validity check
-            'updated_at'      => $user->updated_at?->toIso8601String(),    // para sa incremental sync
+            'expiration_date' => $user->expiration_date?->toDateString(),  // for the validity check
+            'is_active'       => (bool) $user->is_active,                  // for the validity check
+            'updated_at'      => $user->updated_at?->toIso8601String(),    // for the incremental sync
         ];
     }
 
     /**
-     * I-format ang isang Vehicle bilang array para sa JSON response.
-     * (Ang mga column na ito ang kailangan ng Pi para i-match ang sticker)
+     * Format a Vehicle as an array for the JSON response.
+     * (These are the columns the Pi needs to match the sticker)
      */
     private function vehiclePayload(Vehicle $vehicle): array
     {
         return [
             'id'             => $vehicle->id,
-            'sr_code'        => $vehicle->user?->sr_code,  // sino ang may-ari
+            'sr_code'        => $vehicle->user?->sr_code,  // who the owner is
             'vehicle_type'   => $vehicle->vehicle_type,    // Car / Motorcycle
-            'sticker_number' => $vehicle->sticker_number,  // hal. S26-001 (para sa QR match)
+            'sticker_number' => $vehicle->sticker_number,  // e.g. S26-001 (for the QR match)
             'plate_number'   => $vehicle->plate_number,
             'model'          => $vehicle->model,
             'color'          => $vehicle->color,
             'status'         => $vehicle->status,          // approved / pending
             'valid_until'    => $vehicle->valid_until?->toDateString(),  // sticker expiry (validity check)
-            'updated_at'     => $vehicle->updated_at?->toIso8601String(), // para sa incremental sync
+            'updated_at'     => $vehicle->updated_at?->toIso8601String(), // for the incremental sync
         ];
     }
 }

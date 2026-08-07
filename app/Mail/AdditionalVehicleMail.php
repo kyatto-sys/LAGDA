@@ -9,10 +9,10 @@ use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
 // MAIL CLASS: ADDITIONAL VEHICLE EMAIL
-// Ang template ng email na ipinapadala kapag ang application ng estudyante
-// para sa PANGALAWANG sasakyan ay na-approve o na-reject ng admin.
-// Ang laman: pangalan ng estudyante, plate number, at sticker number
-// (o '—' kapag rejected). May HTML at plain-text na bersyon.
+// The email template sent when the student's application
+// for a SECOND vehicle is approved or rejected by the admin.
+// Contents: student name, plate number, and sticker number
+// (or '—' when rejected). Has HTML and plain-text versions.
 class AdditionalVehicleMail extends Mailable
 {
     use Queueable, SerializesModels;

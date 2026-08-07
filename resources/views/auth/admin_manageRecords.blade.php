@@ -1,5 +1,5 @@
 {{--
-    PAGE NG ADMIN: Ang talaan ng LAHAT ng entry records (estudyante o guest) — may search, date filter, edit/delete, at EXPORT TO CSV button.
+    ADMIN PAGE: The record of ALL entry records (student or guest) — with search, date filter, edit/delete, and EXPORT TO CSV button.
 --}}
 {{-- resources/views/admin/manage_records.blade.php --}}
 <!DOCTYPE html>

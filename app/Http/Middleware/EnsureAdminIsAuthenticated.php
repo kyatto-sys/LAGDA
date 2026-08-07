@@ -7,9 +7,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 // MIDDLEWARE: ENSURE ADMIN IS AUTHENTICATED
-// Nagbabantay sa lahat ng /admin pages. Kung ang bumibisita ay HINDI
-// naka-login sa 'admin' guard, ire-redirect siya sa admin login page.
-// (Ginagamit ito sa route group ng admin, hindi isa-isang route.)
+// Guards all /admin pages. If the visitor is NOT
+// logged in on the 'admin' guard, redirect them to the admin login page.
+// (Used on the admin route group, not on individual routes.)
 class EnsureAdminIsAuthenticated
 {
     public function handle(Request $request, Closure $next)

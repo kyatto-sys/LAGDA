@@ -1,5 +1,5 @@
 {{--
-    LAYOUT (Breeze): Ang master template ng mga PUBLIC pages (login, forgot password) — simpleng sentrong layout na walang navigation.
+    LAYOUT (Breeze): The master template of the PUBLIC pages (login, forgot password) — a simple centered layout with no navigation.
 --}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">

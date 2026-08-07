@@ -1,5 +1,5 @@
 {{--
-    PAGE NG GUARD: Ang mga larawang nakuha ng camera — para makita ng guard kung anong sasakyan ang dumaan.
+    GUARD PAGE: The images captured by the camera — so the guard can see which vehicle passed through.
 --}}
 <!DOCTYPE html>
 <html lang="en">

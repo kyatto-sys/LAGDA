@@ -1,5 +1,5 @@
 {{--
-    PAGE NG ADMIN: Ang EDIT form ng isang entry record — dito binabago ng admin ang detalye ng isang naitalang pagpasok.
+    ADMIN PAGE: The EDIT form for an entry record — where the admin modifies the details of a recorded entry.
 --}}
 <!DOCTYPE html>
 <html lang="en">

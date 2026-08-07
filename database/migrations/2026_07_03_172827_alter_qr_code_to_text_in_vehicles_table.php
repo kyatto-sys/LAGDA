@@ -1,8 +1,8 @@
 <?php
 
-// MIGRATION: ginawang TEXT ang qr_code sa vehicles table.
-// BAKIT? Ang QR code ay iniimbak bilang SVG text na MALAKI (libong
-// karakter) — hindi kasya sa string(255) na default.
+// MIGRATION: changed qr_code to TEXT in the vehicles table.
+// WHY? The QR code is stored as LARGE SVG text (thousands of
+// characters) — it doesn't fit in the default string(255).
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;

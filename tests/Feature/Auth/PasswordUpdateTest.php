@@ -1,8 +1,8 @@
 <?php
 
-// TEST: PASSWORD UPDATE — galing sa Breeze (default tests).
-// Sumusubok sa pagpapalit ng password sa Profile page (kailangan ang
-// kasalukuyang password, at ang bago ay dapat ma-confirm).
+// TEST: PASSWORD UPDATE — from Breeze (default tests).
+// Tests changing the password on the Profile page (the current
+// password is required, and the new one must be confirmed).
 
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;

@@ -10,11 +10,11 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
-// REQUEST CLASS: LOGIN REQUEST — galing sa Breeze.
-// Ang request class ay parang "molded form" — dito nilalagay ang lahat
-// ng VALIDATION at lohika ng isang form. Lahat ng nasa form ay dadaan
-// muna dito bago mapunta sa controller. May RATE LIMITING din:
-// max 5 maling pagsubok kada email+IP, pagkatapos ay maghihintay.
+// REQUEST CLASS: LOGIN REQUEST — from Breeze.
+// A request class is like a "molded form" — all the VALIDATION
+// and logic of a form lives here. Everything in the form passes
+// through here first before reaching the controller. There is RATE LIMITING too:
+// max 5 wrong attempts per email+IP, then it waits.
 class LoginRequest extends FormRequest
 {
     /**
@@ -39,8 +39,8 @@ class LoginRequest extends FormRequest
     }
 
     /**
-     * Subukan ang credentials. (Tandaan: ang actual na pag-login ng
-     * estudyante/admin ay nasa AuthenticatedSessionController — hindi ito.)
+     * Try the credentials. (Note: the actual login of the
+     * student/admin is in AuthenticatedSessionController — not here.)
      *
      * @throws ValidationException
      */

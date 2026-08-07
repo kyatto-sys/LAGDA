@@ -5,17 +5,17 @@ namespace App\Models;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-// MODELO NG MGA ADMIN (mga officer/admin ng sistema).
-// Ito ang "representasyon" ng `admins` table sa database — bawat row sa
-// table na iyon ay isang object ng Admin na ito.
+// ADMIN MODEL — the officers/admins of the system.
+// This is the "representation" of the `admins` table in the database — each row in
+// that table is an object of this Admin model.
 //
-// Lahat ng model na may "Authenticatable" ay ibig sabihin ang gumagamit
-// nito ay PWDENG mag-login (may email + password, may session).
+// Any model that uses "Authenticatable" means its users
+// CAN log in (has email + password, has a session).
 class Admin extends Authenticatable
 {
     use Notifiable;
 
-    // Saan nakatingin ang model na ito sa database (table name).
+    // Where this model looks in the database (table name).
     protected $table = 'admins';
 
     protected $fillable = [

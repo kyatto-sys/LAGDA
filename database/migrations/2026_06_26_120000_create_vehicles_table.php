@@ -1,9 +1,9 @@
 <?php
 
-// MIGRATION: vehicles table — ang mga sasakyan ng mga estudyante.
-// Ang sticker_number (hal. S26-001) at qr_code (encrypted QR data) ay
-// itinatalaga ng admin kapag na-approve ang registration.
-// Ang valid_until ay ang petsa ng expiry ng sticker (1 taon).
+// MIGRATION: vehicles table — the students' vehicles.
+// The sticker_number (e.g., S26-001) and qr_code (encrypted QR data) are
+// assigned by the admin once the registration is approved.
+// valid_until is the sticker's expiry date (1 year).
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;

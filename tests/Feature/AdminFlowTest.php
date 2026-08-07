@@ -1,11 +1,11 @@
 <?php
 
 // ============================================================
-// TEST: ADMIN FLOW — ang pinakamalaking test file.
-// Sumusubok sa buong daloy ng admin: login, manage accounts
+// TEST: ADMIN FLOW — the biggest test file.
+// Tests the admin's entire flow: login, manage accounts
 // (activate/deactivate/delete/sticker), records (list/edit/delete),
-// guest slots (assign/deactivate/print), frames, at audit logs.
-// Sa beforeEach, gumagawa ito ng test admin at nilolog-in ito.
+// guest slots (assign/deactivate/print), frames, and audit logs.
+// In beforeEach, it creates a test admin and logs it in.
 // ============================================================
 
 use App\Models\Admin;

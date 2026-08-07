@@ -6,14 +6,14 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
-// MODELO NG GUARD — ang tauhan sa gate na nagbabantay at nag-scan ng QR.
-// May sariling login account ito (hiwalay sa admin at sa student),
-// kaya nakakagamit ito ng guard_login page at ng guard_scan_qr page.
+// GUARD MODEL — the gate personnel who watches over and scans QRs.
+// Has its own login account (separate from admin and student),
+// so it can use the guard_login page and the guard_scan_qr page.
 class Guard extends Authenticatable
 {
     use HasFactory, Notifiable;
 
-    // Table name: `guards` (hiwalay na table sa `users` at `admins`).
+    // Table name: `guards` (separate table from `users` and `admins`).
     protected $table = 'guards';
 
     protected $fillable = [

@@ -4,9 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-// MODELO NG GUEST RECORD — tala ng pagpasok ng isang GUEST (bisita).
-// Hiwalay ito sa estudyante kasi walang SR code ang bisita — ang "qr_code"
-// ang nag-iisang susi nito (hal. `guest|GUEST-001`).
+// GUEST RECORD MODEL — entry log of a GUEST (visitor).
+// Separate from the student because the visitor has no SR code — the "qr_code"
+// is its only key (e.g. `guest|GUEST-001`).
 class GuestRecord extends Model
 {
     protected $fillable = [

@@ -10,10 +10,10 @@ use Illuminate\Support\Str;
 /**
  * @extends Factory<Guard>
  */
-// FACTORY: GUARD — para sa MGA TEST lang.
-// Ang factory ay parang "makinang gumagawa ng pekeng data" para sa mga
-// test (hal. Guard::factory()->create()). Nagbibigay ito ng random na
-// pangalan, email, at password na 'password' para sa bawat nilikhang guard.
+// FACTORY: GUARD — FOR TESTS ONLY.
+// A factory is like a "machine that makes fake data" for
+// tests (e.g., Guard::factory()->create()). It provides a random
+// name, email, and 'password' as the password for each guard created.
 class GuardFactory extends Factory
 {
     protected $model = Guard::class;

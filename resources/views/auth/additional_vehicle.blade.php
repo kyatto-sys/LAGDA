@@ -1,5 +1,5 @@
 {{--
-    FORM NG ESTUDYANTE: Pangalawang sasakyan (additional vehicle). Ipinapakita kung wala pang 2 sasakyan ang estudyante — nilalaman nito ang detalye ng bagong sasakyan + requirements uploads.
+    STUDENT FORM: Second vehicle (additional vehicle). Shown when the student does not yet have 2 vehicles — contains the details of the new vehicle + requirements uploads.
 --}}
 <!DOCTYPE html>
 <html lang="en">

@@ -1,9 +1,9 @@
 <?php
 
 // ============================================================
-// AUTH ROUTES — ang mga page ng LOGIN/REGISTER/PASSWORD ng estudyante.
-// Galing ito sa Breeze, pero may ilang inayos tayo (hal. ang logout
-// ay nasa labas ng auth middleware para laging gumana).
+// AUTH ROUTES — the student's LOGIN/REGISTER/PASSWORD pages.
+// This comes from Breeze, but we adjusted a few things (e.g., logout
+// is outside the auth middleware so it always works).
 // ============================================================
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
@@ -16,7 +16,7 @@ use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
-// Para sa HINDI pa naka-login: ang login at forgot-password pages.
+// For those NOT yet logged in: the login and forgot-password pages.
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');
@@ -36,8 +36,8 @@ Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])
 Route::post('reset-password', [NewPasswordController::class, 'store'])
     ->name('password.store');
 
-// Para sa NAKA-LOGIN na: email verification at password confirmation.
-// (Ang logout ay nilagay natin sa labas para hindi ma-block ng 'auth'.)
+// For those ALREADY LOGGED IN: email verification and password confirmation.
+// (We placed the logout outside so it won't be blocked by 'auth'.)
 Route::middleware('auth')->group(function () {
     Route::get('verify-email', EmailVerificationPromptController::class)
         ->name('verification.notice');

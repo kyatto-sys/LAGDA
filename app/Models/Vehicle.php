@@ -6,10 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-// MODELO NG VEHICLE — ang mga rehistradong sasakyan ng mga estudyante.
-// Bawat sasakyan ay may sticker number (kung ano ang naka-print sa sticker),
-// plate number, QR code (para sa scanning), at validity date.
-// Ang status: pending / approved / rejected / expired (kung lampas na sa valid_until).
+// VEHICLE MODEL — the registered vehicles of the students.
+// Each vehicle has a sticker number (what is printed on the sticker),
+// plate number, QR code (for scanning), and validity date.
+// Status: pending / approved / rejected / expired (when past valid_until).
 class Vehicle extends Model
 {
     use HasFactory;
@@ -25,18 +25,18 @@ class Vehicle extends Model
 
     public function user(): BelongsTo
     {
-        // Ang may-ari ng sasakyan (ang estudyante).
+        // The owner of the vehicle (the student).
         return $this->belongsTo(User::class);
     }
 
-    // Tingnan kung lampas na sa validity date ang sasakyan.
+    // Check if the vehicle is past its validity date.
     public function isExpired(): bool
     {
         return $this->valid_until && $this->valid_until->isPast();
     }
 
-    // "Accessor" — ang actual na status na ipapakita:
-    // expired muna kung lampas na ang petsa, kundi ang naka-save na status.
+    // "Accessor" — the actual status to display:
+    // expired first if the date has passed, otherwise the saved status.
     public function getEffectiveStatusAttribute(): string
     {
         if ($this->isExpired()) {

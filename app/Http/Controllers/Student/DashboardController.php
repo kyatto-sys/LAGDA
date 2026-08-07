@@ -10,14 +10,14 @@ use Endroid\QrCode\Builder\Builder;
 use Endroid\QrCode\Writer\SvgWriter;
 use Illuminate\Support\Facades\Log;
 
-// CONTROLLER NG STUDENT DASHBOARD
-// Ang home page ng estudyante pagkatapos mag-login. Ipinapakita nito:
-// ang unang sasakyan ng estudyante, lahat ng sasakyan, ang huling pagpasok,
-// at ang kanilang QR code. Kung wala pa ang estudyante ng QR ng profile,
-// ito ay awtomatikong bubuo dito (para may mada-download kaagad).
+// STUDENT DASHBOARD CONTROLLER
+// The student's home page after logging in. It shows:
+// the student's first vehicle, all vehicles, the latest entry,
+// and their QR code. If the student does not have a profile QR yet,
+// it is automatically generated here (so it can be downloaded right away).
 class DashboardController extends Controller
 {
-    // Main page: kunin ang data ng estudyante at ipakita sa student_dashboard.
+    // Main page: get the student's data and show it in student_dashboard.
     public function index()
     {
         $user = auth()->user();
@@ -31,9 +31,9 @@ class DashboardController extends Controller
         return view('auth.student_dashboard', compact('vehicle', 'vehicles', 'entryLogs', 'lastEntry'));
     }
 
-    // HELPER: kung wala pang profile_qr_code ang estudyante, gumawa nito.
-    // Ang laman ng QR ay isang ENCRYPTED JSON (name, sr_code, plate number) —
-    // hindi pwedeng basahin ng basta-basta, kailangan ang susi ng server.
+    // HELPER: if the student has no profile_qr_code yet, generate one.
+    // The QR content is an ENCRYPTED JSON (name, sr_code, plate number) —
+    // it cannot be read casually, the server key is required.
     private function ensureProfileQr($user, $vehicle)
     {
         if ($user->profile_qr_code) {

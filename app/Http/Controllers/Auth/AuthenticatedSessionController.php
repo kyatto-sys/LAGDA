@@ -11,25 +11,25 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
-// CONTROLLER NG LOGIN (Authenticated Session) — galing sa Breeze, PERO may
-// mga dagdag natin: kaya nitong mag-login ng TATLONG uri ng user:
-// (1) STUDENT — via email o SR code (sa 'web' guard)
-// (2) ADMIN — via admin_login page (sa 'admin' guard)
-// (3) GUARD — sa hiwalay na guard_login page (Guard\AuthController ang humahawak)
-// May mga check din: kung deactivated ang account ay bawal pumasok,
-// at kung bagong account (hindi pa tapos ang setup) ay i-redirect sa setup page.
+// LOGIN CONTROLLER (Authenticated Session) — from Breeze, BUT with
+// our additions: it can log in THREE types of users:
+// (1) STUDENT — via email or SR code (on the 'web' guard)
+// (2) ADMIN — via the admin_login page (on the 'admin' guard)
+// (3) GUARD — on a separate guard_login page (handled by Guard\AuthController)
+// There are also checks: a deactivated account is not allowed in,
+// and a new account (setup not yet complete) is redirected to the setup page.
 class AuthenticatedSessionController extends Controller
 {
-    // Ipakita ang login form ng estudyante.
+    // Show the student login form.
     public function create(): View
     {
         return view('auth.login');
     }
 
-    // AKSIYON: i-process ang pag-login (estudyante o admin).
+    // ACTION: process the login (student or admin).
     public function store(Request $request): RedirectResponse
     {
-        // Hinaluan ang admin login sa parehong form (isang hidden field ang nagsasabi).
+        // Admin login is mixed into the same form (a hidden field tells us which).
         $isAdminLogin = $request->boolean('is_admin_login');
 
         if ($isAdminLogin) {
@@ -79,7 +79,7 @@ class AuthenticatedSessionController extends Controller
         }
     }
 
-    // AKSIYON: mag-logout (kinakansela ang parehong session — admin at web).
+    // ACTION: log out (cancels both sessions — admin and web).
     public function destroy(Request $request): RedirectResponse
     {
         Auth::guard('admin')->logout();

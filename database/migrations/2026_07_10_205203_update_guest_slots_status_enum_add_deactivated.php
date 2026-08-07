@@ -1,8 +1,8 @@
 <?php
 
-// MIGRATION: dagdag na 'DEACTIVATED' sa status ENUM ng guest_slots.
-// Kapag na-deactivate ang isang slot, hindi na magagamit ang QR nito sa gate.
-// (SQLite check: hindi kaya ng SQLite ang ALTER ENUM, kaya tinatanggihan.)
+// MIGRATION: added 'DEACTIVATED' to the status ENUM of guest_slots.
+// When a slot is deactivated, its QR can no longer be used at the gate.
+// (SQLite check: SQLite cannot ALTER an ENUM, so it is skipped.)
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;

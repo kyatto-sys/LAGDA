@@ -1,5 +1,5 @@
 {{--
-    PAGE NG ESTUDYANTE (Breeze): Reset password — dito itinatakda ang bagong password pagkatapos i-click ang link sa email.
+    STUDENT PAGE (Breeze): Reset password — where the new password is set after clicking the link in the email.
 --}}
 <!DOCTYPE html>
 <html lang="en">

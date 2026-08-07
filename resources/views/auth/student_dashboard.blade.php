@@ -1,5 +1,5 @@
 {{--
-    PAGE NG ESTUDYANTE (Home): Ang dashboard — pangalan, sasakyan, sticker QR, huling pagpasok, at quick links (QR, renewal, additional vehicle).
+    STUDENT PAGE (Home): The dashboard — name, vehicle, sticker QR, last entry, and quick links (QR, renewal, additional vehicle).
 --}}
 <!DOCTYPE html>
 <html lang="en">

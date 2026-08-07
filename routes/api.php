@@ -7,42 +7,42 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| API Routes — ang "telepono" ng website
+| API Routes — the "telephone" of the website
 |--------------------------------------------------------------------------
 |
-| Ito ang mga endpoint na tinatawag ng PI KIOSK at ng LAGDA-YOLO.
-| Hindi ito para sa browser (walang session/CSRF) — para ito sa
-| machine-to-machine communication, kaya lahat ay may token auth.
+| These are the endpoints called by the PI KIOSK and the LAGDA-YOLO.
+| They are not meant for the browser (no session/CSRF) — they are for
+| machine-to-machine communication, so everything uses token auth.
 |
-| Lahat ng routes dito ay dumadaan sa `yolo.token` middleware:
-| ang bawat request ay dapat may ?token=... na kapareho ng
-| config('app.yolo_api_token') — kung hindi, 401 Unauthorized.
+| All routes here pass through the `yolo.token` middleware:
+| each request must carry a ?token=... matching
+| config('app.yolo_api_token') — otherwise, 401 Unauthorized.
 |
 */
 
-// Ang group na ito ay naka-protect ng YOLO token.
+// This group is protected by the YOLO token.
 Route::middleware('yolo.token')->group(function () {
 
     // ===== LAGDA-YOLO endpoints (camera detection) =====
-    // GET  /api/student/recent-scans      — "may estudyanteng kakascan lang ba?"
+    // GET  /api/student/recent-scans      — "has a student just been scanned?"
     Route::get('/student/recent-scans', [VehicleLogController::class, 'recentScan']);
 
-    // POST /api/student/vehicle-log       — "may sumunod na compliant — i-log"
+    // POST /api/student/vehicle-log       — "a compliant vehicle followed — log it"
     Route::post('/student/vehicle-log', [VehicleLogController::class, 'storeLog']);
 
-    // POST /api/student/vehicle-violation — "may lumabag — i-log + evidence"
+    // POST /api/student/vehicle-violation — "someone violated — log it + evidence"
     Route::post('/student/vehicle-violation', [VehicleLogController::class, 'storeViolation']);
 
-    // POST /api/verify-qr                 — "i-verify mo ang QR na ito" (Pi online fallback)
+    // POST /api/verify-qr                 — "verify this QR code" (Pi online fallback)
     Route::post('/verify-qr', [ScanQrController::class, 'apiLookup']);
 
     // ===== Pi kiosk sync endpoints =====
-    // GET  /api/sync/students?since=...   — "i-download ko ang students + vehicles"
+    // GET  /api/sync/students?since=...   — "download the students + vehicles"
     Route::get('/sync/students', [SyncController::class, 'students']);
 
-    // POST /api/sync/entries              — "i-upload ko ang mga offline entries"
+    // POST /api/sync/entries              — "upload the offline entries"
     Route::post('/sync/entries', [SyncController::class, 'storeEntries']);
 
-    // GET  /api/sync/health               — "online ka ba?" (connectivity check)
+    // GET  /api/sync/health               — "are you online?" (connectivity check)
     Route::get('/sync/health', [SyncController::class, 'health']);
 });

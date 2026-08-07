@@ -7,9 +7,9 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-// CONTROLLER NG EMAIL VERIFICATION PROMPT — galing sa Breeze.
-// Kung hindi pa naka-verify ang email, ipinapakita nito ang "verify your email"
-// page; kung naka-verify na, diretso sa dashboard.
+// EMAIL VERIFICATION PROMPT CONTROLLER — from Breeze.
+// If the email is not yet verified, it shows the "verify your email"
+// page; if already verified, straight to the dashboard.
 class EmailVerificationPromptController extends Controller
 {
     /**

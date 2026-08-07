@@ -1,8 +1,8 @@
 <?php
 
-// TEST: PASSWORD CONFIRMATION — galing sa Breeze (default tests).
-// Sumusubok sa confirm-password page (kailangan bago ang mga
-// delikadong aksyon tulad ng pag-delete ng account).
+// TEST: PASSWORD CONFIRMATION — from Breeze (default tests).
+// Tests the confirm-password page (required before
+// dangerous actions such as deleting the account).
 
 use App\Models\User;
 

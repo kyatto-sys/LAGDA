@@ -5,10 +5,10 @@ namespace App\View\Components;
 use Illuminate\View\Component;
 use Illuminate\View\View;
 
-// COMPONENT: APP LAYOUT — galing sa Breeze.
-// Ang <x-app-layout> na ginagamit sa mga page ng estudyante. Ang gawain
-// nito ay i-wrap ang content ng page sa layouts/app.blade.php (ang
-// master template na may navigation bar at sidebar).
+// COMPONENT: APP LAYOUT — from Breeze.
+// The <x-app-layout> used on the student pages. Its job
+// is to wrap the page content in layouts/app.blade.php (the
+// master template with navigation bar and sidebar).
 class AppLayout extends Component
 {
     /**

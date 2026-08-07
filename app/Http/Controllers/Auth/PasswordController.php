@@ -8,9 +8,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 
-// CONTROLLER NG PASSWORD UPDATE — galing sa Breeze.
-// Ginagamit sa Profile page ng estudyante ("Change Password" section).
-// Kailangan ang kasalukuyang password bago payagan ang pagbabago.
+// PASSWORD UPDATE CONTROLLER — from Breeze.
+// Used on the student's Profile page ("Change Password" section).
+// The current password is required before the change is allowed.
 class PasswordController extends Controller
 {
     /**

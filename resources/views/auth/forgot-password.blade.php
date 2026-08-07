@@ -1,5 +1,5 @@
 {{--
-    PAGE NG ESTUDYANTE (Breeze + dagdag): Forgot password — nagta-type ng email O SR code para makatanggap ng reset link.
+    STUDENT PAGE (Breeze + additions): Forgot password — type an email OR SR code to receive a reset link.
 --}}
 <!DOCTYPE html>
 <html lang="en">

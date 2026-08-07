@@ -7,9 +7,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 // MIDDLEWARE: ENSURE GUARD IS AUTHENTICATED
-// Nagbabantay sa mga guard pages (scan_qr, records, frames).
-// Kung ang bumibisita ay HINDI naka-login sa 'guard' guard,
-// ire-redirect siya sa guard login page.
+// Guards the guard pages (scan_qr, records, frames).
+// If the visitor is NOT logged in on the 'guard' guard,
+// redirect them to the guard login page.
 class EnsureGuardIsAuthenticated
 {
     public function handle(Request $request, Closure $next)

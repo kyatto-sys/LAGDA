@@ -7,10 +7,10 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-// REQUEST CLASS: PROFILE UPDATE — galing sa Breeze.
-// Ang mga patakaran sa Profile page: ang name ay kinakailangan, at ang
-// email ay dapat TANGI (hindi pwedeng pareho sa ibang user — maliban
-// kung ito mismo ang account ng user).
+// REQUEST CLASS: PROFILE UPDATE — from Breeze.
+// The rules on the Profile page: name is required, and the
+// email must be UNIQUE (cannot be the same as another user — unless
+// it is the user's own account).
 class ProfileUpdateRequest extends FormRequest
 {
     /**

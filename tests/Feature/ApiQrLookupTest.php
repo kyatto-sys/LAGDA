@@ -1,11 +1,11 @@
 <?php
 
 // ============================================================
-// TEST: API QR LOOKUP — ang /api/verify-qr para sa Pi kiosk.
-// Sumusubok sa pag-verify ng iba't ibang QR:
-// - student QR (sr_code|sticker) -> GRANTED (may sr_code + sticker)
+// TEST: API QR LOOKUP — the /api/verify-qr for the Pi kiosk.
+// Tests the verification of different QR codes:
+// - student QR (sr_code|sticker) -> GRANTED (has sr_code + sticker)
 // - guest QR -> GRANTED (type: guest)
-// - profile-JSON QR -> GRANTED (bagong format, may student details)
+// - profile-JSON QR -> GRANTED (new format, has student details)
 // - deactivated/expired/unknown -> DENIED
 // ============================================================
 

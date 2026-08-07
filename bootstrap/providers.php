@@ -1,9 +1,9 @@
 <?php
 
 // ============================================================
-// BOOTSTRAP/PROVIDERS — ang listahan ng service providers.
-// Ito ang standard na nilalaman — ang ating AppServiceProvider
-// (ang may view composer para sa pendingCount badge sa admin pages).
+// BOOTSTRAP/PROVIDERS — the list of service providers.
+// This is the standard content — our AppServiceProvider
+// (the one with the view composer for the pendingCount badge on admin pages).
 // ============================================================
 
 use App\Providers\AppServiceProvider;

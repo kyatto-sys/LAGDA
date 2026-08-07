@@ -1,11 +1,11 @@
 <?php
 
 // ============================================================
-// TEST: GUARD FLOW — sumusubok sa buong daloy ng guard:
-// login (tama at mali), proteksyon ng routes, at ang MGA PAG-SCAN:
-// - scan ng encrypted student QR (sr_code|sticker) -> may entry log
-// - scan ng guest QR (guest|code) -> may guest record
-// - scan ng deactivated/expired -> hindi papasok
+// TEST: GUARD FLOW — tests the guard's entire flow:
+// login (correct and incorrect), route protection, and the SCANS:
+// - scanning an encrypted student QR (sr_code|sticker) -> creates an entry log
+// - scanning a guest QR (guest|code) -> creates a guest record
+// - scanning a deactivated/expired QR -> entry denied
 // ============================================================
 
 use App\Models\Guard;

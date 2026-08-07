@@ -1,8 +1,8 @@
 <?php
 
-// MIGRATION: pinalitan ang format ng slot_code sa 'GUEST-001' style
-// at muling ginawa ang mga QR codes (dahil nagbago ang code).
-// Ang pagbabagong ito ay para maging uniform ang format ng lahat ng guest slots.
+// MIGRATION: changed the slot_code format to the 'GUEST-001' style
+// and regenerated the QR codes (because the codes changed).
+// This change makes the format of all guest slots uniform.
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;

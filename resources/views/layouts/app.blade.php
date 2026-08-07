@@ -1,5 +1,5 @@
 {{--
-    LAYOUT (Breeze): Ang master template ng ESTUDYANTE — ang pangkalahatang istraktura ng pahina (head, nav, at ang content section na pinupuno ng bawat page).
+    LAYOUT (Breeze): The student's master template — the overall page structure (head, nav, and the content section filled by each page).
 --}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">

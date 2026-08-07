@@ -1,9 +1,9 @@
 <?php
 
-// MIGRATION: dagdag na profile_qr_code sa users table.
-// Ang PROFILE QR ay isang hiwalay na QR ng ESTUDYANTE mismo (hindi ng
-// sasakyan) — ang laman ay encrypted JSON ng pangalan, sr_code, at
-// plate number. Ginagamit ito kapag walang vehicle QR (bagong estudyante).
+// MIGRATION: added profile_qr_code to the users table.
+// The PROFILE QR is a separate QR of the STUDENT himself (not the
+// vehicle) — its content is encrypted JSON of the name, sr_code, and
+// plate number. It is used when there is no vehicle QR (new student).
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;

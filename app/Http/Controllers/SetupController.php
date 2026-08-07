@@ -6,14 +6,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
-// CONTROLLER NG FIRST-TIME SETUP
-// Ito ang unang pahina na makikita ng bagong estudyante pagkatapos mag-login
-// (kapag ang account ay gawa ng admin at wala pang sariling password).
-// Dito nila itinakda: (1) sariling PASSWORD, (2) kanilang PHOTO (para
-// makilala ng guard sa gate), at (3) ang kanilang DEPARTMENT/college.
+// FIRST-TIME SETUP CONTROLLER
+// This is the first page a new student sees after logging in
+// (when the account was created by the admin and has no password of its own yet).
+// Here they set: (1) their own PASSWORD, (2) their PHOTO (so the
+// guard can recognize them at the gate), and (3) their DEPARTMENT/college.
 class SetupController extends Controller
 {
-    // Ipakita ang setup form — PERO kung tapos na, diretso na sa dashboard.
+    // Show the setup form — BUT if already done, go straight to the dashboard.
     public function show(Request $request)
     {
         if ($request->user()->setup_completed) {
@@ -22,9 +22,9 @@ class SetupController extends Controller
         return view('auth.first_time_setup');
     }
 
-    // AKSIYON: i-save ang password, photo, at department.
-    // Ang photo ay iniimbak sa 'student_photos' folder ng public disk
-    // (magagamit ito ng guard at ng LCD sa kiosk).
+    // ACTION: save the password, photo, and department.
+    // The photo is stored in the 'student_photos' folder of the public disk
+    // (it will be used by the guard and the kiosk's LCD).
     public function complete(Request $request)
     {
         $request->validate([

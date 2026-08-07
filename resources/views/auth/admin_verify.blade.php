@@ -1,5 +1,5 @@
 {{--
-    PAGE NG ADMIN: Listahan ng mga PENDING applications (registration/renewal/additional vehicle) — dito nagsisimula ang pag-verify ng admin. May search at type filter, at may duplicate plate warning.
+    ADMIN PAGE: List of PENDING applications (registration/renewal/additional vehicle) — where the admin's verification starts. Has search and type filter, plus a duplicate plate warning.
 --}}
 <!DOCTYPE html>
 <html lang="en">

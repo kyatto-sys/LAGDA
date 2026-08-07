@@ -7,11 +7,11 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 // MIDDLEWARE: ENSURE YOLO API TOKEN
-// Nagbabantay sa API ng LAGDA-YOLO (ang camera detection system).
-// Ang YOLO ay nagpapadala ng "Bearer Token" o "?token=" sa bawat request;
-// kung hindi ito tugma sa config ('app.yolo_api_token' — galing sa .env),
-// ang request ay TATANGGIHAN ng 401. Ito ang paraan para hindi kahit sino
-// ang makapag-upload ng frames sa ating server.
+// Guards the LAGDA-YOLO API (the camera detection system).
+// The YOLO sends a "Bearer Token" or "?token=" with every request;
+// if it does not match the config ('app.yolo_api_token' — from .env),
+// the request is REJECTED with 401. This is how we prevent just anyone
+// from uploading frames to our server.
 class EnsureYoloApiToken
 {
     public function handle(Request $request, Closure $next): Response

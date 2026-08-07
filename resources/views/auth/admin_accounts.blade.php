@@ -1,5 +1,5 @@
 {{--
-    PAGE NG ADMIN: Listahan ng LAHAT ng estudyanteng may sasakyan (10 kada page, searchable). Dito pumapasok ang admin sa account ng estudyante o nagde-delete/activate/deactivate.
+    ADMIN PAGE: List of ALL students with vehicles (10 per page, searchable). Here the admin can log into a student's account or delete/activate/deactivate it.
 --}}
 <!DOCTYPE html>
 <html lang="en">

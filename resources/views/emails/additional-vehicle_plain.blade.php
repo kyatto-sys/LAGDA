@@ -1,5 +1,5 @@
 {{--
-    EMAIL (Plain text): Ang plain-text na bersyon ng additional vehicle email (para sa mga email client na hindi nagre-render ng HTML).
+    EMAIL (Plain text): The plain-text version of the additional vehicle email (for email clients that do not render HTML).
 --}}
 Hello {{ $studentName }},
 

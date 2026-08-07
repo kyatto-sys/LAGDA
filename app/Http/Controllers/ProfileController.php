@@ -9,11 +9,11 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
 
-// CONTROLLER NG PROFILE — galing ito sa default Breeze template ng Laravel.
-// Ginagamit ng estudyante sa "Profile" page:
-// - edit(): ipakita ang profile form
-// - update(): i-save ang binagong pangalan/email
-// - destroy(): I-DELETE ang sariling account (kailangan munang i-type ang password)
+// PROFILE CONTROLLER — from the default Laravel Breeze template.
+// Used by the student on the "Profile" page:
+// - edit(): show the profile form
+// - update(): save the edited name/email
+// - destroy(): DELETE one's own account (the password must be typed first)
 class ProfileController extends Controller
 {
     /**
@@ -28,7 +28,7 @@ class ProfileController extends Controller
 
     /**
      * Update the user's profile information.
-     * Kung pinalitan ang email, kailangan muling i-verify (email_verified_at = null).
+     * If the email is changed, it must be re-verified (email_verified_at = null).
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
@@ -44,7 +44,7 @@ class ProfileController extends Controller
     }
 
     /**
-     * Delete the user's account. (Kinakansela ang session pagkatapos.)
+     * Delete the user's account. (The session is cancelled afterwards.)
      */
     public function destroy(Request $request): RedirectResponse
     {

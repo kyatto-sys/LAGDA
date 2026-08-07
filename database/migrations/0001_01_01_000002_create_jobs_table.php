@@ -1,9 +1,9 @@
 <?php
 
-// MIGRATION: jobs + job_batches + failed_jobs (galing sa default na Laravel).
-// Ginagamit ito ng QUEUE system — dito pumipila ang mga trabaho na dapat
-// gawin mamaya (hal. pagpapadala ng email sa likod, para hindi maghintay
-// ang page). Hindi ito hinawakan — standard ito.
+// MIGRATION: jobs + job_batches + failed_jobs (from the default Laravel).
+// Used by the QUEUE system — this is where jobs that should
+// run later are queued (e.g., sending email in the background so
+// the page doesn't wait). Untouched — it's standard.
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;

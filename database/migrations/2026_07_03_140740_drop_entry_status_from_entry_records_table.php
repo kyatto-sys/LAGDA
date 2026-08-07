@@ -1,8 +1,8 @@
 <?php
 
-// MIGRATION: inalis ang entry_status sa entry_records.
-// Hindi na ginamit ang column na ito (ang status ay naka-base na
-// sa sticker_validity at flag_reason), kaya nilinis na ang lamesa.
+// MIGRATION: removed entry_status from entry_records.
+// This column is no longer used (the status is now based
+// on sticker_validity and flag_reason), so the table was cleaned up.
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;

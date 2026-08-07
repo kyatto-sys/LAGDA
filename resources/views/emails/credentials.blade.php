@@ -1,5 +1,5 @@
 {{--
-    EMAIL (HTML): CREDENTIALS — ipinapadala sa BAGONG estudyante ang kanilang SR code at initial password pagkatapos ma-approve.
+    EMAIL (HTML): CREDENTIALS — sent to a NEW student with their SR code and initial password after approval.
 --}}
 <!DOCTYPE html>
 <html lang="en">

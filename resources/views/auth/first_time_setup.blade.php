@@ -1,5 +1,5 @@
 {{--
-    PAGE NG ESTUDYANTE (Unang login): Ang SETUP form — dito itinatakda ang sariling password, photo (para makilala ng guard), at department/college.
+    STUDENT PAGE (First login): The SETUP form — where the student sets their own password, photo (so the guard can recognize them), and department/college.
 --}}
 <!DOCTYPE html>
 <html lang="en">

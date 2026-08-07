@@ -6,18 +6,18 @@ use App\Http\Controllers\Controller;
 use App\Models\RegistrationRequest;
 use Illuminate\Http\Request;
 
-// CONTROLLER NG STUDENT REGISTRATION
-// Dito hinahawakan ang mga FORM ng estudyante:
-// - store(): ang unang registration (BAGONG estudyante, walang account pa)
-// - showAdditional()/storeAdditional(): magdagdag ng pangalawang sasakyan
-// - storeRenewal(): mag-renew ng sticker
-// Lahat ng submissions ay nagiging RegistrationRequest na may status 'pending',
-// at ang admin ang mag-a-approve o mag-reject nito. Ang mga isinumiteng
-// dokumento (PDFs) ay iniimbak sa storage at ang mga sagot sa form ay
-// naka-JSON sa `form_data`.
+// STUDENT REGISTRATION CONTROLLER
+// Here the student FORMS are handled:
+// - store(): the first registration (NEW student, no account yet)
+// - showAdditional()/storeAdditional(): add a second vehicle
+// - storeRenewal(): renew the sticker
+// All submissions become a RegistrationRequest with status 'pending',
+// and the admin approves or rejects it. The submitted
+// documents (PDFs) are stored in storage and the form answers are
+// stored as JSON in `form_data`.
 class RegistrationController extends Controller
 {
-    // AKSIYON: isumite ang unang registration form (para sa bagong estudyante).
+    // ACTION: submit the first registration form (for a new student).
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -49,8 +49,8 @@ class RegistrationController extends Controller
             'vehicle_drivers_license'          => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:10240',
         ]);
 
-    // PAGBABANTAY: bawal magrehistro ng higit sa 2 sasakyan bawat SR code.
-    // (Hindi pa registered ang estudyante kaya wala pang user_id — form lang muna.)
+    // GUARD: registering more than 2 vehicles per SR code is not allowed.
+    // (The student is not registered yet, so there is no user_id — form only for now.)
     $existingUser = \App\Models\User::where('sr_code', $validated['sr_code'])->first();
         if ($existingUser && $existingUser->vehicles()->count() >= 2) {
             return redirect()->back()->withErrors(['sr_code' => 'This SR code already has 2 registered vehicles. No more vehicles can be added.'])->withInput();
@@ -68,8 +68,8 @@ class RegistrationController extends Controller
             'plate_number', 'vehicle_color', 'vehicle_model', 'vehicle_type',
         ]);
 
-        // Ang mga isinumiteng file (OR, CR, license, atbp.) ay iniimbak sa
-        // public disk, at ang kanilang mga path ay naka-save sa `documents` array.
+        // The submitted files (OR, CR, license, etc.) are stored on the
+        // public disk, and their paths are saved in the `documents` array.
         $documents = [];
 
         $fileFields = [
@@ -106,8 +106,8 @@ class RegistrationController extends Controller
         return redirect()->route('login')->with('success', 'Your registration has been submitted for review. You will receive your login credentials via email once approved.');
     }
 
-    // AKSIYON: ipakita ang form para sa PANGALAWANG sasakyan (additional vehicle).
-    // May limit na 2 sasakyan bawat estudyante — kung puno na, ibabalik.
+    // ACTION: show the form for the SECOND vehicle (additional vehicle).
+    // There is a limit of 2 vehicles per student — if full, it bounces back.
     public function showAdditional()
     {
         $user = auth()->user();
@@ -125,8 +125,8 @@ class RegistrationController extends Controller
         return view('auth.additional_vehicle', compact('data'));
     }
 
-    // AKSIYON: isumite ang pangalawang sasakyan (naka-login na ang estudyante,
-    // kaya may user_id ito — hindi gaya ng unang registration).
+    // ACTION: submit the second vehicle (the student is logged in,
+    // so it has a user_id — unlike the first registration).
     public function storeAdditional(Request $request)
     {
         $user = auth()->user();
@@ -232,8 +232,8 @@ class RegistrationController extends Controller
             ->with('success', 'Your application for an additional vehicle has been submitted. Please wait for admin approval.');
     }
 
-    // AKSIYON: isumite ang renewal application (pagre-renew ng sticker).
-    // Ang sr_code ay kinukuha sa naka-login na estudyante (hindi pinipili).
+    // ACTION: submit the renewal application (renewing the sticker).
+    // The sr_code is taken from the logged-in student (not chosen).
     public function storeRenewal(Request $request)
     {
         $request->merge(['sr_code' => auth()->user()->sr_code]);

@@ -18,18 +18,18 @@ use Endroid\QrCode\Builder\Builder;
 use Endroid\QrCode\Writer\SvgWriter;
 use Illuminate\Support\Facades\Crypt;
 
-// CONTROLLER NG VERIFY DOCUMENTS (Admin)
-// Dito sinusuri ng admin ang mga isinumiteng registration/renewal applications.
-// Ito ang pinaka-masusing bahagi ng sistema:
-// - index(): listahan ng lahat ng PENDING requests (searchable, filterable)
-// - show(): buong detalye ng isang request + kung may kaparehong plate number
-// - approve(): kapag aprubado — gumagawa ng USER account (kung bago), ng VEHICLE,
-//   nag-isyu ng STICKER NUMBER (S25-001 format), gumagawa ng ENCRYPTED QR code,
-//   at nagpapadala ng EMAIL sa estudyante
-// - reject(): tinatanggihan ang request (may email din para sa additional vehicle)
+// VERIFY DOCUMENTS CONTROLLER (Admin)
+// Here the admin reviews the submitted registration/renewal applications.
+// This is the most critical part of the system:
+// - index(): list of all PENDING requests (searchable, filterable)
+// - show(): full details of a request + whether the plate number is already taken
+// - approve(): when approved — creates a USER account (if new), a VEHICLE,
+//   issues a STICKER NUMBER (S25-001 format), creates an ENCRYPTED QR code,
+//   and sends an EMAIL to the student
+// - reject(): rejects the request (also sends an email for additional vehicles)
 class VerifyDocumentController extends Controller
 {
-    // Main page: listahan ng pending requests (10 kada page).
+    // Main page: list of pending requests (10 per page).
     public function index(Request $request)
     {
         $query = RegistrationRequest::with('user')
@@ -62,8 +62,8 @@ class VerifyDocumentController extends Controller
         return view('auth.admin_verify', compact('requests', 'existingPlates'));
     }
 
-    // AKSIYON: ipakita ang buong detalye ng isang request.
-    // Sinusuri rin kung ang plate number ay may kapareho na sa ibang estudyante.
+    // ACTION: show the full details of a request.
+    // Also checks if the plate number is already used by another student.
     public function show($id)
     {
         $req = RegistrationRequest::with('user')->findOrFail($id);
@@ -81,7 +81,7 @@ class VerifyDocumentController extends Controller
         return view('auth.admin_verify_show', compact('req', 'duplicatePlate'));
     }
 
-    // HELPER: magtala ng admin action sa audit log.
+    // HELPER: log an admin action to the audit log.
     private function audit(string $action, ?string $description = null, ?string $targetType = null, ?int $targetId = null): void
     {
         $admin = Auth::guard('admin')->user();
@@ -95,10 +95,10 @@ class VerifyDocumentController extends Controller
         ]);
     }
 
-    // AKSIYON (ang puso ng sistema): i-approve ang request.
-    // Hakbang: (1) i-check ang duplicate plate, (2) hanapin/gumawa ng User account,
-    // (3) gumawa ng Vehicle, (4) mag-isyu ng sticker number na sunod-sunod,
-    // (5) gumawa ng encrypted QR, (6) magpadala ng email, (7) i-audit log.
+    // ACTION (the heart of the system): approve the request.
+    // Steps: (1) check for duplicate plate, (2) find/create the User account,
+    // (3) create the Vehicle, (4) issue the next sequential sticker number,
+    // (5) create the encrypted QR, (6) send the email, (7) audit log.
     public function approve($id)
     {
         $req = RegistrationRequest::findOrFail($id);
@@ -293,7 +293,7 @@ class VerifyDocumentController extends Controller
             ->with('success', $msg);
     }
 
-    // AKSIYON: i-reject ang request (hindi gumagawa ng account o sasakyan).
+    // ACTION: reject the request (does not create an account or vehicle).
     public function reject($id)
     {
         $req = RegistrationRequest::findOrFail($id);

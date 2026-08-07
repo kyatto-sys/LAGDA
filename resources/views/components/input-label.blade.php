@@ -1,5 +1,5 @@
 {{--
-    COMPONENT (Breeze): Ang label ng isang input field.
+    COMPONENT (Breeze): The label of an input field.
 --}}
 @props(['value'])
 

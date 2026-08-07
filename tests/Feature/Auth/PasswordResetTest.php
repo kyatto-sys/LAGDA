@@ -1,9 +1,9 @@
 <?php
 
-// TEST: PASSWORD RESET — galing sa Breeze (may pagbabagong ginawa natin).
-// Sumusubok sa forgot-password flow, at tinitiyak na ang ipinapadalang
-// notification ay ang ATING custom na CustomResetPassword (hindi ang
-// default na template ng Laravel).
+// TEST: PASSWORD RESET — from Breeze (with some changes we made).
+// Tests the forgot-password flow, and ensures that the notification
+// sent is OUR custom CustomResetPassword (not the
+// default Laravel template).
 
 use App\Models\User;
 use App\Notifications\CustomResetPassword;

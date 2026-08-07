@@ -6,14 +6,14 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
-// CONTROLLER NG ADMIN PASSWORD UPDATE
-// Para sa admin page na "Update Password / Account Info".
-// Pinapayagan ang admin na: (1) palitan ang display name (username),
-// at (2) palitan ang password — pero dapat munang malaman ang LUMANG
-// password (ginagamit ang Hash::check para i-verify).
+// ADMIN PASSWORD UPDATE CONTROLLER
+// For the admin "Update Password / Account Info" page.
+// Allows the admin to: (1) change the display name (username),
+// and (2) change the password — but the OLD password must be known
+// first (Hash::check is used to verify it).
 class UpdatePasswordController extends Controller
 {
-    // AKSIYON: i-save ang binagong username at/o password ng admin.
+    // ACTION: save the admin's updated username and/or password.
     public function update(Request $request)
     {
         $admin = auth('admin')->user();

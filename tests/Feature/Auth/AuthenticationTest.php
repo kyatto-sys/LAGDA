@@ -1,10 +1,10 @@
 <?php
 
-// TEST: AUTHENTICATION — galing sa Breeze (default tests ng login).
-// Sumusubok sa: pagbubukas ng login page, pag-login gamit ang tama
-// at maling credentials, at pag-logout.
-// (Tandaan: sa system natin, ang estudyante ay pwedeng mag-login
-// gamit ang email O ang sr_code.)
+// TEST: AUTHENTICATION — from Breeze (default tests of login).
+// Tests: opening the login page, logging in with correct
+// and incorrect credentials, and logging out.
+// (Note: in our system, the student can log in
+// using either the email OR the sr_code.)
 
 use App\Models\User;
 

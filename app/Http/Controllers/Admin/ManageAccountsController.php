@@ -15,17 +15,17 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
-// CONTROLLER NG MANAGE ACCOUNTS (Admin)
-// Ang pinakamalaking controller — dito hinahawakan ang mga account ng estudyante:
-// - Tingnan ang listahan ng lahat ng may sasakyan (index)
-// - Tingnan ang buong detalye ng isang estudyante (show)
-// - I-activate / deactivate ang account (para hindi na makapasok sa gate)
-// - I-update ang sticker number
-// - I-DELETE ang account kasama ang lahat ng kaugnay na records at files
-// Bawat aksyon ay nai-record sa AdminAuditLog (para may talaan ng ginawa).
+// MANAGE ACCOUNTS CONTROLLER (Admin)
+// The biggest controller — here the student accounts are handled:
+// - View the list of everyone with a vehicle (index)
+// - View the full details of a student (show)
+// - Activate / deactivate the account (so they can no longer enter the gate)
+// - Update the sticker number
+// - DELETE the account along with all related records and files
+// Every action is recorded in the AdminAuditLog (as a trail of what was done).
 class ManageAccountsController extends Controller
 {
-    // Main page: listahan ng lahat ng account na may sasakyan (searchable).
+    // Main page: list of all accounts with vehicles (searchable).
     public function index(Request $request)
     {
         $vehicles = Vehicle::with('user')
@@ -42,7 +42,7 @@ class ManageAccountsController extends Controller
         return view('auth.admin_accounts', compact('vehicles'));
     }
 
-    // Tingnan ang buong profile ng isang estudyante (kanyang registration form, mga sasakyan).
+    // View a student's full profile (their registration form, vehicles).
     public function show(Request $request, User $user)
     {
         $req = RegistrationRequest::where('user_id', $user->id)
@@ -67,8 +67,8 @@ class ManageAccountsController extends Controller
         return view('auth.admin_accounts_show', compact('user', 'req', 'vehicle', 'vehicles', 'originalReq'));
     }
 
-    // HELPER: maglagay ng record sa admin_audit_logs table.
-    // Tawag dito ang lahat ng action sa ibaba para may bakas ng ginawa.
+    // HELPER: insert a record into the admin_audit_logs table.
+    // All the actions below call this so there is a trail of what was done.
     private function audit(string $action, ?string $description = null, ?string $targetType = null, ?int $targetId = null): void
     {
         $admin = Auth::guard('admin')->user();
@@ -82,7 +82,7 @@ class ManageAccountsController extends Controller
         ]);
     }
 
-    // AKSIYON: patigilin ang account ng estudyante (hindi na makakapasok sa gate).
+    // ACTION: deactivate the student's account (can no longer enter the gate).
     public function deactivate(User $user)
     {
         try {
@@ -96,7 +96,7 @@ class ManageAccountsController extends Controller
         }
     }
 
-    // AKSIYON: balik-sigla ang account (muli itong makakapasok sa gate).
+    // ACTION: reactivate the account (can enter the gate again).
     public function activate(User $user)
     {
         try {
@@ -110,7 +110,7 @@ class ManageAccountsController extends Controller
         }
     }
 
-    // AKSIYON: palitan ang sticker number ng estudyante (pareho sa Vehicle at sa User).
+    // ACTION: change the student's sticker number (same on Vehicle and User).
     public function updateSticker(Request $request, User $user)
     {
         $request->validate([
@@ -138,9 +138,9 @@ class ManageAccountsController extends Controller
         }
     }
 
-    // AKSIYON (pinaka-delikado): burahin ang account at LAHAT ng kaugnay na data —
-    // photo, documents, entry records, entry logs, sessions. Naka-wrap sa DB::transaction
-    // para kung may mabigo, maya-undan (rollback) ang lahat — walang kalahati ang matatanggal.
+    // ACTION (most dangerous): delete the account and ALL related data —
+    // photo, documents, entry records, entry logs, sessions. Wrapped in a DB::transaction
+    // so if anything fails, everything rolls back — nothing is half-deleted.
     public function destroy(User $user)
     {
         try {

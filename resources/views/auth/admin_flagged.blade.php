@@ -1,5 +1,5 @@
 {{--
-    PAGE NG ADMIN: Listahan ng FLAGGED entries (may problema sa pagpasok — expired sticker, invalid, atbp.) na may search/date filter at unflag button.
+    ADMIN PAGE: List of FLAGGED entries (issues with entry — expired sticker, invalid, etc.) with search/date filter and unflag button.
 --}}
 <!DOCTYPE html>
 <html lang="en">

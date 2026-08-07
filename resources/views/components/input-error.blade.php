@@ -1,5 +1,5 @@
 {{--
-    COMPONENT (Breeze): Ang red error message na lumalabas sa ilalim ng isang input kapag may mali (hal. maling password).
+    COMPONENT (Breeze): The red error message shown below an input when something is wrong (e.g., incorrect password).
 --}}
 @props(['messages'])
 

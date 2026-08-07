@@ -1,5 +1,5 @@
 {{--
-    EMAIL (Plain text): Ang plain-text na bersyon ng vehicle added email.
+    EMAIL (Plain text): The plain-text version of the vehicle added email.
 --}}
 Hello {{ $studentName }},
 

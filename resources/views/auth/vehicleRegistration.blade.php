@@ -1,5 +1,5 @@
 {{--
-    PUBLIC FORM (BAGONG estudyante): Ang REGISTRATION form — ito ang pinupuntahan ng estudyanteng wala pang account (hindi naka-login).
+    PUBLIC FORM (NEW student): The REGISTRATION form — what students without an account visit (not logged in).
 --}}
 <!DOCTYPE html>
 <html lang="en">

@@ -1,10 +1,10 @@
 <?php
 
 // ============================================================
-// TEST: GUARD SCAN — ang mga detalyadong test ng pag-scan.
-// Gumagawa ito ng estudyante + sasakyan (S26-999, valid) sa beforeEach,
-// tapos sumusubok ng iba't ibang sitwasyon ng pag-scan:
-// valid QR, profile-JSON QR, expired sticker, invalid/unknown QR, atbp.
+// TEST: GUARD SCAN — the detailed tests of scanning.
+// It creates a student + vehicle (S26-999, valid) in beforeEach,
+// then tests different scanning scenarios:
+// valid QR, profile-JSON QR, expired sticker, invalid/unknown QR, etc.
 // ============================================================
 
 use App\Models\Guard;

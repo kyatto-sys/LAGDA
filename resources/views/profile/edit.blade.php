@@ -1,5 +1,5 @@
 {{--
-    PAGE NG ESTUDYANTE (Breeze): Ang PROFILE page — update name/email, change password, at delete account.
+    STUDENT PAGE (Breeze): The PROFILE page — update name/email, change password, and delete account.
 --}}
 <x-app-layout>
     <x-slot name="header">

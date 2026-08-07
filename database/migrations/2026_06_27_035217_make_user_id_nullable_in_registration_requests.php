@@ -1,8 +1,8 @@
 <?php
 
-// MIGRATION: ginawang NULLABLE ang user_id sa registration_requests.
-// BAKIT? Dahil ang UNANG registration ay isinumite bago pa magkaroon
-// ng account ang estudyante — walang user_id pa sa panahong iyon.
+// MIGRATION: made user_id NULLABLE in registration_requests.
+// WHY? Because the FIRST registration is submitted before
+// the student has an account — there is no user_id yet at that point.
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;

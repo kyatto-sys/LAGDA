@@ -1,5 +1,5 @@
 {{--
-    PAGE NG ESTUDYANTE: Ang QR code ng sasakyan — dito ma-download ang QR bilang PNG (para i-print at idikit sa sasakyan).
+    STUDENT PAGE: The vehicle QR code — where the QR can be downloaded as PNG (to print and stick on the vehicle).
 --}}
 <!DOCTYPE html>
 <html lang="en">

@@ -6,14 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\EntryRecord;
 use Illuminate\Http\Request;
 
-// CONTROLLER NG MANAGE RECORDS (Admin)
-// Ang talaan ng lahat ng "entry" (pagpasok ng sasakyan sa gate).
-// Pwedeng i-filter ang listahan: estudyante o guest, search, at petsa.
-// May mga aksyon din dito: mag-edit ng record, mag-delete, at mag-EXPORT
-// ng buong listahan bilang CSV file (mabubuksan sa Excel).
+// MANAGE RECORDS CONTROLLER (Admin)
+// The log of all "entries" (vehicles entering the gate).
+// The list can be filtered: student or guest, search, and date.
+// There are also actions here: edit a record, delete, and EXPORT
+// the whole list as a CSV file (opens in Excel).
 class ManageRecordsController extends Controller
 {
-    // Main page: listahan ng entry records (student o guest) na may filters.
+    // Main page: list of entry records (student or guest) with filters.
     public function index(Request $request)
     {
         $userType = $request->input('user_type', 'student');
@@ -52,7 +52,7 @@ class ManageRecordsController extends Controller
         return view('auth.admin_manageRecords', compact('records', 'userType'));
     }
 
-    // AKSIYON: burahin ang isang entry record.
+    // ACTION: delete an entry record.
     public function destroy(EntryRecord $entryRecord)
     {
         try {
@@ -63,13 +63,13 @@ class ManageRecordsController extends Controller
         }
     }
 
-    // AKSIYON: ipakita ang edit form ng isang record.
+    // ACTION: show the edit form for a record.
     public function edit(EntryRecord $entryRecord)
     {
         return view('admin.edit_record', compact('entryRecord'));
     }
 
-    // AKSIYON: i-save ang mga binagong detalye ng record.
+    // ACTION: save the edited record details.
     public function update(Request $request, EntryRecord $entryRecord)
     {
         try {
@@ -91,7 +91,7 @@ class ManageRecordsController extends Controller
         }
     }
 
-    // AKSIYON: i-download ang lahat ng records bilang CSV file (Excel-friendly).
+    // ACTION: download all records as a CSV file (Excel-friendly).
     public function export(Request $request)
     {
         try {

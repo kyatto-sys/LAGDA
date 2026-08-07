@@ -1,10 +1,10 @@
 <?php
 
-// MIGRATION: dagdag na client_id sa entry_logs — ang pinakamahalagang
-// column para sa OFFLINE SYNC. Ang Pi kiosk ang gumagawa ng sariling
-// unique ID para sa bawat entry, kaya kahit maulit ang pag-upload
-// (kasi nahinto ang network) ay HINDI magkakaroon ng duplicate.
-// (Ginagamit ito ng SyncController bilang duplicate detector.)
+// MIGRATION: added client_id to entry_logs — the most important
+// column for OFFLINE SYNC. The Pi kiosk generates its own
+// unique ID for each entry, so even if the upload is repeated
+// (because the network dropped), there will be NO duplicates.
+// (SyncController uses it as a duplicate detector.)
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;

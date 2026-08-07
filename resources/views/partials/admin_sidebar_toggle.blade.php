@@ -1,5 +1,5 @@
 {{--
-    PARTIAL: Ang TOGGLE button ng admin sidebar — para i-collapse/expand ang sidebar sa mobile.
+    PARTIAL: The TOGGLE button of the admin sidebar — to collapse/expand the sidebar on mobile.
 --}}
 <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
     <i class="fa-solid fa-bars"></i>

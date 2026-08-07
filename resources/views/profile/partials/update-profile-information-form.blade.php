@@ -1,5 +1,5 @@
 {{--
-    PARTIAL (Breeze): Ang UPDATE INFO section ng profile page (pangalan + email + verification).
+    PARTIAL (Breeze): The UPDATE INFO section of the profile page (name + email + verification).
 --}}
 <section>
     <header>

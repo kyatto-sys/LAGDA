@@ -1,5 +1,5 @@
 {{--
-    PAGE NG ESTUDYANTE (Breeze): Verify email — ipinapaalala sa estudyante na i-verify ang email nila bago magpatuloy.
+    STUDENT PAGE (Breeze): Verify email — reminds the student to verify their email before continuing.
 --}}
 <x-guest-layout>
     <div class="mb-4 text-sm text-gray-600">

@@ -1,5 +1,5 @@
 {{--
-    EMAIL (HTML): Additional vehicle approved/rejected — ipinapadala sa estudyante kapag na-proseso ang pangalawang sasakyan.
+    EMAIL (HTML): Additional vehicle approved/rejected — sent to the student when the second vehicle application has been processed.
 --}}
 <!DOCTYPE html>
 <html lang="en">

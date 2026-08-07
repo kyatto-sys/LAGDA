@@ -1,5 +1,5 @@
 {{--
-    COMPONENT (Breeze): Ang navigation link para sa mobile (responsive).
+    COMPONENT (Breeze): The navigation link for mobile (responsive).
 --}}
 @props(['active'])
 

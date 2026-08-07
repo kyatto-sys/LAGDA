@@ -1,8 +1,8 @@
 <?php
 
-// MIGRATION: dagdag na scanned_at (timestamp) sa entry_logs.
-// Ito ang ACTUAL na oras na na-scan ang QR — hiwalay sa created_at
-// para may kontrol tayo kung kailan itatala (lalo na sa synced entries).
+// MIGRATION: added scanned_at (timestamp) to entry_logs.
+// This is the ACTUAL time the QR was scanned — separate from created_at
+// so we have control over when it is recorded (especially for synced entries).
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;

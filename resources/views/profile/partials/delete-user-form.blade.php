@@ -1,5 +1,5 @@
 {{--
-    PARTIAL (Breeze): Ang DELETE ACCOUNT section ng profile page — kailangan ng password confirmation.
+    PARTIAL (Breeze): The DELETE ACCOUNT section of the profile page — requires password confirmation.
 --}}
 <section class="space-y-6">
     <header>

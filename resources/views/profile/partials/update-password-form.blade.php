@@ -1,5 +1,5 @@
 {{--
-    PARTIAL (Breeze): Ang CHANGE PASSWORD section ng profile page.
+    PARTIAL (Breeze): The CHANGE PASSWORD section of the profile page.
 --}}
 <section>
     <header>

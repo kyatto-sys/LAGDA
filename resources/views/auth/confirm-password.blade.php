@@ -1,5 +1,5 @@
 {{--
-    PAGE NG ESTUDYANTE (Breeze): Confirm password — hinihingi ang password bago ang mga delikadong aksyon (hal. pag-delete ng account).
+    STUDENT PAGE (Breeze): Confirm password — asks for the password before dangerous actions (e.g., deleting the account).
 --}}
 <x-guest-layout>
     <div class="mb-4 text-sm text-gray-600">

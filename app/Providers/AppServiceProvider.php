@@ -7,10 +7,10 @@ use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 // PROVIDER: APP SERVICE PROVIDER
-// Ito ang "startup" ng application — dito naka-register ang mga
-// service at pangkalahatang setup. Ang ating dagdag: isang VIEW COMPOSER
-// na awtomatikong nagbibigay ng "pendingCount" (bilang ng pending
-// applications) sa LAHAT ng admin pages — ito ang red badge sa sidebar.
+// This is the application's "startup" — services and general
+// setup are registered here. Our addition: a VIEW COMPOSER
+// that automatically provides "pendingCount" (number of pending
+// applications) to ALL admin pages — this is the red badge in the sidebar.
 class AppServiceProvider extends ServiceProvider
 {
     /**

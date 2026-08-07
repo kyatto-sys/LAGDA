@@ -1,11 +1,11 @@
 <?php
 
-// MIGRATION: registration_requests table — ang mga application ng estudyante.
-// Type: 'registration' / 'renewal' (dagdag: 'additional_vehicle' sa ibang migration).
-// Status: 'pending' -> 'approved' o 'rejected'.
-// Ang documents at form_data ay JSON (array ng file paths at ng mga sagot sa form).
-// (Ang user_id ay ginawang nullable sa ibang migration — kasi ang unang
-// registration ay ginagawa bago pa magkaroon ng account ang estudyante.)
+// MIGRATION: registration_requests table — the student applications.
+// Type: 'registration' / 'renewal' (plus: 'additional_vehicle' in another migration).
+// Status: 'pending' -> 'approved' or 'rejected'.
+// The documents and form_data are JSON (array of file paths and form answers).
+// (user_id was made nullable in another migration — because the first
+// registration happens before the student even has an account.)
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;

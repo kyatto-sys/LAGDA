@@ -1,5 +1,5 @@
 {{--
-    COMPONENT (Breeze): Ang navigation link na may active state highlight.
+    COMPONENT (Breeze): The navigation link with an active state highlight.
 --}}
 @props(['active'])
 

@@ -8,9 +8,9 @@ use Endroid\QrCode\Builder\Builder;
 use Endroid\QrCode\Writer\SvgWriter;
 use Illuminate\Support\Facades\Crypt;
 
-// SEEDER: GUEST SLOT — gumagawa ng 20 guest slots (GUEST-001 hanggang
-// GUEST-020) na may kanya-kanyang ENCRYPTED QR code (guest|<code>).
-// Ang mga slot na ito ang ina-assign ng admin sa mga darating na bisita.
+// SEEDER: GUEST SLOT — creates 20 guest slots (GUEST-001 to
+// GUEST-020), each with its own ENCRYPTED QR code (guest|<code>).
+// The admin assigns these slots to upcoming visitors.
 class GuestSlotSeeder extends Seeder
 {
     public function run(): void

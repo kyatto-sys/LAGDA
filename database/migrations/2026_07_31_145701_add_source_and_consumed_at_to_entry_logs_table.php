@@ -1,10 +1,10 @@
 <?php
 
-// MIGRATION: dagdag na source at consumed_at sa entry_logs.
-// - source: saan nanggaling ang tala — 'qr' (manual QR scan ng guard)
-//   o 'yolo' (awtomatikong detection ng LAGDA-YOLO camera).
-// - consumed_at: kung kailan "nagamit" ang isang recent scan — para ang
-//   isang QR scan ay magagamit lang sa isang sasakyan (1 scan = 1 vehicle).
+// MIGRATION: added source and consumed_at to entry_logs.
+// - source: where the record came from — 'qr' (manual QR scan by the guard)
+//   or 'yolo' (automatic detection by the LAGDA-YOLO camera).
+// - consumed_at: when a recent scan was "used" — so that
+//   one QR scan can only be used for one vehicle (1 scan = 1 vehicle).
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;

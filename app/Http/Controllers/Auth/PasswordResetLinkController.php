@@ -10,18 +10,18 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
-// CONTROLLER NG FORGOT PASSWORD — galing sa Breeze (may dagdag na check natin).
-// Dito nagta-type ang estudyante ng email O SR code, at magpapadala ang
-// sistema ng reset link sa kanilang GSuite email.
+// FORGOT PASSWORD CONTROLLER — from Breeze (with our added check).
+// Here the student types their email OR SR code, and the
+// system sends a reset link to their GSuite email.
 class PasswordResetLinkController extends Controller
 {
-    // Ipakita ang forgot-password form.
+    // Show the forgot-password form.
     public function create(): View
     {
         return view('auth.forgot-password');
     }
 
-    // AKSIYON: magpadala ng reset link (tumatanggap ng email O sr_code).
+    // ACTION: send the reset link (accepts email OR sr_code).
     public function store(Request $request): RedirectResponse
     {
         $request->validate([

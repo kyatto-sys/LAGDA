@@ -1,5 +1,5 @@
 {{--
-    PAGE NG GUARD: Ang mga entry records ngayong araw — ang log ng lahat ng na-scan ng guard.
+    GUARD PAGE: Today's entry records — the log of everything the guard scanned.
 --}}
 <!DOCTYPE html>
 <html lang="en">

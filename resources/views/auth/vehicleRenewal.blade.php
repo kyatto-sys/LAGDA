@@ -1,5 +1,5 @@
 {{--
-    PUBLIC FORM (Lumang bersyon): Ang renewal form para sa HINDI pa naka-login (kasalukuyang naka-redirect sa /renewal ng naka-login na flow).
+    PUBLIC FORM (Old version): The renewal form for those NOT yet logged in (currently redirected to /renewal of the logged-in flow).
 --}}
 <!DOCTYPE html>
 <html lang="en">

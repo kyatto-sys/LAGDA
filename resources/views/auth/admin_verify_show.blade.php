@@ -1,5 +1,5 @@
 {{--
-    PAGE NG ADMIN: Ang buong detalye ng isang application — ang form data, ang mga uploaded documents, ang duplicate plate check, at ang Approve/Reject buttons.
+    ADMIN PAGE: The full details of an application — the form data, the uploaded documents, the duplicate plate check, and the Approve/Reject buttons.
 --}}
 <!DOCTYPE html>
 <html lang="en">

@@ -1,5 +1,5 @@
 {{--
-    PARTIAL: Ang SIDEBAR ng admin (gumagana sa lahat ng admin pages) — ang navigation menu: Dashboard, Verify, Accounts, Records, Flagged, QR, Frames, Update Password. May pending badge mula sa view composer.
+    PARTIAL: The admin SIDEBAR (works on all admin pages) — the navigation menu: Dashboard, Verify, Accounts, Records, Flagged, QR, Frames, Update Password. Has a pending badge from the view composer.
 --}}
 <div class="sidebar">
     <div class="sidebar-header">

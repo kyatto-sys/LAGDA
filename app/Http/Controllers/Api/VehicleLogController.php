@@ -13,100 +13,100 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * VehicleLogController — ang API na ginagamit ng LAGDA-YOLO.
+ * VehicleLogController — the API used by LAGDA-YOLO.
  *
- * Ito ang sumasagot sa mga tawag ng YOLO gate (ang camera detection):
- *   - recentScan()    -> "May estudyante bang kakascan lang?" (GET)
- *   - storeLog()      -> "May sumunod na compliant vehicle — i-log" (POST)
- *   - storeViolation() -> "May lumabag — i-log + i-save ang evidence" (POST)
+ * It answers the YOLO gate's calls (the camera detection):
+ *   - recentScan()    -> "Did a student just scan?" (GET)
+ *   - storeLog()      -> "A compliant vehicle passed — log it" (POST)
+ *   - storeViolation() -> "Someone violated — log it + save the evidence" (POST)
  */
 class VehicleLogController extends Controller
 {
     /**
-     * Kunin ang pinakabagong QR scan na hindi pa nagagamit.
+     * Get the latest QR scan that has not been used yet.
      * GET /api/student/recent-scans?plate_number=...
      *
-     * Flow: isang estudyante ang nag-scan ng QR sa kiosk -> dumaan ang kotse
-     * sa gate -> ang YOLO ay nagtatanong "sino ang estudyanteng ito?" para
-     * mai-link ang sasakyan sa estudyante.
+     * Flow: a student scans the QR at the kiosk -> the car passes
+     * through the gate -> the YOLO asks "who is this student?" to
+     * link the vehicle to the student.
      */
     public function recentScan(Request $request)
     {
-        $oneMinuteAgo = now()->subMinute();   // 1 minuto lang ang valid na window
+        $oneMinuteAgo = now()->subMinute();   // the valid window is only 1 minute
 
-        // Ang mga QR scan lang ang binibilang (source = 'qr'), at iyong mga
-        // HINDI pa consumed (consumed_at = null). Ang isang scan ay maaaring
-        // gamitin ng ISA lang na vehicle pass — para hindi ma-reuse ng iba.
+        // Only QR scans count (source = 'qr'), and only those
+        // NOT yet consumed (consumed_at = null). A single scan can be
+        // used by only ONE vehicle pass — so it cannot be reused by another.
         $query = EntryLog::where('source', 'qr')
             ->whereNull('consumed_at')
             ->where('scanned_at', '>=', $oneMinuteAgo);
 
-        // Kung may plate_number na binigay ang YOLO, i-filter sa sasakyan yan.
+        // If the YOLO provided a plate_number, filter to that vehicle.
         if ($request->filled('plate_number')) {
             $vehicle = Vehicle::where('plate_number', $request->plate_number)
                 ->with('user')
                 ->first();
 
-            // Walang sasakyang ganyan ang plate -> walang scan na magma-match.
+            // No vehicle with that plate -> no scan can match.
             if (!$vehicle || !$vehicle->user) {
                 return response()->json(['scanned' => false]);
             }
 
-            // Expired ang sticker -> hindi papasok.
+            // Sticker expired -> not allowed in.
             if ($vehicle->isExpired()) {
                 return response()->json(['scanned' => false, 'reason' => 'vehicle_expired']);
             }
 
-            // Ang scan ng estudyanteng MAY-ARI ng sasakyang ito lang ang hahanapin.
+            // Only look for the scan of the student OWNING this vehicle.
             $query->where('sr_code', $vehicle->user->sr_code);
         }
 
-        // Kunin ang pinakabagong scan.
+        // Get the latest scan.
         $recent = $query->latest('scanned_at')->first();
 
         if ($recent) {
-            // CLAIM agad ang scan (markahan na consumed) — para ang susunod na
-            // sasakyan ay hindi na maaaring gamitin ang parehong scan.
+            // CLAIM the scan immediately (mark it as consumed) — so the next
+            // vehicle cannot use the same scan.
             $recent->update(['consumed_at' => now()]);
 
             return response()->json([
                 'scanned'    => true,
-                'student_id' => $recent->sr_code,   // sino ang estudyante
-                'full_name'  => $recent->full_name, // para sa display/log
+                'student_id' => $recent->sr_code,   // which student it is
+                'full_name'  => $recent->full_name, // for display/log
                 'scanned_at' => $recent->scanned_at->toIso8601String(),
             ]);
         }
 
-        return response()->json(['scanned' => false]);   // walang pending scan
+        return response()->json(['scanned' => false]);   // no pending scan
     }
 
     /**
-     * I-log ang isang compliant (maayos) na vehicle pass.
+     * Log a compliant vehicle pass.
      * POST /api/student/vehicle-log
      *
-     * Tinatawag ito ng YOLO kapag ang sasakyan ay dumaan nang maayos
-     * (walang violation) — ang entry ay na-rerecord sa entry_records.
+     * Called by the YOLO when the vehicle passes properly
+     * (no violation) — the entry is recorded in entry_records.
      */
     public function storeLog(Request $request)
     {
-        // I-validate ang format ng request.
+        // Validate the format of the request.
         $request->validate([
             'plate_number' => 'required|string',
             'timestamp'    => 'required|date_format:Y-m-d\TH:i:sP',
             'student_id'   => 'nullable|string',
         ]);
 
-        // Hanapin ang sasakyan (at ang may-ari nito) gamit ang plate number.
+        // Find the vehicle (and its owner) using the plate number.
         $vehicle = Vehicle::where('plate_number', $request->plate_number)
             ->with('user')
             ->first();
 
         $user = $vehicle?->user;
 
-        // IMPORTANTE: Ang YOLO gate ay walang license-plate recognition —
-        // kaya ang plate_number ay laging "UNKNOWN". Kung hindi registered
-        // ang plate, i-fallback sa student_id na galing sa QR scan para
-        // mai-link pa rin ang entry sa tamang estudyante.
+        // IMPORTANT: The YOLO gate has no license-plate recognition —
+        // so the plate_number is always "UNKNOWN". If the plate is not registered,
+        // fall back to the student_id from the QR scan so the
+        // entry is still linked to the correct student.
         if (!$user && $request->filled('student_id')) {
             $user = User::where('sr_code', $request->student_id)->first();
         }
@@ -118,9 +118,9 @@ class VehicleLogController extends Controller
             ], 404);
         }
 
-        // --- Mga validity checks (tulad ng guard scan) ---
+        // --- Validity checks (like the guard scan) ---
 
-        // Deactivated ba ang account?
+        // Is the account deactivated?
         if (!$user->is_active) {
             return response()->json([
                 'status' => 'error',
@@ -128,7 +128,7 @@ class VehicleLogController extends Controller
             ], 403);
         }
 
-        // Expired ba ang registration?
+        // Is the registration expired?
         if ($user->expiration_date && $user->expiration_date->isPast()) {
             return response()->json([
                 'status' => 'error',
@@ -136,7 +136,7 @@ class VehicleLogController extends Controller
             ], 403);
         }
 
-        // Expired ba ang sticker ng sasakyan?
+        // Is the vehicle's sticker expired?
         if ($vehicle?->valid_until && $vehicle->valid_until->isPast()) {
             return response()->json([
                 'status' => 'error',
@@ -145,13 +145,13 @@ class VehicleLogController extends Controller
         }
 
         $entryDate = now()->parse($request->timestamp);
-        // sticker_validity ay ENUM ['Valid','Invalid','Expired'] sa MySQL —
-        // huwag mag-save ng ibang value o mag-e-error ang database.
+        // sticker_validity is ENUM ['Valid','Invalid','Expired'] in MySQL —
+        // do not save any other value or the database will error.
         $stickerValidity = $vehicle?->valid_until
             ? ($vehicle->valid_until->isFuture() ? 'Valid' : 'Expired')
             : 'Valid';
 
-        // I-save sa entry_records (ang permanent na log).
+        // Save in entry_records (the permanent log).
         $entryRecord = EntryRecord::create([
             'sr_code'          => $user->sr_code,
             'full_name'        => $user->name,
@@ -163,8 +163,8 @@ class VehicleLogController extends Controller
             'sticker_validity' => $stickerValidity,
         ]);
 
-        // I-save din sa entry_logs (na may source = 'yolo' para malaman
-        // natin na galing ito sa camera detection, hindi sa QR scan).
+        // Also save in entry_logs (with source = 'yolo' so we know
+        // it came from the camera detection, not the QR scan).
         EntryLog::create([
             'sr_code'      => $user->sr_code,
             'full_name'    => $user->name,
@@ -186,16 +186,16 @@ class VehicleLogController extends Controller
     }
 
     /**
-     * I-log ang isang VIOLATION + i-save ang evidence image.
+     * Log a VIOLATION + save the evidence image.
      * POST /api/student/vehicle-violation
      *
-     * Tinatawag ito ng YOLO kapag may lumabag (hal. walang QR scan na
-     * nag-authorize, o may issue sa compliance). Ang captured frame ay
-     * ina-upload bilang evidence.
+     * Called by the YOLO when someone violates (e.g. no QR scan
+     * authorizing it, or a compliance issue). The captured frame is
+     * uploaded as evidence.
      */
     public function storeViolation(Request $request)
     {
-        // I-validate: kailangan may evidence image (max 10MB).
+        // Validate: an evidence image is required (max 10MB).
         $request->validate([
             'plate_number' => 'required|string',
             'timestamp'    => 'required|date_format:Y-m-d\TH:i:sP',
@@ -209,7 +209,7 @@ class VehicleLogController extends Controller
         $user = $vehicle?->user;
         $violationTime = now()->parse($request->timestamp);
 
-        // I-log ang violation (pwede UNKNOWN ang estudyante kung walang plate match).
+        // Log the violation (the student can be UNKNOWN if there is no plate match).
         $entryLog = EntryLog::create([
             'sr_code'      => $user?->sr_code ?? 'UNKNOWN',
             'full_name'    => $user?->name ?? 'Unknown',
@@ -219,10 +219,10 @@ class VehicleLogController extends Controller
             'source'       => 'yolo',
         ]);
 
-        // I-save ang evidence image sa public storage (storage/app/public/violations/).
+        // Save the evidence image in public storage (storage/app/public/violations/).
         $path = $request->file('evidence')->store('violations', 'public');
 
-        // I-record din sa captured_frames table (ang table ng mga captured images).
+        // Also record in the captured_frames table (the table of captured images).
         CapturedFrame::create([
             'camera_name'   => 'YOLO Gate Camera',
             'image_path'    => $path,
@@ -238,7 +238,7 @@ class VehicleLogController extends Controller
         return response()->json([
             'status'       => 'violation_logged',
             'violation_id' => $entryLog->id,
-            'evidence_url' => Storage::url($path),   // URL ng evidence para makita sa admin
+            'evidence_url' => Storage::url($path),   // URL of the evidence for the admin to view
         ]);
     }
 }

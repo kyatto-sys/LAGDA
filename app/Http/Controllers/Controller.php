@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-// BASE CONTROLLER — ang "parent" ng LAHAT ng controllers sa project.
-// Ang mga controllers ay nagmamana (extends) nito, kaya ang anumang
-// utility na ilalagay dito ay magagamit ng lahat. Walang laman ngayon —
-// ito ang standard na pambungad ng Laravel.
+// BASE CONTROLLER — the "parent" of ALL controllers in the project.
+// The controllers inherit (extend) it, so any
+// utility placed here is available to all. Empty for now —
+// this is the standard Laravel opening.
 abstract class Controller
 {
     //

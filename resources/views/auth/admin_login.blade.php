@@ -1,5 +1,5 @@
 {{--
-    LOGIN PAGE NG ADMIN: Ang hiwalay na login form para sa mga admin (email + password).
+    ADMIN LOGIN PAGE: The separate login form for admins (email + password).
 --}}
 <!DOCTYPE html>
 <html lang="en">

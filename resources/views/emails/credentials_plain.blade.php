@@ -1,5 +1,5 @@
 {{--
-    EMAIL (Plain text): Ang plain-text na bersyon ng credentials email.
+    EMAIL (Plain text): The plain-text version of the credentials email.
 --}}
 Hello {{ $srCode }},
 

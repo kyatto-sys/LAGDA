@@ -10,11 +10,11 @@ use Illuminate\Support\Str;
 /**
  * @extends Factory<User>
  */
-// FACTORY: USER — para sa MGA TEST lang.
-// Gumagawa ng pekeng estudyante na may random na pangalan, email, at
-// sr_code sa tamang format (##-#####). Ang password ay 'password' palagi.
-// May espesyal na function na unverified() — para gumawa ng estudyante
-// na hindi pa na-verify ang email.
+// FACTORY: USER — FOR TESTS ONLY.
+// Creates a fake student with a random name, email, and
+// sr_code in the correct format (##-#####). The password is always 'password'.
+// Has a special function unverified() — to create a student
+// whose email has not been verified yet.
 class UserFactory extends Factory
 {
     /**

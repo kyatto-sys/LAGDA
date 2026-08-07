@@ -4,17 +4,17 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-// MODELO NG REGISTRATION REQUEST — ang "application" ng estudyante
-// para magrehistro ng sasakyan o mag-renew ng sticker.
-// Kapag nag-upload ang estudyante ng requirements (documents) at nag-submit,
-// ito ay mapupunta sa admin para i-review at i-approve/reject.
+// REGISTRATION REQUEST MODEL — the student's "application"
+// to register a vehicle or renew a sticker.
+// When the student uploads the requirements (documents) and submits,
+// it goes to the admin for review and approval/rejection.
 class RegistrationRequest extends Model
 {
-    // user_id: sinong estudyante ang nag-apply
-    // type: 'registration' o 'renewal'
+    // user_id: which student applied
+    // type: 'registration' or 'renewal'
     // status: 'pending' / 'approved' / 'rejected'
-    // documents: array ng mga file path ng requirements
-    // form_data: array ng mga isinagot sa form (naka-JSON sa database)
+    // documents: array of file paths of the requirements
+    // form_data: array of the form answers (stored as JSON in the database)
     protected $fillable = [
         'user_id',
         'type',

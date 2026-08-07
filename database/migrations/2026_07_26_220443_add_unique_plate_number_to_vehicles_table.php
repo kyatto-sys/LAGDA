@@ -1,9 +1,9 @@
 <?php
 
-// MIGRATION: ginawang UNIQUE ang plate_number sa vehicles table.
-// Hindi na pinapayagan ng database na magkaroon ng dalawang sasakyan
-// ang may parehong plate number — ito ang proteksyon sa duplicate plates
-// (bilang karagdagan sa check na nasa VerifyDocumentController).
+// MIGRATION: made plate_number UNIQUE in the vehicles table.
+// The database no longer allows two vehicles
+// to have the same plate number — this is the protection against duplicate plates
+// (in addition to the check in VerifyDocumentController).
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;

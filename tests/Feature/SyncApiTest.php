@@ -1,10 +1,10 @@
 <?php
 
 // ============================================================
-// TEST: SYNC API — ang OFFLINE SYNC ng Pi kiosk.
-// Sumusubok sa /api/sync/* endpoints: health check, pag-download ng
-// mga estudyante/sasakyan (may since filter para incremental), at ang
-// pag-upload ng entry records (may duplicate protection sa client_id).
+// TEST: SYNC API — the OFFLINE SYNC of the Pi kiosk.
+// Tests the /api/sync/* endpoints: health check, downloading
+// students/vehicles (with a since filter for incremental sync), and
+// uploading entry records (with duplicate protection via client_id).
 // ============================================================
 
 use App\Models\User;

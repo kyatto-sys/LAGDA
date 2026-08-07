@@ -1,5 +1,5 @@
 {{--
-    PAGE NG ESTUDYANTE: My Vehicle — ang detalye ng kanilang sasakyan (plate, sticker, validity) at ang huling pagpasok sa gate.
+    STUDENT PAGE: My Vehicle — the details of their vehicle (plate, sticker, validity) and the last gate entry.
 --}}
 <!DOCTYPE html>
 <html lang="en">

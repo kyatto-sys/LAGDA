@@ -1,5 +1,5 @@
 {{--
-    PAGE NG ADMIN: Buong detalye ng ISANG estudyante — ang kanilang registration form, mga sasakyan, at ang mga aksyon (activate/deactivate/sticker update/delete).
+    ADMIN PAGE: Full details of ONE student — their registration form, vehicles, and the actions (activate/deactivate/sticker update/delete).
 --}}
 <!DOCTYPE html>
 <html lang="en">

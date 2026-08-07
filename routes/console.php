@@ -1,9 +1,9 @@
 <?php
 
 // ============================================================
-// CONSOLE ROUTES — para sa mga custom ARTISAN COMMANDS.
-// (Ang mga command na ginagawa natin, hal. admin:create, ay nasa
-// app/Console/Commands/ — awtomatiko itong nakikita ni Laravel.)
+// CONSOLE ROUTES — for custom ARTISAN COMMANDS.
+// (The commands we create, e.g., admin:create, are in
+// app/Console/Commands/ — Laravel picks them up automatically.)
 // ============================================================
 
 use Illuminate\Foundation\Inspiring;

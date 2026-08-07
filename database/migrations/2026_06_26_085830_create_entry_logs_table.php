@@ -1,10 +1,10 @@
 <?php
 
-// MIGRATION: entry_logs table — ang ONLINE na tala ng pagpasok.
-// Ito ang ginagawa kapag may direktang nag-scan sa browser ng guard,
-// at ang pinagmumulan din ng "records" ng guard at ng flagged entries.
-// (Ang scanned_at, source, consumed_at, at client_id ay idinagdag
-// sa mga sumunod na migration.)
+// MIGRATION: entry_logs table — the ONLINE entry log.
+// This is created when someone scans directly in the guard's browser,
+// and it is also the source of the guard's "records" and flagged entries.
+// (scanned_at, source, consumed_at, and client_id were added
+// in later migrations.)
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;

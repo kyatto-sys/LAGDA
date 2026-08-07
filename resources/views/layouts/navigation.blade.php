@@ -1,5 +1,5 @@
 {{--
-    PARTIAL (Breeze): Ang TOP NAVIGATION bar ng estudyante — logo, dashboard link, at dropdown ng user (Profile, Logout).
+    PARTIAL (Breeze): The student's TOP NAVIGATION bar — logo, dashboard link, and user dropdown (Profile, Logout).
 --}}
 <nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
     <!-- Primary Navigation Menu -->

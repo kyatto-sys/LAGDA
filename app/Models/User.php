@@ -10,17 +10,17 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use App\Models\RegistrationRequest;
 
-// MODELO NG USER — ang ESTUDYANTE (ang pinakamahalagang user ng sistema).
-// Bawat estudyante ay may SR code (hal. 23-64458), sticker number,
-// department, at photo. Ito ang hinahanap ng guard tuwing mag-scan ng QR.
+// USER MODEL — the STUDENT (the most important user of the system).
+// Every student has an SR code (e.g. 23-64458), sticker number,
+// department, and photo. This is what the guard looks up when scanning a QR.
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    // Pinapalitan nito ang default email template ng Laravel para sa
-    // "forgot password" — ginagamit natin ang sariling template (CustomResetPassword)
-    // para tugma sa itsura ng LAGDA.
+    // This overrides Laravel's default email template for
+    // "forgot password" — we use our own template (CustomResetPassword)
+    // to match the look of LAGDA.
     public function sendPasswordResetNotification($token): void
     {
         $this->notify(new \App\Notifications\CustomResetPassword($token));
@@ -69,18 +69,18 @@ class User extends Authenticatable
 
     public function vehicles(): HasMany
     {
-        // Isang estudyante ay maaaring magkaroon ng maraming sasakyan.
+        // A student can have many vehicles.
         return $this->hasMany(Vehicle::class);
     }
 
     public function registrationRequests(): HasMany
     {
-        // Isang estudyante ay maaaring magsumite ng maraming application.
+        // A student can submit many applications.
         return $this->hasMany(RegistrationRequest::class);
     }
 
-    // "Accessor" — tuwing babasahin ang $user->department_full, ire-render
-    // nito ang buong pangalan ng college (hal. 'CICS' -> buong pangalan).
+    // "Accessor" — whenever $user->department_full is read, it renders
+    // the full college name (e.g. 'CICS' -> full name).
     public function getDepartmentFullAttribute(): string
     {
         return match ($this->department) {

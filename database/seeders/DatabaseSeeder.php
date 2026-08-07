@@ -7,8 +7,8 @@ use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
-// SEEDER: DATABASE SEEDER — ang "orchestrator" ng lahat ng seeders.
-// Tinatawag nito ang lahat ng iba pang seeder nang sunud-sunod.
+// SEEDER: DATABASE SEEDER — the "orchestrator" of all seeders.
+// It calls all the other seeders one after another.
 // Run: php artisan db:seed
 class DatabaseSeeder extends Seeder
 {

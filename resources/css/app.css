@@ -1,8 +1,8 @@
 /* ============================================================
-CSS: APP — ang pangunahing stylesheet.
-Ang [x-cloak] ay para sa Alpine.js (itinatago ang elements habang
-naglo-load), at ang @tailwind lines ay ang nagbibigay ng kakayahan
-ng Tailwind CSS (ang framework ng mga class tulad ng flex, p-4, atbp.)
+CSS: APP — the main stylesheet.
+[x-cloak] is for Alpine.js (hides elements while they are
+loading), and the @tailwind lines enable Tailwind CSS
+(the framework of classes such as flex, p-4, etc.)
 ============================================================ */
 [x-cloak] { display: none !important; }
 

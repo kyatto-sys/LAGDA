@@ -1,5 +1,5 @@
 {{--
-    COMPONENT (Breeze): Ang dropdown menu (parang sa user menu sa navigation bar) — may Alpine.js para sa open/close.
+    COMPONENT (Breeze): The dropdown menu (like the user menu in the navigation bar) — uses Alpine.js for open/close.
 --}}
 @props(['align' => 'right', 'width' => '48', 'contentClasses' => 'py-1 bg-white'])
 

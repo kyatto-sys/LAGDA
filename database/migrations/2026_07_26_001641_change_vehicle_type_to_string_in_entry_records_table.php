@@ -1,9 +1,9 @@
 <?php
 
-// MIGRATION: ginawang STRING ang vehicle_type sa entry_records.
-// BAKIT? Ang ENUM ay mahigpit (Car/Motorcycle/Tricycle lang), pero ang
-// kiosk ay maaaring magpadala ng iba pang uri ng sasakyan. Ang string
-// ay mas flexible at hindi mag-e-error sa ganoong kaso.
+// MIGRATION: changed vehicle_type to STRING in entry_records.
+// WHY? The ENUM is strict (Car/Motorcycle/Tricycle only), but the
+// kiosk may send other vehicle types. A string
+// is more flexible and won't error out in that case.
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;

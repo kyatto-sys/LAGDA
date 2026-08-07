@@ -1,5 +1,5 @@
 {{--
-    PAGE NG GUARD (Ang pinaka-ginagamit): Ang QR SCANNER — dito sinusukat ng guard ang QR ng estudyante/guest; may video preview at lumalabas ang pangalan/sticker validity pagkatapos mag-scan.
+    GUARD PAGE (The most used): The QR SCANNER — where the guard scans the student's/guest's QR; has video preview and shows the name/sticker validity after scanning.
 --}}
 <!DOCTYPE html>
 <html lang="en">

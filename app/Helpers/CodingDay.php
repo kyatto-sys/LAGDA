@@ -3,23 +3,23 @@
 namespace App\Helpers;
 
 /**
- * CodingDay — ang "coding day calculator" ng website.
+ * CodingDay — the website's "coding day calculator".
  *
- * Ang coding scheme (number coding ng Batangas area):
- *   Monday    -> sticker endings na 0, 9
- *   Tuesday   -> sticker endings na 7, 8
- *   Wednesday -> sticker endings na 5, 6
- *   Thursday  -> sticker endings na 3, 4
- *   Friday    -> sticker endings na 1, 2
- *   Weekend   -> walang coding
+ * The coding scheme (number coding of the Batangas area):
+ *   Monday    -> sticker endings 0, 9
+ *   Tuesday   -> sticker endings 7, 8
+ *   Wednesday -> sticker endings 5, 6
+ *   Thursday  -> sticker endings 3, 4
+ *   Friday    -> sticker endings 1, 2
+ *   Weekend   -> no coding
  *
- * Ang Pi kiosk ay may sariling kopya ng logic na ito
- * (pi-kiosk/coding_day.py) — para maipakita ang coding day sa LCD
- * kahit offline. I-SYNC ito kapag may binago! (Dapat pareho ang logic)
+ * The Pi kiosk has its own copy of this logic
+ * (pi-kiosk/coding_day.py) — to display the coding day on the LCD
+ * even offline. SYNC it when anything changes! (The logic must match)
  */
 class CodingDay
 {
-    // Ang mapa: araw -> anong huling digit ang bawal (naka-code)
+    // The map: day -> which last digit is banned (coded)
     protected static $map = [
         'Monday'    => [0, 9],
         'Tuesday'   => [7, 8],
@@ -29,44 +29,44 @@ class CodingDay
     ];
 
     /**
-     * Alamin ang coding day ng isang sasakyan batay sa sticker number nito.
+     * Determine the coding day of a vehicle based on its sticker number.
      *
-     * @param string $stickerNumber hal. "S26-001"
-     * @return string ang araw ng coding (hal. "Monday") o "No coding on ..."
+     * @param string $stickerNumber e.g. "S26-001"
+     * @return string the coding day (e.g. "Monday") or "No coding on ..."
      *
      * Logic:
-     *   1. Kunin ang huling DIGIT ng sticker (mga letra ay hindi pinapansin).
-     *   2. Kung weekend -> walang coding.
-     *   3. Kung ang huling digit ay nasa coding map NGAYONG araw -> coding today.
-     *   4. Kung hindi, hanapin kung saang araw na-coding ang digit na ito.
-     *   5. Fallback: ngayong araw.
+     *   1. Get the last DIGIT of the sticker (letters are ignored).
+     *   2. If weekend -> no coding.
+     *   3. If the last digit is in the coding map TODAY -> coding today.
+     *   4. Otherwise, find which day this digit is coded.
+     *   5. Fallback: today.
      */
     public static function forSticker(string $stickerNumber): string
     {
-        // Kunin ang huling digit: alisin ang lahat ng hindi-number, tapos kunin
-        // ang huling character (hal. "S26-001" -> "1").
+        // Get the last digit: remove all non-numbers, then take
+        // the last character (e.g. "S26-001" -> "1").
         $last = (int) substr(preg_replace('/[^0-9]/', '', $stickerNumber), -1);
-        $today = now()->format('l');   // kasalukuyang araw (hal. "Thursday")
+        $today = now()->format('l');   // current day (e.g. "Thursday")
 
-        // Weekend — walang coding.
+        // Weekend — no coding.
         if (in_array($today, ['Saturday', 'Sunday'])) {
             return "No coding on $today";
         }
 
-        // Coding ba NGAYON? (hal. sticker na nagtatapos sa 3 o 4 sa Miyerkules)
+        // Is it coding TODAY? (e.g. a sticker ending in 3 or 4 on Wednesday)
         $todayDigits = self::$map[$today] ?? [];
 
         if (in_array($last, $todayDigits)) {
             return $today;
         }
 
-        // Hindi ngayon — hanapin saang araw na-coding ang digit na ito.
+        // Not today — find which day this digit is coded.
         foreach (self::$map as $day => $digits) {
             if (in_array($last, $digits)) {
                 return $day;
             }
         }
 
-        return $today;   // fallback (hindi dapat maabot, pero ligtas lang)
+        return $today;   // fallback (should not be reached, but just to be safe)
     }
 }

@@ -1,9 +1,9 @@
 <?php
 
-// MIGRATION: dagdag na form_data (JSON) sa registration_requests.
-// Dito naka-save ang LAHAT ng isinagot ng estudyante sa form
-// (pangalan, address, plate number, atbp.) — kaya kahit wala pang
-// account ang estudyante, makikita pa rin ng admin ang buong detalye.
+// MIGRATION: added form_data (JSON) to registration_requests.
+// ALL of the student's form answers are saved here
+// (name, address, plate number, etc.) — so even if the student
+// has no account yet, the admin can still see the full details.
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;

@@ -1,11 +1,11 @@
 <?php
 
 // ============================================================
-// TEST: VEHICLE LOG API — ang API para sa LAGDA-YOLO camera.
-// Sumusubok sa: requirement ng YOLO token (401 kung wala/mali),
-// ang recent-scans (pag-link ng scanned QR sa nakita ng camera),
-// ang pag-consume ng scan (1 scan = 1 sasakyan), pag-upload ng
-// frame photo, at ang vehicle-pass endpoint.
+// TEST: VEHICLE LOG API — the API for the LAGDA-YOLO camera.
+// Tests: the YOLO token requirement (401 if missing/wrong),
+// the recent-scans (linking a scanned QR to what the camera saw),
+// the consuming of a scan (1 scan = 1 vehicle), uploading a
+// frame photo, and the vehicle-pass endpoint.
 // ============================================================
 
 use App\Models\User;

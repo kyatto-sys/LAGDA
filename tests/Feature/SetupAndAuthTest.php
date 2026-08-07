@@ -1,10 +1,10 @@
 <?php
 
 // ============================================================
-// TEST: SETUP AND AUTH — ang first-time setup ng estudyante.
-// Sumusubok sa: pag-complete ng setup (password + photo + department),
-// pagtanggi sa maling department, pag-upload ng malaking file, at
-// ang inactivity timeout (10-minuto na auto-logout).
+// TEST: SETUP AND AUTH — the student's first-time setup.
+// Tests: completing the setup (password + photo + department),
+// rejecting an invalid department, uploading a large file, and
+// the inactivity timeout (10-minute auto-logout).
 // ============================================================
 
 use App\Models\User;

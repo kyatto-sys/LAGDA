@@ -13,15 +13,15 @@ use Endroid\QrCode\Writer\SvgWriter;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Log;
 
-// CONTROLLER NG STUDENT VEHICLE
-// Dito tinitingnan ng estudyante ang kanilang MGA SASAKYAN:
-// - show(): ang "My Vehicle" page (detalye ng sasakyan + huling pagpasok)
-// - qr(): ang QR code page (para ma-print/i-download ang QR)
-// - renewal(): ang renewal form page
-// - downloadPng(): i-download ang QR bilang PNG file (para i-print at idikit sa sasakyan)
+// STUDENT VEHICLE CONTROLLER
+// Here the student views their VEHICLES:
+// - show(): the "My Vehicle" page (vehicle details + latest entry)
+// - qr(): the QR code page (to print/download the QR)
+// - renewal(): the renewal form page
+// - downloadPng(): download the QR as a PNG file (to print and stick on the vehicle)
 class VehicleController extends Controller
 {
-    // AKSIYON: ipakita ang "My Vehicle" page.
+    // ACTION: show the "My Vehicle" page.
     public function show()
     {
         $user = auth()->user();
@@ -32,7 +32,7 @@ class VehicleController extends Controller
         return view('auth.my_vehicle', compact('vehicle', 'vehicles', 'lastEntry'));
     }
 
-    // AKSIYON: ipakita ang QR code page ng sasakyan.
+    // ACTION: show the vehicle's QR code page.
     public function qr()
     {
         $user = auth()->user();
@@ -46,7 +46,7 @@ class VehicleController extends Controller
         return view('auth.generate_qr', compact('vehicle', 'vehicles', 'lastEntry'));
     }
 
-    // AKSIYON: ipakita ang renewal form page.
+    // ACTION: show the renewal form page.
     public function renewal()
     {
         $user = auth()->user();
@@ -60,9 +60,9 @@ class VehicleController extends Controller
         return view('auth.renewal', compact('vehicle', 'vehicles', 'lastEntry'));
     }
 
-    // HELPER: kung may sasakyan na walang QR code, gumawa nito.
-    // QR content = ENCRYPTED na "sr_code|sticker_number" (ito ang binabasa ng scanner).
-    // Nag-set din ito ng valid_until (+1 taon) kung wala pa.
+    // HELPER: if a vehicle has no QR code, generate one.
+    // QR content = ENCRYPTED "sr_code|sticker_number" (this is what the scanner reads).
+    // It also sets valid_until (+1 year) if not set yet.
     private function ensureVehicleQrCodes(User $user, $vehicles)
     {
         foreach ($vehicles as $v) {
@@ -85,8 +85,8 @@ class VehicleController extends Controller
         }
     }
 
-    // AKSIYON: i-download ang QR bilang PNG (300px, mas malinaw para sa pag-print).
-    // SECURITY: kung hindi sa estudyanteng ito pag-aari ang sasakyan, bawal (403).
+    // ACTION: download the QR as PNG (300px, clearer for printing).
+    // SECURITY: if the vehicle does not belong to this student, forbidden (403).
     public function downloadPng(Vehicle $vehicle)
     {
         $user = auth()->user();

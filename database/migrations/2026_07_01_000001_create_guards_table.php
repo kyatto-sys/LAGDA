@@ -1,8 +1,8 @@
 <?php
 
-// MIGRATION: guards table — ang mga guard account (bantay sa gate).
-// Hiwalay ito sa admins at users, na may sariling guard ('guard').
-// Ginagawa ang mga ito sa pamamagitan ng GuardSeeder (php artisan db:seed).
+// MIGRATION: guards table — the guard accounts (gate guards).
+// Separate from admins and users, with its own guard ('guard').
+// These are created via the GuardSeeder (php artisan db:seed).
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;

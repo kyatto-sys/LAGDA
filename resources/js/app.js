@@ -1,9 +1,9 @@
 // ============================================================
-// JS: APP — ang pangunahing JavaScript entry point.
-// Dito nilo-load ang lahat ng iba pang JS (bootstrap + philippines
-// locations) at sinisimulan ang ALPINE.JS — ang framework na
-// ginagamit para sa interactive na bahagi ng pages (dropdowns,
-// modals, sidebar toggle, atbp.).
+// JS: APP — the main JavaScript entry point.
+// It loads all the other JS files (bootstrap + philippines
+// locations) and starts ALPINE.JS — the framework used for
+// the interactive parts of the pages (dropdowns, modals,
+// sidebar toggle, etc.).
 // ============================================================
 import './bootstrap';
 import './philippinesLocations';

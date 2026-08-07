@@ -1,5 +1,5 @@
 {{--
-    COMPONENT (Breeze): Ang standard na text input field na may error display.
+    COMPONENT (Breeze): The standard text input field with error display.
 --}}
 @props(['disabled' => false])
 

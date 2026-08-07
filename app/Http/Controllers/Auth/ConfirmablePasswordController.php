@@ -9,11 +9,11 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
-// CONTROLLER NG "CONFIRM PASSWORD" — galing sa Breeze.
-// Ginagamit ito bago ang mga DELIKADONG aksyon (hal. pag-delete ng account):
-// kailangan munang i-type muli ang password para patunayan na ikaw nga.
-// Kapag pumasa, magkakaroon ng timestamp ang session (auth.password_confirmed_at)
-// na tatandaan ng app na "na-verify na ang password".
+// "CONFIRM PASSWORD" CONTROLLER — from Breeze.
+// Used before DANGEROUS actions (e.g. deleting the account):
+// the password must be typed again to prove that it is really you.
+// On success, the session gets a timestamp (auth.password_confirmed_at)
+// so the app remembers that "the password has been verified".
 class ConfirmablePasswordController extends Controller
 {
     /**

@@ -4,10 +4,10 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-// MODELO NG AUDIT LOG — ito ang "talaan ng ginawa ng admin".
-// Tuwing may ginagawang action ang admin (mag-delete, mag-approve, atbp.),
-// may record na nililikha dito para malaman kung sino, kailan, at ano ang ginawa.
-// Parang "CCTV footage" ng mga hakbang ng admin — para ma-trace kung may mali.
+// AUDIT LOG MODEL — this is the "record of what the admin did".
+// Whenever the admin performs an action (delete, approve, etc.),
+// a record is created here to know who, when, and what was done.
+// Like "CCTV footage" of the admin's steps — to trace if something went wrong.
 class AdminAuditLog extends Model
 {
     protected $fillable = [

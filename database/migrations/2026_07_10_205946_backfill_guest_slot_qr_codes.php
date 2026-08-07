@@ -1,9 +1,9 @@
 <?php
 
-// MIGRATION: backfill ng qr_code sa lahat ng guest slots.
-// Ang QR ng bawat slot ay `Crypt::encryptString('guest|' . slot_code)`
-// na nire-render bilang SVG. (Ang laman ng QR ay ENCRYPTED — hindi
-// mababasa ng basta-basta kung walang susi ng server.)
+// MIGRATION: backfills the qr_code of all guest slots.
+// Each slot's QR is `Crypt::encryptString('guest|' . slot_code)`
+// rendered as SVG. (The QR content is ENCRYPTED — it cannot
+// be read just like that without the server's key.)
 
 use Illuminate\Database\Migrations\Migration;
 use App\Models\GuestSlot;

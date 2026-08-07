@@ -6,11 +6,11 @@ use Illuminate\Notifications\Notification;
 use Illuminate\Notifications\Messages\MailMessage;
 
 // NOTIFICATION: CUSTOM RESET PASSWORD
-// Ang CUSTOM na bersyon natin ng "forgot password" email (ang default
-// ng Laravel ay pinalitan natin sa User model). Ipinapadala ito kapag
-// humiling ang estudyante ng password reset — naglalaman ito ng link
-// na may token + email. Gumagamit ito ng sariling template
-// (emails/reset-password.blade.php) na may SR code sa disenyo.
+// Our CUSTOM version of the "forgot password" email (the Laravel
+// default is overridden in the User model). It is sent when
+// a student requests a password reset — it contains a link
+// with token + email. It uses its own template
+// (emails/reset-password.blade.php) that features the SR code in the design.
 class CustomResetPassword extends Notification
 {
     public $token;

@@ -6,10 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 
-// MODELO NG ENTRY LOG — ang "online log" ng pagpasok ng estudyante/guest.
-// Ito ang tinitignan ng guard sa browser (guard_records) at tinatanggap
-// mula sa Pi kiosk via /api/sync. Dito nanggagaling ang data ng real-time.
-// (Iba ito sa EntryRecord na siyang "record" na galing sa offline kiosk.)
+// ENTRY LOG MODEL — the "online log" of student/guest entries.
+// This is what the guard views in the browser (guard_records) and receives
+// from the Pi kiosk via /api/sync. The real-time data comes from here.
+// (Different from EntryRecord, which is the "record" from the offline kiosk.)
 class EntryLog extends Model
 {
     protected $fillable = [
@@ -24,15 +24,15 @@ class EntryLog extends Model
         'consumed_at' => 'datetime',
     ];
 
-    // RELASYON: ang entry log na ito ay tungkol sa isang estudyante (User),
-    // hinahanap sa pamamagitan ng sr_code (hindi id — kaya ang "sr_code" ang susi).
+    // RELATIONSHIP: this entry log is about a student (User),
+    // looked up by sr_code (not id — so "sr_code" is the key).
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'sr_code', 'sr_code');
     }
 
-    // RELASYON: makuha ang sasakyan ng estudyante sa pamamagitan ng log na ito
-    // (dumadaan muna sa User — "has one through" = isa lang ang resulta).
+    // RELATIONSHIP: get the student's vehicle through this log
+    // (goes through User first — "has one through" = only one result).
     public function vehicle(): HasOneThrough
     {
         return $this->hasOneThrough(
