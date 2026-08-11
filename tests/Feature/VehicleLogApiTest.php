@@ -78,6 +78,34 @@ test('recentScan returns false for expired vehicle', function () {
         ->assertJson(['scanned' => false, 'reason' => 'vehicle_expired']);
 });
 
+test('recentScan filters by student_id (sr_code)', function () {
+    $userA = User::factory()->create(['sr_code' => '23-91919', 'name' => 'Maria Santos']);
+    $userB = User::factory()->create(['sr_code' => '23-10101', 'name' => 'Pedro Reyes']);
+
+    // Two pending scans — B's is newest. Asking for A must ONLY return A's.
+    EntryLog::create([
+        'sr_code' => $userB->sr_code,
+        'full_name' => $userB->name,
+        'scanned_at' => now()->subSeconds(30),
+        'source' => 'qr',
+    ]);
+    EntryLog::create([
+        'sr_code' => $userA->sr_code,
+        'full_name' => $userA->name,
+        'scanned_at' => now(),
+        'source' => 'qr',
+    ]);
+
+    $this->getJson('/api/student/recent-scans?student_id=' . $userA->sr_code . '&token=' . $this->token)
+        ->assertOk()
+        ->assertJson(['scanned' => true, 'student_id' => $userA->sr_code, 'full_name' => $userA->name]);
+
+    // Unknown student -> no scan can match.
+    $this->getJson('/api/student/recent-scans?student_id=00-00000&token=' . $this->token)
+        ->assertOk()
+        ->assertJson(['scanned' => false]);
+});
+
 test('storeLog logs a compliant entry', function () {
     $user = User::factory()->create(['sr_code' => '23-45454', 'department' => 'CICS', 'sticker_no' => 'S26-100']);
     $vehicle = Vehicle::factory()->create([

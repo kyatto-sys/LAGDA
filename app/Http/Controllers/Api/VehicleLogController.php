@@ -24,7 +24,7 @@ class VehicleLogController extends Controller
 {
     /**
      * Get the latest QR scan that has not been used yet.
-     * GET /api/student/recent-scans?plate_number=...
+     * GET /api/student/recent-scans?student_id=<sr_code>[&plate_number=...]
      *
      * Flow: a student scans the QR at the kiosk -> the car passes
      * through the gate -> the YOLO asks "who is this student?" to
@@ -41,8 +41,13 @@ class VehicleLogController extends Controller
             ->whereNull('consumed_at')
             ->where('scanned_at', '>=', $oneMinuteAgo);
 
-        // If the YOLO provided a plate_number, filter to that vehicle.
-        if ($request->filled('plate_number')) {
+        // If the YOLO provided a student_id (sr_code), filter to that
+        // student's scan directly (the YOLO knows the student from the
+        // scan session — its client sends `student_id`).
+        if ($request->filled('student_id')) {
+            $query->where('sr_code', $request->student_id);
+        } elseif ($request->filled('plate_number')) {
+            // Legacy fallback: filter by the vehicle's owner instead.
             $vehicle = Vehicle::where('plate_number', $request->plate_number)
                 ->with('user')
                 ->first();
