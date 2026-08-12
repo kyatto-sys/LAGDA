@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\EntryRecord;
 use App\Models\EntryLog;
+use App\Models\GuestRecord;
+use App\Models\GuestSlot;
 use App\Models\User;
 use App\Models\Vehicle;
 use Carbon\Carbon;
@@ -57,6 +59,13 @@ class SyncController extends Controller
             ->get()
             ->map(fn ($vehicle) => $this->vehiclePayload($vehicle));
 
+        // Also get the guest slots updated after `since` (so the Pi can
+        // verify guest QRs OFFLINE, same as students/vehicles).
+        $guestSlots = GuestSlot::where('updated_at', '>', $since)
+            ->orderBy('updated_at')
+            ->get()
+            ->map(fn ($slot) => $this->guestSlotPayload($slot));
+
         // The server time — used by the Pi as the new watermark for the
         // next pull (so the download is not repeated).
         $serverTime = now()->toIso8601String();
@@ -66,6 +75,7 @@ class SyncController extends Controller
             'server_time'  => $serverTime,
             'students'     => $users,
             'vehicles'     => $vehicles,
+            'guest_slots'  => $guestSlots,
         ]);
     }
 
@@ -82,7 +92,7 @@ class SyncController extends Controller
         // Validate the format of the whole request before processing.
         $request->validate([
             'entries'       => 'required|array|max:500',
-            'entries.*.sr_code'       => 'required|string',
+            'entries.*.sr_code'       => 'nullable|string',
             'entries.*.full_name'     => 'required|string',
             'entries.*.department'    => 'nullable|string',
             'entries.*.vehicle_type'  => 'nullable|string',
@@ -91,6 +101,8 @@ class SyncController extends Controller
             'entries.*.flag_reason'   => 'nullable|string',
             'entries.*.scanned_at'    => 'required|date',
             'entries.*.client_id'     => 'required|string',
+            'entries.*.is_guest'      => 'nullable|boolean',
+            'entries.*.slot_code'     => 'nullable|string',
         ]);
 
         $accepted = [];   // accepted client_ids
@@ -105,6 +117,29 @@ class SyncController extends Controller
                 // If yes, skip it (we have received it before — no need to repeat).
                 $exists = EntryLog::where('client_id', $entry['client_id'])->exists();
                 if ($exists) {
+                    continue;
+                }
+
+                // --- GUEST ENTRY? (is_guest=1, a visitor scanned their slot QR) ---
+                if (!empty($entry['is_guest'])) {
+                    // Guests live in guest_records, not entry_records — and
+                    // they have no SR code. Dedupe there instead.
+                    if (GuestRecord::where('client_id', $entry['client_id'])->exists()) {
+                        continue;
+                    }
+                    $slot = GuestSlot::where('slot_code', $entry['slot_code'] ?? '')->first();
+                    if (!$slot || !$slot->guest_name) {
+                        $rejected[] = ['client_id' => $entry['client_id'], 'reason' => 'unknown_guest_slot'];
+                        continue;
+                    }
+                    GuestRecord::create([
+                        'full_name'   => !empty($entry['full_name']) ? $entry['full_name'] : $slot->guest_name,
+                        'qr_code'     => $entry['slot_code'] ?? $slot->slot_code,  // plain slot code, like apiLookup
+                        'entry_date'  => $scannedAt->toDateString(),
+                        'entry_time'  => $scannedAt->format('H:i:s'),
+                        'client_id'   => $entry['client_id'],
+                    ]);
+                    $accepted[] = $entry['client_id'];
                     continue;
                 }
 
@@ -221,6 +256,21 @@ class SyncController extends Controller
             'status'         => $vehicle->status,          // approved / pending
             'valid_until'    => $vehicle->valid_until?->toDateString(),  // sticker expiry (validity check)
             'updated_at'     => $vehicle->updated_at?->toIso8601String(), // for the incremental sync
+        ];
+    }
+
+    /**
+     * Format a GuestSlot as an array for the JSON response.
+     * (These are the columns the Pi needs for OFFLINE guest verification)
+     */
+    private function guestSlotPayload(GuestSlot $slot): array
+    {
+        return [
+            'slot_code'  => $slot->slot_code,      // e.g. GUEST-001 (for the QR match)
+            'guest_name' => $slot->guest_name,     // the visitor's name (or NULL if empty)
+            'status'     => $slot->status,         // EMPTY / OCCUPIED / DEACTIVATED
+            'qr_code'    => $slot->qr_code,        // the guest's QR identifier
+            'updated_at' => $slot->updated_at?->toIso8601String(),  // for the incremental sync
         ];
     }
 }

@@ -11,6 +11,8 @@ use App\Models\User;
 use App\Models\Vehicle;
 use App\Models\EntryLog;
 use App\Models\EntryRecord;
+use App\Models\GuestRecord;
+use App\Models\GuestSlot;
 
 beforeEach(function () {
     $this->token = config('app.yolo_api_token');
@@ -38,6 +40,21 @@ test('sync students returns user and vehicle payloads', function () {
         ->assertJsonPath('vehicles.0.sticker_number', $vehicle->sticker_number);
 });
 
+test('sync students returns guest slots for offline guest verification', function () {
+    GuestSlot::create([
+        'slot_code'  => 'GUEST-001',
+        'guest_name' => 'Yvaine Limo',
+        'status'     => 'OCCUPIED',
+    ]);
+
+    $this->getJson('/api/sync/students?token=' . $this->token)
+        ->assertOk()
+        ->assertJson(['status' => 'ok'])
+        ->assertJsonPath('guest_slots.0.slot_code', 'GUEST-001')
+        ->assertJsonPath('guest_slots.0.guest_name', 'Yvaine Limo')
+        ->assertJsonPath('guest_slots.0.status', 'OCCUPIED');
+});
+
 test('sync students respects the since filter', function () {
     $old = User::factory()->create();
     \Illuminate\Support\Facades\DB::table('users')
@@ -54,6 +71,22 @@ test('sync students respects the since filter', function () {
         ->assertOk()
         ->assertJsonCount(1, 'students')
         ->assertJsonPath('students.0.sr_code', $new->sr_code);
+});
+
+test('sync students respects the since filter for guest slots', function () {
+    $slot = GuestSlot::create([
+        'slot_code'  => 'GUEST-001',
+        'guest_name' => 'Yvaine Limo',
+        'status'     => 'OCCUPIED',
+    ]);
+    \Illuminate\Support\Facades\DB::table('guest_slots')
+        ->where('id', $slot->id)
+        ->update(['updated_at' => now()->subDays(2)]);
+
+    $since = now()->subDay()->toIso8601String();
+    $this->getJson('/api/sync/students?since=' . urlencode($since) . '&token=' . $this->token)
+        ->assertOk()
+        ->assertJsonCount(0, 'guest_slots');
 });
 
 test('sync entries uploads pending offline entries and dedupes by client_id', function () {
@@ -81,4 +114,76 @@ test('sync entries uploads pending offline entries and dedupes by client_id', fu
     expect(EntryRecord::count())->toBe(1)
         ->and(EntryLog::count())->toBe(1)
         ->and(EntryLog::first()->client_id)->toBe('C-0001');
+});
+
+test('sync entries uploads an offline guest entry to guest_records', function () {
+    GuestSlot::create([
+        'slot_code'  => 'GUEST-001',
+        'guest_name' => 'Yvaine Limo',
+        'status'     => 'OCCUPIED',
+    ]);
+
+    $entries = [[
+        'client_id'    => 'G-0001',
+        'sr_code'      => '',
+        'full_name'    => 'Yvaine Limo',
+        'department'   => '',
+        'vehicle_type' => '',
+        'sticker_no'   => 'GUEST-001',
+        'sticker_validity' => '',
+        'flag_reason'  => null,
+        'scanned_at'   => now()->subMinutes(3)->format('Y-m-d\TH:i:sP'),
+        'is_guest'     => true,
+        'slot_code'    => 'GUEST-001',
+    ]];
+
+    $this->postJson('/api/sync/entries?token=' . $this->token, ['entries' => $entries])
+        ->assertOk()
+        ->assertJson(['status' => 'ok', 'accepted' => ['G-0001']]);
+
+    expect(GuestRecord::count())->toBe(1)
+        ->and(GuestRecord::first()->client_id)->toBe('G-0001')
+        ->and(GuestRecord::first()->full_name)->toBe('Yvaine Limo')
+        ->and(GuestRecord::first()->qr_code)->toBe('GUEST-001');
+});
+
+test('sync entries dedupes offline guest entries by client_id', function () {
+    GuestSlot::create([
+        'slot_code'  => 'GUEST-001',
+        'guest_name' => 'Yvaine Limo',
+        'status'     => 'OCCUPIED',
+    ]);
+
+    $entry = [
+        'client_id'    => 'G-0002',
+        'sr_code'      => '',
+        'full_name'    => 'Yvaine Limo',
+        'is_guest'     => true,
+        'slot_code'    => 'GUEST-001',
+        'scanned_at'   => now()->subMinutes(2)->format('Y-m-d\TH:i:sP'),
+    ];
+
+    $this->postJson('/api/sync/entries?token=' . $this->token, ['entries' => [$entry, $entry]])
+        ->assertOk()
+        ->assertJson(['status' => 'ok', 'accepted' => ['G-0002']]);
+
+    expect(GuestRecord::count())->toBe(1);
+});
+
+test('sync entries rejects a guest entry with an unknown slot', function () {
+    $entries = [[
+        'client_id'    => 'G-0003',
+        'sr_code'      => '',
+        'full_name'    => 'Unknown Visitor',
+        'is_guest'     => true,
+        'slot_code'    => 'GUEST-999',
+        'scanned_at'   => now()->subMinutes(1)->format('Y-m-d\TH:i:sP'),
+    ]];
+
+    $this->postJson('/api/sync/entries?token=' . $this->token, ['entries' => $entries])
+        ->assertOk()
+        ->assertJsonPath('accepted', [])
+        ->assertJsonPath('rejected.0.reason', 'unknown_guest_slot');
+
+    expect(GuestRecord::count())->toBe(0);
 });
