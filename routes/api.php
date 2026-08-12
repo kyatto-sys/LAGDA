@@ -37,8 +37,8 @@ Route::middleware('yolo.token')->group(function () {
     Route::post('/verify-qr', [ScanQrController::class, 'apiLookup']);
 
     // ===== Pi kiosk sync endpoints =====
-    // GET  /api/sync/students?since=...   — "download the students + vehicles"
-    Route::get('/sync/students', [SyncController::class, 'students']);
+    // GET  /api/sync/data?since=...       — "download the students + vehicles + guest slots"
+    Route::get('/sync/data', [SyncController::class, 'data']);
 
     // POST /api/sync/entries              — "upload the offline entries"
     Route::post('/sync/entries', [SyncController::class, 'storeEntries']);

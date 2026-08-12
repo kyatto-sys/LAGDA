@@ -61,7 +61,7 @@ All endpoints are guarded by the `yolo.token` middleware (secret token from `.en
 | `/api/student/recent-scans` | GET | Check if a QR scan exists that has not been claimed yet (one scan = one vehicle pass) |
 | `/api/student/vehicle-log` | POST | Log a compliant entry (used by YOLO gate when a vehicle passes without QR scan) |
 | `/api/student/vehicle-violation` | POST | Log a violation + upload evidence frame (YOLO detection with no matching scan) |
-| `/api/sync/students` | GET | Incremental download of students + vehicles (for the Pi local cache) |
+| `/api/sync/data` | GET | Incremental download of students + vehicles + guest slots (for the Pi local cache) |
 | `/api/sync/entries` | POST | Bulk upload of pending offline entries (Pi → website) |
 | `/api/sync/health` | GET | Lightweight connectivity check used by the Pi's connectivity manager |
 
@@ -126,7 +126,7 @@ The Pi does **not** mirror the whole MySQL database. It keeps a small **local SQ
 
 **Sync flow (when connected):**
 - **Push**: `POST /api/sync/entries` with all pending entries (batched). The website creates `entry_records` + `entry_logs` with `source='api'` and the original timestamps.
-- **Pull**: `GET /api/sync/students?since=<last_sync_at>` returns users + vehicles changed since the Pi's last sync (using `updated_at` timestamps). The Pi upserts them into SQLite.
+- **Pull**: `GET /api/sync/data?since=<last_sync_at>` returns users + vehicles + guest slots changed since the Pi's last sync (using `updated_at` timestamps). The Pi upserts them into SQLite.
 
 **Why this is safe**: the Pi only *writes* entries; admins only change student data. No conflict resolution needed. Entries are appended with their original timestamps, so Manage Records stays chronological.
 

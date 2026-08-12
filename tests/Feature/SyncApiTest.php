@@ -32,7 +32,7 @@ test('sync students returns user and vehicle payloads', function () {
     ]);
     $vehicle = Vehicle::factory()->create(['user_id' => $user->id]);
 
-    $this->getJson('/api/sync/students?token=' . $this->token)
+    $this->getJson('/api/sync/data?token=' . $this->token)
         ->assertOk()
         ->assertJson(['status' => 'ok'])
         ->assertJsonPath('students.0.sr_code', $user->sr_code)
@@ -47,7 +47,7 @@ test('sync students returns guest slots for offline guest verification', functio
         'status'     => 'OCCUPIED',
     ]);
 
-    $this->getJson('/api/sync/students?token=' . $this->token)
+    $this->getJson('/api/sync/data?token=' . $this->token)
         ->assertOk()
         ->assertJson(['status' => 'ok'])
         ->assertJsonPath('guest_slots.0.slot_code', 'GUEST-001')
@@ -67,7 +67,7 @@ test('sync students respects the since filter', function () {
         ->update(['updated_at' => now()->addMinute()]);
 
     $since = now()->subDay()->toIso8601String();
-    $this->getJson('/api/sync/students?since=' . urlencode($since) . '&token=' . $this->token)
+    $this->getJson('/api/sync/data?since=' . urlencode($since) . '&token=' . $this->token)
         ->assertOk()
         ->assertJsonCount(1, 'students')
         ->assertJsonPath('students.0.sr_code', $new->sr_code);
@@ -84,7 +84,7 @@ test('sync students respects the since filter for guest slots', function () {
         ->update(['updated_at' => now()->subDays(2)]);
 
     $since = now()->subDay()->toIso8601String();
-    $this->getJson('/api/sync/students?since=' . urlencode($since) . '&token=' . $this->token)
+    $this->getJson('/api/sync/data?since=' . urlencode($since) . '&token=' . $this->token)
         ->assertOk()
         ->assertJsonCount(0, 'guest_slots');
 });

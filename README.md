@@ -231,7 +231,7 @@ All endpoints are guarded by the `yolo.token` middleware (secret token from
 | Method | Endpoint                    | Purpose                                          |
 |--------|-----------------------------|--------------------------------------------------|
 | GET    | `/api/sync/health`          | Lightweight "are you online?" check (connectivity manager pings every 30 s) |
-| GET    | `/api/sync/students?since=` | Incremental download of students + vehicles + guest slots (watermark via `since`) |
+| GET    | `/api/sync/data?since=`    | Incremental download of students + vehicles + guest slots (watermark via `since`) |
 | POST   | `/api/sync/entries`         | Bulk upload of pending offline scans (dedupe by `client_id`, max 500) |
 | POST   | `/api/verify-qr`            | Online QR lookup (GRANTED/DENIED with student details for the LCD) |
 | GET    | `/api/student/recent-scans` | "Did a student just scan?" — one scan = one vehicle pass (claims via `consumed_at`) |
@@ -267,7 +267,7 @@ Reasons: `ACCOUNT_DEACTIVATED`, `REGISTRATION_EXPIRED`, `STICKER_EXPIRED`,
 
 ## Offline-first behavior (how the kiosk and website talk)
 
-1. **Pull** — the Pi calls `GET /api/sync/students?since=<watermark>`; the
+1. **Pull** — the Pi calls `GET /api/sync/data?since=<watermark>`; the
    website returns only records **changed** after `since` (users, vehicles, and
    guest slots) plus a new `server_time` to use as the next watermark.
 2. **Scan** — the Pi verifies QR offline against its local SQLite cache. If it

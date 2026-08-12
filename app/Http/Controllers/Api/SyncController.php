@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Log;
  * SyncController — the website's "sync office".
  *
  * It answers the Pi kiosk's calls:
- *   - students()     -> "I will download the students + vehicles" (GET)
+ *   - data()         -> "I will download the students + vehicles + guest slots" (GET)
  *   - storeEntries() -> "I will upload the offline entries" (POST)
  *   - health()       -> "Are you online?" (GET)
  *
@@ -27,14 +27,15 @@ use Illuminate\Support\Facades\Log;
 class SyncController extends Controller
 {
     /**
-     * Incremental download of students + vehicles for the Pi local cache.
-     * GET /api/sync/students?since=2026-08-06T00:00:00Z
+     * Incremental download of students + vehicles + guest slots for the Pi
+     * local cache.
+     * GET /api/sync/data?since=2026-08-06T00:00:00Z
      *
      * The `since` param is the "watermark" — the last timestamp the
      * Pi received. So only records CHANGED after it are
      * downloaded — a smaller payload than always downloading everything.
      */
-    public function students(Request $request)
+    public function data(Request $request)
     {
         // Validate: `since` must be a valid date (nullable = no since allowed)
         $request->validate([
