@@ -78,6 +78,23 @@ test('recentScan returns false for expired vehicle', function () {
         ->assertJson(['scanned' => false, 'reason' => 'vehicle_expired']);
 });
 
+test('recentScan sees Pi kiosk scans (source=api), not just guard-panel (source=qr)', function () {
+    $user = User::factory()->create(['sr_code' => '23-12122', 'name' => 'Pi Kiosk User']);
+
+    // A scan made at the Pi kiosk is recorded with source='api'
+    // (apiLookup / offline sync-upload), never 'qr'.
+    EntryLog::create([
+        'sr_code' => $user->sr_code,
+        'full_name' => $user->name,
+        'scanned_at' => now(),
+        'source' => 'api',
+    ]);
+
+    $this->getJson('/api/student/recent-scans?token=' . $this->token)
+        ->assertOk()
+        ->assertJson(['scanned' => true, 'student_id' => $user->sr_code, 'full_name' => $user->name]);
+});
+
 test('recentScan filters by student_id (sr_code)', function () {
     $userA = User::factory()->create(['sr_code' => '23-91919', 'name' => 'Maria Santos']);
     $userB = User::factory()->create(['sr_code' => '23-10101', 'name' => 'Pedro Reyes']);

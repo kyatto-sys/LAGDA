@@ -34,10 +34,17 @@ class VehicleLogController extends Controller
     {
         $oneMinuteAgo = now()->subMinute();   // the valid window is only 1 minute
 
-        // Only QR scans count (source = 'qr'), and only those
-        // NOT yet consumed (consumed_at = null). A single scan can be
-        // used by only ONE vehicle pass — so it cannot be reused by another.
-        $query = EntryLog::where('source', 'qr')
+        // Only QR-style gate scans count — and only those NOT yet consumed
+        // (consumed_at = null). A single scan can be used by only ONE vehicle
+        // pass, so it cannot be reused by another.
+        //
+        // Both sources represent "a student scanned a QR at the gate":
+        //   - 'qr'  : scanned at the GUARD PANEL (website browser)
+        //   - 'api' : scanned at the PI KIOSK (apiLookup / offline sync-upload)
+        // The YOLO camera must see BOTH so a vehicle at the Pi kiosk is not
+        // wrongly flagged as a violation. 'yolo' (the camera's own passes) is
+        // excluded on purpose.
+        $query = EntryLog::whereIn('source', ['qr', 'api'])
             ->whereNull('consumed_at')
             ->where('scanned_at', '>=', $oneMinuteAgo);
 
