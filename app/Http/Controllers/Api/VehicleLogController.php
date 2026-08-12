@@ -106,6 +106,7 @@ class VehicleLogController extends Controller
             'plate_number' => 'required|string',
             'timestamp'    => 'required|date_format:Y-m-d\TH:i:sP',
             'student_id'   => 'nullable|string',
+            'client_id'    => 'nullable|string',
         ]);
 
         // Find the vehicle (and its owner) using the plate number.
@@ -128,6 +129,21 @@ class VehicleLogController extends Controller
                 'status' => 'error',
                 'message' => 'No vehicle or owner found for plate number.',
             ], 404);
+        }
+
+        // OFFLINE-FIRST: if this exact event was already recorded (a replay
+        // from the Pi's buffered queue after a network blip), don't create a
+        // duplicate. The Pi sends its own unique client_id for this.
+        if ($request->filled('client_id')) {
+            $existing = EntryLog::where('source', 'yolo')
+                ->where('client_id', $request->client_id)
+                ->first();
+            if ($existing) {
+                return response()->json([
+                    'status'    => 'already_recorded',
+                    'entry_id'  => $existing->id,
+                ]);
+            }
         }
 
         // --- Validity checks (like the guard scan) ---
@@ -184,6 +200,7 @@ class VehicleLogController extends Controller
             'vehicle_type' => $vehicle?->vehicle_type ?? 'Unknown',
             'scanned_at'   => $entryDate,
             'source'       => 'yolo',
+            'client_id'    => $request->client_id,
         ]);
 
         Log::info('YOLO logged compliant entry', [
@@ -212,6 +229,7 @@ class VehicleLogController extends Controller
             'plate_number' => 'required|string',
             'timestamp'    => 'required|date_format:Y-m-d\TH:i:sP',
             'evidence'     => 'required|image|max:10240',
+            'client_id'    => 'nullable|string',
         ]);
 
         $vehicle = Vehicle::where('plate_number', $request->plate_number)
@@ -221,6 +239,20 @@ class VehicleLogController extends Controller
         $user = $vehicle?->user;
         $violationTime = now()->parse($request->timestamp);
 
+        // OFFLINE-FIRST: skip a replayed event (Pi buffered queue) so the
+        // violation + evidence are not recorded twice.
+        if ($request->filled('client_id')) {
+            $existing = EntryLog::where('source', 'yolo')
+                ->where('client_id', $request->client_id)
+                ->first();
+            if ($existing) {
+                return response()->json([
+                    'status'       => 'already_recorded',
+                    'violation_id' => $existing->id,
+                ]);
+            }
+        }
+
         // Log the violation (the student can be UNKNOWN if there is no plate match).
         $entryLog = EntryLog::create([
             'sr_code'      => $user?->sr_code ?? 'UNKNOWN',
@@ -229,6 +261,7 @@ class VehicleLogController extends Controller
             'vehicle_type' => $vehicle?->vehicle_type ?? 'Unknown',
             'scanned_at'   => $violationTime,
             'source'       => 'yolo',
+            'client_id'    => $request->client_id,
         ]);
 
         // Save the evidence image in public storage (storage/app/public/violations/).

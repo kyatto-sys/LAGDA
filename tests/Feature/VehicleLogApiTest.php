@@ -204,3 +204,60 @@ test('storeViolation logs violation and captures frame', function () {
     expect(EntryLog::where('source', 'yolo')->first())->not->toBeNull();
     expect(CapturedFrame::count())->toBe(1);
 });
+
+
+test('storeLog dedupes replays via client_id', function () {
+    $user = User::factory()->create(['sr_code' => '23-45455', 'department' => 'CICS', 'sticker_no' => 'S26-101']);
+    $vehicle = Vehicle::factory()->create([
+        'user_id' => $user->id,
+        'sticker_number' => 'S26-101',
+        'valid_until' => now()->addMonth(),
+    ]);
+    $ts = now()->format('Y-m-d\TH:i:sP');
+    $clientId = 'replay-abc-123';
+
+    $first = $this->postJson('/api/student/vehicle-log?token=' . $this->token, [
+        'plate_number' => $vehicle->plate_number,
+        'timestamp' => $ts,
+        'student_id' => $user->sr_code,
+        'client_id' => $clientId,
+    ]);
+    $first->assertOk()->assertJson(['status' => 'ok']);
+
+    $second = $this->postJson('/api/student/vehicle-log?token=' . $this->token, [
+        'plate_number' => $vehicle->plate_number,
+        'timestamp' => $ts,
+        'student_id' => $user->sr_code,
+        'client_id' => $clientId,
+    ]);
+    $second->assertOk()->assertJson(['status' => 'already_recorded']);
+
+    // Only ONE yolo entry log + ONE record should exist for this client_id.
+    expect(EntryLog::where('source', 'yolo')->where('client_id', $clientId)->count())->toBe(1);
+    expect(EntryRecord::count())->toBe(1);
+});
+
+test('storeViolation dedupes replays via client_id', function () {
+    $user = User::factory()->create(['sr_code' => '23-89899']);
+    $vehicle = Vehicle::factory()->create(['user_id' => $user->id]);
+    $ts = now()->format('Y-m-d\TH:i:sP');
+    $clientId = 'replay-viol-xyz';
+
+    $first = $this->postJson('/api/student/vehicle-violation?token=' . $this->token, [
+        'plate_number' => $vehicle->plate_number,
+        'timestamp' => $ts,
+        'evidence' => UploadedFile::fake()->image('evidence.jpg'),
+        'client_id' => $clientId,
+    ]);
+    $first->assertOk()->assertJson(['status' => 'violation_logged']);
+
+    $second = $this->postJson('/api/student/vehicle-violation?token=' . $this->token, [
+        'plate_number' => $vehicle->plate_number,
+        'timestamp' => $ts,
+        'evidence' => UploadedFile::fake()->image('evidence.jpg'),
+        'client_id' => $clientId,
+    ]);
+    $second->assertOk()->assertJson(['status' => 'already_recorded']);
+
+    expect(EntryLog::where('source', 'yolo')->where('client_id', $clientId)->count())->toBe(1);
+});
