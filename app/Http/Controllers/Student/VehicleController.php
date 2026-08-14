@@ -60,16 +60,20 @@ class VehicleController extends Controller
         return view('auth.renewal', compact('vehicle', 'vehicles', 'lastEntry'));
     }
 
-    // HELPER: if a vehicle has no QR code, generate one.
-    // QR content = ENCRYPTED "sr_code|sticker_number" (this is what the scanner reads).
-    // It also sets valid_until (+1 year) if not set yet.
+    // HELPER: always regenerate the QR based on the vehicle's current
+    // sticker number, so the QR never goes stale if the sticker number was
+    // assigned/changed after the first generation. Vehicles without a
+    // sticker number yet are skipped (no QR with an empty sticker).
+    // QR content = ENCRYPTED "sr_code|sticker_number" (what the scanner reads).
+    // Also sets valid_until (+1 year) if not set yet.
     private function ensureVehicleQrCodes(User $user, $vehicles)
     {
         foreach ($vehicles as $v) {
-            // Always regenerate so the QR never goes stale if the sticker
-            // number was assigned/changed after the first generation.
+            if (!$v->sticker_number) {
+                continue;
+            }
             try {
-                $qrData = Crypt::encryptString($user->sr_code . '|' . ($v->sticker_number ?? ''));
+                $qrData = Crypt::encryptString($user->sr_code . '|' . $v->sticker_number);
                 $result = (new Builder(
                     data: $qrData,
                     writer: new SvgWriter(),
