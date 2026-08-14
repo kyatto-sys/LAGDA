@@ -66,8 +66,9 @@ class VehicleController extends Controller
     private function ensureVehicleQrCodes(User $user, $vehicles)
     {
         foreach ($vehicles as $v) {
-            if (!$v->qr_code) {
-                try {
+            // Always regenerate so the QR never goes stale if the sticker
+            // number was assigned/changed after the first generation.
+            try {
                 $qrData = Crypt::encryptString($user->sr_code . '|' . ($v->sticker_number ?? ''));
                 $result = (new Builder(
                     data: $qrData,
@@ -75,9 +76,8 @@ class VehicleController extends Controller
                     size: 200,
                 ))->build();
                 $v->update(['qr_code' => $result->getString()]);
-                } catch (\Throwable $e) {
-                    Log::error('QR generation failed for vehicle ' . $v->id . ': ' . $e->getMessage());
-                }
+            } catch (\Throwable $e) {
+                Log::error('QR generation failed for vehicle ' . $v->id . ': ' . $e->getMessage());
             }
             if (!$v->valid_until && $v->created_at) {
                 $v->update(['valid_until' => $v->created_at->addYear()->toDateString()]);
