@@ -60,28 +60,31 @@ class VehicleController extends Controller
         return view('auth.renewal', compact('vehicle', 'vehicles', 'lastEntry'));
     }
 
-    // HELPER: always regenerate the QR based on the vehicle's current
-    // sticker number, so the QR never goes stale if the sticker number was
-    // assigned/changed after the first generation. Vehicles without a
-    // sticker number yet are skipped (no QR with an empty sticker).
+    // HELPER: regenerate the QR only when the vehicle's sticker number
+    // differs from the one the current QR was generated with (tracked in
+    // qr_sticker_number). This way a renewal or admin sticker update gets a
+    // fresh QR encoding the current sr_code|sticker_number, and nothing is
+    // regenerated needlessly when the sticker hasn't changed.
     // QR content = ENCRYPTED "sr_code|sticker_number" (what the scanner reads).
     // Also sets valid_until (+1 year) if not set yet.
     private function ensureVehicleQrCodes(User $user, $vehicles)
     {
         foreach ($vehicles as $v) {
-            if (!$v->sticker_number) {
-                continue;
-            }
-            try {
-                $qrData = Crypt::encryptString($user->sr_code . '|' . $v->sticker_number);
-                $result = (new Builder(
-                    data: $qrData,
-                    writer: new SvgWriter(),
-                    size: 200,
-                ))->build();
-                $v->update(['qr_code' => $result->getString()]);
-            } catch (\Throwable $e) {
-                Log::error('QR generation failed for vehicle ' . $v->id . ': ' . $e->getMessage());
+            if ($v->qr_sticker_number !== $v->sticker_number) {
+                try {
+                    $qrData = Crypt::encryptString($user->sr_code . '|' . $v->sticker_number);
+                    $result = (new Builder(
+                        data: $qrData,
+                        writer: new SvgWriter(),
+                        size: 200,
+                    ))->build();
+                    $v->update([
+                        'qr_code'          => $result->getString(),
+                        'qr_sticker_number' => $v->sticker_number,
+                    ]);
+                } catch (\Throwable $e) {
+                    Log::error('QR generation failed for vehicle ' . $v->id . ': ' . $e->getMessage());
+                }
             }
             if (!$v->valid_until && $v->created_at) {
                 $v->update(['valid_until' => $v->created_at->addYear()->toDateString()]);

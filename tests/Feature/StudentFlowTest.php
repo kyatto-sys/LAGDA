@@ -161,6 +161,42 @@ test('student can view generate-qr page and QR is generated', function () {
     expect($vehicle->fresh()->qr_code)->toContain('<?xml');
 });
 
+test('QR is not regenerated when the sticker number is unchanged', function () {
+    $user = User::factory()->create(['sr_code' => '23-99888']);
+    $vehicle = Vehicle::factory()->create([
+        'user_id' => $user->id,
+        'sticker_number' => 'S26-001',
+        'qr_code' => 'old-qr-svg',
+        'qr_sticker_number' => 'S26-001',
+    ]);
+    $this->actingAs($user);
+
+    $response = $this->get(route('qr.generate'));
+    $response->assertStatus(200);
+
+    expect($vehicle->fresh()->qr_code)->toBe('old-qr-svg');
+    expect($vehicle->fresh()->qr_sticker_number)->toBe('S26-001');
+});
+
+test('QR is regenerated when the sticker number changed', function () {
+    $user = User::factory()->create(['sr_code' => '23-99889']);
+    $vehicle = Vehicle::factory()->create([
+        'user_id' => $user->id,
+        'sticker_number' => 'S26-200',
+        'qr_code' => 'old-qr-svg',
+        'qr_sticker_number' => 'S26-100',
+    ]);
+    $this->actingAs($user);
+
+    $response = $this->get(route('qr.generate'));
+    $response->assertStatus(200);
+
+    $fresh = $vehicle->fresh();
+    expect($fresh->qr_code)->not->toBe('old-qr-svg');
+    expect($fresh->qr_code)->toContain('<?xml');
+    expect($fresh->qr_sticker_number)->toBe('S26-200');
+});
+
 test('student cannot download another students QR', function () {
     $owner = User::factory()->create(['sr_code' => '23-11223']);
     $other = User::factory()->create(['sr_code' => '23-44557']);

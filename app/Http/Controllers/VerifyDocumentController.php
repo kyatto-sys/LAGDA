@@ -222,7 +222,10 @@ class VerifyDocumentController extends Controller
                     writer: new SvgWriter(),
                     size: 200,
                 ))->build();
-                $vehicle->update(['qr_code' => $result->getString()]);
+                $vehicle->update([
+                    'qr_code'           => $result->getString(),
+                    'qr_sticker_number' => $vehicle->sticker_number,
+                ]);
             } catch (\Throwable $e) {
                 Log::error('QR generation failed for vehicle ' . $vehicle->id . ': ' . $e->getMessage());
             }
