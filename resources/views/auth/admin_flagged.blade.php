@@ -69,7 +69,7 @@
                             <label>Filter by Date:</label>
                             <div class="select-wrapper">
                                 <i class="fa-solid fa-calendar-days"></i>
-                                <input type="date" name="date" value="{{ request('date') }}">
+                                <input type="date" name="date" value="{{ request('date') }}" onchange="this.form.submit()">
                             </div>
                         </div>
                     </div>
