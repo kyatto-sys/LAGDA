@@ -393,6 +393,17 @@
         document.getElementById('confirmModal').addEventListener('click', function(e) {
             if (e.target === this) closeModal();
         });
+    // Keep the "Selected slot info" box in sync with the QR preview after a
+    // reload (e.g. right after Assign), so it always mirrors the QR slot label.
+    @if(session('assigned_slot'))
+        var assignedCode = @json(session('assigned_slot'));
+        var infoBox = document.getElementById('selectedSlotInfo');
+        var infoCode = document.getElementById('selectedSlotCode');
+        if (infoBox && infoCode) {
+            infoCode.textContent = assignedCode;
+            infoBox.style.display = 'block';
+        }
+    @endif
     </script>
 
 </body>
