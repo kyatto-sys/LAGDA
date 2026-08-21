@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\CapturedFrame;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 // CAPTURED FRAMES CONTROLLER (Admin)
 // Handles the "frames" page — the list of photos taken by the camera.
@@ -31,5 +32,20 @@ class CapturedFramesController extends Controller
         $frames = $query->latest()->paginate(10);
 
         return view('auth.admin_frames', compact('frames'));
+    }
+
+    // Delete a single captured frame (and its image file) after the admin
+    // confirms via the verification popup on the frames page.
+    public function destroy(CapturedFrame $frame)
+    {
+        if ($frame->image_path) {
+            Storage::disk('public')->delete($frame->image_path);
+        }
+
+        $frame->delete();
+
+        return redirect()
+            ->route('captured_frames')
+            ->with('success', 'Captured frame #' . $frame->id . ' has been deleted.');
     }
 }

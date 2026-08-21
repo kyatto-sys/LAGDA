@@ -1,5 +1,7 @@
 {{--
     ADMIN PAGE: Images captured by the LAGDA-YOLO camera (captured frames) — with search by camera name and filter by date.
+    Layout mirrors the Guard panel: a data table on desktop and a card gallery on mobile,
+    with a Delete button + verification popup on every frame.
 --}}
 <!DOCTYPE html>
 <html lang="en">
@@ -67,7 +69,39 @@
                     </div>
                 </form>
 
+                @if(session('success'))
+                    <div class="alert-success">{{ session('success') }}</div>
+                @endif
+
                 <div class="table-section">
+                    {{-- Mobile-only table (matches guard panel mobile view) --}}
+                    <div class="table-scroll">
+                        <table class="data-table frame-mobile-table">
+                            <thead>
+                                <tr>
+                                    <th>Frame</th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Camera</th>
+                                    <th>Photo</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($frames ?? [] as $frame)
+                                <tr onclick="openImgModal({{ $frame->id }}, '{{ $frame->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $frame->image_path) }}')">
+                                    <td>#{{ $frame->id }}</td>
+                                    <td>{{ $frame->captured_date?->format('F d, Y') ?? '—' }}</td>
+                                    <td>{{ $frame->captured_time ? \Carbon\Carbon::parse($frame->captured_time)->format('h:i:s A') : '—' }}</td>
+                                    <td>{{ $frame->camera_name ?? 'Gate Camera' }}</td>
+                                    <td><span class="view-photo-link"><i class="fa-solid fa-eye"></i> View Photo</span></td>
+                                </tr>
+                                @empty
+                                <tr><td colspan="5" class="empty-cell">No frames found.</td></tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+
                     <div class="frame-gallery">
                         @forelse($frames ?? [] as $frame)
                         <div class="frame-card" onclick="openImgModal({{ $frame->id }}, '{{ $frame->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $frame->image_path) }}')">
@@ -77,6 +111,9 @@
                                 @endif
                                 <i class="fa-solid fa-camera" @if($frame->image_path) style="display:none" @endif></i>
                                 <span class="cam-label">{{ $frame->camera_name ?? 'Gate Camera' }}</span>
+                                <button type="button" class="btn-delete-frame btn-delete-overlay" onclick="event.stopPropagation(); openDeleteModal({{ $frame->id }})" title="Delete frame">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
                             </div>
                             <div class="frame-meta">
                                 <span class="fid">Frame #{{ $frame->id }}</span>
@@ -123,6 +160,24 @@
         </div>
     </div>
 
+    {{-- Verification popup shown before deleting a captured frame --}}
+    <div class="modal-overlay" id="deleteModal">
+        <div class="img-modal-box">
+            <h3>Delete Captured Frame</h3>
+            <p id="deleteMsg" class="delete-confirm-text">Are you sure you want to delete this frame? This action cannot be undone.</p>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+                <button type="button" class="btn-danger" onclick="confirmDelete()">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    {{-- Hidden form used to submit the DELETE request after verification --}}
+    <form id="deleteForm" method="POST" style="display:none;">
+        @csrf
+        @method('DELETE')
+    </form>
+
     <script>
         function updateDateTime() {
             const now = new Date();
@@ -160,6 +215,27 @@
 
         document.getElementById('imgModal').addEventListener('click', function(e) {
             if (e.target === this) this.classList.remove('active');
+        });
+
+        // ---- Delete verification flow ----
+        let deleteId = null;
+        function openDeleteModal(id) {
+            deleteId = id;
+            document.getElementById('deleteMsg').textContent =
+                'Are you sure you want to delete Frame #' + id + '? This action cannot be undone.';
+            document.getElementById('deleteModal').classList.add('active');
+        }
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').classList.remove('active');
+            deleteId = null;
+        }
+        function confirmDelete() {
+            const form = document.getElementById('deleteForm');
+            form.action = '{{ url('/admin/frames') }}/' + deleteId;
+            form.submit();
+        }
+        document.getElementById('deleteModal').addEventListener('click', function(e) {
+            if (e.target === this) closeDeleteModal();
         });
     </script>
 

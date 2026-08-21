@@ -846,6 +846,7 @@
     grid-template-columns: repeat(5, 1fr);
     gap: 20px;
 }
+.frame-mobile-table { display: none; }
 .frame-card {
     background: white;
     border-radius: 12px;
@@ -895,6 +896,71 @@
     font-size: 12px;
     color: #666;
 }
+
+.btn-delete-frame {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #8B0000;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+.btn-delete-frame:hover { background: #a30000; }
+
+.btn-delete-overlay {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 6px 8px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+}
+
+.alert-success {
+    background: #e6f4ea;
+    color: #1a7f37;
+    border: 1px solid #b7e1c4;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-size: 13px;
+}
+
+.delete-confirm-text {
+    font-size: 14px;
+    color: #444;
+    margin: 8px 0 18px;
+    line-height: 1.5;
+}
+.modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}
+.btn-cancel {
+    background: #eee;
+    color: #333;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-size: 13px;
+    cursor: pointer;
+}
+.btn-cancel:hover { background: #e0e0e0; }
+.btn-danger {
+    background: #8B0000;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-size: 13px;
+    cursor: pointer;
+}
+.btn-danger:hover { background: #a30000; }
 
 
 .panel-header {
@@ -1106,7 +1172,21 @@
     .btn-back { margin-left: 0; width: 100%; justify-content: center; }
 
     .modal-box { width: 95vw; padding: 18px 16px; }
-    .frame-gallery { grid-template-columns: 1fr; }
+
+    /* Frame toggle: hide gallery, show table on mobile */
+    .frame-gallery { display: none; }
+    .frame-mobile-table { display: table; width: 100%; min-width: 420px; }
+    .frame-mobile-table tbody tr { cursor: pointer; }
+    .frame-mobile-table tbody tr:nth-child(even) { background: #faf8f8; }
+    .frame-mobile-table tbody tr:active { background: #f0e0e0; }
+    .frame-mobile-table .empty-cell { text-align: center; color: #888; padding: 20px 10px; }
+    .view-photo-link {
+        display: inline-flex; align-items: center; gap: 5px;
+        padding: 4px 10px; border: 1px solid #8B0000; border-radius: 50px;
+        color: #8B0000; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .frame-mobile-table tbody tr:active .view-photo-link { background: #8B0000; color: #fff; }
+    .view-photo-link i { margin-right: 4px; }
 
     .panel-header { flex-direction: column; gap: 10px; }
     .sticker-edit { flex-direction: column; align-items: stretch; }

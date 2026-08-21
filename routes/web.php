@@ -86,6 +86,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/qr/print-all', [TempQrcodeController::class, 'printAll'])->name('temp_qrcode.print_all');
 
         Route::get('/frames', [CapturedFramesController::class, 'index'])->name('captured_frames');
+        Route::delete('/frames/{frame}', [CapturedFramesController::class, 'destroy'])->name('captured_frames.destroy');
         Route::get('/update-password', fn () => view('auth.admin_update_password'))->name('update_password');
         Route::post('/update-password', [UpdatePasswordController::class, 'update'])->name('update_password.post');
     });

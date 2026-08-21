@@ -12,7 +12,7 @@
     "src": "resources/assets/logo.png"
   },
   "resources/css/admin_main.css": {
-    "file": "assets/admin_main-CnhpFmLO.css",
+    "file": "assets/admin_main-BsfHGvcc.css",
     "name": "admin_main",
     "names": [
       "admin_main.css"
@@ -30,7 +30,7 @@
     "isEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-DeL-IqTy.css",
+    "file": "assets/app-CidbEtUS.css",
     "name": "app",
     "names": [
       "app.css"
