@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LAGDA - Scan QR Code</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="{{ asset('js/html5-qrcode.min.js') }}"></script>
     @vite(['resources/css/header_sidebar.css'])
     @vite(['resources/css/admin_main.css'])
     @vite(['resources/css/guard_responsive.css'])
@@ -103,6 +103,11 @@
         var scanLocked = false;
         var activeScanner = null;
 
+        // The html5-qrcode build exposes its classes under the
+        // __Html5QrcodeLibrary__ namespace (or as a global Html5Qrcode
+        // depending on the build). Resolve the constructor once.
+        var Html5Qrcode = window.Html5Qrcode || (window.__Html5QrcodeLibrary__ && window.__Html5QrcodeLibrary__.Html5Qrcode);
+
         function postScan(qrCode) {
             if (scanLocked) return;
             scanLocked = true;
@@ -166,21 +171,29 @@
         function fixCameraVideo() {
             var box = document.getElementById('scannerBox');
             if (!box) return;
-            var all = box.querySelectorAll('*');
-            for (var i = 0; i < all.length; i++) {
-                var el = all[i];
-                el.style.setProperty('width', '100%', 'important');
-                el.style.setProperty('height', '100%', 'important');
-                el.style.setProperty('max-height', '100%', 'important');
-                el.style.setProperty('overflow', 'hidden', 'important');
-                if (el.tagName === 'VIDEO') {
-                    el.style.setProperty('object-fit', 'cover', 'important');
-                    el.style.setProperty('display', 'block', 'important');
-                }
-                if (el.tagName === 'DIV' && el !== box) {
+            
+            // Only style direct child DIVs created by html5-qrcode, avoiding inner helper elements
+            var directDivs = box.children;
+            for (var i = 0; i < directDivs.length; i++) {
+                var el = directDivs[i];
+                if (el.tagName === 'DIV' && el.id !== 'scanLoading' && el.id !== 'scanError') {
                     el.style.setProperty('position', 'absolute', 'important');
                     el.style.setProperty('inset', '0', 'important');
+                    el.style.setProperty('width', '100%', 'important');
+                    el.style.setProperty('height', '100%', 'important');
+                    el.style.setProperty('overflow', 'hidden', 'important');
                 }
+            }
+
+            // Target video element explicitly
+            var videos = box.getElementsByTagName('video');
+            for (var j = 0; j < videos.length; j++) {
+                var video = videos[j];
+                video.style.setProperty('width', '100%', 'important');
+                video.style.setProperty('height', '100%', 'important');
+                video.style.setProperty('max-height', '100%', 'important');
+                video.style.setProperty('object-fit', 'cover', 'important');
+                video.style.setProperty('display', 'block', 'important');
             }
         }
 
@@ -214,11 +227,24 @@
             loading.style.display = 'flex';
             error.style.display = 'none';
 
-            if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1' && !/^192\.168\./.test(location.hostname) && !/^10\./.test(location.hostname) && location.hostname !== '0.0.0.0') {
+            if (typeof Html5Qrcode === 'undefined' || !Html5Qrcode) {
+                loading.style.display = 'none';
+                error.style.display = 'flex';
+                errorText.innerHTML = '<i class="fa-solid fa-video-slash" style="font-size:28px;margin-bottom:4px"></i>' +
+                    'Scanner library failed to load.<br><span style="font-size:11px;color:#999;margin-top:6px;display:block">Use the manual sticker input below.</span>';
+                return;
+            }
+
+            // Standard browsers treat localhost/127.0.0.1 as secure even over HTTP.
+            // Other IP addresses or hostnames (like 192.168.x.x) MUST use HTTPS.
+            var isLocalhost = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+            var isSecure = window.isSecureContext || location.protocol === 'https:';
+
+            if (!isSecure && !isLocalhost) {
                 loading.style.display = 'none';
                 error.style.display = 'flex';
                 errorText.innerHTML = '<i class="fa-solid fa-lock" style="font-size:28px;margin-bottom:4px"></i>' +
-                    'Camera requires HTTPS.<br><span style="font-size:11px;color:#999;margin-top:6px;display:block">Use the manual sticker input below.</span>';
+                    'Camera requires HTTPS.<br><span style="font-size:11px;color:#999;margin-top:6px;display:block">Access via HTTPS or localhost to enable the camera.</span>';
                 return;
             }
 
@@ -226,38 +252,37 @@
             var html5QrCode = new Html5Qrcode('scannerBox');
             activeScanner = html5QrCode;
 
-            Html5Qrcode.getCameras().then(function(cameras) {
-                if (!cameras || cameras.length === 0) {
-                    loading.style.display = 'none';
-                    error.style.display = 'flex';
-                    errorText.textContent = 'No cameras found.';
-                    return;
-                }
-                var cameraId = cameras[0].id;
-                for (var i = 0; i < cameras.length; i++) {
-                    if (/back|rear|environment/i.test(cameras[i].label)) {
-                        cameraId = cameras[i].id;
-                        break;
-                    }
-                }
+            // Start scanning directly using facingMode: "environment" (rear camera)
+            // This is the most reliable way to prompt permissions on Safari/Chrome.
+            // We omit aspectRatio constraint to avoid OverconstrainedError failures on iOS.
+            html5QrCode.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: qrbox },
+                onScanSuccess,
+                function() {}
+            ).then(function() {
+                loading.style.display = 'none';
+                fixCameraVideo();
+            }).catch(function(err) {
+                console.warn("Failed to start with environment camera, falling back to any camera:", err);
+                
+                // Fallback: try starting with the front/default camera
                 html5QrCode.start(
-                    cameraId,
-                    { fps: 10, qrbox: qrbox, aspectRatio: 1.0 },
+                    { facingMode: "user" },
+                    { fps: 10, qrbox: qrbox },
                     onScanSuccess,
                     function() {}
                 ).then(function() {
                     loading.style.display = 'none';
                     fixCameraVideo();
-                }).catch(function(err) {
+                }).catch(function(fallbackErr) {
+                    console.error("Camera access failed entirely:", fallbackErr);
                     loading.style.display = 'none';
                     error.style.display = 'flex';
-                    errorText.textContent = 'Camera access denied. Please allow camera permissions.';
+                    errorText.innerHTML = 'Camera access denied or no camera found.<br>' +
+                        '<span style="font-size:11px;color:#ef4444;margin-top:6px;display:block">Please check browser permissions.</span>' +
+                        '<button type="button" onclick="initScanner()" style="margin-top:12px;padding:8px 16px;background:#8B0000;color:#fff;border:none;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background 0.2s"><i class="fa-solid fa-rotate-right"></i> Try Again</button>';
                 });
-            }).catch(function(err) {
-                loading.style.display = 'none';
-                error.style.display = 'flex';
-                errorText.innerHTML = '<i class="fa-solid fa-video-slash" style="font-size:28px;margin-bottom:4px"></i>' +
-                    'Cannot access camera.<br><span style="font-size:11px;color:#999;margin-top:6px;display:block">Use the manual sticker input below.</span>';
             });
         }
 
