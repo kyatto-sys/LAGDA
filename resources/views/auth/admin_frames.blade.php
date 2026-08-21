@@ -111,9 +111,6 @@
                                 @endif
                                 <i class="fa-solid fa-camera" @if($frame->image_path) style="display:none" @endif></i>
                                 <span class="cam-label">{{ $frame->camera_name ?? 'Gate Camera' }}</span>
-                                <button type="button" class="btn-delete-frame btn-delete-overlay" onclick="event.stopPropagation(); openDeleteModal({{ $frame->id }})" title="Delete frame">
-                                    <i class="fa-solid fa-trash"></i>
-                                </button>
                             </div>
                             <div class="frame-meta">
                                 <span class="fid">Frame #{{ $frame->id }}</span>
@@ -156,7 +153,10 @@
                 <img id="imgModalSrc" src="" alt="Captured Frame" style="max-width:100%;max-height:70vh;display:none;">
                 <i class="fa-solid fa-camera" id="imgModalIcon"></i>
             </div>
-            <button class="btn-close-img" onclick="closeImgModal()">Close</button>
+            <div class="modal-actions">
+                <button type="button" class="btn-danger" onclick="openDeleteModal(currentImgFrameId)">Delete</button>
+                <button class="btn-close-img" onclick="closeImgModal()">Close</button>
+            </div>
         </div>
     </div>
 
@@ -197,7 +197,9 @@
             });
         });
 
+        let currentImgFrameId = null;
         function openImgModal(id, date, imgUrl) {
+            currentImgFrameId = id;
             document.getElementById('imgModalTitle').textContent = `Captured Frame — ID ${id} | ${date}`;
             var img = document.getElementById('imgModalSrc');
             var icon = document.getElementById('imgModalIcon');
