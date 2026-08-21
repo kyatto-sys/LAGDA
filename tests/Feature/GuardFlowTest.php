@@ -19,19 +19,22 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Hash;
 
 test('guard can login via guard login page', function () {
-    $guard = Guard::factory()->create(['password' => Hash::make('password')]);
+    $guard = Guard::factory()->create([
+        'email' => 'guard@lagda.com',
+        'password' => Hash::make('password'),
+    ]);
 
     $response = $this->post(route('guard.login.post'), [
         'email' => $guard->email,
         'password' => 'password',
     ]);
 
-    $response->assertRedirect(route('guard.scan_qr'));
+    $response->assertRedirect(route('guard.records'));
     $this->assertAuthenticatedAs($guard, 'guard');
 });
 
 test('guard cannot login with wrong password', function () {
-    $guard = Guard::factory()->create();
+    $guard = Guard::factory()->create(['email' => 'guard@lagda.com']);
 
     $this->post(route('guard.login.post'), [
         'email' => $guard->email,

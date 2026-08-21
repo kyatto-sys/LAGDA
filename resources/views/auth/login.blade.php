@@ -6,7 +6,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LAGDA - User Login</title>
+    <title>LAGDA - Login</title>
     <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     @vite(['resources/css/login.css'])
@@ -20,9 +20,9 @@
         <div class="header-text">
             <div class="univ-name">Batangas State University</div>
             <div class="univ-tag">The National Engineering University</div>
-            <div class="sys-desc">Logging Automation for Gate-entry Acquisition System | User Portal</div>
+            <div class="sys-desc">Logging Automation for Gate-entry Acquisition System</div>
         </div>
-        <span class="header-badge">User Portal</span>
+        <span class="header-badge">Portal</span>
     </div>
 
     <div class="main">
@@ -31,7 +31,7 @@
                 <div class="lock-badge">
                     <i class="fa-solid fa-shield-halved"></i>
                 </div>
-                <h2>User Login</h2>
+                <h2>Login</h2>
             </div>
 
             @if (session('success'))
@@ -44,11 +44,10 @@
 
             <form method="POST" action="{{ route('login') }}">
                 @csrf
-                <input type="hidden" name="is_admin_login" value="0">
 
                 <div class="input-group">
-                    <i class="fa-solid fa-id-card input-icon"></i>
-                    <input type="text" name="email" placeholder="SR-Code (e.g. 23-64458)" value="{{ old('email') }}" required autofocus>
+                    <i class="fa-solid fa-envelope input-icon"></i>
+                    <input type="text" name="email" placeholder="Email" value="{{ old('email') }}" required autofocus>
                 </div>
 
                 <div class="input-group password-wrapper">

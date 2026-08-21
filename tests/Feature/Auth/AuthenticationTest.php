@@ -15,10 +15,10 @@ test('login screen can be rendered', function () {
 });
 
 test('users can authenticate using the login screen', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->create(['setup_completed' => true]);
 
     $response = $this->post('/login', [
-        'email' => $user->email,
+        'email' => $user->sr_code,
         'password' => 'password',
     ]);
 
@@ -27,10 +27,10 @@ test('users can authenticate using the login screen', function () {
 });
 
 test('users can not authenticate with invalid password', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->create(['setup_completed' => true]);
 
     $this->post('/login', [
-        'email' => $user->email,
+        'email' => $user->sr_code,
         'password' => 'wrong-password',
     ]);
 

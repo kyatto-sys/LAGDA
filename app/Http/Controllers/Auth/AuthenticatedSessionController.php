@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
+use App\Models\Guard;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,60 +30,101 @@ class AuthenticatedSessionController extends Controller
     // ACTION: process the login (student or admin).
     public function store(Request $request): RedirectResponse
     {
-        // Admin login is mixed into the same form (a hidden field tells us which).
-        $isAdminLogin = $request->boolean('is_admin_login');
+        $request->validate([
+            'email' => 'required|string',
+            'password' => 'required|string',
+        ]);
 
-        if ($isAdminLogin) {
-            $admin = Admin::where('email', $request->email)->first();
+        $login = trim($request->input('email'));
+        $hasAt = str_contains($login, '@');
 
-            if (!$admin || !Hash::check($request->password, $admin->password)) {
+        if ($hasAt) {
+            [$local, $domain] = array_pad(explode('@', $login, 2), 2, '');
+            $local = strtolower($local);
+            $domain = strtolower($domain);
+            $lookup = strtolower($login);
+        } else {
+            $local = null;
+            $domain = null;
+            $lookup = $login;
+        }
+
+        // Students: SR-code or @g.batstate-u.edu.ph email
+        if (! $hasAt || $domain === 'g.batstate-u.edu.ph') {
+            $user = User::where('email', $lookup)->orWhere('sr_code', $lookup)->first();
+
+            if (! $user || ! Hash::check($request->password, $user->password)) {
+                return back()->withErrors([
+                    'email' => 'These credentials do not match our records.',
+                ]);
+            }
+
+            if (! $user->is_active) {
+                return back()->withErrors([
+                    'email' => 'Your account has been deactivated. Contact an administrator.',
+                ]);
+            }
+
+            Auth::guard('admin')->logout();
+            Auth::guard('guard')->logout();
+            Auth::guard('web')->login($user, $request->boolean('remember'));
+            $request->session()->regenerate();
+
+            if (! $user->setup_completed) {
+                return redirect()->route('setup.show');
+            }
+
+            return redirect()->intended(route('dashboard', absolute: false));
+        }
+
+        // Admin: admin@lagda.edu
+        if ($domain === 'lagda.edu' && $local === 'admin') {
+            $admin = Admin::where('email', $lookup)->first();
+
+            if (! $admin || ! Hash::check($request->password, $admin->password)) {
                 return back()->withErrors([
                     'email' => 'Access denied. Invalid admin credentials.',
                 ]);
             }
 
             Auth::guard('web')->logout();
+            Auth::guard('guard')->logout();
             Auth::guard('admin')->login($admin);
             $request->session()->regenerate();
             $request->session()->regenerateToken();
-            $request->session()->forget('url.intended');
 
             return redirect()->route('admin.dashboard');
-
-        } else {
-            $login = $request->input('email');
-            $user = User::where('email', $login)->orWhere('sr_code', $login)->first();
-
-            if (!$user || !Hash::check($request->password, $user->password)) {
-                return back()->withErrors([
-                    'email' => 'These credentials do not match our records.',
-                ]);
-            }
-
-            Auth::guard('web')->login($user, $request->boolean('remember'));
-            $request->session()->regenerate();
-
-            if (!$user->is_active) {
-                Auth::guard('web')->logout();
-                $request->session()->invalidate();
-                $request->session()->regenerateToken();
-                return back()->withErrors([
-                    'email' => 'Your account has been deactivated. Contact an administrator.',
-                ]);
-            }
-
-            if (!$user->setup_completed) {
-                return redirect()->route('setup.show');
-            }
-
-            return redirect()->intended(route('dashboard', absolute: false));
         }
+
+        // Guard: guard@lagda.com
+        if ($domain === 'lagda.com' && $local === 'guard') {
+            $guard = Guard::where('email', $lookup)->first();
+
+            if (! $guard || ! Hash::check($request->password, $guard->password)) {
+                return back()->withErrors([
+                    'email' => 'Access denied. Invalid guard credentials.',
+                ]);
+            }
+
+            Auth::guard('web')->logout();
+            Auth::guard('admin')->logout();
+            Auth::guard('guard')->login($guard);
+            $request->session()->regenerate();
+            $request->session()->regenerateToken();
+
+                return redirect()->intended(route('guard.records'));
+        }
+
+        return back()->withErrors([
+            'email' => 'Please sign in with your university email (@g.batstate-u.edu.ph), admin email (admin@lagda.edu), or guard email (guard@lagda.com).',
+        ]);
     }
 
     // ACTION: log out (cancels both sessions — admin and web).
     public function destroy(Request $request): RedirectResponse
     {
         Auth::guard('admin')->logout();
+        Auth::guard('guard')->logout();
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();

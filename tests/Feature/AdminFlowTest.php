@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Hash;
 beforeEach(function () {
     $this->admin = Admin::create([
         'name' => 'Test Admin',
-        'email' => 'admin@test.com',
+        'email' => 'admin@lagda.edu',
         'password' => Hash::make('password'),
     ]);
     $this->actingAs($this->admin, 'admin');
@@ -29,18 +29,16 @@ beforeEach(function () {
 
 test('admin can login via admin login page', function () {
     $response = $this->post('/admin/login', [
-        'email' => 'admin@test.com',
+        'email' => 'admin@lagda.edu',
         'password' => 'password',
-        'is_admin_login' => 1,
     ]);
     $response->assertRedirect(route('admin.dashboard'));
 });
 
 test('admin cannot login with wrong password', function () {
     $response = $this->post('/admin/login', [
-        'email' => 'admin@test.com',
+        'email' => 'admin@lagda.edu',
         'password' => 'wrongpass',
-        'is_admin_login' => 1,
     ]);
     $response->assertSessionHasErrors('email');
 });

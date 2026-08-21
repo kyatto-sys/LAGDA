@@ -1,16 +1,9 @@
 <?php
 
-// ============================================================
-// TEST: GUARD AUTH — simple tests of the guard login.
-// It verifies that: the guard login page loads (200), an incorrect
-// login shows an error, and all guard pages (dashboard,
-// records, scan-qr, frames) require login.
-// ============================================================
-
-test('guard login page loads', function () {
-    $response = $this->get('/guard/login');
+test('unified login page loads', function () {
+    $response = $this->get('/login');
     $response->assertStatus(200);
-    $response->assertSee('Guard Login');
+    $response->assertSee('Sign In');
 });
 
 test('guard login with invalid credentials fails', function () {

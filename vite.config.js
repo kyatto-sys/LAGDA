@@ -15,6 +15,7 @@ export default defineConfig({
                 'resources/css/vehicleRegistration.css',
                 'resources/css/vehicleRenewal.css',
                 'resources/css/student_dashboard.css',
+                'resources/css/qr_print.css',
                 'resources/css/generate_qr.css',
                 'resources/css/my_vehicle.css',
                 'resources/css/renewal.css',
