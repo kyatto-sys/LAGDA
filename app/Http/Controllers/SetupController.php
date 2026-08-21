@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rules\Password;
 
 // FIRST-TIME SETUP CONTROLLER
 // This is the first page a new student sees after logging in
@@ -28,7 +29,7 @@ class SetupController extends Controller
     public function complete(Request $request)
     {
         $request->validate([
-            'password' => ['required', 'confirmed', 'min:8'],
+            'password' => ['required', 'confirmed', Password::min(8)->letters()->mixedCase()->numbers()->symbols()],
             'photo' => ['required', 'image', 'max:2048'],
             'department' => ['required', 'string', 'in:CET,CTE,CABEIHM,CICS,CAS,CCJE'],
         ]);
