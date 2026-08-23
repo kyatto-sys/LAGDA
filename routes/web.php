@@ -86,6 +86,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/qr/print-all', [TempQrcodeController::class, 'printAll'])->name('temp_qrcode.print_all');
 
         Route::get('/frames', [CapturedFramesController::class, 'index'])->name('captured_frames');
+        Route::get('/frames/poll', [CapturedFramesController::class, 'poll'])->name('captured_frames.poll');
         Route::delete('/frames/bulk', [CapturedFramesController::class, 'bulkDestroy'])->name('captured_frames.bulk_destroy');
         Route::delete('/frames/{frame}', [CapturedFramesController::class, 'destroy'])->name('captured_frames.destroy');
         Route::get('/update-password', fn () => view('auth.admin_update_password'))->name('update_password');
@@ -115,6 +116,7 @@ Route::prefix('guard')->name('guard.')->group(function () {
         })->name('scan_qr.token');
         Route::post('/scan-qr', [ScanQrController::class, 'lookup'])->name('scan_qr.post');
         Route::get('/frames', [FramesController::class, 'index'])->name('frames');
+        Route::get('/frames/poll', [FramesController::class, 'poll'])->name('frames.poll');
         Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
     });
 });

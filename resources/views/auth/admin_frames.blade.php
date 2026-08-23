@@ -49,7 +49,10 @@
         <div class="main-content">
             <div class="records-panel">
 
-                <h2 class="page-title">Captured Frames</h2>
+                <div class="page-title-row">
+                    <h2 class="page-title">Captured Frames</h2>
+                    <span class="live-badge" id="liveBadge" title="Auto-refresh is on"><span class="live-dot"></span> Live</span>
+                </div>
 
                 <form method="GET" action="{{ route('admin.captured_frames') }}" class="filters-row">
                     <div class="filters-left">
@@ -72,6 +75,14 @@
                 @if(session('success'))
                     <div class="alert-success">{{ session('success') }}</div>
                 @endif
+
+                {{-- Live update banner --}}
+                <div class="live-banner" id="liveBanner" style="display:none;">
+                    <span class="live-banner-icon"><i class="fa-solid fa-rotate"></i></span>
+                    <span id="liveBannerText">New frames detected</span>
+                    <button type="button" class="btn-live-refresh" onclick="applyLiveUpdate()">Refresh</button>
+                    <button type="button" class="btn-live-dismiss" onclick="dismissLiveBanner()" aria-label="Dismiss"><i class="fa-solid fa-xmark"></i></button>
+                </div>
 
                 {{-- Bulk actions bar --}}
                 <div class="bulk-bar" id="bulkBar" style="display:none;">
@@ -223,8 +234,10 @@
         $framesData = $frames->map(fn($f) => ['id' => $f->id, 'date' => $f->captured_date?->format('F d, Y') ?? '—', 'url' => asset('storage/' . $f->image_path)])->values();
     @endphp
     <script>
-        const allFrames = @json($framesData);
+        let allFrames = @json($framesData);
         let currentFrameIndex = -1;
+        let currentAdminPage = {{ $frames->currentPage() }};
+        let adminTotal = {{ $frames->total() }};
 
         function updateDateTime() {
             const now = new Date();
@@ -376,11 +389,9 @@
             if (countEl) countEl.textContent = count + ' selected';
             if (bulkCountEl) bulkCountEl.textContent = count;
             if (btn) btn.disabled = count === 0;
-            // sync select-all checkboxes
+            // sync select-all checkboxes (unique values — table + gallery duplicates)
             var selectAll = document.getElementById('selectAll');
             var selectAllTable = document.getElementById('selectAllTable');
-            var allChecked = allBoxes.length > 0 && count === allBoxes.length / 1 ? false : count === document.querySelectorAll('.frame-checkbox').length ? true : false;
-            // More accurate: count of checked vs total unique values, but there are duplicate checkboxes per frame (table + card) if both exist (responsive). Count duplicates.
             var totalUnique = new Set(Array.from(allBoxes).map(function(cb){return cb.value;})).size;
             var isAll = count === totalUnique && totalUnique > 0;
             if (selectAll) { selectAll.checked = isAll; selectAll.indeterminate = count > 0 && !isAll; }
@@ -467,6 +478,173 @@
         document.getElementById('deleteModal').addEventListener('click', function(e) {
             if (e.target === this) closeDeleteModal();
         });
+
+        // ---- Auto-reload / Live update ----
+        (function(){
+            const pollUrl = "{{ route('admin.captured_frames.poll') }}";
+            const currentPage = {{ $frames->currentPage() }};
+            let currentTotal = {{ $frames->total() }};
+            let livePendingFrames = null;
+            let livePendingTotal = null;
+            let liveUpdateTimer = null;
+            let isPolling = false;
+            const badge = document.getElementById('liveBadge');
+            const banner = document.getElementById('liveBanner');
+            const bannerText = document.getElementById('liveBannerText');
+
+            function buildPollParams(){
+                const p = new URLSearchParams();
+                const s = document.querySelector('input[name="search"]');
+                const d = document.querySelector('input[name="date"]');
+                if (s && s.value) p.set('search', s.value);
+                if (d && d.value) p.set('date', d.value);
+                return p.toString();
+            }
+
+            function shouldPausePolling(){
+                if (document.hidden) return true;
+                if (document.getElementById('imgModal')?.classList.contains('active')) return true;
+                if (document.getElementById('deleteModal')?.classList.contains('active')) return true;
+                if (document.getElementById('bulkDeleteModal')?.classList.contains('active')) return true;
+                if (getSelectedIds().length > 0) return true;
+                const active = document.activeElement;
+                if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT')) return true;
+                return false;
+            }
+
+            function showLiveBanner(newCount){
+                if (bannerText) bannerText.textContent = newCount + ' new frame(s) detected — updating…';
+                if (banner) banner.style.display = 'flex';
+                if (badge) badge.classList.add('has-update');
+                // auto-apply after 2.5s if still not dismissed and not paused
+                clearTimeout(liveUpdateTimer);
+                liveUpdateTimer = setTimeout(function(){
+                    if (shouldPausePolling()) return;
+                    applyLiveUpdate();
+                }, 2500);
+            }
+
+            window.dismissLiveBanner = function(){
+                if (banner) banner.style.display = 'none';
+                if (badge) badge.classList.remove('has-update');
+                livePendingFrames = null;
+                clearTimeout(liveUpdateTimer);
+            };
+
+            window.applyLiveUpdate = function(){
+                clearTimeout(liveUpdateTimer);
+                // if on first page and we have fresh frames, do soft DOM update instead of full reload
+                if (currentPage === 1 && livePendingFrames && livePendingFrames.length) {
+                    softUpdateFrames(livePendingFrames, livePendingTotal);
+                    dismissLiveBanner();
+                    // also update allFrames for modal navigation
+                    allFrames = livePendingFrames.map(f => ({id: f.id, date: f.date, url: f.url}));
+                    currentTotal = livePendingTotal;
+                    // brief flash on badge
+                    if (badge) {
+                        badge.classList.add('just-updated');
+                        setTimeout(()=>badge.classList.remove('just-updated'), 1200);
+                    }
+                } else {
+                    window.location.reload();
+                }
+            };
+
+            function esc(s){
+                return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+                    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+                });
+            }
+
+            function softUpdateFrames(frames, total){
+                const tbody = document.querySelector('.frame-mobile-table tbody');
+                const gallery = document.querySelector('.frame-gallery');
+                const showing = document.querySelector('.showing-text');
+                if (showing && typeof total === 'number') {
+                    const shown = Math.min(frames.length, 10);
+                    showing.textContent = 'Showing 1–' + shown + ' of ' + total + ' results';
+                }
+                if (tbody) {
+                    tbody.innerHTML = '';
+                    if (!frames.length) {
+                        tbody.innerHTML = '<tr><td colspan="6" class="empty-cell">No frames found.</td></tr>';
+                    } else {
+                        frames.forEach(function(f){
+                            const tr = document.createElement('tr');
+                            tr.setAttribute('onclick', "openImgModal(" + f.id + ", '" + esc(f.date).replace(/'/g, "\\'") + "', '" + esc(f.url).replace(/'/g, "\\'") + "')");
+                            tr.innerHTML = '<td class="col-check" onclick="event.stopPropagation()"><input type="checkbox" class="frame-checkbox" value="' + f.id + '" aria-label="Select frame ' + f.id + '"></td>' +
+                                '<td>#' + f.id + '</td>' +
+                                '<td>' + esc(f.date) + '</td>' +
+                                '<td>' + esc(f.time) + '</td>' +
+                                '<td>' + esc(f.camera) + '</td>' +
+                                '<td><span class="view-photo-link"><i class="fa-solid fa-eye"></i> View Photo</span></td>';
+                            tbody.appendChild(tr);
+                        });
+                    }
+                }
+                if (gallery) {
+                    gallery.innerHTML = '';
+                    if (!frames.length) {
+                        gallery.innerHTML = '<div class="empty-state">No frames found.</div>';
+                    } else {
+                        frames.forEach(function(f){
+                            const card = document.createElement('div');
+                            card.className = 'frame-card';
+                            card.setAttribute('onclick', "openImgModal(" + f.id + ", '" + esc(f.date).replace(/'/g, "\\'") + "', '" + esc(f.url).replace(/'/g, "\\'") + "')");
+                            card.innerHTML = '<label class="frame-checkbox-wrap" onclick="event.stopPropagation()"><input type="checkbox" class="frame-checkbox" value="' + f.id + '" aria-label="Select frame ' + f.id + '"></label>' +
+                                '<div class="frame-placeholder">' + (f.url ? '<img src="' + esc(f.url) + '" alt="Frame ' + f.id + '" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;">' : '') +
+                                '<i class="fa-solid fa-camera"' + (f.url ? ' style="display:none"' : '') + '></i><span class="cam-label">' + esc(f.camera) + '</span></div>' +
+                                '<div class="frame-meta"><span class="fid">Frame #' + f.id + '</span><span class="fdatetime">' + esc(f.date) + ' &middot; ' + esc(f.time) + '</span></div>';
+                            gallery.appendChild(card);
+                        });
+                    }
+                }
+                updateBulkBar();
+            }
+
+            async function poll(){
+                if (isPolling || shouldPausePolling()) return;
+                isPolling = true;
+                if (badge) badge.classList.add('polling');
+                try {
+                    const qs = buildPollParams();
+                    const url = pollUrl + (qs ? '?' + qs : '');
+                    const res = await fetch(url, { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, cache: 'no-store' });
+                    if (!res.ok) throw new Error('poll failed');
+                    const data = await res.json();
+                    const serverIds = (data.frames || []).map(f=>f.id);
+                    const localIds = allFrames.map(f=>f.id);
+                    const hasNew = data.latest_id && localIds[0] !== data.latest_id;
+                    const countChanged = typeof data.total === 'number' && data.total !== currentTotal;
+                    // also detect deleted frames (local id not in server latest but was in previous)
+                    const hasDiff = hasNew || countChanged || JSON.stringify(serverIds) !== JSON.stringify(localIds.slice(0, serverIds.length));
+                    if (hasDiff && serverIds.length) {
+                        // avoid spamming if already pending same data
+                        if (JSON.stringify(serverIds) !== JSON.stringify((livePendingFrames||[]).map(f=>f.id))) {
+                            livePendingFrames = data.frames;
+                            livePendingTotal = data.total;
+                            const newCount = Math.max(0, data.total - currentTotal);
+                            if (currentPage === 1 && (banner.style.display === 'none' || !banner.style.display || banner.style.display === '')) {
+                                showLiveBanner(newCount > 0 ? newCount : serverIds.length);
+                            } else if (currentPage !== 1) {
+                                // still show banner to prompt reload / go to first page
+                                showLiveBanner(newCount > 0 ? newCount : serverIds.length);
+                            }
+                        }
+                    }
+                } catch(e) {
+                    // silent fail, keep polling
+                } finally {
+                    isPolling = false;
+                    if (badge) badge.classList.remove('polling');
+                }
+            }
+
+            // start polling every 8s, first check after 8s
+            setInterval(poll, 8000);
+            // also poll when tab becomes visible again
+            document.addEventListener('visibilitychange', function(){ if (!document.hidden) poll(); });
+        })();
     </script>
 
 </body>

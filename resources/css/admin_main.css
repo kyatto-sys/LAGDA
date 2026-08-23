@@ -101,6 +101,77 @@
     color: #8B0000;
     margin-bottom: 5px;
 }
+.page-title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 5px;
+}
+.page-title-row .page-title { margin-bottom: 0; }
+.live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #166534;
+    background: #dcfce7;
+    border: 1px solid #bbf7d0;
+    padding: 4px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+.live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 0 4px rgba(34,197,94,0.18);
+    animation: livePulse 1.8s infinite;
+}
+.live-badge.polling .live-dot { background: #16a34a; }
+.live-badge.has-update { background: #fef3c7; border-color: #fde68a; color: #92400e; }
+.live-badge.has-update .live-dot { background: #f59e0b; box-shadow: 0 0 0 4px rgba(245,158,11,0.18); }
+.live-badge.just-updated { background: #dbeafe; border-color: #bfdbfe; color: #1e40af; }
+@keyframes livePulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.7; transform: scale(0.92); } }
+.live-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e40af;
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 1px 6px rgba(59,130,246,0.08);
+}
+.live-banner-icon { color: #2563eb; }
+.btn-live-refresh {
+    margin-left: auto;
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.btn-live-refresh:hover { background: #1d4ed8; }
+.btn-live-dismiss {
+    background: transparent;
+    border: none;
+    color: #3b82f6;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 6px;
+}
+.btn-live-dismiss:hover { background: #dbeafe; }
 
 /* Filters */
 .filters {
