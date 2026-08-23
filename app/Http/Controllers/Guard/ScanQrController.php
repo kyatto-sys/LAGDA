@@ -416,23 +416,10 @@ class ScanQrController extends Controller
             ]);
         }
 
-        // Is the registration expired?
-        if ($user->expiration_date && $user->expiration_date->isPast()) {
-            return response()->json([
-                'status'  => 'DENIED',
-                'reason'  => 'REGISTRATION_EXPIRED',
-                'message' => 'Registration expired on ' . $user->expiration_date->format('F j, Y') . '.',
-            ]);
-        }
-
-        // Is the sticker expired?
-        if ($vehicle->isExpired()) {
-            return response()->json([
-                'status'  => 'DENIED',
-                'reason'  => 'STICKER_EXPIRED',
-                'message' => 'Vehicle sticker expired on ' . $vehicle->valid_until->format('F j, Y') . '.',
-            ]);
-        }
+        // Is the registration expired? (show expired badge, not ACCESS DENIED)
+        $studentExpired = $user->expiration_date && $user->expiration_date->isPast();
+        $vehicleExpired = $vehicle->isExpired();
+        $isExpired = $studentExpired || $vehicleExpired;
 
         // Is it CODING DAY today? (vehicles coding today are not allowed in)
         $codingDay = CodingDay::forSticker($vehicle->sticker_number);
@@ -508,10 +495,18 @@ class ScanQrController extends Controller
             'sr_code' => $user->sr_code,
             'sticker_number' => $vehicle->sticker_number,
             'coding_day' => $codingDay,                       // for the LCD (no more computing on the Pi)
-            'expiring_in_days' => $vehicle->valid_until
-                ? (int) ceil(now()->diffInDays($vehicle->valid_until, false))
-                : 0,
-            'registration_status' => 'ACTIVE',
+            'expiring_in_days' => (function () use ($user, $vehicle) {
+                $dates = array_filter([
+                    $user->expiration_date,
+                    $vehicle->valid_until,
+                ]);
+                if (empty($dates)) {
+                    return 0;
+                }
+                $earliest = min($dates);
+                return (int) now()->diffInDays($earliest, false);
+            })(),
+            'registration_status' => $isExpired ? 'EXPIRED REGISTRATION' : 'ACTIVE',
             'photo' => $user->photo                            // profile photo URL (for the LCD)
                 ? asset('storage/' . $user->photo)
                 : null,
