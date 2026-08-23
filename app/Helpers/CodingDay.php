@@ -50,7 +50,7 @@ class CodingDay
 
         // Weekend — no coding.
         if (in_array($today, ['Saturday', 'Sunday'])) {
-            return "No coding on $today";
+            return $today;
         }
 
         // Is it coding TODAY? (e.g. a sticker ending in 3 or 4 on Wednesday)
