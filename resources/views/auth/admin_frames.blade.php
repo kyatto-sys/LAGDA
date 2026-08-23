@@ -73,12 +73,28 @@
                     <div class="alert-success">{{ session('success') }}</div>
                 @endif
 
+                {{-- Bulk actions bar --}}
+                <div class="bulk-bar" id="bulkBar" style="display:none;">
+                    <div class="bulk-left">
+                        <label class="bulk-select-all">
+                            <input type="checkbox" id="selectAll">
+                            <span>Select all on this page</span>
+                        </label>
+                        <span class="bulk-divider" aria-hidden="true"></span>
+                        <span class="bulk-count" id="selectedCount">0 selected</span>
+                    </div>
+                    <button type="button" class="btn-danger bulk-delete-btn" id="bulkDeleteBtn" onclick="openBulkDeleteModal()" disabled>
+                        <i class="fa-solid fa-trash-can"></i> Delete Selected (<span id="bulkCount">0</span>)
+                    </button>
+                </div>
+
                 <div class="table-section">
                     {{-- Mobile-only table (matches guard panel mobile view) --}}
                     <div class="table-scroll">
                         <table class="data-table frame-mobile-table">
                             <thead>
                                 <tr>
+                                    <th class="col-check"><input type="checkbox" id="selectAllTable" class="frame-checkbox-all" aria-label="Select all"></th>
                                     <th>Frame</th>
                                     <th>Date</th>
                                     <th>Time</th>
@@ -89,6 +105,7 @@
                             <tbody>
                                 @forelse($frames ?? [] as $frame)
                                 <tr onclick="openImgModal({{ $frame->id }}, '{{ $frame->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $frame->image_path) }}')">
+                                    <td class="col-check" onclick="event.stopPropagation()"><input type="checkbox" class="frame-checkbox" value="{{ $frame->id }}" aria-label="Select frame {{ $frame->id }}"></td>
                                     <td>#{{ $frame->id }}</td>
                                     <td>{{ $frame->captured_date?->format('F d, Y') ?? '—' }}</td>
                                     <td>{{ $frame->captured_time ? \Carbon\Carbon::parse($frame->captured_time)->format('h:i:s A') : '—' }}</td>
@@ -96,7 +113,7 @@
                                     <td><span class="view-photo-link"><i class="fa-solid fa-eye"></i> View Photo</span></td>
                                 </tr>
                                 @empty
-                                <tr><td colspan="5" class="empty-cell">No frames found.</td></tr>
+                                <tr><td colspan="6" class="empty-cell">No frames found.</td></tr>
                                 @endforelse
                             </tbody>
                         </table>
@@ -105,6 +122,9 @@
                     <div class="frame-gallery">
                         @forelse($frames ?? [] as $frame)
                         <div class="frame-card" onclick="openImgModal({{ $frame->id }}, '{{ $frame->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $frame->image_path) }}')">
+                            <label class="frame-checkbox-wrap" onclick="event.stopPropagation()">
+                                <input type="checkbox" class="frame-checkbox" value="{{ $frame->id }}" aria-label="Select frame {{ $frame->id }}">
+                            </label>
                             <div class="frame-placeholder">
                                 @if($frame->image_path)
                                 <img src="{{ asset('storage/' . $frame->image_path) }}" alt="Frame {{ $frame->id }}" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;">
@@ -176,8 +196,25 @@
         </div>
     </div>
 
+    {{-- Bulk delete verification popup --}}
+    <div class="modal-overlay" id="bulkDeleteModal">
+        <div class="img-modal-box" style="background:#fff; border:1px solid #e5e7eb;">
+            <h3 style="color:#8B0000;">Delete Captured Frames</h3>
+            <p id="bulkDeleteMsg" class="delete-confirm-text">Are you sure you want to delete the selected frames? This action cannot be undone.</p>
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeBulkDeleteModal()">Cancel</button>
+                <button type="button" class="btn-danger" onclick="confirmBulkDelete()">Delete</button>
+            </div>
+        </div>
+    </div>
+
     {{-- Hidden form used to submit the DELETE request after verification --}}
     <form id="deleteForm" method="POST" style="display:none;">
+        @csrf
+        @method('DELETE')
+    </form>
+    {{-- Hidden form for bulk delete --}}
+    <form id="bulkDeleteForm" method="POST" action="{{ route('admin.captured_frames.bulk_destroy') }}" style="display:none;">
         @csrf
         @method('DELETE')
     </form>
@@ -208,41 +245,85 @@
         });
 
         let currentImgFrameId = null;
+        let isFrameTransitioning = false;
         function openImgModal(id, date, imgUrl) {
             currentFrameIndex = allFrames.findIndex(f => f.id === id);
             showFrame(id, date, imgUrl);
         }
         function showFrame(id, date, imgUrl) {
             currentImgFrameId = id;
+            var idx = allFrames.findIndex(f => f.id === id);
+            if (idx !== -1) currentFrameIndex = idx;
             document.getElementById('imgModalTitle').textContent = `Captured Frame — ID ${id} | ${date}`;
             var img = document.getElementById('imgModalSrc');
             var icon = document.getElementById('imgModalIcon');
             if (imgUrl) {
-                img.src = imgUrl;
-                img.style.display = 'block';
-                icon.style.display = 'none';
+                // smooth fade + preload to avoid flicker
+                img.style.opacity = '0';
+                var pre = new Image();
+                pre.onload = function() {
+                    img.src = imgUrl;
+                    img.style.display = 'block';
+                    icon.style.display = 'none';
+                    requestAnimationFrame(function(){ img.style.opacity = '1'; });
+                    isFrameTransitioning = false;
+                    preloadAdjacent();
+                };
+                pre.onerror = function() {
+                    img.src = imgUrl;
+                    img.style.display = 'block';
+                    icon.style.display = 'none';
+                    img.style.opacity = '1';
+                    isFrameTransitioning = false;
+                };
+                pre.src = imgUrl;
+                // fallback if already cached and onload doesn't fire quickly
+                if (pre.complete) pre.onload();
             } else {
                 img.style.display = 'none';
                 icon.style.display = 'block';
+                img.style.opacity = '1';
+                isFrameTransitioning = false;
             }
             document.getElementById('imgModal').classList.add('active');
             updateArrows();
         }
+        function preloadAdjacent() {
+            [currentFrameIndex - 1, currentFrameIndex + 1].forEach(function(i){
+                if (i >= 0 && i < allFrames.length && allFrames[i].url) {
+                    var im = new Image(); im.src = allFrames[i].url;
+                }
+            });
+        }
         function updateArrows() {
             var left = document.querySelector('.img-nav-left');
             var right = document.querySelector('.img-nav-right');
-            if (left) left.style.visibility = currentFrameIndex > 0 ? 'visible' : 'hidden';
-            if (right) right.style.visibility = currentFrameIndex < allFrames.length - 1 ? 'visible' : 'hidden';
+            if (left) {
+                left.disabled = currentFrameIndex <= 0;
+                left.style.opacity = currentFrameIndex <= 0 ? '0' : '1';
+                left.style.pointerEvents = currentFrameIndex <= 0 ? 'none' : 'auto';
+            }
+            if (right) {
+                right.disabled = currentFrameIndex >= allFrames.length - 1;
+                right.style.opacity = currentFrameIndex >= allFrames.length - 1 ? '0' : '1';
+                right.style.pointerEvents = currentFrameIndex >= allFrames.length - 1 ? 'none' : 'auto';
+            }
         }
         function prevFrame() {
+            if (isFrameTransitioning) return;
             if (currentFrameIndex > 0) {
-                var f = allFrames[currentFrameIndex - 1];
+                isFrameTransitioning = true;
+                currentFrameIndex--;
+                var f = allFrames[currentFrameIndex];
                 showFrame(f.id, f.date, f.url);
             }
         }
         function nextFrame() {
+            if (isFrameTransitioning) return;
             if (currentFrameIndex < allFrames.length - 1) {
-                var f = allFrames[currentFrameIndex + 1];
+                isFrameTransitioning = true;
+                currentFrameIndex++;
+                var f = allFrames[currentFrameIndex];
                 showFrame(f.id, f.date, f.url);
             }
         }
@@ -253,12 +334,120 @@
         });
         document.addEventListener('keydown', function(e) {
             if (!document.getElementById('imgModal').classList.contains('active')) return;
-            if (e.key === 'ArrowLeft') prevFrame();
-            else if (e.key === 'ArrowRight') nextFrame();
+            if (e.key === 'ArrowLeft') { e.preventDefault(); prevFrame(); }
+            else if (e.key === 'ArrowRight') { e.preventDefault(); nextFrame(); }
             else if (e.key === 'Escape') closeImgModal();
         });
 
-        // ---- Delete verification flow ----
+        // Swipe support for mobile / trackpad
+        (function(){
+            var startX = 0, startY = 0, threshold = 50;
+            var wrap = document.querySelector('.img-modal-nav-wrapper');
+            if (!wrap) return;
+            wrap.addEventListener('touchstart', function(e){
+                startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+            }, {passive:true});
+            wrap.addEventListener('touchend', function(e){
+                if (!document.getElementById('imgModal').classList.contains('active')) return;
+                var dx = e.changedTouches[0].clientX - startX;
+                var dy = e.changedTouches[0].clientY - startY;
+                if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > threshold) {
+                    if (dx > 0) prevFrame(); else nextFrame();
+                }
+            }, {passive:true});
+        })();
+
+        // ---- Bulk selection ----
+        function getSelectedIds() {
+            return Array.from(document.querySelectorAll('.frame-checkbox:checked')).map(function(cb){ return cb.value; });
+        }
+        function updateBulkBar() {
+            var ids = getSelectedIds();
+            var unique = Array.from(new Set(ids));
+            var count = unique.length;
+            var bar = document.getElementById('bulkBar');
+            var countEl = document.getElementById('selectedCount');
+            var bulkCountEl = document.getElementById('bulkCount');
+            var btn = document.getElementById('bulkDeleteBtn');
+            var allBoxes = document.querySelectorAll('.frame-checkbox');
+            // show bar only if there is at least one frame on page
+            if (allBoxes.length > 0) bar.style.display = 'flex';
+            else bar.style.display = 'none';
+            if (countEl) countEl.textContent = count + ' selected';
+            if (bulkCountEl) bulkCountEl.textContent = count;
+            if (btn) btn.disabled = count === 0;
+            // sync select-all checkboxes
+            var selectAll = document.getElementById('selectAll');
+            var selectAllTable = document.getElementById('selectAllTable');
+            var allChecked = allBoxes.length > 0 && count === allBoxes.length / 1 ? false : count === document.querySelectorAll('.frame-checkbox').length ? true : false;
+            // More accurate: count of checked vs total unique values, but there are duplicate checkboxes per frame (table + card) if both exist (responsive). Count duplicates.
+            var totalUnique = new Set(Array.from(allBoxes).map(function(cb){return cb.value;})).size;
+            var isAll = count === totalUnique && totalUnique > 0;
+            if (selectAll) { selectAll.checked = isAll; selectAll.indeterminate = count > 0 && !isAll; }
+            if (selectAllTable) { selectAllTable.checked = isAll; selectAllTable.indeterminate = count > 0 && !isAll; }
+            // highlight selected cards
+            document.querySelectorAll('.frame-card').forEach(function(card){
+                var cb = card.querySelector('.frame-checkbox');
+                if (cb) card.classList.toggle('is-selected', cb.checked);
+            });
+            document.querySelectorAll('.frame-mobile-table tbody tr').forEach(function(tr){
+                var cb = tr.querySelector('.frame-checkbox');
+                if (cb) tr.classList.toggle('is-selected', cb.checked);
+            });
+        }
+        function setAllCheckboxes(checked) {
+            // set by unique id to keep table+gallery in sync
+            var boxes = document.querySelectorAll('.frame-checkbox');
+            boxes.forEach(function(cb){ cb.checked = checked; });
+            updateBulkBar();
+        }
+        document.addEventListener('change', function(e){
+            if (e.target.classList.contains('frame-checkbox') || e.target.id === 'selectAll' || e.target.id === 'selectAllTable') {
+                if (e.target.id === 'selectAll' || e.target.id === 'selectAllTable') {
+                    setAllCheckboxes(e.target.checked);
+                } else {
+                    // sync duplicate checkboxes for same frame id (gallery + table)
+                    var val = e.target.value;
+                    var checked = e.target.checked;
+                    document.querySelectorAll('.frame-checkbox[value="' + val + '"]').forEach(function(cb){
+                        cb.checked = checked;
+                    });
+                    updateBulkBar();
+                }
+            }
+        });
+        // initial state
+        updateBulkBar();
+
+        function openBulkDeleteModal() {
+            var ids = getSelectedIds();
+            var unique = Array.from(new Set(ids));
+            if (unique.length === 0) return;
+            document.getElementById('bulkDeleteMsg').textContent =
+                'Are you sure you want to delete ' + unique.length + ' selected frame(s)? This action cannot be undone.';
+            document.getElementById('bulkDeleteModal').classList.add('active');
+        }
+        function closeBulkDeleteModal() {
+            document.getElementById('bulkDeleteModal').classList.remove('active');
+        }
+        function confirmBulkDelete() {
+            var ids = Array.from(new Set(getSelectedIds()));
+            if (ids.length === 0) return;
+            var form = document.getElementById('bulkDeleteForm');
+            // clear old inputs
+            form.querySelectorAll('input[name="ids[]"]').forEach(function(el){ el.remove(); });
+            ids.forEach(function(id){
+                var inp = document.createElement('input');
+                inp.type = 'hidden'; inp.name = 'ids[]'; inp.value = id;
+                form.appendChild(inp);
+            });
+            form.submit();
+        }
+        document.getElementById('bulkDeleteModal').addEventListener('click', function(e) {
+            if (e.target === this) closeBulkDeleteModal();
+        });
+
+        // ---- Delete verification flow (single) ----
         let deleteId = null;
         function openDeleteModal(id) {
             deleteId = id;

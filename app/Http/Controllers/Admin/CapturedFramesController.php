@@ -45,7 +45,29 @@ class CapturedFramesController extends Controller
         $frame->delete();
 
         return redirect()
-            ->route('captured_frames')
+            ->route('admin.captured_frames')
             ->with('success', 'Captured frame #' . $frame->id . ' has been deleted.');
+    }
+
+    // Bulk delete: delete multiple captured frames at once (checkbox selection).
+    public function bulkDestroy(Request $request)
+    {
+        $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer|exists:captured_frames,id',
+        ]);
+
+        $frames = CapturedFrame::whereIn('id', $request->ids)->get();
+
+        foreach ($frames as $frame) {
+            if ($frame->image_path) {
+                Storage::disk('public')->delete($frame->image_path);
+            }
+            $frame->delete();
+        }
+
+        return redirect()
+            ->route('admin.captured_frames')
+            ->with('success', count($frames) . ' captured frame(s) have been deleted.');
     }
 }
