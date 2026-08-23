@@ -840,6 +840,31 @@
 }
 .btn-close-img:hover { background: #555; }
 
+/* Image modal arrow navigation */
+.img-modal-nav-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+}
+.img-nav-arrow {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, transform 0.15s;
+}
+.img-nav-arrow:hover { background: rgba(255,255,255,0.25); transform: scale(1.1); }
+.img-nav-arrow:active { transform: scale(0.95); }
+
 /* Frame Gallery */
 .frame-gallery {
     display: grid;

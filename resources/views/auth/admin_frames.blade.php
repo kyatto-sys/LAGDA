@@ -149,9 +149,13 @@
     <div class="modal-overlay" id="imgModal">
         <div class="img-modal-box">
             <h3 id="imgModalTitle">Captured Frame</h3>
-            <div class="img-modal-placeholder">
-                <img id="imgModalSrc" src="" alt="Captured Frame" style="max-width:100%;max-height:70vh;display:none;">
-                <i class="fa-solid fa-camera" id="imgModalIcon"></i>
+            <div class="img-modal-nav-wrapper">
+                <button type="button" class="img-nav-arrow img-nav-left" onclick="prevFrame()"><i class="fa-solid fa-chevron-left"></i></button>
+                <div class="img-modal-placeholder">
+                    <img id="imgModalSrc" src="" alt="Captured Frame" style="max-width:100%;max-height:70vh;display:none;">
+                    <i class="fa-solid fa-camera" id="imgModalIcon"></i>
+                </div>
+                <button type="button" class="img-nav-arrow img-nav-right" onclick="nextFrame()"><i class="fa-solid fa-chevron-right"></i></button>
             </div>
             <div class="modal-actions">
                 <button type="button" class="btn-danger" onclick="openDeleteModal(currentImgFrameId)">Delete</button>
@@ -179,6 +183,9 @@
     </form>
 
     <script>
+        const allFrames = @json($frames->map(fn($f) => ['id' => $f->id, 'date' => $f->captured_date?->format('F d, Y') ?? '—', 'url' => asset('storage/' . $f->image_path)]));
+        let currentFrameIndex = -1;
+
         function updateDateTime() {
             const now = new Date();
             const dateOptions = { weekday: 'long', year: 'numeric', month: 'numeric', day: 'numeric' };
@@ -199,6 +206,10 @@
 
         let currentImgFrameId = null;
         function openImgModal(id, date, imgUrl) {
+            currentFrameIndex = allFrames.findIndex(f => f.id === id);
+            showFrame(id, date, imgUrl);
+        }
+        function showFrame(id, date, imgUrl) {
             currentImgFrameId = id;
             document.getElementById('imgModalTitle').textContent = `Captured Frame — ID ${id} | ${date}`;
             var img = document.getElementById('imgModalSrc');
@@ -212,11 +223,36 @@
                 icon.style.display = 'block';
             }
             document.getElementById('imgModal').classList.add('active');
+            updateArrows();
+        }
+        function updateArrows() {
+            var left = document.querySelector('.img-nav-left');
+            var right = document.querySelector('.img-nav-right');
+            if (left) left.style.visibility = currentFrameIndex > 0 ? 'visible' : 'hidden';
+            if (right) right.style.visibility = currentFrameIndex < allFrames.length - 1 ? 'visible' : 'hidden';
+        }
+        function prevFrame() {
+            if (currentFrameIndex > 0) {
+                var f = allFrames[currentFrameIndex - 1];
+                showFrame(f.id, f.date, f.url);
+            }
+        }
+        function nextFrame() {
+            if (currentFrameIndex < allFrames.length - 1) {
+                var f = allFrames[currentFrameIndex + 1];
+                showFrame(f.id, f.date, f.url);
+            }
         }
         function closeImgModal() { document.getElementById('imgModal').classList.remove('active'); }
 
         document.getElementById('imgModal').addEventListener('click', function(e) {
             if (e.target === this) this.classList.remove('active');
+        });
+        document.addEventListener('keydown', function(e) {
+            if (!document.getElementById('imgModal').classList.contains('active')) return;
+            if (e.key === 'ArrowLeft') prevFrame();
+            else if (e.key === 'ArrowRight') nextFrame();
+            else if (e.key === 'Escape') closeImgModal();
         });
 
         // ---- Delete verification flow ----
