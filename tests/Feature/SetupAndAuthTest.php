@@ -23,8 +23,8 @@ test('student can complete first-time setup', function () {
     $this->actingAs($user);
 
     $response = $this->post(route('setup.complete'), [
-        'password' => 'newpassword123',
-        'password_confirmation' => 'newpassword123',
+        'password' => 'N3w-Password!',
+        'password_confirmation' => 'N3w-Password!',
         'photo' => UploadedFile::fake()->image('photo.jpg'),
         'department' => 'CICS',
     ]);
@@ -36,7 +36,7 @@ test('student can complete first-time setup', function () {
     expect($user->setup_completed)->toBeTrue();
     expect($user->department)->toBe('CICS');
     expect($user->photo)->not->toBeNull();
-    expect(Hash::check('newpassword123', $user->password))->toBeTrue();
+    expect(Hash::check('N3w-Password!', $user->password))->toBeTrue();
 });
 
 test('setup rejects invalid department', function () {
@@ -44,8 +44,8 @@ test('setup rejects invalid department', function () {
     $this->actingAs($user);
 
     $this->post(route('setup.complete'), [
-        'password' => 'newpassword123',
-        'password_confirmation' => 'newpassword123',
+        'password' => 'N3w-Password!',
+        'password_confirmation' => 'N3w-Password!',
         'photo' => UploadedFile::fake()->image('photo.jpg'),
         'department' => 'INVALID-DEPT',
     ])->assertSessionHasErrors('department');

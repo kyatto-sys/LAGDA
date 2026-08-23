@@ -9,12 +9,24 @@
 // - deactivated/expired/unknown -> DENIED
 // ============================================================
 
+use App\Helpers\CodingDay;
 use App\Models\GuestSlot;
 use App\Models\User;
 use App\Models\Vehicle;
 use Illuminate\Support\Facades\Crypt;
 
+// Helper: pick a sticker whose CODING DAY is not today, so these tests
+// pass no matter which day of the week the suite runs on (sticker endings
+// 0/9=Mon, 7/8=Tue, 5/6=Wed, 3/4=Thu, 1/2=Fri are denied on their day).
+function codingSafeSticker(string $prefix): string
+{
+    return collect(range(0, 9))
+        ->map(fn ($d) => $prefix . $d)
+        ->first(fn ($s) => CodingDay::forSticker($s) !== now()->format('l'));
+}
+
 it('api verify-qr returns sr_code for granted student', function () {
+    $sticker = codingSafeSticker('S26-10');
     $user = User::factory()->create([
         'sr_code'    => '23-11111',
         'name'       => 'Juan Dela Cruz',
@@ -22,13 +34,13 @@ it('api verify-qr returns sr_code for granted student', function () {
     ]);
     $user->vehicles()->create([
         'vehicle_type'   => 'Car',
-        'sticker_number' => 'S26-100',
+        'sticker_number' => $sticker,
         'plate_number'   => 'XYZ 100',
         'status'         => 'approved',
         'valid_until'    => now()->addYear(),
     ]);
 
-    $payload = Crypt::encryptString('23-11111|S26-100');
+    $payload = Crypt::encryptString('23-11111|' . $sticker);
 
     $response = $this->postJson('/api/verify-qr', [
         'qr_code' => $payload,
@@ -37,7 +49,7 @@ it('api verify-qr returns sr_code for granted student', function () {
     $response->assertOk()
         ->assertJsonPath('status', 'GRANTED')
         ->assertJsonPath('sr_code', '23-11111')
-        ->assertJsonPath('sticker_number', 'S26-100');
+        ->assertJsonPath('sticker_number', $sticker);
 });
 
 it('api verify-qr grants guest with type guest', function () {
@@ -84,6 +96,7 @@ it('api verify-qr denies deactivated account', function () {
 });
 
 it('api verify-qr handles profile-json QR format', function () {
+    $sticker = codingSafeSticker('S26-30');
     $user = User::factory()->create([
         'sr_code'   => '23-33333',
         'name'      => 'Maria Santos',
@@ -91,7 +104,7 @@ it('api verify-qr handles profile-json QR format', function () {
     ]);
     $user->vehicles()->create([
         'vehicle_type'   => 'Motorcycle',
-        'sticker_number' => 'S26-300',
+        'sticker_number' => $sticker,
         'plate_number'   => 'XYZ 300',
         'status'         => 'approved',
         'valid_until'    => now()->addYear(),
