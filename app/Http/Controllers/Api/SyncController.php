@@ -205,6 +205,30 @@ class SyncController extends Controller
     }
 
     /**
+     * Force-touch all users, vehicles, and guest slots so the next
+     * incremental sync picks them up — even if changed via raw SQL.
+     * POST /api/sync/touch
+     */
+    public function touch()
+    {
+        $now = now();
+
+        $users = User::query()->update(['updated_at' => $now]);
+        $vehicles = Vehicle::query()->update(['updated_at' => $now]);
+        $slots = GuestSlot::query()->update(['updated_at' => $now]);
+
+        return response()->json([
+            'status'  => 'ok',
+            'touched' => [
+                'users'      => $users,
+                'vehicles'   => $vehicles,
+                'guest_slots' => $slots,
+            ],
+            'server_time' => $now->toIso8601String(),
+        ]);
+    }
+
+    /**
      * Lightweight connectivity check used by the Pi connectivity manager.
      * GET /api/sync/health
      *
