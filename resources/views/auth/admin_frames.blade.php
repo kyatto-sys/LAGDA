@@ -182,8 +182,11 @@
         @method('DELETE')
     </form>
 
+    @php
+        $framesData = $frames->map(fn($f) => ['id' => $f->id, 'date' => $f->captured_date?->format('F d, Y') ?? '—', 'url' => asset('storage/' . $f->image_path)])->values();
+    @endphp
     <script>
-        const allFrames = @json($frames->map(fn($f) => ['id' => $f->id, 'date' => $f->captured_date?->format('F d, Y') ?? '—', 'url' => asset('storage/' . $f->image_path)]));
+        const allFrames = @json($framesData);
         let currentFrameIndex = -1;
 
         function updateDateTime() {
