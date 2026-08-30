@@ -125,6 +125,26 @@ class VehicleLogController extends Controller
         }
 
         if (!$user) {
+            // Guest passes (student_id = "GUEST") have no registered user —
+            // still record the pass so it appears in the guard's records.
+            if ($request->filled('student_id') && $request->student_id === 'GUEST') {
+                $passTime = now()->parse($request->timestamp);
+                $entry = EntryRecord::create([
+                    'sr_code'           => 'GUEST',
+                    'full_name'         => 'Guest',
+                    'dept'              => 'N/A',
+                    'vehicle_type'      => 'N/A',
+                    'entry_date'        => $passTime->toDateString(),
+                    'entry_time'        => $passTime->format('H:i:s'),
+                    'sticker_no'        => '',
+                    'sticker_validity'  => 'Valid',
+                    'flag_reason'       => null,
+                ]);
+                return response()->json([
+                    'status'   => 'compliant_logged',
+                    'entry_id' => $entry->id,
+                ]);
+            }
             return response()->json([
                 'status' => 'error',
                 'message' => 'No vehicle or owner found for plate number.',
