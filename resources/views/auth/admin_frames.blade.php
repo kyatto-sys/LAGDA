@@ -51,7 +51,6 @@
 
                 <div class="page-title-row">
                     <h2 class="page-title">Captured Frames</h2>
-                    <span class="live-badge" id="liveBadge" title="Auto-refresh is on"><span class="live-dot"></span> Live</span>
                 </div>
 
                 <form method="GET" action="{{ route('admin.captured_frames') }}" class="filters-row">
@@ -75,14 +74,6 @@
                 @if(session('success'))
                     <div class="alert-success">{{ session('success') }}</div>
                 @endif
-
-                {{-- Live update banner --}}
-                <div class="live-banner" id="liveBanner" style="display:none;">
-                    <span class="live-banner-icon"><i class="fa-solid fa-rotate"></i></span>
-                    <span id="liveBannerText">New frames detected</span>
-                    <button type="button" class="btn-live-refresh" onclick="applyLiveUpdate()">Refresh</button>
-                    <button type="button" class="btn-live-dismiss" onclick="dismissLiveBanner()" aria-label="Dismiss"><i class="fa-solid fa-xmark"></i></button>
-                </div>
 
                 {{-- Bulk actions bar --}}
                 <div class="bulk-bar" id="bulkBar" style="display:none;">
@@ -488,9 +479,6 @@
             let livePendingTotal = null;
             let liveUpdateTimer = null;
             let isPolling = false;
-            const badge = document.getElementById('liveBadge');
-            const banner = document.getElementById('liveBanner');
-            const bannerText = document.getElementById('liveBannerText');
 
             function buildPollParams(){
                 const p = new URLSearchParams();
@@ -513,20 +501,15 @@
             }
 
             function showLiveBanner(newCount){
-                if (bannerText) bannerText.textContent = newCount + ' new frame(s) detected — updating…';
-                if (banner) banner.style.display = 'flex';
-                if (badge) badge.classList.add('has-update');
-                // auto-apply after 2.5s if still not dismissed and not paused
+                // auto-apply after 1s if not paused
                 clearTimeout(liveUpdateTimer);
                 liveUpdateTimer = setTimeout(function(){
                     if (shouldPausePolling()) return;
                     applyLiveUpdate();
-                }, 2500);
+                }, 1000);
             }
 
             window.dismissLiveBanner = function(){
-                if (banner) banner.style.display = 'none';
-                if (badge) badge.classList.remove('has-update');
                 livePendingFrames = null;
                 clearTimeout(liveUpdateTimer);
             };
@@ -540,11 +523,6 @@
                     // also update allFrames for modal navigation
                     allFrames = livePendingFrames.map(f => ({id: f.id, date: f.date, url: f.url}));
                     currentTotal = livePendingTotal;
-                    // brief flash on badge
-                    if (badge) {
-                        badge.classList.add('just-updated');
-                        setTimeout(()=>badge.classList.remove('just-updated'), 1200);
-                    }
                 } else {
                     window.location.reload();
                 }
@@ -605,7 +583,6 @@
             async function poll(){
                 if (isPolling || shouldPausePolling()) return;
                 isPolling = true;
-                if (badge) badge.classList.add('polling');
                 try {
                     const qs = buildPollParams();
                     const url = pollUrl + (qs ? '?' + qs : '');
@@ -623,25 +600,18 @@
                         if (JSON.stringify(serverIds) !== JSON.stringify((livePendingFrames||[]).map(f=>f.id))) {
                             livePendingFrames = data.frames;
                             livePendingTotal = data.total;
-                            const newCount = Math.max(0, data.total - currentTotal);
-                            if (currentPage === 1 && (banner.style.display === 'none' || !banner.style.display || banner.style.display === '')) {
-                                showLiveBanner(newCount > 0 ? newCount : serverIds.length);
-                            } else if (currentPage !== 1) {
-                                // still show banner to prompt reload / go to first page
-                                showLiveBanner(newCount > 0 ? newCount : serverIds.length);
-                            }
+                            showLiveBanner();
                         }
                     }
                 } catch(e) {
                     // silent fail, keep polling
                 } finally {
                     isPolling = false;
-                    if (badge) badge.classList.remove('polling');
                 }
             }
 
-            // start polling every 8s, first check after 8s
-            setInterval(poll, 8000);
+            // start polling every 3s, first check after 3s
+            setInterval(poll, 3000);
             // also poll when tab becomes visible again
             document.addEventListener('visibilitychange', function(){ if (!document.hidden) poll(); });
         })();

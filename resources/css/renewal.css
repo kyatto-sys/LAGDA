@@ -50,7 +50,7 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: stretch;
-    background-image: url('../assets/campus-bg.png');
+    background-image: url('../assets/campus-bg.webp');
     background-size: cover;
     background-position: center;
     padding: 20px 24px;

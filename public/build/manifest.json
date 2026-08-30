@@ -7,12 +7,16 @@
     "file": "assets/campus-bg-DKJVxxio.png",
     "src": "resources/assets/campus-bg.png"
   },
+  "resources/assets/campus-bg.webp": {
+    "file": "assets/campus-bg-BoUw1OY3.webp",
+    "src": "resources/assets/campus-bg.webp"
+  },
   "resources/assets/logo.png": {
     "file": "assets/logo-B3pm4-1u.png",
     "src": "resources/assets/logo.png"
   },
   "resources/css/admin_main.css": {
-    "file": "assets/admin_main-BMZVmA1e.css",
+    "file": "assets/admin_main-DeN_UuOm.css",
     "name": "admin_main",
     "names": [
       "admin_main.css"
@@ -30,7 +34,7 @@
     "isEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-C5xQwpwH.css",
+    "file": "assets/app-DMkH04Yj.css",
     "name": "app",
     "names": [
       "app.css"
@@ -48,7 +52,7 @@
     "isEntry": true
   },
   "resources/css/generate_qr.css": {
-    "file": "assets/generate_qr-CbegJusg.css",
+    "file": "assets/generate_qr-kD7iJ_0c.css",
     "name": "generate_qr",
     "names": [
       "generate_qr.css"
@@ -56,7 +60,7 @@
     "src": "resources/css/generate_qr.css",
     "isEntry": true,
     "assets": [
-      "assets/campus-bg-DKJVxxio.png"
+      "assets/campus-bg-BoUw1OY3.webp"
     ]
   },
   "resources/css/guard_responsive.css": {
@@ -78,7 +82,7 @@
     "isEntry": true
   },
   "resources/css/login.css": {
-    "file": "assets/login-CPG_6CcN.css",
+    "file": "assets/login-CDuYGAhn.css",
     "name": "login",
     "names": [
       "login.css"
@@ -86,11 +90,11 @@
     "src": "resources/css/login.css",
     "isEntry": true,
     "assets": [
-      "assets/campus-bg-DKJVxxio.png"
+      "assets/campus-bg-BoUw1OY3.webp"
     ]
   },
   "resources/css/my_vehicle.css": {
-    "file": "assets/my_vehicle-BMgjSdwh.css",
+    "file": "assets/my_vehicle-CIhhl-GA.css",
     "name": "my_vehicle",
     "names": [
       "my_vehicle.css"
@@ -98,7 +102,7 @@
     "src": "resources/css/my_vehicle.css",
     "isEntry": true,
     "assets": [
-      "assets/campus-bg-DKJVxxio.png"
+      "assets/campus-bg-BoUw1OY3.webp"
     ]
   },
   "resources/css/qr_print.css": {
@@ -111,7 +115,7 @@
     "isEntry": true
   },
   "resources/css/renewal.css": {
-    "file": "assets/renewal-C0cdOssI.css",
+    "file": "assets/renewal-FGIxUrwX.css",
     "name": "renewal",
     "names": [
       "renewal.css"
@@ -119,11 +123,11 @@
     "src": "resources/css/renewal.css",
     "isEntry": true,
     "assets": [
-      "assets/campus-bg-DKJVxxio.png"
+      "assets/campus-bg-BoUw1OY3.webp"
     ]
   },
   "resources/css/student_dashboard.css": {
-    "file": "assets/student_dashboard-Ez5clSzb.css",
+    "file": "assets/student_dashboard-BaQ87A1y.css",
     "name": "student_dashboard",
     "names": [
       "student_dashboard.css"
@@ -131,7 +135,7 @@
     "src": "resources/css/student_dashboard.css",
     "isEntry": true,
     "assets": [
-      "assets/campus-bg-DKJVxxio.png"
+      "assets/campus-bg-BoUw1OY3.webp"
     ]
   },
   "resources/css/temp_qrcode.css": {
@@ -144,7 +148,7 @@
     "isEntry": true
   },
   "resources/css/vehicleRegistration.css": {
-    "file": "assets/vehicleRegistration-DCT4LN6D.css",
+    "file": "assets/vehicleRegistration-CtlAdLDX.css",
     "name": "vehicleRegistration",
     "names": [
       "vehicleRegistration.css"
@@ -152,11 +156,11 @@
     "src": "resources/css/vehicleRegistration.css",
     "isEntry": true,
     "assets": [
-      "assets/campus-bg-DKJVxxio.png"
+      "assets/campus-bg-BoUw1OY3.webp"
     ]
   },
   "resources/css/vehicleRenewal.css": {
-    "file": "assets/vehicleRenewal-C6AiCLtM.css",
+    "file": "assets/vehicleRenewal-B47GybUO.css",
     "name": "vehicleRenewal",
     "names": [
       "vehicleRenewal.css"
@@ -164,7 +168,7 @@
     "src": "resources/css/vehicleRenewal.css",
     "isEntry": true,
     "assets": [
-      "assets/campus-bg-DKJVxxio.png"
+      "assets/campus-bg-BoUw1OY3.webp"
     ]
   },
   "resources/js/app.js": {

@@ -67,7 +67,6 @@
 
                 <div class="page-title-row">
                     <h2 class="page-title">Captured Frames</h2>
-                    <span class="live-badge" id="liveBadgeGuard" title="Auto-refresh is on"><span class="live-dot"></span> Live</span>
                 </div>
 
                 <form method="GET" action="{{ route('guard.frames') }}" class="filters-row">
@@ -91,13 +90,6 @@
                 @if(session('success'))
                     <div class="alert-success">{{ session('success') }}</div>
                 @endif
-
-                <div class="live-banner" id="liveBannerGuard" style="display:none;">
-                    <span class="live-banner-icon"><i class="fa-solid fa-rotate"></i></span>
-                    <span id="liveBannerTextGuard">New frames detected</span>
-                    <button type="button" class="btn-live-refresh" onclick="applyLiveUpdateGuard()">Refresh</button>
-                    <button type="button" class="btn-live-dismiss" onclick="dismissLiveBannerGuard()" aria-label="Dismiss"><i class="fa-solid fa-xmark"></i></button>
-                </div>
 
                 <div class="table-section">
                     <div class="table-scroll">
@@ -325,9 +317,6 @@
             let livePendingTotal = null;
             let liveUpdateTimer = null;
             let isPolling = false;
-            const badge = document.getElementById('liveBadgeGuard');
-            const banner = document.getElementById('liveBannerGuard');
-            const bannerText = document.getElementById('liveBannerTextGuard');
 
             function buildPollParams(){
                 const p = new URLSearchParams();
@@ -345,15 +334,10 @@
                 return false;
             }
             function showBanner(newCount){
-                if(bannerText) bannerText.textContent = newCount + ' new frame(s) detected — updating…';
-                if(banner) banner.style.display='flex';
-                if(badge) badge.classList.add('has-update');
                 clearTimeout(liveUpdateTimer);
-                liveUpdateTimer=setTimeout(()=>{ if(!shouldPause()) applyLiveUpdateGuard(); },2500);
+                liveUpdateTimer=setTimeout(()=>{ if(!shouldPause()) applyLiveUpdateGuard(); },1000);
             }
             window.dismissLiveBannerGuard=function(){
-                if(banner) banner.style.display='none';
-                if(badge) badge.classList.remove('has-update');
                 livePendingFrames=null;
                 clearTimeout(liveUpdateTimer);
             };
@@ -396,13 +380,11 @@
                         });
                     }
                     dismissLiveBannerGuard();
-                    if(badge){ badge.classList.add('just-updated'); setTimeout(()=>badge.classList.remove('just-updated'),1200); }
                 } else window.location.reload();
             };
             async function poll(){
                 if(isPolling || shouldPause()) return;
                 isPolling=true;
-                if(badge) badge.classList.add('polling');
                 try{
                     const qs=buildPollParams();
                     const url=pollUrl+(qs?'?'+qs:'');
@@ -422,9 +404,9 @@
                             showBanner(newCount>0?newCount:serverIds.length);
                         }
                     }
-                }catch(e){}finally{isPolling=false; if(badge) badge.classList.remove('polling');}
+                }catch(e){}finally{isPolling=false;}
             }
-            setInterval(poll,8000);
+            setInterval(poll,3000);
             document.addEventListener('visibilitychange',function(){ if(!document.hidden) poll(); });
         })();
     </script>
