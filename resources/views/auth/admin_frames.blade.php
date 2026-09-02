@@ -91,6 +91,13 @@
                 </div>
 
                 <div class="table-section">
+                    @if(($frames ?? collect())->isEmpty())
+                    <div class="empty-state" style="text-align:center; padding:60px 20px; color:#6b7280;">
+                        <i class="fa-solid fa-camera" style="font-size:48px; margin-bottom:16px; display:block; color:#d1d5db;"></i>
+                        <p style="font-size:16px; font-weight:600; margin-bottom:4px;">No captured frames yet</p>
+                        <p style="font-size:13px;">Frames from the gate camera will appear here once the YOLO system detects violations.</p>
+                    </div>
+                    @else
                     {{-- Mobile-only table (matches guard panel mobile view) --}}
                     <div class="table-scroll">
                         <table class="data-table frame-mobile-table">
@@ -105,7 +112,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @forelse($frames ?? [] as $frame)
+                                @forelse($frames as $frame)
                                 <tr onclick="openImgModal({{ $frame->id }}, '{{ $frame->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $frame->image_path) }}')">
                                     <td class="col-check" onclick="event.stopPropagation()"><input type="checkbox" class="frame-checkbox" value="{{ $frame->id }}" aria-label="Select frame {{ $frame->id }}"></td>
                                     <td>#{{ $frame->id }}</td>
@@ -115,14 +122,13 @@
                                     <td><span class="view-photo-link"><i class="fa-solid fa-eye"></i> View Photo</span></td>
                                 </tr>
                                 @empty
-                                <tr><td colspan="6" class="empty-cell">No frames found.</td></tr>
                                 @endforelse
                             </tbody>
                         </table>
                     </div>
 
                     <div class="frame-gallery">
-                        @forelse($frames ?? [] as $frame)
+                        @foreach($frames as $frame)
                         <div class="frame-card" onclick="openImgModal({{ $frame->id }}, '{{ $frame->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $frame->image_path) }}')">
                             <label class="frame-checkbox-wrap" onclick="event.stopPropagation()">
                                 <input type="checkbox" class="frame-checkbox" value="{{ $frame->id }}" aria-label="Select frame {{ $frame->id }}">
@@ -139,9 +145,7 @@
                                 <span class="fdatetime">{{ $frame->captured_date?->format('F d, Y') ?? '—' }} &middot; {{ $frame->captured_time ? \Carbon\Carbon::parse($frame->captured_time)->format('h:i:s A') : '—' }}</span>
                             </div>
                         </div>
-                        @empty
-                        <div class="empty-state">No frames found.</div>
-                        @endforelse
+                        @endforeach
                     </div>
 
                     <div class="pagination-row">
@@ -162,6 +166,7 @@
                             @endif
                         </div>
                     </div>
+                    @endif
                 </div>
 
             </div>
