@@ -112,6 +112,7 @@
                             </thead>
                             <tbody>
                                 @forelse($frames as $frame)
+                                @if($frame->image_path && \Storage::disk('public')->exists($frame->image_path))
                                 <tr onclick="openImgModal({{ $frame->id }}, '{{ $frame->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $frame->image_path) }}')">
                                     <td>#{{ $frame->id }}</td>
                                     <td>{{ $frame->captured_date?->format('F d, Y') ?? '—' }}</td>
@@ -119,6 +120,7 @@
                                     <td>{{ $frame->camera_name ?? 'Gate Camera' }}</td>
                                     <td><span class="view-photo-link"><i class="fa-solid fa-eye"></i> View Photo</span></td>
                                 </tr>
+                                @endif
                                 @empty
                                 @endforelse
                             </tbody>
@@ -127,19 +129,17 @@
 
                     <div class="frame-gallery">
                         @foreach($frames as $frame)
+                        @if($frame->image_path && \Storage::disk('public')->exists($frame->image_path))
                         <div class="frame-card" onclick="openImgModal({{ $frame->id }}, '{{ $frame->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $frame->image_path) }}')">
                             <div class="frame-placeholder">
-                                @if($frame->image_path)
                                 <img src="{{ asset('storage/' . $frame->image_path) }}" alt="Frame {{ $frame->id }}" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;">
-                                @endif
-                                <i class="fa-solid fa-camera" @if($frame->image_path) style="display:none" @endif></i>
-                                <span class="cam-label">{{ $frame->camera_name ?? 'Gate Camera' }}</span>
                             </div>
                             <div class="frame-meta">
                                 <span class="fid">Frame #{{ $frame->id }}</span>
                                 <span class="fdatetime">{{ $frame->captured_date?->format('F d, Y') ?? '—' }} &middot; {{ $frame->captured_time ? \Carbon\Carbon::parse($frame->captured_time)->format('h:i:s A') : '—' }}</span>
                             </div>
                         </div>
+                        @endif
                         @endforeach
                     </div>
 
