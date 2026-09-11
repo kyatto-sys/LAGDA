@@ -72,6 +72,11 @@ class RegistrationController extends Controller
         // public disk, and their paths are saved in the `documents` array.
         $documents = [];
 
+        $docsDir = storage_path('app/public/registration_docs');
+        if (!is_dir($docsDir)) {
+            mkdir($docsDir, 0755, true);
+        }
+
         $fileFields = [
             'guardian_authorization_letter'  => 'Authorization Letter',
             'guardian_valid_id'              => 'Guardian Valid ID',
@@ -190,6 +195,12 @@ class RegistrationController extends Controller
         }
 
         $documents = [];
+
+        $docsDir = storage_path('app/public/registration_docs');
+        if (!is_dir($docsDir)) {
+            mkdir($docsDir, 0755, true);
+        }
+
         $fileFields = [
             'vehicle_official_receipt'       => 'Official Receipt',
             'vehicle_certificate_registration' => 'Certificate of Registration',
@@ -282,6 +293,11 @@ class RegistrationController extends Controller
         ];
 
         $documents = [];
+
+        $docsDir = storage_path('app/public/registration_docs');
+        if (!is_dir($docsDir)) {
+            mkdir($docsDir, 0755, true);
+        }
 
         $fileFields = [
             'guardian_authorization_letter'  => 'Authorization Letter',
