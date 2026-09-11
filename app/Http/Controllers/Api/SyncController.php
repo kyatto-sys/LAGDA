@@ -60,6 +60,15 @@ class SyncController extends Controller
             ->get()
             ->map(fn ($vehicle) => $this->vehiclePayload($vehicle));
 
+        // Also get SOFT-DELETED vehicles (so the Pi can remove them from local cache).
+        $deletedVehicles = Vehicle::onlyTrashed()
+            ->where('deleted_at', '>', $since)
+            ->get()
+            ->map(fn ($v) => [
+                'id' => $v->id,
+                'sticker_number' => $v->sticker_number,
+            ]);
+
         // Also get the guest slots updated after `since` (so the Pi can
         // verify guest QRs OFFLINE, same as students/vehicles).
         $guestSlots = GuestSlot::where('updated_at', '>', $since)
@@ -72,11 +81,12 @@ class SyncController extends Controller
         $serverTime = now()->toIso8601String();
 
         return response()->json([
-            'status'       => 'ok',
-            'server_time'  => $serverTime,
-            'students'     => $users,
-            'vehicles'     => $vehicles,
-            'guest_slots'  => $guestSlots,
+            'status'            => 'ok',
+            'server_time'       => $serverTime,
+            'students'          => $users,
+            'vehicles'          => $vehicles,
+            'deleted_vehicles'  => $deletedVehicles,
+            'guest_slots'       => $guestSlots,
         ]);
     }
 
