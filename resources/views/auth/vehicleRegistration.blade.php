@@ -13,7 +13,7 @@
 <body>
 
     <div class="page-wrap">
-        <div class="card">
+        <div class="card" id="registrationCard" style="display:none;">
             <div class="back-header">
                 <a href="{{ route('login') }}" class="btn-back"><i class="fa-solid fa-arrow-left"></i></a>
                 <h1 class="form-title">Vehicle Registration</h1>
@@ -247,6 +247,38 @@
         </div>
     </div>
 
+    <div class="upload-modal is-open" id="privacyModal" aria-hidden="false">
+        <div class="upload-modal__backdrop"></div>
+        <div class="upload-modal__panel" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
+            <div class="upload-modal__header">
+                <h3 id="privacyTitle">Data Privacy Notice & Consent</h3>
+            </div>
+
+            <div class="privacy-content">
+                <p>The Logging Automation for Gate-entry Data Acquisition (LAGDA) collects and processes your personal information and vehicle documents for the sole purpose of campus gate-entry management, vehicle registration verification, and access control.</p>
+
+                <p><strong>Purpose of Data Collection.</strong> The information you provide — including your name, student ID, contact details, vehicle information, and uploaded documents — will be used exclusively for:</p>
+                <ul>
+                    <li>Processing your vehicle registration or renewal application</li>
+                    <li>Verifying vehicle ownership and documentation</li>
+                    <li>Facilitating gate-entry access through QR code and license plate recognition</li>
+                    <li>Maintaining accurate entry and exit records for campus security</li>
+                </ul>
+
+                <p><strong>Data Protection.</strong> Your personal data and documents are protected in accordance with the Data Privacy Act of 2012 (Republic Act No. 10173). Appropriate organizational, physical, and technical security measures are in place to safeguard your information against unauthorized access, alteration, disclosure, or destruction.</p>
+
+                <p><strong>Data Retention &amp; Non-Disclosure.</strong> Your information will be retained only for as long as necessary for the stated purposes. It will not be shared with, sold to, or used by any third party for purposes other than those described above.</p>
+
+                <p>By clicking <strong>"I Accept"</strong>, you consent to the collection and processing of your personal information and documents as described herein.</p>
+            </div>
+
+            <div class="upload-modal__footer" style="justify-content:space-between;">
+                <button type="button" class="privacy-btn-decline" onclick="window.location='{{ route('login') }}'">Decline</button>
+                <button type="button" class="upload-modal__secondary" onclick="acceptPrivacy()">I Accept</button>
+            </div>
+        </div>
+    </div>
+
     <div class="upload-modal" id="incompleteModal" aria-hidden="true">
         <div class="upload-modal__backdrop js-close-upload-modal"></div>
         <div class="upload-modal__panel" role="dialog" aria-modal="true" aria-labelledby="incompleteTitle">
@@ -265,6 +297,16 @@
     </div>
 
     <script>
+        function acceptPrivacy() {
+            const modal = document.getElementById('privacyModal');
+            modal.classList.remove('is-open');
+            modal.classList.add('is-closing');
+            setTimeout(() => {
+                modal.style.display = 'none';
+                document.getElementById('registrationCard').style.display = '';
+            }, 160);
+        }
+
         // Toggle guardian section based on the "registered under my name" checkbox
         const ownVehicleCheck = document.getElementById('ownVehicleCheck');
         const guardianSection = document.getElementById('guardianSection');
