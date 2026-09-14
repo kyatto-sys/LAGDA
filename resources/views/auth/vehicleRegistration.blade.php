@@ -147,7 +147,7 @@
                     <p class="error-text">{{ $errors->first() }}</p>
                 @endif
 
-                <p class="form-progress" id="formProgress"></p>
+                <p class="form-progress" id="formProgress" onclick="openMissingFieldsModal()" role="button" tabindex="0"></p>
                 <button type="submit" class="btn-submit" id="submitBtn" disabled title="Please complete all required fields">Submit</button>
             </form>
         </div>
@@ -248,6 +248,21 @@
         </div>
     </div>
 
+    <div class="upload-modal" id="missingFieldsModal" aria-hidden="true">
+        <div class="upload-modal__backdrop js-close-upload-modal"></div>
+        <div class="upload-modal__panel" role="dialog" aria-modal="true" aria-labelledby="missingFieldsTitle">
+            <div class="upload-modal__header">
+                <h3 id="missingFieldsTitle">Incomplete Fields</h3>
+                <button type="button" class="upload-modal__close js-close-upload-modal" aria-label="Close popup">&times;</button>
+            </div>
+            <p class="upload-modal__description">Click a field below to jump to it.</p>
+            <ul id="missingFieldsList" class="missing-fields-list"></ul>
+            <div class="upload-modal__footer">
+                <button type="button" class="upload-modal__secondary js-close-upload-modal">OK</button>
+            </div>
+        </div>
+    </div>
+
     <div class="upload-modal is-open" id="privacyModal" aria-hidden="false">
         <div class="upload-modal__backdrop"></div>
         <div class="upload-modal__panel" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
@@ -295,6 +310,84 @@
         const ownVehicleCheck = document.getElementById('ownVehicleCheck');
         const guardianSection = document.getElementById('guardianSection');
         const uploadModals = document.querySelectorAll('.upload-modal');
+
+        function getMissingFields() {
+            const required = [
+                { name: 'first_name', label: 'First Name' },
+                { name: 'last_name', label: 'Last Name' },
+                { name: 'sr_code', label: 'SR Code' },
+                { name: 'gsuite_account', label: 'Gsuite Account' },
+                { name: 'contact_number', label: 'Contact Number' },
+                { name: 'full_address_street', label: 'Street / House No., Barangay' },
+                { name: 'full_address_province', label: 'Province' },
+                { name: 'full_address_city', label: 'City' },
+                { name: 'postal_code', label: 'Postal Code' },
+                { name: 'plate_number', label: 'Plate Number' },
+                { name: 'vehicle_color', label: 'Vehicle Color' },
+                { name: 'vehicle_model', label: 'Vehicle Model' },
+                { name: 'vehicle_type', label: 'Vehicle Type' },
+            ];
+            if (guardianSection.style.display !== 'none') {
+                required.push(
+                    { name: 'guardian_name', label: 'Guardian Full Name' },
+                    { name: 'guardian_contact', label: 'Guardian Contact Number' },
+                    { name: 'guardian_address_street', label: 'Guardian Street' },
+                    { name: 'guardian_address_city', label: 'Guardian City' },
+                    { name: 'guardian_address_province', label: 'Guardian Province' },
+                    { name: 'guardian_postal_code', label: 'Guardian Postal Code' },
+                );
+            }
+            const missing = [];
+            for (const f of required) {
+                const el = form.querySelector('[name="' + f.name + '"]');
+                if (el && (el.value || '').toString().trim() === '') {
+                    missing.push(f);
+                }
+            }
+            const requiredFileLabels = [
+                { name: 'vehicle_official_receipt', label: 'Official Receipt (OR)' },
+                { name: 'vehicle_certificate_registration', label: 'Certificate of Registration (CR)' },
+                { name: 'vehicle_drivers_license', label: "Driver's License" },
+            ];
+            if (guardianSection.style.display !== 'none') {
+                requiredFileLabels.push(
+                    { name: 'guardian_authorization_letter', label: 'Authorization Letter' },
+                    { name: 'guardian_valid_id', label: 'Guardian Valid ID' },
+                );
+            }
+            for (const f of requiredFileLabels) {
+                const input = form.querySelector('[name="' + f.name + '"]');
+                if (!input || !input.files || input.files.length === 0) {
+                    missing.push(f);
+                }
+            }
+            return missing;
+        }
+
+        function openMissingFieldsModal() {
+            const missing = getMissingFields();
+            if (missing.length === 0) return;
+            const list = document.getElementById('missingFieldsList');
+            list.innerHTML = '';
+            missing.forEach((f) => {
+                const li = document.createElement('li');
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'missing-field-btn';
+                btn.textContent = f.label;
+                btn.addEventListener('click', () => {
+                    closeUploadModals();
+                    const el = form.querySelector('[name="' + f.name + '"]');
+                    if (el) {
+                        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        setTimeout(() => el.focus(), 300);
+                    }
+                });
+                li.appendChild(btn);
+                list.appendChild(li);
+            });
+            openUploadModal('missingFieldsModal');
+        }
 
         function openUploadModal(modalId) {
             const modal = document.getElementById(modalId);

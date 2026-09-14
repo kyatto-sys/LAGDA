@@ -316,6 +316,35 @@ select:valid { color: #333; }
     color: #dc3545;
 }
 
+.missing-fields-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.missing-field-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #f9f9f9;
+    padding: 10px 14px;
+    font-size: 14px;
+    color: #333;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.missing-field-btn:hover {
+    background: #f5e6e9;
+    border-color: #8b1d2c;
+    color: #8b1d2c;
+}
+
 .upload-modal {
     position: fixed;
     inset: 0;
