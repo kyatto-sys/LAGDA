@@ -160,7 +160,8 @@
                     <p class="error-text">{{ $errors->first() }}</p>
                 @endif
 
-                <button type="submit" class="btn-submit" id="submitBtn" disabled>Submit</button>
+                <p class="form-progress" id="formProgress"></p>
+                <button type="submit" class="btn-submit" id="submitBtn" disabled title="Please complete all required fields">Submit</button>
             </form>
         </div>
     </div>
@@ -417,11 +418,18 @@
                     'guardian_address_city', 'guardian_address_province', 'guardian_postal_code');
             }
 
+            let filled = 0;
+            let total = required.length;
+
             for (const name of required) {
                 const el = form.querySelector('[name="' + name + '"]');
-                if (!el || (el.value || '').toString().trim() === '') {
-                    submitBtn.disabled = true;
-                    return;
+                if (!el) continue;
+                const val = (el.value || '').toString().trim();
+                if (val === '') {
+                    el.classList.add('field-missing');
+                } else {
+                    el.classList.remove('field-missing');
+                    filled++;
                 }
             }
 
@@ -429,15 +437,26 @@
             if (guardianSection.style.display !== 'none') {
                 requiredFiles.push('guardian_authorization_letter','guardian_valid_id');
             }
+            total += requiredFiles.length;
             for (const name of requiredFiles) {
                 const input = form.querySelector('[name="' + name + '"]');
-                if (!input || !input.files || input.files.length === 0) {
-                    submitBtn.disabled = true;
-                    return;
+                if (input && input.files && input.files.length > 0) {
+                    filled++;
                 }
             }
 
-            submitBtn.disabled = false;
+            const progressEl = document.getElementById('formProgress');
+            if (filled < total) {
+                submitBtn.disabled = true;
+                submitBtn.title = 'Please complete all required fields';
+                progressEl.textContent = filled + '/' + total + ' fields completed';
+                progressEl.classList.add('form-progress--incomplete');
+            } else {
+                submitBtn.disabled = false;
+                submitBtn.title = '';
+                progressEl.textContent = '';
+                progressEl.classList.remove('form-progress--incomplete');
+            }
         }
 
         form.addEventListener('input', validateForm);

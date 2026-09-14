@@ -304,6 +304,23 @@ select:valid { color: #333; }
     cursor: not-allowed;
 }
 
+.field-missing {
+    border-color: #dc3545 !important;
+    box-shadow: 0 0 0 1px #dc3545;
+}
+
+.form-progress {
+    text-align: center;
+    font-size: 13px;
+    color: #888;
+    margin: 0 0 8px;
+    min-height: 20px;
+}
+
+.form-progress--incomplete {
+    color: #dc3545;
+}
+
 .upload-modal {
     position: fixed;
     inset: 0;
