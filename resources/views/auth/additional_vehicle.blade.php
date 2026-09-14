@@ -274,8 +274,8 @@
                 <ul>
                     <li>Processing your vehicle registration or renewal application</li>
                     <li>Verifying vehicle ownership and documentation</li>
-                    <li>Facilitating gate-entry access through QR code and license plate recognition</li>
-                    <li>Maintaining accurate entry and exit records for campus security</li>
+                    <li>Facilitating gate-entry access through QR code verification</li>
+                    <li>Monitoring campus entry compliance for authorized vehicles</li>
                 </ul>
 
                 <p><strong>Data Protection.</strong> Your personal data and documents are protected in accordance with the Data Privacy Act of 2012 (Republic Act No. 10173). Appropriate organizational, physical, and technical security measures are in place to safeguard your information against unauthorized access, alteration, disclosure, or destruction.</p>
