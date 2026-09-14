@@ -359,7 +359,7 @@
                 );
             }
             for (const f of requiredFileLabels) {
-                const input = form.querySelector('[name="' + f.name + '"]');
+                const input = document.querySelector('[name="' + f.name + '"]');
                 if (!input || !input.files || input.files.length === 0) {
                     missing.push(f);
                 }
@@ -532,10 +532,11 @@
             }
             total += requiredFiles.length;
             for (const name of requiredFiles) {
-                const input = form.querySelector('[name="' + name + '"]');
+                const input = document.querySelector('[name="' + name + '"]');
                 if (input && input.files && input.files.length > 0) {
                     filled++;
                 }
+            }
             }
 
             const progressEl = document.getElementById('formProgress');
