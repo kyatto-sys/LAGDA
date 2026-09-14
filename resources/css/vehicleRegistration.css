@@ -304,10 +304,6 @@ select:valid { color: #333; }
     cursor: not-allowed;
 }
 
-.field-missing {
-    border-color: #e74c3c;
-}
-
 .form-progress {
     text-align: center;
     font-size: 13px;

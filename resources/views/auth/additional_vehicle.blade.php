@@ -425,12 +425,7 @@
                 const el = form.querySelector('[name="' + name + '"]');
                 if (!el) continue;
                 const val = (el.value || '').toString().trim();
-                if (val === '') {
-                    el.classList.add('field-missing');
-                } else {
-                    el.classList.remove('field-missing');
-                    filled++;
-                }
+                if (val !== '') filled++;
             }
 
             const requiredFiles = ['vehicle_official_receipt','vehicle_certificate_registration','vehicle_drivers_license'];
