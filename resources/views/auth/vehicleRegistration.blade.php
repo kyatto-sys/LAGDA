@@ -147,7 +147,7 @@
                     <p class="error-text">{{ $errors->first() }}</p>
                 @endif
 
-                <button type="submit" class="btn-submit">Submit</button>
+                <button type="submit" class="btn-submit" id="submitBtn" disabled>Submit</button>
             </form>
         </div>
     </div>
@@ -275,23 +275,6 @@
             <div class="upload-modal__footer" style="justify-content:space-between;">
                 <button type="button" class="privacy-btn-decline" onclick="window.location='{{ route('login') }}'">Decline</button>
                 <button type="button" class="upload-modal__secondary" onclick="acceptPrivacy()">I Accept</button>
-            </div>
-        </div>
-    </div>
-
-    <div class="upload-modal" id="incompleteModal" aria-hidden="true">
-        <div class="upload-modal__backdrop js-close-upload-modal"></div>
-        <div class="upload-modal__panel" role="dialog" aria-modal="true" aria-labelledby="incompleteTitle">
-            <div class="upload-modal__header">
-                <h3 id="incompleteTitle">Incomplete Form</h3>
-                <button type="button" class="upload-modal__close js-close-upload-modal" aria-label="Close popup">&times;</button>
-            </div>
-
-            <p class="upload-modal__description">Please complete the following required fields before submitting:</p>
-            <ul id="incompleteList" class="incomplete-list"></ul>
-
-            <div class="upload-modal__footer">
-                <button type="button" class="upload-modal__secondary js-close-upload-modal">OK</button>
             </div>
         </div>
     </div>
@@ -522,17 +505,16 @@
 
         // Client-side required-field check on submit (middle name is optional)
         const form = document.getElementById('vehicleRegistrationForm');
+        const submitBtn = document.getElementById('submitBtn');
         form.addEventListener('keydown', function(e) {
             if (e.key === 'Enter') {
                 e.preventDefault();
             }
         });
-        form.addEventListener('submit', function(e){
+
+        function validateForm() {
             ensureGsuiteDomain(gsuiteAccountInput);
 
-            const missingItems = [];
-
-            // Check required text fields
             const required = [
                 'first_name','last_name','sr_code','gsuite_account','contact_number',
                 'full_address_street','full_address_city','full_address_province','postal_code',
@@ -544,54 +526,38 @@
                     'guardian_address_city','guardian_address_province','guardian_postal_code');
             }
 
-            const labels = {
-                first_name: 'First Name', last_name: 'Last Name', sr_code: 'SR Code',
-                gsuite_account: 'Gsuite Account', contact_number: 'Contact Number',
-                full_address_street: 'Street / House No., Barangay', full_address_city: 'City', full_address_province: 'Province', postal_code: 'Postal Code',
-                plate_number: 'Plate Number', vehicle_color: 'Vehicle Color', vehicle_model: 'Vehicle Model', vehicle_type: 'Vehicle Type',
-                guardian_name: 'Guardian Full Name', guardian_contact: 'Guardian Contact Number', guardian_address_street: 'Guardian Street / House No., Barangay',
-                guardian_address_city: 'Guardian City', guardian_address_province: 'Guardian Province', guardian_postal_code: 'Guardian Postal Code'
-            };
-
-            required.forEach((name) => {
+            for (const name of required) {
                 const el = form.querySelector('[name="' + name + '"]');
-                if (!el) return;
-                const val = (el.value || '').toString().trim();
-                if (val === '') missingItems.push(labels[name] || name);
-            });
+                if (!el || (el.value || '').toString().trim() === '') {
+                    submitBtn.disabled = true;
+                    return;
+                }
+            }
 
-            // Check required file uploads
-            const requiredFiles = [
-                { name: 'vehicle_official_receipt', label: 'Official Receipt (OR)' },
-                { name: 'vehicle_certificate_registration', label: 'Certificate of Registration (CR)' },
-                { name: 'vehicle_drivers_license', label: "Driver's License" }
-            ];
-
+            const requiredFiles = ['vehicle_official_receipt','vehicle_certificate_registration','vehicle_drivers_license'];
             if (guardianSection.style.display !== 'none'){
-                requiredFiles.push({ name: 'guardian_authorization_letter', label: 'Authorization Letter' });
-                requiredFiles.push({ name: 'guardian_valid_id', label: 'Guardian Valid ID' });
+                requiredFiles.push('guardian_authorization_letter','guardian_valid_id');
+            }
+            for (const name of requiredFiles) {
+                const input = form.querySelector('[name="' + name + '"]');
+                if (!input || !input.files || input.files.length === 0) {
+                    submitBtn.disabled = true;
+                    return;
+                }
             }
 
-            requiredFiles.forEach((f) => {
-                const input = document.querySelector('input[name="' + f.name + '"]');
-                if (!input || !input.files || input.files.length === 0) missingItems.push(f.label);
-            });
+            submitBtn.disabled = false;
+        }
 
-            if (missingItems.length > 0){
-                e.preventDefault();
-                const list = document.getElementById('incompleteList');
-                list.innerHTML = '';
-                missingItems.forEach((item) => {
-                    const li = document.createElement('li');
-                    li.textContent = item;
-                    list.appendChild(li);
-                });
-                openUploadModal('incompleteModal');
-                return;
-            }
+        form.addEventListener('input', validateForm);
+        form.addEventListener('change', validateForm);
+        ownVehicleCheck.addEventListener('change', validateForm);
 
-            // All checks passed — allow submission
+        document.querySelectorAll('.upload-modal input[type="file"]').forEach((input) => {
+            input.addEventListener('change', validateForm);
         });
+
+        validateForm();
     </script>
 
 </body>
