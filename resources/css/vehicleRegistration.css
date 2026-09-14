@@ -305,8 +305,7 @@ select:valid { color: #333; }
 }
 
 .field-missing {
-    border-color: #dc3545 !important;
-    box-shadow: 0 0 0 1px #dc3545;
+    border-color: #e74c3c;
 }
 
 .form-progress {
