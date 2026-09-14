@@ -109,7 +109,7 @@
                             an <strong>authorization letter</strong> and a <strong>valid ID with signature</strong>
                             of the guardian are required for consent verification.
                         </p>
-                        <button type="button" class="upload-btn js-open-upload-modal" data-modal-target="guardianRequirementsModal">
+                        <button type="button" class="upload-btn js-open-upload-modal" data-modal-target="guardianRequirementsModal" id="guardianUploadBtn">
                             <span class="upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></span> Upload Requirements
                         </button>
                     </div>
@@ -138,7 +138,7 @@
                         including the <strong>Official Receipt</strong> (OR), <strong>Certificate of Registration</strong> (CR),
                         and the applicant's <strong>Driver's License</strong>.
                     </p>
-                    <button type="button" class="upload-btn js-open-upload-modal" data-modal-target="vehicleRequirementsModal">
+                    <button type="button" class="upload-btn js-open-upload-modal" data-modal-target="vehicleRequirementsModal" id="vehicleUploadBtn">
                         <span class="upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></span> Upload Requirements
                     </button>
                 </div>
@@ -568,6 +568,20 @@
             const successEl = modal.querySelector('.upload-success');
             if (successEl) {
                 successEl.hidden = !allUploaded;
+            }
+
+            const modalId = modal.id;
+            let btn = null;
+            if (modalId === 'guardianRequirementsModal') btn = document.getElementById('guardianUploadBtn');
+            if (modalId === 'vehicleRequirementsModal') btn = document.getElementById('vehicleUploadBtn');
+            if (btn) {
+                if (allUploaded) {
+                    btn.classList.add('upload-btn--done');
+                    btn.innerHTML = '<span class="upload-icon"><i class="fa-solid fa-circle-check"></i></span> Requirements Uploaded';
+                } else {
+                    btn.classList.remove('upload-btn--done');
+                    btn.innerHTML = '<span class="upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></span> Upload Requirements';
+                }
             }
         }
 
