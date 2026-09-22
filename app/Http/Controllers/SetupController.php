@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rules\Password;
+use Spatie\LaravelImageOptimizer\Facades\ImageOptimizer;
 
 // FIRST-TIME SETUP CONTROLLER
 // This is the first page a new student sees after logging in
@@ -41,6 +42,13 @@ class SetupController extends Controller
         if ($request->hasFile('photo')) {
             try {
                 $path = $request->file('photo')->store('student_photos', 'public');
+
+                // Compress the uploaded photo to save storage (Premium plan: 20GB)
+                $fullPath = storage_path('app/public/' . $path);
+                if (file_exists($fullPath)) {
+                    ImageOptimizer::optimize($fullPath);
+                }
+
                 $user->photo = $path;
             } catch (\Throwable $e) {
                 return back()->withErrors(['Failed to upload photo. Please try again.'])->withInput();
