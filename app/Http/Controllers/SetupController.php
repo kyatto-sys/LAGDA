@@ -43,10 +43,14 @@ class SetupController extends Controller
             try {
                 $path = $request->file('photo')->store('student_photos', 'public');
 
-                // Compress the uploaded photo to save storage (Premium plan: 20GB)
-                $fullPath = storage_path('app/public/' . $path);
-                if (file_exists($fullPath)) {
-                    ImageOptimizer::optimize($fullPath);
+                // Compress photo to save storage — skip if optimizer not available
+                try {
+                    $fullPath = storage_path('app/public/' . $path);
+                    if (file_exists($fullPath)) {
+                        ImageOptimizer::optimize($fullPath);
+                    }
+                } catch (\Throwable $e) {
+                    // Compression failed — photo is still saved, that's fine
                 }
 
                 $user->photo = $path;
