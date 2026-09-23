@@ -182,12 +182,43 @@
         const fileInput = document.querySelector('input[name="photo"]');
         const fileNameSpan = document.querySelector('.file-name');
 
+        function compressImageFile(file, callback) {
+            if (!file || !file.type.startsWith('image/')) { callback(file); return; }
+            const img = new Image();
+            const url = URL.createObjectURL(file);
+            img.onload = function () {
+                URL.revokeObjectURL(url);
+                const maxDim = 1024;
+                const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round(img.width * scale));
+                canvas.height = Math.max(1, Math.round(img.height * scale));
+                canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                canvas.toBlob(function (blob) {
+                    if (!blob || blob.size >= file.size) { callback(file); return; }
+                    callback(new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }));
+                }, 'image/jpeg', 0.8);
+            };
+            img.onerror = function () { URL.revokeObjectURL(url); callback(file); };
+            img.src = url;
+        }
+
         fileInput.addEventListener('change', function () {
-            if (fileInput.files.length > 0) {
-                fileNameSpan.textContent = fileInput.files[0].name;
-            } else {
+            if (fileInput.files.length === 0) {
                 fileNameSpan.textContent = 'No chosen file';
+                return;
             }
+            const original = fileInput.files[0];
+            fileNameSpan.textContent = 'Compressing…';
+            compressImageFile(original, function (compressed) {
+                if (compressed !== original) {
+                    const dt = new DataTransfer();
+                    dt.items.add(compressed);
+                    fileInput.files = dt.files;
+                }
+                const kb = Math.round(compressed.size / 1024);
+                fileNameSpan.textContent = compressed.name + ' (' + kb + ' KB)';
+            });
         });
     });
 
