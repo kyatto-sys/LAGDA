@@ -33,7 +33,11 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // 'serve' stays false (default) — this disk holds private files.
+            // If enabled, the framework would register its own GET /storage/...
+            // route for this PRIVATE disk first and block our public files
+            // with 403. Public files are served via the 'public' disk below.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],
@@ -43,6 +47,10 @@ return [
             'root' => storage_path('app/public'),
             'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
             'visibility' => 'public',
+            // Hostinger shared disables symlinks, so storage:link is
+            // impossible. 'serve' makes the framework itself serve
+            // public-disk files at /storage/... (no symlink needed).
+            'serve' => true,
             'throw' => false,
             'report' => false,
         ],
