@@ -84,6 +84,27 @@ test('guard guest QR scan logs a guest record', function () {
     expect(GuestRecord::where('full_name', 'Guest Visitor')->count())->toBe(1);
 });
 
+test('guard guest QR scan leaves a GUEST entry log for YOLO matching', function () {
+    $slot = GuestSlot::create([
+        'slot_code' => 'GUEST-002',
+        'guest_name' => 'Guest Visitor 2',
+        'status' => 'OCCUPIED',
+        'qr_code' => 'fake-qr',
+    ]);
+    $guard = Guard::factory()->create();
+    $this->actingAs($guard, 'guard');
+
+    $qr = Crypt::encryptString('guest|GUEST-002');
+
+    $this->post(route('guard.scan_qr.post'), ['qr_code' => $qr])
+        ->assertRedirect();
+
+    $log = EntryLog::where('sr_code', 'GUEST')->first();
+    expect($log)->not->toBeNull();
+    expect($log->source)->toBe('qr');
+    expect($log->consumed_at)->toBeNull();
+});
+
 test('guard scan of unknown QR shows error', function () {
     $guard = Guard::factory()->create();
     $this->actingAs($guard, 'guard');

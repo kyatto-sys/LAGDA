@@ -96,6 +96,19 @@ class ScanQrController extends Controller
                         'entry_time' => now()->format('H:i:s'),
                     ]);
 
+                    // Also leave an EntryLog row (sr_code = 'GUEST') so the
+                    // YOLO recent-scan lookup can find and claim this guest
+                    // scan — otherwise the guest's vehicle is wrongly
+                    // logged as an UNKNOWN violation.
+                    EntryLog::create([
+                        'sr_code'      => 'GUEST',
+                        'full_name'    => $slot->guest_name,
+                        'department'   => 'N/A',
+                        'vehicle_type' => 'N/A',
+                        'scanned_at'   => now(),
+                        'source'       => 'qr',
+                    ]);
+
                     // Go to the records page, filtered to the visitor.
                     return redirect()->route('guard.records', [
                         'search'    => $slot->guest_name,
@@ -303,6 +316,17 @@ class ScanQrController extends Controller
                         'qr_code'    => $slotCode,
                         'entry_date' => today(),
                         'entry_time' => now()->format('H:i:s'),
+                    ]);
+
+                    // EntryLog row (sr_code = 'GUEST') so the YOLO
+                    // recent-scan lookup can find and claim this guest scan.
+                    EntryLog::create([
+                        'sr_code'      => 'GUEST',
+                        'full_name'    => $slot->guest_name,
+                        'department'   => 'N/A',
+                        'vehicle_type' => 'N/A',
+                        'scanned_at'   => now(),
+                        'source'       => 'api',
                     ]);
 
                     return response()->json([

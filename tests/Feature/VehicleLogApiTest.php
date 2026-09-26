@@ -338,8 +338,24 @@ test('storeLog resolves the vehicle when plate is UNKNOWN and student has one ve
     expect($trace->vehicle_type)->not->toBe('Unknown');
 });
 
-test('guest passes are excluded from student record queries', function () {
-    EntryRecord::create([
+test('recentScan finds a guest scan for student_id GUEST', function () {
+    EntryLog::create([
+        'sr_code' => 'GUEST',
+        'full_name' => 'Guest Visitor',
+        'scanned_at' => now(),
+        'source' => 'api',
+    ]);
+
+    $response = $this->getJson('/api/student/recent-scans?student_id=GUEST&token=' . $this->token);
+
+    $response->assertOk()
+        ->assertJson(['scanned' => true, 'student_id' => 'GUEST']);
+
+    // Claimed — a second vehicle cannot reuse it.
+    expect(EntryLog::where('sr_code', 'GUEST')->first()->consumed_at)->not->toBeNull();
+});
+
+test('guest passes are excluded from student record queries', function () {    EntryRecord::create([
         'sr_code' => 'GUEST', 'full_name' => 'Guest', 'dept' => 'N/A',
         'vehicle_type' => 'N/A', 'entry_date' => today()->toDateString(),
         'entry_time' => '08:00:00', 'sticker_no' => '', 'sticker_validity' => 'Valid',

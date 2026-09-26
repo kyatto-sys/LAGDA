@@ -145,6 +145,12 @@ test('sync entries uploads an offline guest entry to guest_records', function ()
         ->and(GuestRecord::first()->client_id)->toBe('G-0001')
         ->and(GuestRecord::first()->full_name)->toBe('Yvaine Limo')
         ->and(GuestRecord::first()->qr_code)->toBe('GUEST-001');
+
+    // Guest scan also leaves a GUEST entry log so YOLO can match the pass.
+    $log = EntryLog::where('sr_code', 'GUEST')->first();
+    expect($log)->not->toBeNull();
+    expect($log->source)->toBe('api');
+    expect($log->client_id)->toBe('G-0001');
 });
 
 test('sync entries dedupes offline guest entries by client_id', function () {

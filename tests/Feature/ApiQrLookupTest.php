@@ -10,6 +10,7 @@
 // ============================================================
 
 use App\Helpers\CodingDay;
+use App\Models\EntryLog;
 use App\Models\GuestSlot;
 use App\Models\User;
 use App\Models\Vehicle;
@@ -69,6 +70,25 @@ it('api verify-qr grants guest with type guest', function () {
         ->assertJsonPath('status', 'GRANTED')
         ->assertJsonPath('type', 'guest')
         ->assertJsonPath('full_name', 'Yvaine Limo');
+});
+
+it('api verify-qr guest scan leaves a GUEST entry log for YOLO matching', function () {
+    GuestSlot::create([
+        'slot_code'  => 'GUEST-002',
+        'guest_name' => 'Yvaine Limo 2',
+        'status'     => 'OCCUPIED',
+    ]);
+
+    $payload = Crypt::encryptString('guest|GUEST-002');
+
+    $this->postJson('/api/verify-qr', [
+        'qr_code' => $payload,
+    ], ['Authorization' => 'Bearer ' . config('app.yolo_api_token')])->assertOk();
+
+    $log = EntryLog::where('sr_code', 'GUEST')->first();
+    expect($log)->not->toBeNull();
+    expect($log->source)->toBe('api');
+    expect($log->consumed_at)->toBeNull();
 });
 
 it('api verify-qr denies deactivated account', function () {

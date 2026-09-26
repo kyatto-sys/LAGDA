@@ -151,6 +151,18 @@ class SyncController extends Controller
                         'entry_time'  => $scannedAt->format('H:i:s'),
                         'client_id'   => $entry['client_id'],
                     ]);
+                    // EntryLog row (sr_code = 'GUEST') so the YOLO
+                    // recent-scan lookup can find this guest scan.
+                    // Same client_id keeps replay-dedupe consistent.
+                    EntryLog::create([
+                        'client_id'    => $entry['client_id'],
+                        'sr_code'      => 'GUEST',
+                        'full_name'    => !empty($entry['full_name']) ? $entry['full_name'] : $slot->guest_name,
+                        'department'   => 'N/A',
+                        'vehicle_type' => 'N/A',
+                        'scanned_at'   => $scannedAt,
+                        'source'       => 'api',
+                    ]);
                     $accepted[] = $entry['client_id'];
                     continue;
                 }
