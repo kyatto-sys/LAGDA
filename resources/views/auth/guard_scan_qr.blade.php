@@ -74,6 +74,7 @@
 
                 <div class="scan-wrap">
                     <div class="scan-box" id="scannerBox">
+                        <div id="scanViewport"></div>
                         <div class="scan-loading" id="scanLoading"><i class="fa-solid fa-video"></i> Starting camera...</div>
                         <div class="scan-error-msg" id="scanError"><i class="fa-solid fa-video-slash"></i><span id="scanErrorText"></span></div>
                     </div>
@@ -102,6 +103,7 @@
     <script>
         var scanLocked = false;
         var activeScanner = null;
+        var scannerStarting = false;
 
         // The html5-qrcode build exposes its classes under the
         // __Html5QrcodeLibrary__ namespace (or as a global Html5Qrcode
@@ -134,11 +136,13 @@
                         response.text().then(function(txt) {
                             alert('Scan failed: ' + txt);
                             scanLocked = false;
+                            initScanner();
                         });
                     }
                 }).catch(function() {
                     alert('Network error. Please try again.');
                     scanLocked = false;
+                    initScanner();
                 });
             }
 
@@ -169,14 +173,16 @@
         }
 
         function fixCameraVideo() {
-            var box = document.getElementById('scannerBox');
-            if (!box) return;
-            
-            // Only style direct child DIVs created by html5-qrcode, avoiding inner helper elements
-            var directDivs = box.children;
-            for (var i = 0; i < directDivs.length; i++) {
-                var el = directDivs[i];
-                if (el.tagName === 'DIV' && el.id !== 'scanLoading' && el.id !== 'scanError') {
+            var viewport = document.getElementById('scanViewport');
+            if (!viewport) return;
+
+            // The library renders its video container INSIDE #scanViewport.
+            // Fill that container (and the viewport itself) so the preview
+            // covers the whole scanner box.
+            var targets = [viewport].concat(Array.prototype.slice.call(viewport.children));
+            for (var i = 0; i < targets.length; i++) {
+                var el = targets[i];
+                if (el.tagName === 'DIV') {
                     el.style.setProperty('position', 'absolute', 'important');
                     el.style.setProperty('inset', '0', 'important');
                     el.style.setProperty('width', '100%', 'important');
@@ -186,7 +192,7 @@
             }
 
             // Target video element explicitly
-            var videos = box.getElementsByTagName('video');
+            var videos = viewport.getElementsByTagName('video');
             for (var j = 0; j < videos.length; j++) {
                 var video = videos[j];
                 video.style.setProperty('width', '100%', 'important');
@@ -214,6 +220,7 @@
         }
 
         function initScanner() {
+            if (scannerStarting) return;
             stopActiveScanner();
 
             var box = document.getElementById('scannerBox');
@@ -249,8 +256,15 @@
             }
 
             var qrbox = getQrboxSize();
-            var html5QrCode = new Html5Qrcode('scannerBox');
+            var html5QrCode = new Html5Qrcode('scanViewport');
             activeScanner = html5QrCode;
+            scannerStarting = true;
+
+            function doneStarting() {
+                scannerStarting = false;
+                loading.style.display = 'none';
+                fixCameraVideo();
+            }
 
             // Start scanning directly using facingMode: "environment" (rear camera)
             // This is the most reliable way to prompt permissions on Safari/Chrome.
@@ -260,23 +274,18 @@
                 { fps: 10, qrbox: qrbox },
                 onScanSuccess,
                 function() {}
-            ).then(function() {
-                loading.style.display = 'none';
-                fixCameraVideo();
-            }).catch(function(err) {
+            ).then(doneStarting).catch(function(err) {
                 console.warn("Failed to start with environment camera, falling back to any camera:", err);
-                
+
                 // Fallback: try starting with the front/default camera
                 html5QrCode.start(
                     { facingMode: "user" },
                     { fps: 10, qrbox: qrbox },
                     onScanSuccess,
                     function() {}
-                ).then(function() {
-                    loading.style.display = 'none';
-                    fixCameraVideo();
-                }).catch(function(fallbackErr) {
+                ).then(doneStarting).catch(function(fallbackErr) {
                     console.error("Camera access failed entirely:", fallbackErr);
+                    scannerStarting = false;
                     loading.style.display = 'none';
                     error.style.display = 'flex';
                     errorText.innerHTML = 'Camera access denied or no camera found.<br>' +
@@ -291,6 +300,7 @@
         });
 
         window.addEventListener('resize', function() {
+            if (scannerStarting || scanLocked) return;
             clearTimeout(window._resizeTimer);
             window._resizeTimer = setTimeout(initScanner, 400);
         });

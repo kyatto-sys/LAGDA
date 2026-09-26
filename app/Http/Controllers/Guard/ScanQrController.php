@@ -238,7 +238,7 @@ class ScanQrController extends Controller
         EntryRecord::create([
             'sr_code'          => $user->sr_code,
             'full_name'        => $user->name,
-            'dept'             => $user->department,
+            'dept'             => $user->department ?? 'N/A',
             'vehicle_type'     => $vehicle->vehicle_type,
             'entry_date'       => today(),
             'entry_time'       => now()->format('H:i:s'),
@@ -458,7 +458,7 @@ class ScanQrController extends Controller
         EntryRecord::create([
             'sr_code'          => $user->sr_code,
             'full_name'        => $user->name,
-            'dept'             => $user->department,
+            'dept'             => $user->department ?? 'N/A',
             'vehicle_type'     => $vehicle->vehicle_type,
             'entry_date'       => today(),
             'entry_time'       => now()->format('H:i:s'),
