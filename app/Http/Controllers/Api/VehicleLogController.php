@@ -152,6 +152,16 @@ class VehicleLogController extends Controller
             ], 404);
         }
 
+        // The YOLO gate has no license-plate recognition, so plate_number
+        // is always "UNKNOWN" and $vehicle is null here. If the identified
+        // student owns exactly ONE vehicle, use it — so vehicle_type,
+        // sticker number, and validity resolve correctly instead of
+        // 'Unknown'. (With 2+ vehicles the correct one can't be
+        // determined, so it stays 'Unknown'.)
+        if (!$vehicle && $user && $user->vehicles->count() === 1) {
+            $vehicle = $user->vehicles->first();
+        }
+
         // OFFLINE-FIRST: if this exact event was already recorded (a replay
         // from the Pi's buffered queue after a network blip), don't create a
         // duplicate. The Pi sends its own unique client_id for this.

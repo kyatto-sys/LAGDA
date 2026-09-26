@@ -23,8 +23,8 @@ class DashboardController extends Controller
 
         $daysInMonth = Carbon::createFromDate($year, $month)->daysInMonth;
 
-        // Daily counts
-        $dailyLogs = EntryRecord::whereYear('entry_date', $year)
+        // Daily counts (student entries only — guest passes excluded)
+        $dailyLogs = EntryRecord::excludeGuests()->whereYear('entry_date', $year)
             ->whereMonth('entry_date', $month)
             ->get(['entry_date'])
             ->groupBy(fn ($record) => (int) $record->entry_date->format('j'))
@@ -50,8 +50,8 @@ class DashboardController extends Controller
             ['path' => $request->url(), 'query' => $request->query()]
         );
 
-        // Vehicle type distribution for pie chart
-        $typeCounts = EntryRecord::whereYear('entry_date', $year)
+        // Vehicle type distribution for pie chart (students only)
+        $typeCounts = EntryRecord::excludeGuests()->whereYear('entry_date', $year)
             ->whereMonth('entry_date', $month)
             ->selectRaw('vehicle_type, COUNT(*) as count')
             ->groupBy('vehicle_type')

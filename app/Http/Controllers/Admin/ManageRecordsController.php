@@ -33,8 +33,9 @@ class ManageRecordsController extends Controller
             return view('auth.admin_manageRecords', compact('records', 'userType'));
         }
 
-        // Student (default)
-        $query = EntryRecord::query();
+        // Student (default) — guest passes (sr_code = 'GUEST') are
+        // excluded; they live in guest_records + the guest tab.
+        $query = EntryRecord::excludeGuests();
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -91,11 +92,12 @@ class ManageRecordsController extends Controller
         }
     }
 
-    // ACTION: download all records as a CSV file (Excel-friendly).
+    // ACTION: download all STUDENT records as a CSV file (Excel-friendly).
+    // Guest passes are excluded (same rule as the student list).
     public function export(Request $request)
     {
         try {
-            $query = EntryRecord::query();
+            $query = EntryRecord::excludeGuests();
 
             if ($request->filled('search')) {
                 $search = $request->search;

@@ -25,7 +25,9 @@ class RecordsController extends Controller
             return view('auth.guard_records', compact('records', 'userType'));
         }
 
-        $query = EntryRecord::query();
+        // Student tab: guest passes (sr_code = 'GUEST') are excluded —
+        // they have their own guest_records table + guest tab.
+        $query = EntryRecord::excludeGuests();
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {

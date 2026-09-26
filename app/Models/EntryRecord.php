@@ -20,4 +20,16 @@ class EntryRecord extends Model
     protected $casts = [
         'entry_date' => 'date',
     ];
+
+    /**
+     * Scope: student entries only (exclude guest passes).
+     *
+     * YOLO guest passes are stored here with sr_code = 'GUEST', but they
+     * must not appear in student lists, CSV exports, or dashboard stats
+     * (guests have their own guest_records table + guest tab).
+     */
+    public function scopeExcludeGuests($query)
+    {
+        return $query->where('sr_code', '!=', 'GUEST');
+    }
 }

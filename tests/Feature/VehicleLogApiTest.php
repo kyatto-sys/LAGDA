@@ -285,3 +285,46 @@ test('storeLog flags the second compliant pass on the same day', function () {
     expect($latest->flag_reason)->toBe('Multiple Entries');
     expect(EntryLog::where('sr_code', $user->sr_code)->where('source', 'yolo')->where('is_flagged', true)->count())->toBe(1);
 });
+
+test('storeLog resolves the vehicle when plate is UNKNOWN and student has one vehicle', function () {
+    $user = User::factory()->create(['sr_code' => '23-77702', 'department' => 'CICS', 'sticker_no' => 'S26-702']);
+    $vehicle = Vehicle::factory()->create([
+        'user_id' => $user->id,
+        'sticker_number' => 'S26-702',
+        'vehicle_type' => 'Car',
+        'valid_until' => now()->addMonth(),
+    ]);
+
+    // The YOLO has no plate recognition — it always sends UNKNOWN.
+    $response = $this->postJson('/api/student/vehicle-log?token=' . $this->token, [
+        'plate_number' => 'UNKNOWN',
+        'timestamp' => now()->format('Y-m-d\TH:i:sP'),
+        'student_id' => $user->sr_code,
+    ]);
+
+    $response->assertOk()->assertJson(['status' => 'ok']);
+
+    $record = EntryRecord::where('sr_code', $user->sr_code)->first();
+    expect($record)->not->toBeNull();
+    expect($record->vehicle_type)->toBe('Car');
+    expect($record->sticker_no)->toBe('S26-702');
+    expect($record->vehicle_type)->not->toBe('Unknown');
+});
+
+test('guest passes are excluded from student record queries', function () {
+    EntryRecord::create([
+        'sr_code' => 'GUEST', 'full_name' => 'Guest', 'dept' => 'N/A',
+        'vehicle_type' => 'N/A', 'entry_date' => today()->toDateString(),
+        'entry_time' => '08:00:00', 'sticker_no' => '', 'sticker_validity' => 'Valid',
+    ]);
+    $user = User::factory()->create(['sr_code' => '23-77703']);
+    EntryRecord::create([
+        'sr_code' => $user->sr_code, 'full_name' => $user->name, 'dept' => 'CICS',
+        'vehicle_type' => 'Car', 'entry_date' => today()->toDateString(),
+        'entry_time' => '09:00:00', 'sticker_no' => 'S26-703', 'sticker_validity' => 'Valid',
+    ]);
+
+    expect(EntryRecord::count())->toBe(2);
+    expect(EntryRecord::excludeGuests()->count())->toBe(1);
+    expect(EntryRecord::excludeGuests()->first()->sr_code)->toBe($user->sr_code);
+});
