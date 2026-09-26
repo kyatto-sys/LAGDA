@@ -261,3 +261,27 @@ test('storeViolation dedupes replays via client_id', function () {
 
     expect(EntryLog::where('source', 'yolo')->where('client_id', $clientId)->count())->toBe(1);
 });
+
+test('storeLog flags the second compliant pass on the same day', function () {
+    $user = User::factory()->create(['sr_code' => '23-77701', 'department' => 'CICS', 'sticker_no' => 'S26-701']);
+    $vehicle = Vehicle::factory()->create([
+        'user_id' => $user->id,
+        'sticker_number' => 'S26-701',
+        'valid_until' => now()->addMonth(),
+    ]);
+
+    $payload = [
+        'plate_number' => $vehicle->plate_number,
+        'timestamp' => now()->format('Y-m-d\TH:i:sP'),
+        'student_id' => $user->sr_code,
+    ];
+
+    $this->postJson('/api/student/vehicle-log?token=' . $this->token, $payload)->assertOk();
+    $this->postJson('/api/student/vehicle-log?token=' . $this->token, $payload)->assertOk();
+
+    expect(EntryRecord::where('sr_code', $user->sr_code)->count())->toBe(2);
+
+    $latest = EntryRecord::where('sr_code', $user->sr_code)->latest('id')->first();
+    expect($latest->flag_reason)->toBe('Multiple Entries');
+    expect(EntryLog::where('sr_code', $user->sr_code)->where('source', 'yolo')->where('is_flagged', true)->count())->toBe(1);
+});

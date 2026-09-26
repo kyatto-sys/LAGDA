@@ -187,3 +187,32 @@ test('sync entries rejects a guest entry with an unknown slot', function () {
 
     expect(GuestRecord::count())->toBe(0);
 });
+
+test('sync entries flags the second offline entry on the same day', function () {
+    $user = User::factory()->create(['department' => 'CAS']);
+
+    $base = [
+        'sr_code'          => $user->sr_code,
+        'full_name'        => $user->name,
+        'department'       => 'CAS',
+        'vehicle_type'     => 'Sedan',
+        'sticker_no'       => 'S26-200',
+        'sticker_validity' => 'Valid',
+        'scanned_at'       => now()->subMinutes(5)->format('Y-m-d\TH:i:sP'),
+    ];
+
+    $entries = [
+        array_merge(['client_id' => 'C-FLAG-1'], $base),
+        array_merge(['client_id' => 'C-FLAG-2'], $base),
+    ];
+
+    $this->postJson('/api/sync/entries?token=' . $this->token, ['entries' => $entries])
+        ->assertOk()
+        ->assertJsonPath('accepted', ['C-FLAG-1', 'C-FLAG-2']);
+
+    expect(EntryRecord::where('sr_code', $user->sr_code)->count())->toBe(2);
+
+    $latest = EntryRecord::where('sr_code', $user->sr_code)->latest('id')->first();
+    expect($latest->flag_reason)->toBe('Multiple Entries');
+    expect(EntryLog::where('sr_code', $user->sr_code)->where('is_flagged', true)->count())->toBe(1);
+});

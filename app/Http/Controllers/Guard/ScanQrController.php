@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Log;
 use App\Helpers\CodingDay;
+use App\Helpers\EntryFlag;
 
 /**
  * ScanQrController — the website's "scanner".
@@ -205,28 +206,8 @@ class ScanQrController extends Controller
             return back()->with('error', 'Access denied: Vehicle sticker expired on ' . $vehicle->valid_until->format('F j, Y') . '. Please renew.')->withInput();
         }
 
-        // --- FLAG LOGIC: multiple entries in one day ---
-        $flagReason = null;
-
-        // How many times has this student already entered TODAY?
-        $todayEntryCount = EntryRecord::where('sr_code', $user->sr_code)
-            ->whereDate('entry_date', today())
-            ->count();
-
-        if ($todayEntryCount > 0) {
-            // Already entered — flag the entry as "Multiple Entries".
-            $flagReason = 'Multiple Entries';
-
-            // Remove the old flag from previous entries (so only one
-            // is flagged — the latest one).
-            EntryRecord::where('sr_code', $user->sr_code)
-                ->whereDate('entry_date', today())
-                ->update(['flag_reason' => null]);
-
-            EntryLog::where('sr_code', $user->sr_code)
-                ->whereDate('scanned_at', today())
-                ->update(['flag_reason' => null, 'is_flagged' => false]);
-        }
+        // --- FLAG LOGIC: multiple entries in one day (shared rule) ---
+        $flagReason = EntryFlag::forNewEntry($user->sr_code, today());
 
         // sticker_validity is ENUM ['Valid','Invalid','Expired'] in MySQL —
         // make sure the value is one of those.
@@ -433,21 +414,8 @@ class ScanQrController extends Controller
             ]);
         }
 
-        // --- FLAG LOGIC: multiple entries in one day (like the guard flow) ---
-        $flagReason = null;
-        $todayEntryCount = EntryRecord::where('sr_code', $user->sr_code)
-            ->whereDate('entry_date', today())
-            ->count();
-
-        if ($todayEntryCount > 0) {
-            $flagReason = 'Multiple Entries';
-            EntryRecord::where('sr_code', $user->sr_code)
-                ->whereDate('entry_date', today())
-                ->update(['flag_reason' => null]);
-            EntryLog::where('sr_code', $user->sr_code)
-                ->whereDate('scanned_at', today())
-                ->update(['flag_reason' => null, 'is_flagged' => false]);
-        }
+        // --- FLAG LOGIC: multiple entries in one day (shared rule, like the guard flow) ---
+        $flagReason = EntryFlag::forNewEntry($user->sr_code, today());
 
         // sticker_validity ENUM guard (MySQL 1265 fix).
         $stickerValidity = $vehicle->valid_until

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Helpers\EntryFlag;
 use App\Models\EntryRecord;
 use App\Models\EntryLog;
 use App\Models\GuestRecord;
@@ -167,6 +168,12 @@ class SyncController extends Controller
                     ? $entry['sticker_validity']
                     : 'Valid';
 
+                // --- FLAG LOGIC (server-side): 2nd+ entry of this student
+                // on the entry's date is flagged — same shared rule as
+                // guard/kiosk/YOLO paths. The Pi never sends a meaningful
+                // flag_reason, so the server always computes it.
+                $flagReason = EntryFlag::forNewEntry($user->sr_code, $scannedAt);
+
                 // Record in entry_records — the PERMANENT log of entries.
                 EntryRecord::create([
                     'sr_code'          => $user->sr_code,
@@ -177,7 +184,7 @@ class SyncController extends Controller
                     'entry_time'       => $scannedAt->format('H:i:s'),
                     'sticker_no'       => $entry['sticker_no'] ?? 'N/A',
                     'sticker_validity' => $stickerValidity,
-                    'flag_reason'      => $entry['flag_reason'] ?? null,
+                    'flag_reason'      => $flagReason,
                 ]);
 
                 // Also record in entry_logs (with a client_id for dedupe).
@@ -187,8 +194,8 @@ class SyncController extends Controller
                     'full_name'    => $entry['full_name'] ?: $user->name,
                     'department'   => $entry['department'] ?: $user->department,
                     'vehicle_type' => $entry['vehicle_type'] ?? 'Unknown',
-                    'flag_reason'  => $entry['flag_reason'] ?? null,
-                    'is_flagged'   => !empty($entry['flag_reason']),
+                    'flag_reason'  => $flagReason,
+                    'is_flagged'   => $flagReason !== null,
                     'scanned_at'   => $scannedAt,
                     'source'       => 'api',
                 ]);

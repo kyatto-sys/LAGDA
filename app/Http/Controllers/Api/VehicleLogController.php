@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Helpers\EntryFlag;
 use App\Models\CapturedFrame;
 use App\Models\EntryLog;
 use App\Models\EntryRecord;
@@ -193,6 +194,9 @@ class VehicleLogController extends Controller
         }
 
         $entryDate = now()->parse($request->timestamp);
+        // --- FLAG LOGIC: multiple entries in one day (shared rule with
+        // guard/kiosk scans — YOLO passes used to skip this entirely) ---
+        $flagReason = EntryFlag::forNewEntry($user->sr_code, $entryDate);
         // sticker_validity is ENUM ['Valid','Invalid','Expired'] in MySQL —
         // do not save any other value or the database will error.
         $stickerValidity = $vehicle?->valid_until
@@ -209,6 +213,7 @@ class VehicleLogController extends Controller
             'entry_time'       => $entryDate->format('H:i:s'),
             'sticker_no'       => $vehicle?->sticker_number ?? $user->sticker_no,
             'sticker_validity' => $stickerValidity,
+            'flag_reason'      => $flagReason,
         ]);
 
         // Also save in entry_logs (with source = 'yolo' so we know
@@ -218,6 +223,8 @@ class VehicleLogController extends Controller
             'full_name'    => $user->name,
             'department'   => $user->department,
             'vehicle_type' => $vehicle?->vehicle_type ?? 'Unknown',
+            'flag_reason'  => $flagReason,
+            'is_flagged'   => $flagReason !== null,
             'scanned_at'   => $entryDate,
             'source'       => 'yolo',
             'client_id'    => $request->client_id,
