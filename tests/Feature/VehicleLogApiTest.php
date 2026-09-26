@@ -270,20 +270,58 @@ test('storeLog flags the second compliant pass on the same day', function () {
         'valid_until' => now()->addMonth(),
     ]);
 
-    $payload = [
+    // Two passes 20 minutes apart (outside the 15-min scan window,
+    // so each one records its own entry).
+    $first = [
+        'plate_number' => $vehicle->plate_number,
+        'timestamp' => now()->subMinutes(20)->format('Y-m-d\TH:i:sP'),
+        'student_id' => $user->sr_code,
+    ];
+    $second = [
         'plate_number' => $vehicle->plate_number,
         'timestamp' => now()->format('Y-m-d\TH:i:sP'),
         'student_id' => $user->sr_code,
     ];
 
-    $this->postJson('/api/student/vehicle-log?token=' . $this->token, $payload)->assertOk();
-    $this->postJson('/api/student/vehicle-log?token=' . $this->token, $payload)->assertOk();
+    $this->postJson('/api/student/vehicle-log?token=' . $this->token, $first)->assertOk();
+    $this->postJson('/api/student/vehicle-log?token=' . $this->token, $second)->assertOk();
 
     expect(EntryRecord::where('sr_code', $user->sr_code)->count())->toBe(2);
 
     $latest = EntryRecord::where('sr_code', $user->sr_code)->latest('id')->first();
     expect($latest->flag_reason)->toBe('Multiple Entries');
     expect(EntryLog::where('sr_code', $user->sr_code)->where('source', 'yolo')->where('is_flagged', true)->count())->toBe(1);
+});
+
+test('storeLog does not duplicate the scan entry (scan logs, YOLO verifies)', function () {
+    $user = User::factory()->create(['sr_code' => '23-77704', 'department' => 'CICS', 'sticker_no' => 'S26-704']);
+    $vehicle = Vehicle::factory()->create([
+        'user_id' => $user->id,
+        'sticker_number' => 'S26-704',
+        'vehicle_type' => 'Car',
+        'valid_until' => now()->addMonth(),
+    ]);
+
+    // The QR scan already logged this visit 2 minutes ago.
+    $scanEntry = EntryRecord::create([
+        'sr_code' => $user->sr_code, 'full_name' => $user->name, 'dept' => 'CICS',
+        'vehicle_type' => 'Car', 'entry_date' => today()->toDateString(),
+        'entry_time' => now()->subMinutes(2)->format('H:i:s'),
+        'sticker_no' => 'S26-704', 'sticker_validity' => 'Valid',
+    ]);
+
+    $response = $this->postJson('/api/student/vehicle-log?token=' . $this->token, [
+        'plate_number' => $vehicle->plate_number,
+        'timestamp' => now()->format('Y-m-d\TH:i:sP'),
+        'student_id' => $user->sr_code,
+    ]);
+
+    $response->assertOk()->assertJson(['status' => 'ok', 'entry_id' => $scanEntry->id]);
+
+    // Still one visit row — plus one lightweight yolo trace, no flag.
+    expect(EntryRecord::where('sr_code', $user->sr_code)->count())->toBe(1);
+    expect(EntryLog::where('sr_code', $user->sr_code)->where('source', 'yolo')->count())->toBe(1);
+    expect(EntryLog::where('sr_code', $user->sr_code)->where('is_flagged', true)->count())->toBe(0);
 });
 
 test('storeLog resolves the vehicle when plate is UNKNOWN and student has one vehicle', function () {
