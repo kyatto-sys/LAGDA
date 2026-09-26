@@ -24,11 +24,12 @@ class VehicleLogController extends Controller
 {
     /**
      * Get the latest QR scan that has not been used yet.
-     * GET /api/student/recent-scans?student_id=<sr_code>[&plate_number=...]
+     * GET /api/student/recent-scans?student_id=<sr_code>[&plate_number=...][&is_guest=1]
      *
      * Flow: a student scans the QR at the kiosk -> the car passes
      * through the gate -> the YOLO asks "who is this student?" to
-     * link the vehicle to the student.
+     * link the vehicle to the student. For guests, the YOLO sends
+     * is_guest=1 (legacy: student_id=GUEST) to match the guest scan.
      */
     public function recentScan(Request $request)
     {
@@ -48,10 +49,15 @@ class VehicleLogController extends Controller
             ->whereNull('consumed_at')
             ->where('scanned_at', '>=', $oneMinuteAgo);
 
-        // If the YOLO provided a student_id (sr_code), filter to that
-        // student's scan directly (the YOLO knows the student from the
-        // scan session — its client sends `student_id`).
-        if ($request->filled('student_id')) {
+        // If the YOLO says this is a guest (is_guest=1), match the guest
+        // scan directly. (Legacy clients send student_id=GUEST instead —
+        // still honored so old kiosk software keeps working.)
+        if ($request->boolean('is_guest')) {
+            $query->where('sr_code', 'GUEST');
+        } elseif ($request->filled('student_id')) {
+            // If the YOLO provided a student_id (sr_code), filter to that
+            // student's scan directly (the YOLO knows the student from the
+            // scan session — its client sends `student_id`).
             $query->where('sr_code', $request->student_id);
         } elseif ($request->filled('plate_number')) {
             // Legacy fallback: filter by the vehicle's owner instead.
@@ -112,7 +118,21 @@ class VehicleLogController extends Controller
             'timestamp'    => 'required|date_format:Y-m-d\TH:i:sP',
             'student_id'   => 'nullable|string',
             'client_id'    => 'nullable|string',
+            'is_guest'     => 'nullable|boolean',
         ]);
+
+        // GUEST pass? Guests are identified by is_guest=1 (legacy clients
+        // send student_id=GUEST instead — still honored). The guest scan
+        // already logged a GuestRecord, so there is nothing to write here.
+        $isGuest = $request->boolean('is_guest')
+            || ($request->filled('student_id') && $request->student_id === 'GUEST');
+
+        if ($isGuest) {
+            return response()->json([
+                'status'   => 'compliant_logged',
+                'entry_id' => null,
+            ]);
+        }
 
         // Find the vehicle (and its owner) using the plate number.
         $vehicle = Vehicle::where('plate_number', $request->plate_number)
@@ -130,14 +150,6 @@ class VehicleLogController extends Controller
         }
 
         if (!$user) {
-            // Guest passes (student_id = "GUEST") need no row — the guest
-            // scan already logged a GuestRecord. Just acknowledge.
-            if ($request->filled('student_id') && $request->student_id === 'GUEST') {
-                return response()->json([
-                    'status'   => 'compliant_logged',
-                    'entry_id' => null,
-                ]);
-            }
             return response()->json([
                 'status' => 'error',
                 'message' => 'No vehicle or owner found for plate number.',

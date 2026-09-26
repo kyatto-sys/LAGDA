@@ -355,7 +355,8 @@ test('recentScan finds a guest scan for student_id GUEST', function () {
     expect(EntryLog::where('sr_code', 'GUEST')->first()->consumed_at)->not->toBeNull();
 });
 
-test('guest passes are excluded from student record queries', function () {    EntryRecord::create([
+test('guest passes are excluded from student record queries', function () {
+    EntryRecord::create([
         'sr_code' => 'GUEST', 'full_name' => 'Guest', 'dept' => 'N/A',
         'vehicle_type' => 'N/A', 'entry_date' => today()->toDateString(),
         'entry_time' => '08:00:00', 'sticker_no' => '', 'sticker_validity' => 'Valid',
@@ -370,4 +371,31 @@ test('guest passes are excluded from student record queries', function () {    E
     expect(EntryRecord::count())->toBe(2);
     expect(EntryRecord::excludeGuests()->count())->toBe(1);
     expect(EntryRecord::excludeGuests()->first()->sr_code)->toBe($user->sr_code);
+});
+
+test('storeLog accepts is_guest instead of student_id GUEST', function () {
+    $response = $this->postJson('/api/student/vehicle-log?token=' . $this->token, [
+        'plate_number' => 'UNKNOWN',
+        'timestamp' => now()->format('Y-m-d\TH:i:sP'),
+        'is_guest' => true,
+    ]);
+
+    $response->assertOk()->assertJson(['status' => 'compliant_logged', 'entry_id' => null]);
+
+    expect(EntryRecord::count())->toBe(0);
+    expect(EntryLog::where('source', 'yolo')->count())->toBe(0);
+});
+
+test('recentScan accepts is_guest instead of student_id GUEST', function () {
+    EntryLog::create([
+        'sr_code' => 'GUEST',
+        'full_name' => 'Guest Visitor',
+        'scanned_at' => now(),
+        'source' => 'api',
+    ]);
+
+    $response = $this->getJson('/api/student/recent-scans?is_guest=1&token=' . $this->token);
+
+    $response->assertOk()
+        ->assertJson(['scanned' => true, 'student_id' => 'GUEST']);
 });
