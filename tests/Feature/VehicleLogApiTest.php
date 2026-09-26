@@ -123,7 +123,7 @@ test('recentScan filters by student_id (sr_code)', function () {
         ->assertJson(['scanned' => false]);
 });
 
-test('storeLog logs a compliant entry', function () {
+test('storeLog verifies a compliant pass without creating an entry row', function () {
     $user = User::factory()->create(['sr_code' => '23-45454', 'department' => 'CICS', 'sticker_no' => 'S26-100']);
     $vehicle = Vehicle::factory()->create([
         'user_id' => $user->id,
@@ -137,12 +137,10 @@ test('storeLog logs a compliant entry', function () {
         'student_id' => $user->sr_code,
     ]);
 
-    $response->assertOk()->assertJson(['status' => 'ok']);
+    // The YOLO only verifies — the scan owns the EntryRecord.
+    $response->assertOk()->assertJson(['status' => 'ok', 'entry_id' => null]);
 
-    $record = EntryRecord::first();
-    expect($record)->not->toBeNull();
-    expect($record->sr_code)->toBe($user->sr_code);
-    expect($record->sticker_validity)->toBe('Valid');
+    expect(EntryRecord::count())->toBe(0);
     expect(EntryLog::where('source', 'yolo')->count())->toBe(1);
 });
 
@@ -232,9 +230,9 @@ test('storeLog dedupes replays via client_id', function () {
     ]);
     $second->assertOk()->assertJson(['status' => 'already_recorded']);
 
-    // Only ONE yolo entry log + ONE record should exist for this client_id.
+    // Only ONE yolo trace should exist for this client_id — and zero entry rows.
     expect(EntryLog::where('source', 'yolo')->where('client_id', $clientId)->count())->toBe(1);
-    expect(EntryRecord::count())->toBe(1);
+    expect(EntryRecord::count())->toBe(0);
 });
 
 test('storeViolation dedupes replays via client_id', function () {
@@ -262,52 +260,21 @@ test('storeViolation dedupes replays via client_id', function () {
     expect(EntryLog::where('source', 'yolo')->where('client_id', $clientId)->count())->toBe(1);
 });
 
-test('storeLog flags the second compliant pass on the same day', function () {
+test('storeLog links the pass to the existing scan entry', function () {
     $user = User::factory()->create(['sr_code' => '23-77701', 'department' => 'CICS', 'sticker_no' => 'S26-701']);
     $vehicle = Vehicle::factory()->create([
         'user_id' => $user->id,
         'sticker_number' => 'S26-701',
-        'valid_until' => now()->addMonth(),
-    ]);
-
-    // Two passes 20 minutes apart (outside the 15-min scan window,
-    // so each one records its own entry).
-    $first = [
-        'plate_number' => $vehicle->plate_number,
-        'timestamp' => now()->subMinutes(20)->format('Y-m-d\TH:i:sP'),
-        'student_id' => $user->sr_code,
-    ];
-    $second = [
-        'plate_number' => $vehicle->plate_number,
-        'timestamp' => now()->format('Y-m-d\TH:i:sP'),
-        'student_id' => $user->sr_code,
-    ];
-
-    $this->postJson('/api/student/vehicle-log?token=' . $this->token, $first)->assertOk();
-    $this->postJson('/api/student/vehicle-log?token=' . $this->token, $second)->assertOk();
-
-    expect(EntryRecord::where('sr_code', $user->sr_code)->count())->toBe(2);
-
-    $latest = EntryRecord::where('sr_code', $user->sr_code)->latest('id')->first();
-    expect($latest->flag_reason)->toBe('Multiple Entries');
-    expect(EntryLog::where('sr_code', $user->sr_code)->where('source', 'yolo')->where('is_flagged', true)->count())->toBe(1);
-});
-
-test('storeLog does not duplicate the scan entry (scan logs, YOLO verifies)', function () {
-    $user = User::factory()->create(['sr_code' => '23-77704', 'department' => 'CICS', 'sticker_no' => 'S26-704']);
-    $vehicle = Vehicle::factory()->create([
-        'user_id' => $user->id,
-        'sticker_number' => 'S26-704',
         'vehicle_type' => 'Car',
         'valid_until' => now()->addMonth(),
     ]);
 
-    // The QR scan already logged this visit 2 minutes ago.
+    // The QR scan already logged this visit.
     $scanEntry = EntryRecord::create([
         'sr_code' => $user->sr_code, 'full_name' => $user->name, 'dept' => 'CICS',
         'vehicle_type' => 'Car', 'entry_date' => today()->toDateString(),
         'entry_time' => now()->subMinutes(2)->format('H:i:s'),
-        'sticker_no' => 'S26-704', 'sticker_validity' => 'Valid',
+        'sticker_no' => 'S26-701', 'sticker_validity' => 'Valid',
     ]);
 
     $response = $this->postJson('/api/student/vehicle-log?token=' . $this->token, [
@@ -316,12 +283,33 @@ test('storeLog does not duplicate the scan entry (scan logs, YOLO verifies)', fu
         'student_id' => $user->sr_code,
     ]);
 
+    // No new row — the pass just references the scan's entry.
     $response->assertOk()->assertJson(['status' => 'ok', 'entry_id' => $scanEntry->id]);
 
-    // Still one visit row — plus one lightweight yolo trace, no flag.
     expect(EntryRecord::where('sr_code', $user->sr_code)->count())->toBe(1);
     expect(EntryLog::where('sr_code', $user->sr_code)->where('source', 'yolo')->count())->toBe(1);
-    expect(EntryLog::where('sr_code', $user->sr_code)->where('is_flagged', true)->count())->toBe(0);
+});
+
+test('storeLog creates no entry row even without a prior scan', function () {
+    $user = User::factory()->create(['sr_code' => '23-77704', 'department' => 'CICS', 'sticker_no' => 'S26-704']);
+    $vehicle = Vehicle::factory()->create([
+        'user_id' => $user->id,
+        'sticker_number' => 'S26-704',
+        'vehicle_type' => 'Car',
+        'valid_until' => now()->addMonth(),
+    ]);
+
+    $response = $this->postJson('/api/student/vehicle-log?token=' . $this->token, [
+        'plate_number' => $vehicle->plate_number,
+        'timestamp' => now()->format('Y-m-d\TH:i:sP'),
+        'student_id' => $user->sr_code,
+    ]);
+
+    $response->assertOk()->assertJson(['status' => 'ok', 'entry_id' => null]);
+
+    // Zero visit rows — only the lightweight yolo trace.
+    expect(EntryRecord::where('sr_code', $user->sr_code)->count())->toBe(0);
+    expect(EntryLog::where('sr_code', $user->sr_code)->where('source', 'yolo')->count())->toBe(1);
 });
 
 test('storeLog resolves the vehicle when plate is UNKNOWN and student has one vehicle', function () {
@@ -342,11 +330,12 @@ test('storeLog resolves the vehicle when plate is UNKNOWN and student has one ve
 
     $response->assertOk()->assertJson(['status' => 'ok']);
 
-    $record = EntryRecord::where('sr_code', $user->sr_code)->first();
-    expect($record)->not->toBeNull();
-    expect($record->vehicle_type)->toBe('Car');
-    expect($record->sticker_no)->toBe('S26-702');
-    expect($record->vehicle_type)->not->toBe('Unknown');
+    // No entry row — but the trace carries the resolved vehicle details.
+    expect(EntryRecord::where('sr_code', $user->sr_code)->count())->toBe(0);
+    $trace = EntryLog::where('sr_code', $user->sr_code)->where('source', 'yolo')->first();
+    expect($trace)->not->toBeNull();
+    expect($trace->vehicle_type)->toBe('Car');
+    expect($trace->vehicle_type)->not->toBe('Unknown');
 });
 
 test('guest passes are excluded from student record queries', function () {

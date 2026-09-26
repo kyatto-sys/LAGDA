@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Helpers\EntryFlag;
 use App\Models\CapturedFrame;
 use App\Models\EntryLog;
 use App\Models\EntryRecord;
@@ -94,15 +93,16 @@ class VehicleLogController extends Controller
     }
 
     /**
-     * Log a compliant vehicle pass.
+     * Verify a compliant vehicle pass — DETECTION ONLY, writes no entry rows.
      * POST /api/student/vehicle-log
      *
-     * Called by the YOLO when the vehicle passes properly (no violation).
-     * The YOLO only VERIFIES — the QR scan already logged the visit, so if
-     * a scan-entry exists for this student within 15 minutes of the pass,
-     * no new EntryRecord is created (otherwise every visit would produce
-     * two rows: scan + pass). Without a recent scan-entry (e.g. the scan
-     * hasn't synced yet), the pass itself is recorded as a safety net.
+     * Called by the YOLO when a vehicle passes. The QR scan already logged
+     * the visit (guard panel / kiosk / sync own ALL EntryRecords, and the
+     * guest scan owns GuestRecords), so this endpoint only verifies and
+     * leaves a lightweight yolo trace in entry_logs for audit + replay
+     * dedupe. It never creates an EntryRecord — one visit is always
+     * exactly one row, no matter how many times the camera sees it.
+     * Returns the covering scan-entry id when one exists (else null).
      */
     public function storeLog(Request $request)
     {
@@ -130,24 +130,12 @@ class VehicleLogController extends Controller
         }
 
         if (!$user) {
-            // Guest passes (student_id = "GUEST") have no registered user —
-            // still record the pass so it appears in the guard's records.
+            // Guest passes (student_id = "GUEST") need no row — the guest
+            // scan already logged a GuestRecord. Just acknowledge.
             if ($request->filled('student_id') && $request->student_id === 'GUEST') {
-                $passTime = now()->parse($request->timestamp);
-                $entry = EntryRecord::create([
-                    'sr_code'           => 'GUEST',
-                    'full_name'         => 'Guest',
-                    'dept'              => 'N/A',
-                    'vehicle_type'      => 'N/A',
-                    'entry_date'        => $passTime->toDateString(),
-                    'entry_time'        => $passTime->format('H:i:s'),
-                    'sticker_no'        => '',
-                    'sticker_validity'  => 'Valid',
-                    'flag_reason'       => null,
-                ]);
                 return response()->json([
                     'status'   => 'compliant_logged',
-                    'entry_id' => $entry->id,
+                    'entry_id' => null,
                 ]);
             }
             return response()->json([
@@ -209,80 +197,31 @@ class VehicleLogController extends Controller
 
         $entryDate = now()->parse($request->timestamp);
 
-        // NO-DUPLICATE vs the scan: the QR scan already logged this visit
-        // as an EntryRecord (the scan logs, the YOLO only verifies). If such
-        // a record exists for this student within 15 minutes of the pass,
-        // don't create another row — just leave a lightweight yolo trace
-        // below. Safety net: with NO recent scan-entry, fall through and
-        // record the entry (e.g. the offline scan hasn't synced yet).
+        // The covering scan-entry (if any) — for reference only. No new
+        // EntryRecord is ever created here, so no date window is needed.
         $coveringEntry = EntryRecord::where('sr_code', $user->sr_code)
-            ->whereDate('entry_date', $entryDate->toDateString())
-            ->whereTime('entry_time', '>=', $entryDate->copy()->subMinutes(15)->format('H:i:s'))
-            ->whereTime('entry_time', '<=', $entryDate->copy()->addMinutes(15)->format('H:i:s'))
             ->latest('id')
             ->first();
 
-        if ($coveringEntry) {
-            EntryLog::create([
-                'sr_code'      => $user->sr_code,
-                'full_name'    => $user->name,
-                'department'   => $user->department,
-                'vehicle_type' => $vehicle?->vehicle_type ?? 'Unknown',
-                'scanned_at'   => $entryDate,
-                'source'       => 'yolo',
-                'client_id'    => $request->client_id,
-            ]);
-
-            return response()->json([
-                'status'   => 'ok',
-                'entry_id' => $coveringEntry->id,
-            ]);
-        }
-
-        // --- FLAG LOGIC: multiple entries in one day (shared rule with
-        // guard/kiosk scans — YOLO passes used to skip this entirely) ---
-        $flagReason = EntryFlag::forNewEntry($user->sr_code, $entryDate);
-        // sticker_validity is ENUM ['Valid','Invalid','Expired'] in MySQL —
-        // do not save any other value or the database will error.
-        $stickerValidity = $vehicle?->valid_until
-            ? ($vehicle->valid_until->isFuture() ? 'Valid' : 'Expired')
-            : 'Valid';
-
-        // Save in entry_records (the permanent log).
-        $entryRecord = EntryRecord::create([
-            'sr_code'          => $user->sr_code,
-            'full_name'        => $user->name,
-            'dept'             => $user->department,
-            'vehicle_type'     => $vehicle?->vehicle_type ?? 'Unknown',
-            'entry_date'       => $entryDate->toDateString(),
-            'entry_time'       => $entryDate->format('H:i:s'),
-            'sticker_no'       => $vehicle?->sticker_number ?? $user->sticker_no,
-            'sticker_validity' => $stickerValidity,
-            'flag_reason'      => $flagReason,
-        ]);
-
-        // Also save in entry_logs (with source = 'yolo' so we know
-        // it came from the camera detection, not the QR scan).
+        // Lightweight yolo trace (audit + replay dedupe) — NOT an entry row.
         EntryLog::create([
             'sr_code'      => $user->sr_code,
             'full_name'    => $user->name,
             'department'   => $user->department,
             'vehicle_type' => $vehicle?->vehicle_type ?? 'Unknown',
-            'flag_reason'  => $flagReason,
-            'is_flagged'   => $flagReason !== null,
             'scanned_at'   => $entryDate,
             'source'       => 'yolo',
             'client_id'    => $request->client_id,
         ]);
 
-        Log::info('YOLO logged compliant entry', [
+        Log::info('YOLO verified compliant pass', [
             'plate' => $request->plate_number,
             'sr_code' => $user->sr_code,
         ]);
 
         return response()->json([
             'status'   => 'ok',
-            'entry_id' => $entryRecord->id,
+            'entry_id' => $coveringEntry?->id,
         ]);
     }
 
