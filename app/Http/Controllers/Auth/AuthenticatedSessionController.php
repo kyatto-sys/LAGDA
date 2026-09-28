@@ -147,7 +147,7 @@ class AuthenticatedSessionController extends Controller
     private const MAX_LOGIN_ATTEMPTS = 3;
 
     // How long a locked email stays locked (auto-releases after this).
-    private const LOGIN_LOCKOUT_MINUTES = 15;
+    private const LOGIN_LOCKOUT_MINUTES = 5;
 
     // Cache key for one email + IP pair (lowercased so
     // Admin@x and admin@x share the same counter).

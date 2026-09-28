@@ -47,7 +47,7 @@ test('users can logout', function () {
     $response->assertRedirect(route('login'));
 });
 
-test('three wrong passwords lock the email for 15 minutes', function () {
+test('three wrong passwords lock the email for 5 minutes', function () {
     $user = User::factory()->create(['setup_completed' => true]);
 
     for ($i = 0; $i < 3; $i++) {
@@ -76,7 +76,7 @@ test('locked email can sign in again after the lockout expires', function () {
         ]);
     }
 
-    $this->travel(16)->minutes();
+    $this->travel(6)->minutes();
 
     $this->post('/login', [
         'email' => $user->sr_code,
