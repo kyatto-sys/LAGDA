@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
@@ -49,11 +50,22 @@ class AuthenticatedSessionController extends Controller
             $lookup = $login;
         }
 
+        // Brute-force guard: 3 wrong passwords on the same email locks
+        // it for 15 minutes (keyed by email + IP so one attacker can't
+        // lock someone else's account). Auto-releases, no admin needed.
+        if ($locked = $this->lockedResponse($request, $lookup)) {
+            return $locked;
+        }
+
         // Students: SR-code or @g.batstate-u.edu.ph email
         if (! $hasAt || $domain === 'g.batstate-u.edu.ph') {
             $user = User::where('email', $lookup)->orWhere('sr_code', $lookup)->first();
 
             if (! $user || ! Hash::check($request->password, $user->password)) {
+                if ($failed = $this->registerFailedAttempt($request, $lookup)) {
+                    return $failed;
+                }
+
                 return back()->withErrors([
                     'email' => 'These credentials do not match our records.',
                 ]);
@@ -69,6 +81,7 @@ class AuthenticatedSessionController extends Controller
             Auth::guard('guard')->logout();
             Auth::guard('web')->login($user, $request->boolean('remember'));
             $request->session()->regenerate();
+            $this->clearFailedAttempts($request, $lookup);
 
             if (! $user->setup_completed) {
                 return redirect()->route('setup.show');
@@ -82,6 +95,10 @@ class AuthenticatedSessionController extends Controller
             $admin = Admin::where('email', $lookup)->first();
 
             if (! $admin || ! Hash::check($request->password, $admin->password)) {
+                if ($failed = $this->registerFailedAttempt($request, $lookup)) {
+                    return $failed;
+                }
+
                 return back()->withErrors([
                     'email' => 'Access denied. Invalid admin credentials.',
                 ]);
@@ -92,6 +109,7 @@ class AuthenticatedSessionController extends Controller
             Auth::guard('admin')->login($admin);
             $request->session()->regenerate();
             $request->session()->regenerateToken();
+            $this->clearFailedAttempts($request, $lookup);
 
             return redirect()->route('admin.dashboard');
         }
@@ -101,6 +119,10 @@ class AuthenticatedSessionController extends Controller
             $guard = Guard::where('email', $lookup)->first();
 
             if (! $guard || ! Hash::check($request->password, $guard->password)) {
+                if ($failed = $this->registerFailedAttempt($request, $lookup)) {
+                    return $failed;
+                }
+
                 return back()->withErrors([
                     'email' => 'Access denied. Invalid guard credentials.',
                 ]);
@@ -111,6 +133,7 @@ class AuthenticatedSessionController extends Controller
             Auth::guard('guard')->login($guard);
             $request->session()->regenerate();
             $request->session()->regenerateToken();
+            $this->clearFailedAttempts($request, $lookup);
 
                 return redirect()->intended(route('guard.records'));
         }
@@ -118,6 +141,69 @@ class AuthenticatedSessionController extends Controller
         return back()->withErrors([
             'email' => 'Unrecognized email address. Please sign in with the email designated for your account.',
         ]);
+    }
+
+    // Max wrong passwords before the email is temporarily locked.
+    private const MAX_LOGIN_ATTEMPTS = 3;
+
+    // How long a locked email stays locked (auto-releases after this).
+    private const LOGIN_LOCKOUT_MINUTES = 15;
+
+    // Cache key for one email + IP pair (lowercased so
+    // Admin@x and admin@x share the same counter).
+    private function loginThrottleKey(Request $request, string $login): string
+    {
+        return strtolower($login) . '|' . $request->ip();
+    }
+
+    // If this email is currently locked, build the error response.
+    // Returns null when not locked.
+    private function lockedResponse(Request $request, string $login): ?RedirectResponse
+    {
+        $lockedUntil = Cache::get('login-lock:' . $this->loginThrottleKey($request, $login));
+
+        if ($lockedUntil && now()->lt($lockedUntil)) {
+            $mins = (int) ceil(now()->diffInSeconds($lockedUntil) / 60);
+
+            return back()->withErrors([
+                'email' => "Too many failed sign-in attempts. Try again in {$mins} minute(s).",
+            ]);
+        }
+
+        return null;
+    }
+
+    // Record one failed password for this email. On hitting the max,
+    // lock the email and return the lockout response so the 3rd
+    // failure already shows the lock message. Returns null otherwise.
+    private function registerFailedAttempt(Request $request, string $login): ?RedirectResponse
+    {
+        $key = 'login-attempts:' . $this->loginThrottleKey($request, $login);
+        $attempts = (int) Cache::get($key, 0) + 1;
+        Cache::put($key, $attempts, now()->addMinutes(self::LOGIN_LOCKOUT_MINUTES + 5));
+
+        if ($attempts >= self::MAX_LOGIN_ATTEMPTS) {
+            Cache::put(
+                'login-lock:' . $this->loginThrottleKey($request, $login),
+                now()->addMinutes(self::LOGIN_LOCKOUT_MINUTES),
+                now()->addMinutes(self::LOGIN_LOCKOUT_MINUTES + 5)
+            );
+            Cache::forget($key);
+
+            return back()->withErrors([
+                'email' => 'Too many failed sign-in attempts. Try again in ' . self::LOGIN_LOCKOUT_MINUTES . ' minutes.',
+            ]);
+        }
+
+        return null;
+    }
+
+    // A successful login wipes the failure counter + lock for that email.
+    private function clearFailedAttempts(Request $request, string $login): void
+    {
+        $base = $this->loginThrottleKey($request, $login);
+        Cache::forget('login-attempts:' . $base);
+        Cache::forget('login-lock:' . $base);
     }
 
     // ACTION: log out (cancels both sessions — admin and web).
