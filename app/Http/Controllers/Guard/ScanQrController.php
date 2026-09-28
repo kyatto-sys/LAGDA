@@ -70,12 +70,12 @@ class ScanQrController extends Controller
                     $vehicle = $user->vehicles()->first();   // get the first vehicle
                 }
                 if ($vehicle) {
-                    return $this->logEntry($vehicle, $user);
+                    return $this->logEntry($request, $vehicle, $user);
                 }
                 if ($user) {
-                    return back()->with('error', "Student found ($srCode) but has no registered vehicles.")->withInput();
+                    return $this->deny($request, "Student found ($srCode) but has no registered vehicles.");
                 }
-                return back()->with('error', "No student found with SR code: $srCode")->withInput();
+                return $this->deny($request, "No student found with SR code: $srCode");
             }
 
             // PIPE format: "guest|SLOT_CODE" or "sr_code|sticker_number"
@@ -109,14 +109,18 @@ class ScanQrController extends Controller
                         'source'       => 'qr',
                     ]);
 
-                    // Go to the records page, filtered to the visitor.
+                    // Go to the result card (JSON) or the records page (form fallback).
+                    if ($this->wantsJsonResponse($request)) {
+                        return $this->grantGuestJson($slot);
+                    }
+
                     return redirect()->route('guard.records', [
                         'search'    => $slot->guest_name,
                         'user_type' => 'guest',
                     ]);
                 }
 
-                return back()->with('error', 'Guest slot not found or not occupied.')->withInput();
+                return $this->deny($request, 'Guest slot not found or not occupied.');
             }
 
             // STUDENT QR — "23-64458|S26-001"
@@ -133,14 +137,14 @@ class ScanQrController extends Controller
                 }
 
                 if ($vehicle && $vehicle->user) {
-                    return $this->logEntry($vehicle, $vehicle->user);
+                    return $this->logEntry($request, $vehicle, $vehicle->user);
                 }
 
                 if ($user) {
-                    return back()->with('error', "Student found ($srCode) but vehicle not matched.")->withInput();
+                    return $this->deny($request, "Student found ($srCode) but vehicle not matched.");
                 }
 
-                return back()->with('error', "No student found with SR code: $srCode")->withInput();
+                return $this->deny($request, "No student found with SR code: $srCode");
             }
         } catch (\Throwable $e) {
             // The QR is not encrypted — continue to the plain-text fallbacks.
@@ -173,11 +177,11 @@ class ScanQrController extends Controller
             if ($user) {
                 $vehicle = $user->vehicles()->first();
                 if (!$vehicle) {
-                    return back()->with('error', "Student found ($srCode) but has no registered vehicles.")->withInput();
+                    return $this->deny($request, "Student found ($srCode) but has no registered vehicles.");
                 }
-                return $this->logEntry($vehicle, $user);
+                return $this->logEntry($request, $vehicle, $user);
             }
-            return back()->with('error', "No student found with SR code: $srCode")->withInput();
+            return $this->deny($request, "No student found with SR code: $srCode");
         }
 
         // --- METHOD 5: plate number ---
@@ -185,13 +189,13 @@ class ScanQrController extends Controller
             $vehicle = Vehicle::with('user')->where('plate_number', $qrCode)->first();
         }
 
-        // Nothing was really found — log the attempt and go back with an error.
+        // Nothing was really found — log the attempt and deny.
         if (!$vehicle || !$vehicle->user) {
             Log::warning('Guard scan failed — no vehicle found for QR code', ['qr_prefix' => substr($qrCode, 0, 30)]);
-            return back()->with('error', 'No vehicle found for the scanned QR code.')->withInput();
+            return $this->deny($request, 'No vehicle found for the scanned QR code.');
         }
 
-        return $this->logEntry($vehicle, $vehicle->user);
+        return $this->logEntry($request, $vehicle, $vehicle->user);
     }
 
     /**
@@ -199,24 +203,28 @@ class ScanQrController extends Controller
      *
      * Has validity checks: is it active? is the registration expired? is the
      * sticker expired? Then save to entry_records + entry_logs.
+     *
+     * For the scanner (XHR) this returns the GRANTED JSON for the inline
+     * result card — no redirect to the records page anymore. Plain form
+     * posts keep the old redirect fallback.
      */
-    private function logEntry($vehicle, $user)
+    private function logEntry(Request $request, $vehicle, $user)
     {
         // --- VALIDITY CHECKS ---
 
         // Is the account deactivated?
         if (!$user->is_active) {
-            return back()->with('error', 'Access denied: Account is deactivated. Contact the admin.')->withInput();
+            return $this->deny($request, 'Access denied: Account is deactivated. Contact the admin.');
         }
 
         // Is the registration expired?
         if ($user->expiration_date && $user->expiration_date->isPast()) {
-            return back()->with('error', 'Access denied: Registration expired on ' . $user->expiration_date->format('F j, Y') . '. Please renew.')->withInput();
+            return $this->deny($request, 'Access denied: Registration expired on ' . $user->expiration_date->format('F j, Y') . '. Please renew.');
         }
 
         // Is the vehicle's sticker expired?
         if ($vehicle->valid_until && $vehicle->valid_until->isPast()) {
-            return back()->with('error', 'Access denied: Vehicle sticker expired on ' . $vehicle->valid_until->format('F j, Y') . '. Please renew.')->withInput();
+            return $this->deny($request, 'Access denied: Vehicle sticker expired on ' . $vehicle->valid_until->format('F j, Y') . '. Please renew.');
         }
 
         // --- FLAG LOGIC: multiple entries in one day (shared rule) ---
@@ -254,10 +262,95 @@ class ScanQrController extends Controller
             'source'       => 'qr',
         ]);
 
-        // Go to the records page, filtered to this student.
+        // Go to the result card (JSON) or the records page (form fallback).
+        if ($this->wantsJsonResponse($request)) {
+            return $this->grantStudentJson($vehicle, $user);
+        }
+
         return redirect()->route('guard.records', [
             'search'    => $user->sr_code,
             'user_type' => 'student',
+        ]);
+    }
+
+    /**
+     * Is this the scanner (XHR) asking for JSON? Plain form posts get
+     * the old redirect-with-flash behaviour.
+     */
+    private function wantsJsonResponse(Request $request): bool
+    {
+        return $request->expectsJson()
+            || $request->header('X-Requested-With') === 'XMLHttpRequest';
+    }
+
+    /**
+     * Denied scan — JSON for the scanner card, redirect fallback otherwise.
+     */
+    private function deny(Request $request, string $message)
+    {
+        if ($this->wantsJsonResponse($request)) {
+            return response()->json([
+                'status'  => 'DENIED',
+                'message' => $message,
+            ]);
+        }
+
+        return back()->with('error', $message)->withInput();
+    }
+
+    /**
+     * Build the GRANTED student payload for the guard result card.
+     * Same fields the Pi kiosk LCD shows: split name, sticker, coding
+     * day, days-to-expiry, registration status, and photo URL.
+     */
+    private function grantStudentJson($vehicle, $user)
+    {
+        $nameParts = preg_split('/\s+/', trim($user->name));
+        $lastName = array_pop($nameParts);
+        $firstName = array_shift($nameParts);
+        $middleInitial = '';
+        if (!empty($nameParts)) {
+            $middleInitial = strtoupper(substr($nameParts[0], 0, 1)) . '.';
+        }
+
+        $dates = array_filter([
+            $user->expiration_date,
+            $vehicle->valid_until,
+        ]);
+        $expiringInDays = empty($dates)
+            ? 0
+            : (int) now()->diffInDays(min($dates), false);
+
+        return response()->json([
+            'status' => 'GRANTED',
+            'type' => 'student',
+            'full_name' => $user->name,
+            'last_name' => strtoupper($lastName),
+            'first_name_mi' => trim($firstName . ' ' . $middleInitial),
+            'sr_code' => $user->sr_code,
+            'sticker_number' => $vehicle->sticker_number,
+            'coding_day' => CodingDay::forSticker($vehicle->sticker_number ?? ''),
+            'expiring_in_days' => $expiringInDays,
+            'registration_status' => 'ACTIVE',
+            'photo' => $user->photo
+                ? asset('storage/' . $user->photo)
+                : null,
+        ]);
+    }
+
+    /**
+     * Build the GRANTED guest payload for the guard result card.
+     * Mirrors the Pi kiosk online fallback (apiLookup guest branch):
+     * guest name + slot code, no photo / sticker / coding / expiry —
+     * so the card shows the slot code in the sticker-number placement.
+     */
+    private function grantGuestJson($slot)
+    {
+        return response()->json([
+            'status' => 'GRANTED',
+            'type' => 'guest',
+            'full_name' => $slot->guest_name,
+            'slot_code' => $slot->slot_code,
         ]);
     }
 

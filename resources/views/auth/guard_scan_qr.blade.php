@@ -12,6 +12,26 @@
     @vite(['resources/css/header_sidebar.css'])
     @vite(['resources/css/admin_main.css'])
     @vite(['resources/css/guard_responsive.css'])
+    <style>
+        /* Inline result card — same placements as the Pi kiosk LCD. */
+        .result-card { max-width: 420px; margin: 0 auto; padding: 24px 20px; background: #fff; border-radius: 12px; text-align: center; display: none; }
+        .result-card.show { display: block; }
+        .res-photo { width: 170px; height: 170px; object-fit: cover; border-radius: 14px; background: #f3f4f6; }
+        .res-no-photo { width: 170px; height: 170px; margin: 0 auto; border-radius: 14px; background: #f3f4f6; display: none; align-items: center; justify-content: center; color: #9ca3af; font-size: 72px; }
+        .res-no-photo.show { display: flex; }
+        .res-name { margin-top: 12px; font-size: 24px; font-weight: 800; color: #111; text-transform: uppercase; }
+        .res-code-label { margin-top: 4px; font-size: 13px; color: #555; }
+        .res-code { font-size: 52px; font-weight: 800; color: #8B0000; line-height: 1.1; }
+        .res-badges { margin-top: 10px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .res-badge-ok { background: #22c55e; color: #fff; font-weight: 800; letter-spacing: 1px; padding: 8px 22px; border-radius: 10px; font-size: 15px; }
+        .res-badge-coding { border: 2px solid #d1d5db; border-radius: 10px; padding: 6px 14px; font-size: 14px; font-weight: 700; color: #111; }
+        .res-badge-coding span { color: #8B0000; }
+        .res-badge-bad { background: #dc2626; color: #fff; font-weight: 800; letter-spacing: 1px; padding: 8px 22px; border-radius: 10px; font-size: 15px; }
+        .res-expiry { margin-top: 2px; font-size: 13px; color: #dc2626; }
+        .res-msg { margin-top: 8px; font-size: 14px; color: #444; }
+        .res-again { margin-top: 16px; padding: 12px 44px; font-size: 17px; font-weight: 800; letter-spacing: 1px; color: #111; background: #fff; border: 2px solid #d1d5db; border-radius: 12px; cursor: pointer; }
+        .res-again:active { background: #f3f4f6; }
+    </style>
 </head>
 <body>
 
@@ -72,22 +92,43 @@
                     <div class="alert-success">{{ session('success') }}</div>
                 @endif
 
-                <div class="scan-wrap">
+                <div class="scan-wrap" id="scanWrap">
                     <div class="scan-box" id="scannerBox">
                         <div id="scanViewport"></div>
                         <div class="scan-loading" id="scanLoading"><i class="fa-solid fa-video"></i> Starting camera...</div>
                         <div class="scan-error-msg" id="scanError"><i class="fa-solid fa-video-slash"></i><span id="scanErrorText"></span></div>
                     </div>
-                    <div class="scan-hint-bar">
+                    <div class="scan-hint-bar" id="scanHintBar">
                         <span>Position QR code within the frame</span>
                     </div>
-                    <div class="manual-input-wrap">
+                    <div class="manual-input-wrap" id="manualWrap">
                         <label class="manual-label">Or enter Sticker Number manually:</label>
                         <div class="manual-input-row">
                             <input type="text" id="manualQrInput" class="manual-input" placeholder="Enter Sticker Number (e.g. S26-001)...">
                             <button type="button" class="manual-submit" onclick="submitManualQr()">Log Entry</button>
                         </div>
                     </div>
+                </div>
+
+                {{-- Inline result card (replaces the old redirect to Manage Records). --}}
+                <div class="result-card" id="scanResult">
+                    <img class="res-photo" id="resPhoto" alt="Student photo">
+                    <div class="res-no-photo" id="resNoPhoto"><i class="fa-solid fa-circle-user"></i></div>
+                    <div class="res-name" id="resName"></div>
+                    <div class="res-code-label" id="resCodeLabel">Sticker Number:</div>
+                    <div class="res-code" id="resCode"></div>
+                    <div class="res-badges">
+                        <span class="res-badge-ok" id="resBadge">REGISTERED</span>
+                        <span class="res-badge-coding" id="resCoding">Coding Day: <span id="resCodingDay"></span></span>
+                    </div>
+                    <div class="res-expiry" id="resExpiry"></div>
+                    <div><button type="button" class="res-again" onclick="scanAgain()">SCAN AGAIN</button></div>
+                </div>
+
+                <div class="result-card" id="scanDenied">
+                    <div class="res-badges" style="justify-content:center"><span class="res-badge-bad">DENIED</span></div>
+                    <div class="res-msg" id="deniedMsg"></div>
+                    <div><button type="button" class="res-again" onclick="scanAgain()">SCAN AGAIN</button></div>
                 </div>
             </div>
         </main>
@@ -113,9 +154,10 @@
         function postScan(qrCode) {
             if (scanLocked) return;
             scanLocked = true;
-            if (activeScanner) {
-                try { activeScanner.stop().catch(function(){}); } catch(e) {}
-                activeScanner = null;
+            stopActiveScanner();
+
+            function fail(msg) {
+                showDenied(msg || 'Scan failed. Please try again.');
             }
 
             function send() {
@@ -124,25 +166,30 @@
                     headers: {
                         'Content-Type': 'application/x-www-form-urlencoded',
                         'X-CSRF-TOKEN': window.LAGDA_CSRF,
-                        'X-Requested-With': 'XMLHttpRequest'
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
                     },
                     body: 'qr_code=' + encodeURIComponent(qrCode)
                 }).then(function(response) {
                     if (response.redirected) {
                         window.location.href = response.url;
-                    } else if (response.status === 419) {
-                        window.location.reload();
-                    } else {
-                        response.text().then(function(txt) {
-                            alert('Scan failed: ' + txt);
-                            scanLocked = false;
-                            initScanner();
-                        });
+                        return;
                     }
+                    response.json().then(function(data) {
+                        if (data && data.status === 'GRANTED') {
+                            if (data.type === 'guest') showGuest(data);
+                            else showStudent(data);
+                        } else if (data && data.status === 'DENIED') {
+                            fail(data.message);
+                        } else {
+                            fail('Unexpected response. Please try again.');
+                        }
+                    }).catch(function() {
+                        if (response.status === 419) window.location.reload();
+                        else fail('Scan failed. Please try again.');
+                    });
                 }).catch(function() {
-                    alert('Network error. Please try again.');
-                    scanLocked = false;
-                    initScanner();
+                    fail('Network error. Please try again.');
                 });
             }
 
@@ -157,6 +204,74 @@
                     window.LAGDA_CSRF = '{{ csrf_token() }}';
                     send();
                 });
+        }
+
+        function hideScannerShow(el) {
+            document.getElementById('scanWrap').style.display = 'none';
+            document.getElementById('scanResult').classList.remove('show');
+            document.getElementById('scanDenied').classList.remove('show');
+            el.classList.add('show');
+        }
+
+        // Student card — same placements as the kiosk LCD:
+        // photo, LASTNAME FIRST M.I., sticker number, REGISTERED +
+        // coding-day badges, expiring line.
+        function showStudent(data) {
+            var photo = document.getElementById('resPhoto');
+            var noPhoto = document.getElementById('resNoPhoto');
+            if (data.photo) {
+                photo.src = data.photo;
+                photo.style.display = 'inline';
+                noPhoto.classList.remove('show');
+            } else {
+                photo.style.display = 'none';
+                noPhoto.classList.add('show');
+            }
+            document.getElementById('resName').textContent =
+                (data.last_name + ', ' + data.first_name_mi).toUpperCase().replace(/,\s*$/, '');
+            document.getElementById('resCodeLabel').textContent = 'Sticker Number:';
+            document.getElementById('resCode').textContent = data.sticker_number || '';
+            document.getElementById('resBadge').textContent = data.registration_status || 'REGISTERED';
+            document.getElementById('resCoding').style.display = '';
+            document.getElementById('resCodingDay').textContent = data.coding_day || 'None';
+            var exp = document.getElementById('resExpiry');
+            if (typeof data.expiring_in_days === 'number' && data.expiring_in_days <= 30) {
+                exp.textContent = 'Expiring in ' + data.expiring_in_days + ' days';
+                exp.style.display = '';
+            } else {
+                exp.style.display = 'none';
+            }
+            hideScannerShow(document.getElementById('scanResult'));
+        }
+
+        // Guest card — mirrors the kiosk guest GRANTED (full_name +
+        // slot_code, no photo/sticker/coding/expiry): the slot code
+        // sits in the sticker-number placement.
+        function showGuest(data) {
+            document.getElementById('resPhoto').style.display = 'none';
+            document.getElementById('resNoPhoto').classList.add('show');
+            document.getElementById('resName').textContent = (data.full_name || 'GUEST').toUpperCase();
+            document.getElementById('resCodeLabel').textContent = 'Slot Code:';
+            document.getElementById('resCode').textContent = data.slot_code || '';
+            document.getElementById('resBadge').textContent = 'GUEST';
+            document.getElementById('resCoding').style.display = 'none';
+            document.getElementById('resExpiry').style.display = 'none';
+            hideScannerShow(document.getElementById('scanResult'));
+        }
+
+        function showDenied(msg) {
+            document.getElementById('deniedMsg').textContent = msg;
+            hideScannerShow(document.getElementById('scanDenied'));
+        }
+
+        function scanAgain() {
+            document.getElementById('scanResult').classList.remove('show');
+            document.getElementById('scanDenied').classList.remove('show');
+            document.getElementById('scanWrap').style.display = '';
+            var input = document.getElementById('manualQrInput');
+            if (input) input.value = '';
+            scanLocked = false;
+            initScanner();
         }
 
         function onScanSuccess(decodedText) {

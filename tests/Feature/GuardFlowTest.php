@@ -115,6 +115,57 @@ test('guard scan of unknown QR shows error', function () {
         ->assertSessionHas('error');
 });
 
+test('guard scanner XHR student scan returns GRANTED card JSON without redirect', function () {
+    $user = User::factory()->create(['sr_code' => '23-81818', 'name' => 'Juan Dela Cruz', 'department' => 'CICS']);
+    $vehicle = Vehicle::factory()->create([
+        'user_id' => $user->id,
+        'sticker_number' => 'S26-030',
+        'valid_until' => now()->addYear(),
+    ]);
+    $guard = Guard::factory()->create();
+    $this->actingAs($guard, 'guard');
+
+    $qr = Crypt::encryptString($user->sr_code . '|' . $vehicle->sticker_number);
+
+    $response = $this->postJson(route('guard.scan_qr.post'), ['qr_code' => $qr]);
+
+    $response->assertOk()
+        ->assertJsonPath('status', 'GRANTED')
+        ->assertJsonPath('type', 'student')
+        ->assertJsonPath('sticker_number', 'S26-030')
+        ->assertJsonPath('last_name', 'CRUZ');
+    expect(EntryRecord::where('sr_code', $user->sr_code)->count())->toBe(1);
+});
+
+test('guard scanner XHR guest scan returns guest card JSON without redirect', function () {
+    GuestSlot::create([
+        'slot_code' => 'GUEST-003',
+        'guest_name' => 'Guest Kiosk',
+        'status' => 'OCCUPIED',
+        'qr_code' => 'fake-qr',
+    ]);
+    $guard = Guard::factory()->create();
+    $this->actingAs($guard, 'guard');
+
+    $qr = Crypt::encryptString('guest|GUEST-003');
+
+    $this->postJson(route('guard.scan_qr.post'), ['qr_code' => $qr])
+        ->assertOk()
+        ->assertJsonPath('status', 'GRANTED')
+        ->assertJsonPath('type', 'guest')
+        ->assertJsonPath('slot_code', 'GUEST-003');
+
+    expect(GuestRecord::where('full_name', 'Guest Kiosk')->count())->toBe(1);
+});
+
+test('guard scanner XHR denied scan returns DENIED JSON', function () {
+    $guard = Guard::factory()->create();
+    $this->actingAs($guard, 'guard');
+
+    $this->postJson(route('guard.scan_qr.post'), ['qr_code' => 'not-a-real-code'])
+        ->assertOk()
+        ->assertJsonPath('status', 'DENIED');
+});
 test('guard scan flags multiple entries', function () {
     $user = User::factory()->create(['sr_code' => '23-72727', 'name' => 'Liza Soberano']);
     $vehicle = Vehicle::factory()->create([
