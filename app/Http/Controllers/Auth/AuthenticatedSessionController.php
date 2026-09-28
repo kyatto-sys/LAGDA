@@ -116,7 +116,7 @@ class AuthenticatedSessionController extends Controller
         }
 
         return back()->withErrors([
-            'email' => 'Please sign in with your university email (@g.batstate-u.edu.ph), admin email (admin@lagda.edu), or guard email (guard@lagda.com).',
+            'email' => 'Unrecognized email address. Please sign in with the email designated for your account.',
         ]);
     }
 
