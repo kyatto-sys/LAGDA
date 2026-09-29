@@ -35,7 +35,15 @@ class CodingDay
      */
     public static function forSticker(string $stickerNumber): string
     {
-        $last = (int) substr(preg_replace('/[^0-9]/', '', $stickerNumber), -1);
+        // Get the last digit: remove all non-numbers, then take
+        // the last character (e.g. "S26-001" -> "1").
+        $digits = preg_replace('/[^0-9]/', '', $stickerNumber);
+
+        if ($digits === '') {
+            return 'None';
+        }
+
+        $last = (int) substr($digits, -1);
 
         foreach (self::$map as $day => $digits) {
             if (in_array($last, $digits)) {

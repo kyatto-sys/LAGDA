@@ -250,22 +250,27 @@
         document.getElementById('infoValidUntil').textContent = v.valid;
         document.querySelector('.qr-panel-title').textContent = v.sticker;
         document.getElementById('srCodeBoxSticker').textContent = v.sticker;
-        var lastDigit = v.sticker.replace(/[^0-9]/g, '').slice(-1);
-        var codingMap = { '8,7': 'Monday', '6,5': 'Tuesday', '4,3': 'Wednesday', '2,1': 'Thursday', '0,9': 'Friday' };
-        var today = new Date().toLocaleDateString('en-US', { weekday: 'long' });
+        var digits = v.sticker.replace(/[^0-9]/g, '');
+        if (digits === '') {
+            document.getElementById('codingDayDisplay').textContent = 'None';
+        } else {
+            var lastDigit = digits.slice(-1);
+            var codingMap = { '0,9': 'Monday', '7,8': 'Tuesday', '5,6': 'Wednesday', '3,4': 'Thursday', '1,2': 'Friday' };
+            var today = new Date().toLocaleDateString('en-US', { weekday: 'long' });
             if (today === 'Saturday' || today === 'Sunday') {
-                    document.getElementById('codingDayDisplay').textContent = 'No coding on ' + today;
-                } else {
-            var found = false;
-            for (var key in codingMap) {
-                if (key.split(',').includes(lastDigit)) {
-                    document.getElementById('codingDayDisplay').textContent = codingMap[key];
-                    found = true;
-                    break;
+                document.getElementById('codingDayDisplay').textContent = 'No coding on ' + today;
+            } else {
+                var found = false;
+                for (var key in codingMap) {
+                    if (key.split(',').includes(lastDigit)) {
+                        document.getElementById('codingDayDisplay').textContent = codingMap[key];
+                        found = true;
+                        break;
+                    }
                 }
-            }
-            if (!found) {
-                document.getElementById('codingDayDisplay').textContent = today;
+                if (!found) {
+                    document.getElementById('codingDayDisplay').textContent = today;
+                }
             }
         }
     }

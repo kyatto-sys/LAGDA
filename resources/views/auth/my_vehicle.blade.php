@@ -272,6 +272,7 @@
     });
 
     function selectVehicle(index) {
+        var v = myvVehicles[index];
         document.getElementById('vsSelected_myv').textContent = 'Vehicle ' + (index + 1);
         document.querySelectorAll('#vsDropdown_myv .vs-option').forEach(function(el, i) {
             el.classList.toggle('vs-active', i === index);
@@ -283,23 +284,27 @@
         document.querySelector('.sr-code-box .sr-code').textContent = v.sticker;
         var codingDayEl = document.querySelector('.sr-code-box .coding-day');
         if (codingDayEl) {
-            var lastDigit = v.sticker.replace(/[^0-9]/g, '').slice(-1);
-            var codingMap = { '8,7': 'Monday', '6,5': 'Tuesday', '4,3': 'Wednesday', '2,1': 'Thursday', '0,9': 'Friday' };
-            var today = new Date().toLocaleDateString('en-US', { weekday: 'long' });
-            if (today === 'Saturday' || today === 'Sunday') {
-                codingDayEl.textContent = 'No coding on ' + today;
+            var digits = v.sticker.replace(/[^0-9]/g, '');
+            if (digits === '') {
+                codingDayEl.textContent = 'None';
             } else {
-                var found = false;
-                for (var key in codingMap) {
-                    if (key.split(',').includes(lastDigit)) {
-                        codingDayEl.textContent = codingMap[key];
-                        found = true; break;
+                var lastDigit = digits.slice(-1);
+                var codingMap = { '0,9': 'Monday', '7,8': 'Tuesday', '5,6': 'Wednesday', '3,4': 'Thursday', '1,2': 'Friday' };
+                var today = new Date().toLocaleDateString('en-US', { weekday: 'long' });
+                if (today === 'Saturday' || today === 'Sunday') {
+                    codingDayEl.textContent = 'No coding on ' + today;
+                } else {
+                    var found = false;
+                    for (var key in codingMap) {
+                        if (key.split(',').includes(lastDigit)) {
+                            codingDayEl.textContent = codingMap[key];
+                            found = true; break;
+                        }
                     }
+                    if (!found) codingDayEl.textContent = today;
                 }
-                if (!found) codingDayEl.textContent = today;
             }
         }
-        var v = myvVehicles[index];
         var infoItems = document.querySelectorAll('.hero-left .student-info ul li');
         if (infoItems.length >= 4) {
             infoItems[2].innerHTML = '&#9658; ' + v.type;
