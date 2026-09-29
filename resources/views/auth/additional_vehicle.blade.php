@@ -537,7 +537,6 @@
                     filled++;
                 }
             }
-            }
 
             const progressEl = document.getElementById('formProgress');
             if (filled < total) {
