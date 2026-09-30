@@ -49,7 +49,7 @@ jobs:
 
       # ---- project files -> laravel-app/ (never touches .env or uploads) ----
       - name: Sync project to laravel-app
-        uses: easingthemes/ssh-deploy@v5
+        uses: easingthemes/ssh-deploy@v5.1.2
         with:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_KEY }}
           SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
@@ -62,7 +62,7 @@ jobs:
 
       # ---- web root files -> public_html/ (storage symlink excluded) ----
       - name: Sync web root to public_html
-        uses: easingthemes/ssh-deploy@v5
+        uses: easingthemes/ssh-deploy@v5.1.2
         with:
           SSH_PRIVATE_KEY: ${{ secrets.SSH_KEY }}
           SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
