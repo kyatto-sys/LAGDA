@@ -1,0 +1,92 @@
+name: Deploy to Hostinger
+
+# The RIGHT WAY for this project on shared hosting:
+# Hostinger's built-in Git deploy cannot build here (its PHP lacks
+# proc_open, so `composer install` always fails) and it can only sync
+# into ONE folder. So GitHub Actions does the whole job instead:
+#   1. composer install + npm build on the runner (full PHP/node)
+#   2. rsync project files  -> laravel-app/   (code, vendor, config...)
+#   3. rsync public/ files  -> public_html/   (web root only)
+#   4. over SSH: fix index.php paths, ensure storage link, clear caches
+#
+# Required repo Secrets (Settings -> Secrets and variables -> Actions):
+#   SSH_HOST, SSH_PORT, SSH_USERNAME, SSH_PASSWORD (or SSH_KEY)
+# NOTE: disable Hostinger's own Git auto-deployment for this domain,
+# otherwise the two systems will overwrite each other.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: hostinger-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+
+      - name: Install Composer dependencies
+        run: composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Build frontend
+        run: npm ci && npm run build
+
+      # ---- project files -> laravel-app/ (never touches .env or uploads) ----
+      - name: Sync project to laravel-app
+        uses: easingthemes/ssh-deploy@v5
+        with:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_KEY }}
+          SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
+          ARGS: '-az --delete --exclude=.env --exclude=storage/app/public/ --exclude=storage/logs/ --exclude=storage/framework/cache/ --exclude=node_modules --exclude=.git*'
+          SOURCE: './'
+          REMOTE_HOST: ${{ secrets.SSH_HOST }}
+          REMOTE_PORT: ${{ secrets.SSH_PORT }}
+          REMOTE_USER: ${{ secrets.SSH_USERNAME }}
+          TARGET: domains/bsumalvar-lagda.com/laravel-app
+
+      # ---- web root files -> public_html/ (storage symlink excluded) ----
+      - name: Sync web root to public_html
+        uses: easingthemes/ssh-deploy@v5
+        with:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_KEY }}
+          SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
+          ARGS: '-az --delete --exclude=storage'
+          SOURCE: 'public/'
+          REMOTE_HOST: ${{ secrets.SSH_HOST }}
+          REMOTE_PORT: ${{ secrets.SSH_PORT }}
+          REMOTE_USER: ${{ secrets.SSH_USERNAME }}
+          TARGET: domains/bsumalvar-lagda.com/public_html
+
+      # ---- point index.php at laravel-app, link storage, clear caches ----
+      - name: Finalize on server
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ secrets.SSH_PORT }}
+          username: ${{ secrets.SSH_USERNAME }}
+          password: ${{ secrets.SSH_PASSWORD }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            set -e
+            APP=~/domains/bsumalvar-lagda.com/laravel-app
+            WEB=~/domains/bsumalvar-lagda.com/public_html
+            sed -i "s#__DIR__\.'/\\.\\./#__DIR__.'/../laravel-app/#g" $WEB/index.php
+            if [ ! -L $WEB/storage ]; then rm -rf $WEB/storage; ln -s ../laravel-app/storage/app/public $WEB/storage; fi
+            cd $APP && php artisan config:clear && php artisan route:clear && php artisan view:clear
+            curl -s -o /dev/null -w "site:%{http_code}\n" https://bsumalvar-lagda.com/login --max-time 30
