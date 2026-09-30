@@ -102,7 +102,7 @@
                 <div class="detail-info">
                     <span class="detail-badge">Status: <strong>{{ $user->is_active ? 'Active' : 'Inactive' }}</strong></span>
                     <span class="detail-badge">Type: <strong id="accountTypeBadge">Registration</strong></span>
-                    <span class="detail-badge">Registered: <strong>{{ $user->created_at?->format('m/d/Y h:i:s A') }}</strong></span>
+                    <span class="detail-badge">Registered: <strong id="vehicleRegisteredDate">{{ ($vehicle->created_at ?? $user->created_at)?->format('m/d/Y h:i:s A') }}</strong></span>
 
                     <form method="POST" action="{{ route('admin.manage_accounts.destroy', $user) }}" class="detail-delete-form" id="deleteAccountForm">
                         @csrf
@@ -208,6 +208,7 @@
                                 'color' => $v->color ?? '—',
                                 'model' => $v->model ?? '—',
                                 'type' => $v->vehicle_type ?? '—',
+                                'registered' => $v->created_at?->format('m/d/Y h:i:s A') ?? '—',
                             ];
                         });
                     @endphp
@@ -227,6 +228,8 @@
                             document.getElementById('vehicleType').value = v.type;
                             var badge = document.getElementById('accountTypeBadge');
                             if (badge) badge.textContent = index === 0 ? 'Registration' : 'Additional Vehicle';
+                            var regDate = document.getElementById('vehicleRegisteredDate');
+                            if (regDate) regDate.textContent = v.registered;
                         }
                     </script>
                     @endif
