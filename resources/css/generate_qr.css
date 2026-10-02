@@ -406,10 +406,11 @@ body {
     .btn-logout { white-space: nowrap; padding: 5px 12px; font-size: 11px; }
 
     .hero { flex-direction: column; padding: 12px; }
-    .hero-left { flex-direction: column; align-items: flex-start; text-align: left; padding: 12px; }
-    .student-photo { width: 100px; height: 100px; }
-    .student-info h2 { font-size: 16px; }
-    .student-info ul li { font-size: 11px; }
+    .hero-left { flex-direction: row; align-items: flex-start; text-align: left; padding: 12px; gap: 12px; }
+    .student-info { min-width: 0; flex: 1; }
+    .student-photo { width: 100px; height: 100px; flex-shrink: 0; }
+    .student-info h2 { font-size: 16px; word-break: break-word; }
+    .student-info ul li { font-size: 11px; word-break: break-word; }
     .hero-right { width: 100%; }
     .qr-panel { min-width: unset; }
 
@@ -425,7 +426,7 @@ body {
 @media (max-width: 480px) {
     .hero { padding: 8px; gap: 8px; }
     .hero-left { padding: 8px; gap: 8px; }
-    .student-photo { width: 80px; height: 80px; }
+    .student-photo { width: 80px; height: 80px; flex-shrink: 0; }
     .student-info h2 { font-size: 14px; }
     .student-info ul li { font-size: 10px; }
     .hero-right { padding: 8px; }

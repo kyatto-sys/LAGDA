@@ -33,7 +33,7 @@
                     👤
                 @endif
                 </div>
-                <div class="user-name">Hello<br><strong>{{ auth()->user()->name ?? 'Student' }}!</strong></div>
+                <div class="user-name">Hello,<br><strong>{{ auth()->user()->name ?? 'Student' }}!</strong></div>
             </div>
             <div class="datetime">
                 <span id="date"></span>
