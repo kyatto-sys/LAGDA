@@ -10,6 +10,20 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     @vite(['resources/css/admin_main.css'])
     @vite(['resources/css/header_sidebar.css'])
+    <style>
+        .password-wrapper { position: relative; }
+        .password-wrapper input { padding-right: 42px; }
+        .toggle-pw {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #999;
+            font-size: 16px;
+        }
+        .toggle-pw:hover { color: #555; }
+    </style>
 </head>
 <body>
  
@@ -68,17 +82,26 @@
 
                     <div class="input-group">
                         <label>Old Password <span class="required">*</span></label>
-                        <input type="password" name="old_password" required>
+                        <div class="password-wrapper">
+                            <input type="password" name="old_password" id="oldPassword" required>
+                            <i class="fa-solid fa-eye toggle-pw" id="oldPasswordToggle" onclick="togglePassword('oldPassword','oldPasswordToggle')"></i>
+                        </div>
                     </div>
 
                     <div class="input-group">
                         <label>New Password <span class="required">*</span></label>
-                        <input type="password" name="new_password" required>
+                        <div class="password-wrapper">
+                            <input type="password" name="new_password" id="newPassword" required>
+                            <i class="fa-solid fa-eye toggle-pw" id="newPasswordToggle" onclick="togglePassword('newPassword','newPasswordToggle')"></i>
+                        </div>
                     </div>
 
                     <div class="input-group">
                         <label>Confirm New Password <span class="required">*</span></label>
-                        <input type="password" name="new_password_confirmation" required>
+                        <div class="password-wrapper">
+                            <input type="password" name="new_password_confirmation" id="confirmPassword" required>
+                            <i class="fa-solid fa-eye toggle-pw" id="confirmPasswordToggle" onclick="togglePassword('confirmPassword','confirmPasswordToggle')"></i>
+                        </div>
                     </div>
 
                     <button type="submit" class="btn-save">Save Changes</button>
@@ -89,6 +112,20 @@
     </div>
  
     <script>
+        function togglePassword(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon  = document.getElementById(iconId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
         function updateDateTime() {
             const now = new Date();
             const dateOptions = { weekday: 'long', year: 'numeric', month: 'numeric', day: 'numeric' };

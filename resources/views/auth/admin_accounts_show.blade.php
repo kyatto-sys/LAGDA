@@ -9,6 +9,33 @@
     <title>LAGDA - Account Detail</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     @vite(['resources/css/admin_main.css', 'resources/css/header_sidebar.css', 'resources/css/vehicleRegistration.css', 'resources/css/admin_verify_show.css'])
+    <style>
+        .btn-print-account {
+            background: #fff;
+            color: #8B0000;
+            border: 1.5px solid #8B0000;
+            padding: 6px 16px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.2s;
+        }
+        .btn-print-account:hover { background: #f5e9e9; }
+
+        @media print {
+            .header, .sidebar, .sidebar-toggle, .sidebar-overlay,
+            .breadcrumb, .detail-delete-form, .btn-print-account,
+            .vehicle-tabs, .sticker-edit, .alert-success, .alert-error,
+            .modal-overlay { display: none !important; }
+            .layout { display: block; }
+            .main-content, .records-panel { margin: 0; padding: 0; box-shadow: none; }
+            .form-wrapper { box-shadow: none; }
+        }
+    </style>
 </head>
 <body>
 
@@ -109,6 +136,7 @@
                         @method('DELETE')
                         <button type="button" class="btn-delete-account" onclick="openDeleteModal()"><i class="fa-solid fa-trash-can"></i> Delete Account</button>
                     </form>
+                    <button type="button" class="btn-print-account" onclick="window.print()"><i class="fa-solid fa-print"></i> Print</button>
                 </div>
 
                 @if(session('success'))
