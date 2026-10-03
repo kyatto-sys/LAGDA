@@ -22,6 +22,7 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
+            text-decoration: none;
             transition: background 0.2s;
         }
         .btn-print-account:hover { background: #f5e9e9; }
@@ -40,36 +41,15 @@
 <body>
 
     @php
+        use App\Helpers\PhilippineProvinces;
         $data = $req->form_data ?? [];
         $sr   = $user->sr_code ?? ($data['sr_code'] ?? '—');
         $hasGuardian = ($data['own_vehicle'] ?? null) !== 'on';
 
-        $provinceMap = [
-            'MM'=>'Metro Manila','ABR'=>'Abra','APA'=>'Apayao','BEN'=>'Benguet','IFU'=>'Ifugao',
-            'KAL'=>'Kalinga','MOU'=>'Mountain Province','ILN'=>'Ilocos Norte','ILS'=>'Ilocos Sur',
-            'LUN'=>'La Union','PAN'=>'Pangasinan','BTN'=>'Batanes','CAG'=>'Cagayan','ISA'=>'Isabela',
-            'NUV'=>'Nueva Vizcaya','QUI'=>'Quirino','AUR'=>'Aurora','BAN'=>'Bataan','BUL'=>'Bulacan',
-            'NUE'=>'Nueva Ecija','PAM'=>'Pampanga','TAR'=>'Tarlac','ZMB'=>'Zambales','BTG'=>'Batangas',
-            'CAV'=>'Cavite','LAG'=>'Laguna','QUE'=>'Quezon','RIZ'=>'Rizal','MAD'=>'Marinduque',
-            'MDC'=>'Occidental Mindoro','MDR'=>'Oriental Mindoro','PLW'=>'Palawan','ROM'=>'Romblon',
-            'ALB'=>'Albay','CAN'=>'Camarines Norte','CAS'=>'Camarines Sur','CAT'=>'Catanduanes',
-            'MAS'=>'Masbate','SOR'=>'Sorsogon','AKL'=>'Aklan','ANT'=>'Antique','CAP'=>'Capiz',
-            'GUI'=>'Guimaras','ILI'=>'Iloilo','NEC'=>'Negros Occidental','BOH'=>'Bohol','CEB'=>'Cebu',
-            'NER'=>'Negros Oriental','SIG'=>'Siquijor','BIL'=>'Biliran','EAS'=>'Eastern Samar',
-            'LEY'=>'Leyte','NSA'=>'Northern Samar','WSA'=>'Samar','SLE'=>'Southern Leyte',
-            'ZAN'=>'Zamboanga del Norte','ZAS'=>'Zamboanga del Sur','ZSI'=>'Zamboanga Sibugay',
-            'BUK'=>'Bukidnon','CAM'=>'Camiguin','LAN'=>'Lanao del Norte','MSC'=>'Misamis Occidental',
-            'MSR'=>'Misamis Oriental','COM'=>'Compostela Valley','DAV'=>'Davao del Norte',
-            'DAS'=>'Davao del Sur','DAC'=>'Davao Occidental','DAO'=>'Davao Oriental','NCO'=>'Cotabato',
-            'SAR'=>'Sarangani','SCO'=>'South Cotabato','SUK'=>'Sultan Kudarat','AGN'=>'Agusan del Norte',
-            'AGS'=>'Agusan del Sur','DIN'=>'Dinagat Islands','SUN'=>'Surigao del Norte',
-            'SUR'=>'Surigao del Sur','BAS'=>'Basilan','LAS'=>'Lanao del Sur','MAG'=>'Maguindanao',
-            'SLU'=>'Sulu','TAW'=>'Tawi-tawi',
-        ];
         $provFields = ['full_address_province', 'guardian_address_province'];
         foreach ($provFields as $f) {
-            if (!empty($data[$f]) && isset($provinceMap[strtoupper($data[$f])])) {
-                $data[$f] = $provinceMap[strtoupper($data[$f])];
+            if (!empty($data[$f])) {
+                $data[$f] = PhilippineProvinces::name($data[$f]);
             }
         }
 
@@ -136,7 +116,8 @@
                         @method('DELETE')
                         <button type="button" class="btn-delete-account" onclick="openDeleteModal()"><i class="fa-solid fa-trash-can"></i> Delete Account</button>
                     </form>
-                    <button type="button" class="btn-print-account" onclick="window.print()"><i class="fa-solid fa-print"></i> Print</button>
+                    <a href="{{ route('admin.manage_accounts.print', $user) }}" target="_blank" class="btn-print-account"><i class="fa-solid fa-print"></i> Print</a>
+                    <a href="{{ route('admin.manage_accounts.documents_zip', $user) }}" class="btn-print-account"><i class="fa-solid fa-file-zipper"></i> Documents (ZIP)</a>
                 </div>
 
                 @if(session('success'))
@@ -171,25 +152,25 @@
 
                     <h2 class="section-title">Personal Information</h2>
                     <div class="row row-4">
-                        <input type="text" value="{{ $data['first_name'] ?? '' }}" readonly>
+                        <input type="text" value="{{ $data['first_name'] ?? '' }}" readonly placeholder="First Name">
                         <input type="text" value="{{ $data['middle_name'] ?? '' }}" readonly placeholder="Middle Name (optional)">
-                        <input type="text" value="{{ $data['last_name'] ?? '' }}" readonly>
-                        <input type="text" value="{{ $data['sr_code'] ?? '' }}" readonly>
+                        <input type="text" value="{{ $data['last_name'] ?? '' }}" readonly placeholder="Last Name">
+                        <input type="text" value="{{ $data['sr_code'] ?? '' }}" readonly placeholder="SR Code">
                     </div>
 
                     <div class="row row-2">
-                        <input type="email" value="{{ $data['gsuite_account'] ?? '' }}" readonly>
-                        <input type="text" value="{{ $data['contact_number'] ?? '' }}" readonly>
+                        <input type="email" value="{{ $data['gsuite_account'] ?? '' }}" readonly placeholder="GSuite Account">
+                        <input type="text" value="{{ $data['contact_number'] ?? '' }}" readonly placeholder="Contact Number">
                     </div>
 
                     <div class="row row-1">
-                        <input type="text" value="{{ $data['full_address_street'] ?? '' }}" readonly>
+                        <input type="text" value="{{ $data['full_address_street'] ?? '' }}" readonly placeholder="Street Address">
                     </div>
 
                     <div class="address-group">
-                        <input type="text" value="{{ $data['full_address_province'] ?? '' }}" readonly>
-                        <input type="text" value="{{ $data['full_address_city'] ?? '' }}" readonly>
-                        <input type="text" value="{{ $data['postal_code'] ?? '' }}" readonly>
+                        <input type="text" value="{{ $data['full_address_province'] ?? '' }}" readonly placeholder="Province">
+                        <input type="text" value="{{ $data['full_address_city'] ?? '' }}" readonly placeholder="City / Municipality">
+                        <input type="text" value="{{ $data['postal_code'] ?? '' }}" readonly placeholder="Postal Code">
                     </div>
 
                     <label class="checkbox-row">
@@ -200,30 +181,30 @@
                     <div id="guardianSection" class="{{ $hasGuardian ? 'section-visible' : 'section-hidden' }}">
                         <h2 class="section-title">Guardian Information</h2>
                         <div class="row row-2">
-                            <input type="text" value="{{ $data['guardian_name'] ?? '' }}" readonly>
-                            <input type="text" value="{{ $data['guardian_contact'] ?? '' }}" readonly>
+                            <input type="text" value="{{ $data['guardian_name'] ?? '' }}" readonly placeholder="Guardian Name">
+                            <input type="text" value="{{ $data['guardian_contact'] ?? '' }}" readonly placeholder="Guardian Contact Number">
                         </div>
 
                         <div class="row row-1">
-                            <input type="text" value="{{ $data['guardian_address_street'] ?? '' }}" readonly>
+                            <input type="text" value="{{ $data['guardian_address_street'] ?? '' }}" readonly placeholder="Street Address">
                         </div>
 
                         <div class="address-group">
-                            <input type="text" value="{{ $data['guardian_address_province'] ?? '' }}" readonly>
-                            <input type="text" value="{{ $data['guardian_address_city'] ?? '' }}" readonly>
-                            <input type="text" value="{{ $data['guardian_postal_code'] ?? '' }}" readonly>
+                            <input type="text" value="{{ $data['guardian_address_province'] ?? '' }}" readonly placeholder="Province">
+                            <input type="text" value="{{ $data['guardian_address_city'] ?? '' }}" readonly placeholder="City / Municipality">
+                            <input type="text" value="{{ $data['guardian_postal_code'] ?? '' }}" readonly placeholder="Postal Code">
                         </div>
                     </div>
 
                     <h2 class="section-title">Vehicle Information</h2>
                     <div class="row row-2">
-                        <input type="text" id="vehiclePlate" value="{{ $vehicle->plate_number ?? '—' }}" readonly>
-                        <input type="text" id="vehicleColor" value="{{ $vehicle->color ?? '—' }}" readonly>
+                        <input type="text" id="vehiclePlate" value="{{ $vehicle->plate_number ?? '—' }}" readonly placeholder="Plate Number">
+                        <input type="text" id="vehicleColor" value="{{ $vehicle->color ?? '—' }}" readonly placeholder="Color">
                     </div>
 
                     <div class="row row-2">
-                        <input type="text" id="vehicleModel" value="{{ $vehicle->model ?? '—' }}" readonly>
-                        <input type="text" id="vehicleType" value="{{ $vehicle->vehicle_type ?? '—' }}" readonly>
+                        <input type="text" id="vehicleModel" value="{{ $vehicle->model ?? '—' }}" readonly placeholder="Make / Model">
+                        <input type="text" id="vehicleType" value="{{ $vehicle->vehicle_type ?? '—' }}" readonly placeholder="Vehicle Type">
                     </div>
 
                     @if($vehicles->count() > 1)

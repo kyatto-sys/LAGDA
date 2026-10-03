@@ -29,6 +29,7 @@ test('student can submit a vehicle registration request', function () {
         'vehicle_color'  => 'Black',
         'vehicle_model'  => 'Mirage',
         'vehicle_type'   => 'Car',
+        'certify'        => 'on',
     ]);
 
     $response->assertRedirect(route('login'));
@@ -56,6 +57,7 @@ test('registration rejects duplicate sr code with 2 vehicles', function () {
         'vehicle_color'  => 'Red',
         'vehicle_model'  => 'Sedan',
         'vehicle_type'   => 'Car',
+        'certify'        => 'on',
     ]);
 
     $response->assertSessionHasErrors('sr_code');
@@ -74,6 +76,7 @@ test('student renewal request submits with sr_code injected', function () {
         'vehicle_color'  => 'White',
         'vehicle_model'  => 'Corolla',
         'vehicle_type'   => 'Car',
+        'certify'        => 'on',
     ]);
 
     $response->assertRedirect(route('dashboard'));
@@ -132,6 +135,7 @@ test('additional vehicle request submits when user has 1 vehicle', function () {
         'vehicle_model' => 'Fortuner',
         'vehicle_type'  => 'SUV',
         'own_vehicle'   => 'on',
+        'certify'       => 'on',
         'vehicle_official_receipt' => UploadedFile::fake()->create('or.pdf', 100),
         'vehicle_certificate_registration' => UploadedFile::fake()->create('cr.pdf', 100),
         'vehicle_drivers_license' => UploadedFile::fake()->image('dl.jpg'),
@@ -144,6 +148,23 @@ test('additional vehicle request submits when user has 1 vehicle', function () {
     expect($req)->not->toBeNull();
     expect($req->user_id)->toBe($user->id);
     expect($req->form_data['plate_number'])->toBe('ADD-7777');
+});
+
+test('registration requires the certification checkbox', function () {
+    $response = $this->post(route('vehicle.register.post'), [
+        'sr_code'        => '23-99991',
+        'first_name'     => 'No',
+        'last_name'      => 'Certify',
+        'gsuite_account' => 'no.certify@test.com',
+        'contact_number' => '09171234567',
+        'plate_number'   => 'NOC-0001',
+        'vehicle_color'  => 'Red',
+        'vehicle_model'  => 'Sedan',
+        'vehicle_type'   => 'Car',
+    ]);
+
+    $response->assertSessionHasErrors('certify');
+    expect(RegistrationRequest::count())->toBe(0);
 });
 
 test('student can view generate-qr page and QR is generated', function () {

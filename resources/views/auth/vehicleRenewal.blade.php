@@ -166,6 +166,11 @@
                     <p class="error-text">{{ $errors->first() }}</p>
                 @endif
 
+                <label class="checkbox-row">
+                    <input type="checkbox" name="certify" id="certifyCheck" value="1">
+                    <span>I hereby certify that the information provided herein is true and correct to the best of my knowledge and belief and agree to abide by the University's Traffic, Parking and Security Rules and Regulations. <span class="ast">*</span></span>
+                </label>
+
                 <p class="form-progress" id="formProgress" onclick="openMissingFieldsModal()" role="button" tabindex="0"></p>
                 <button type="submit" class="btn-submit" id="submitBtn" disabled title="Please complete all required fields">Submit</button>
             </form>
@@ -290,19 +295,9 @@
             </div>
 
             <div class="privacy-content">
-                <p>The Logging Automation for Gate-entry Data Acquisition (LAGDA) collects and processes your personal information and vehicle documents for the sole purpose of campus gate-entry management, vehicle registration verification, and access control.</p>
+                <p>Pursuant to Republic Act No. 10173, also known as the Data Privacy Act of 2012, the Batangas State University recognizes its commitment to protect and respect the privacy of its customers and/or stakeholders and ensure that all information collected from them is processed in accordance with the principles of transparency, legitimate purpose and proportionality mandated under the Data Privacy Act of 2012.</p>
 
-                <p><strong>Purpose of Data Collection.</strong> The information you provide — including your name, student ID, contact details, vehicle information, and uploaded documents — will be used exclusively for:</p>
-                <ul>
-                    <li>Processing your vehicle registration or renewal application</li>
-                    <li>Verifying vehicle ownership and documentation</li>
-                    <li>Facilitating gate-entry access through QR code verification</li>
-                    <li>Monitoring campus entry compliance for authorized vehicles</li>
-                </ul>
-
-                <p><strong>Data Protection.</strong> Your personal data and documents are protected in accordance with the Data Privacy Act of 2012 (Republic Act No. 10173). Appropriate organizational, physical, and technical security measures are in place to safeguard your information against unauthorized access, alteration, disclosure, or destruction.</p>
-
-                <p><strong>Data Retention &amp; Non-Disclosure.</strong> Your information will be retained only for as long as necessary for the stated purposes. It will not be shared with, sold to, or used by any third party for purposes other than those described above.</p>
+                <p>The information collected on this registration form will be used for the purposes of validating vehicle registration and will be accessible to Security Services Office in the performance of their duties.</p>
 
                 <p>By clicking <strong>"I Accept"</strong>, you consent to the collection and processing of your personal information and documents as described herein.</p>
             </div>
@@ -369,6 +364,10 @@
                 if (!input || !input.files || input.files.length === 0) {
                     missing.push(f);
                 }
+            }
+            const certifyEl = form.querySelector('[name="certify"]');
+            if (certifyEl && !certifyEl.checked) {
+                missing.push({ name: 'certify', label: 'Certification checkbox' });
             }
             return missing;
         }
@@ -543,6 +542,10 @@
                     filled++;
                 }
             }
+
+            total += 1;
+            const certifyCheck = form.querySelector('[name="certify"]');
+            if (certifyCheck && certifyCheck.checked) filled++;
 
             const progressEl = document.getElementById('formProgress');
             if (filled < total) {

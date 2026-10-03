@@ -47,6 +47,7 @@ class RegistrationController extends Controller
             'vehicle_official_receipt'         => 'nullable|file|mimes:pdf|max:10240',
             'vehicle_certificate_registration' => 'nullable|file|mimes:pdf|max:10240',
             'vehicle_drivers_license'          => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:10240',
+            'certify'                          => 'accepted',
         ]);
 
     // GUARD: registering more than 2 vehicles per SR code is not allowed.
@@ -158,6 +159,7 @@ class RegistrationController extends Controller
             'vehicle_drivers_license'        => 'required|file|mimes:jpg,jpeg,png,pdf|max:10240',
             'guardian_authorization_letter'  => 'nullable|file|mimes:pdf|max:10240',
             'guardian_valid_id'              => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:10240',
+            'certify'                        => 'accepted',
         ]);
 
         // Carry over full personal info from original registration
@@ -271,6 +273,7 @@ class RegistrationController extends Controller
             'vehicle_official_receipt'         => 'nullable|file|mimes:pdf|max:10240',
             'vehicle_certificate_registration' => 'nullable|file|mimes:pdf|max:10240',
             'vehicle_drivers_license'          => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:10240',
+            'certify'                          => 'accepted',
         ]);
 
         $formData = [

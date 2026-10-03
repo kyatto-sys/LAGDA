@@ -17,6 +17,7 @@ use App\Models\EntryLog;
 use App\Models\GuestSlot;
 use App\Models\AdminAuditLog;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
     $this->admin = Admin::create([
@@ -260,4 +261,76 @@ test('admin delete account removes user and related records', function () {
 
     expect(User::find($user->id))->toBeNull();
     expect(EntryRecord::where('sr_code', '23-66666')->count())->toBe(0);
+});
+
+test('admin can view formal registration print form', function () {
+    $user = User::factory()->create(['sr_code' => '23-10101']);
+    Vehicle::factory()->create(['user_id' => $user->id, 'plate_number' => 'PRN-001']);
+    Vehicle::factory()->create(['user_id' => $user->id, 'plate_number' => 'PRN-002']);
+    RegistrationRequest::create([
+        'user_id' => $user->id,
+        'type' => 'registration',
+        'status' => 'approved',
+        'form_data' => [
+            'sr_code' => '23-10101', 'first_name' => 'Print', 'last_name' => 'Test',
+            'own_vehicle' => 'on',
+        ],
+    ]);
+
+    $response = $this->get(route('admin.manage_accounts.print', $user));
+    $response->assertStatus(200);
+    $response->assertHeaderContains('Content-Type', 'application/pdf');
+
+    $content = $response->getContent();
+    // Page streams are Flate-compressed, so assert structure instead
+    // of literal text (values were verified on a real sample).
+    expect(str_starts_with($content, '%PDF'))->toBeTrue();
+    expect(strlen($content))->toBeGreaterThan(50000);
+
+    // Single vehicle: still a valid PDF (second copy stays blank).
+    $solo = User::factory()->create(['sr_code' => '23-40404']);
+    Vehicle::factory()->create(['user_id' => $solo->id, 'plate_number' => 'SOLO-1']);
+    RegistrationRequest::create([
+        'user_id' => $solo->id,
+        'type' => 'registration',
+        'status' => 'approved',
+        'form_data' => ['sr_code' => '23-40404', 'first_name' => 'Solo', 'last_name' => 'Test', 'own_vehicle' => 'on'],
+    ]);
+
+    $soloResponse = $this->get(route('admin.manage_accounts.print', $solo));
+    $soloResponse->assertStatus(200);
+    expect(str_starts_with($soloResponse->getContent(), '%PDF'))->toBeTrue();
+    expect(strlen($soloResponse->getContent()))->toBeLessThan(strlen($content));
+});
+
+test('admin can download account documents as zip', function () {
+    Storage::fake('public');
+    Storage::disk('public')->put('registration_docs/or-test.pdf', 'fake-pdf-content');
+
+    $user = User::factory()->create(['sr_code' => '23-20202']);
+    Vehicle::factory()->create(['user_id' => $user->id]);
+    RegistrationRequest::create([
+        'user_id' => $user->id,
+        'type' => 'registration',
+        'status' => 'approved',
+        'documents' => [
+            ['label' => 'Official Receipt', 'path' => 'registration_docs/or-test.pdf', 'type' => 'vehicle_official_receipt'],
+        ],
+        'form_data' => ['sr_code' => '23-20202', 'first_name' => 'Zip', 'last_name' => 'Test'],
+    ]);
+
+    $response = $this->get(route('admin.manage_accounts.documents_zip', $user));
+    $response->assertStatus(200);
+    $response->assertHeaderContains('Content-Type', 'application/zip');
+
+    $user2 = User::factory()->create(['sr_code' => '23-30303']);
+    Vehicle::factory()->create(['user_id' => $user2->id]);
+    RegistrationRequest::create([
+        'user_id' => $user2->id,
+        'type' => 'registration',
+        'status' => 'approved',
+        'form_data' => ['sr_code' => '23-30303', 'first_name' => 'No', 'last_name' => 'Docs'],
+    ]);
+
+    $this->get(route('admin.manage_accounts.documents_zip', $user2))->assertSessionHas('error');
 });
