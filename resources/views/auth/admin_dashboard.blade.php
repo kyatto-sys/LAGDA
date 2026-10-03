@@ -63,7 +63,10 @@
                     <div class="select-wrapper">
                         <i class="fa-solid fa-calendar-days"></i>
                         <select name="month" id="month-select" onchange="this.form.submit()">
-                            @for ($m = 1; $m <= 12; $m++)
+                            @php
+                                $maxMonth = (int) $year === (int) now()->year ? (int) now()->month : 12;
+                            @endphp
+                            @for ($m = 1; $m <= $maxMonth; $m++)
                                 <option value="{{ $m }}" {{ (int)($month ?? now()->month) === $m ? 'selected' : '' }}>
                                     {{ Carbon\Carbon::createFromDate(null, $m)->format('F') }}
                                 </option>

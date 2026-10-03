@@ -18,8 +18,16 @@ class DashboardController extends Controller
     // and pass them to the admin_dashboard view.
     public function index(Request $request)
     {
-        $month = $request->input('month', now()->month);
-        $year  = $request->input('year', now()->year);
+        $month = (int) $request->input('month', now()->month);
+        $year  = (int) $request->input('year', now()->year);
+
+        // Don't allow selecting months that haven't happened yet
+        if ($year === (int) now()->year && $month > (int) now()->month) {
+            $month = (int) now()->month;
+        } elseif ($year > (int) now()->year) {
+            $year  = (int) now()->year;
+            $month = (int) now()->month;
+        }
 
         $daysInMonth = Carbon::createFromDate($year, $month)->daysInMonth;
 
