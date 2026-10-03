@@ -24,25 +24,32 @@
 
                 <p class="required-notice">Fields marked with <span class="ast">*</span> are required.</p>
 
+                <ol class="form-steps" id="formSteps">
+                    <li data-step="personal" class="active"><span class="step-num">1</span><span>Personal</span></li>
+                    <li data-step="guardian"><span class="step-num">2</span><span>Guardian</span></li>
+                    <li data-step="vehicle"><span class="step-num">3</span><span>Vehicle</span></li>
+                    <li data-step="documents"><span class="step-num">4</span><span>Documents</span></li>
+                </ol>
+
                 <h2 class="section-title">Personal Information</h2>
                 <div class="row row-4">
-                    <input type="text" name="first_name" placeholder="First Name *" value="{{ old('first_name') }}" data-titlecase oninput="this.value=this.value.replace(/[0-9]/g,'')">
-                    <input type="text" name="middle_name" placeholder="Middle Name (optional)" value="{{ old('middle_name') }}" data-titlecase oninput="this.value=this.value.replace(/[0-9]/g,'')">
-                    <input type="text" name="last_name" placeholder="Last Name *" value="{{ old('last_name') }}" data-titlecase oninput="this.value=this.value.replace(/[0-9]/g,'')">
-                    <input id="sr_code" type="text" name="sr_code" placeholder="SR-Code *" value="{{ old('sr_code') }}" inputmode="numeric" pattern="^\d{2}-\d{5}$" maxlength="8" title="Format: 23-67240" oninput="formatSrCode(this)">
+                    <div class="float-field"><input type="text" name="first_name" placeholder=" " value="{{ old('first_name') }}" data-titlecase oninput="this.value=this.value.replace(/[0-9]/g,'')"><label>First Name <span class="ast">*</span></label></div>
+                    <div class="float-field"><input type="text" name="middle_name" placeholder=" " value="{{ old('middle_name') }}" data-titlecase oninput="this.value=this.value.replace(/[0-9]/g,'')"><label>Middle Name</label></div>
+                    <div class="float-field"><input type="text" name="last_name" placeholder=" " value="{{ old('last_name') }}" data-titlecase oninput="this.value=this.value.replace(/[0-9]/g,'')"><label>Last Name <span class="ast">*</span></label></div>
+                    <div class="float-field"><input id="sr_code" type="text" name="sr_code" placeholder=" " value="{{ old('sr_code') }}" inputmode="numeric" pattern="^\d{2}-\d{5}$" maxlength="8" title="Format: 23-67240" oninput="formatSrCode(this)"><label>SR-Code <span class="ast">*</span></label></div>
                 </div>
 
                 <div class="row row-2">
-                    <input type="email" name="gsuite_account" placeholder="Gsuite Account *" value="{{ old('gsuite_account') }}" autocomplete="email">
-                    <input type="text" name="contact_number" placeholder="Contact Number *" value="{{ old('contact_number') }}" inputmode="numeric" pattern="\d{11}" maxlength="11" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)">
+                    <div class="float-field"><input type="email" name="gsuite_account" placeholder=" " value="{{ old('gsuite_account') }}" autocomplete="email"><label>Gsuite Account <span class="ast">*</span></label></div>
+                    <div class="float-field"><input type="text" name="contact_number" placeholder=" " value="{{ old('contact_number') }}" inputmode="numeric" pattern="\d{11}" maxlength="11" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)"><label>Contact Number <span class="ast">*</span></label></div>
                 </div>
 
                 <div class="row row-1">
-                    <input type="text" name="full_address_street" placeholder="Street / House No., Barangay *" value="{{ old('full_address_street') }}" data-titlecase>
+                    <div class="float-field"><input type="text" name="full_address_street" placeholder=" " value="{{ old('full_address_street') }}" data-titlecase><label>Street / House No., Barangay <span class="ast">*</span></label></div>
                 </div>
 
                 <div class="address-group">
-                    <select
+                    <div class="float-field"><select
                         name="full_address_province"
                         id="full_address_province"
                         data-philippines-province-select
@@ -51,8 +58,8 @@
                         required
                     >
                         <option value="" disabled selected hidden>Select Province *</option>
-                    </select>
-                    <select
+                    </select><label>Province <span class="ast">*</span></label></div>
+                    <div class="float-field"><select
                         name="full_address_city"
                         id="full_address_city"
                         data-philippines-city-select
@@ -60,8 +67,8 @@
                         required
                     >
                         <option value="" disabled selected hidden>Select City *</option>
-                    </select>
-                    <input type="text" name="postal_code" placeholder="Postal Code *" value="{{ old('postal_code') }}" inputmode="numeric" pattern="\d{4}" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)">
+                    </select><label>City <span class="ast">*</span></label></div>
+                    <div class="float-field"><input type="text" name="postal_code" placeholder=" " value="{{ old('postal_code') }}" inputmode="numeric" pattern="\d{4}" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)"><label>Postal Code <span class="ast">*</span></label></div>
                 </div>
 
                 <label class="checkbox-row">
@@ -72,16 +79,16 @@
                 <div id="guardianSection">
                     <h2 class="section-title">Guardian Information</h2>
                     <div class="row row-2">
-                        <input type="text" name="guardian_name" placeholder="Full Name *" value="{{ old('guardian_name') }}" data-titlecase oninput="this.value=this.value.replace(/[0-9]/g,'')">
-                        <input type="text" name="guardian_contact" placeholder="Contact Number *" value="{{ old('guardian_contact') }}" inputmode="numeric" pattern="\d{11}" maxlength="11" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)">
+                        <div class="float-field"><input type="text" name="guardian_name" placeholder=" " value="{{ old('guardian_name') }}" data-titlecase oninput="this.value=this.value.replace(/[0-9]/g,'')"><label>Full Name <span class="ast">*</span></label></div>
+                        <div class="float-field"><input type="text" name="guardian_contact" placeholder=" " value="{{ old('guardian_contact') }}" inputmode="numeric" pattern="\d{11}" maxlength="11" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)"><label>Contact Number <span class="ast">*</span></label></div>
                     </div>
 
                     <div class="row row-1">
-                        <input type="text" name="guardian_address_street" placeholder="Street / House No., Barangay *" value="{{ old('guardian_address_street') }}" data-titlecase>
+                        <div class="float-field"><input type="text" name="guardian_address_street" placeholder=" " value="{{ old('guardian_address_street') }}" data-titlecase><label>Street / House No., Barangay <span class="ast">*</span></label></div>
                     </div>
 
                     <div class="address-group">
-                        <select
+                        <div class="float-field"><select
                             name="guardian_address_province"
                             id="guardian_address_province"
                             data-philippines-province-select
@@ -90,8 +97,8 @@
                             required
                         >
                             <option value="" disabled selected hidden>Select Province *</option>
-                        </select>
-                        <select
+                        </select><label>Province <span class="ast">*</span></label></div>
+                        <div class="float-field"><select
                             name="guardian_address_city"
                             id="guardian_address_city"
                             data-philippines-city-select
@@ -99,8 +106,8 @@
                             required
                         >
                             <option value="" disabled selected hidden>Select City *</option>
-                        </select>
-                        <input type="text" name="guardian_postal_code" placeholder="Postal Code *" value="{{ old('guardian_postal_code') }}" inputmode="numeric" pattern="\d{4}" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)">
+                        </select><label>City <span class="ast">*</span></label></div>
+                        <div class="float-field"><input type="text" name="guardian_postal_code" placeholder=" " value="{{ old('guardian_postal_code') }}" inputmode="numeric" pattern="\d{4}" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)"><label>Postal Code <span class="ast">*</span></label></div>
                     </div>
 
                     <div class="note-row">
@@ -117,19 +124,19 @@
 
                 <h2 class="section-title">Vehicle Information</h2>
                 <div class="row row-2">
-                    <input type="text" name="plate_number" placeholder="Plate Number *" value="{{ old('plate_number') }}" oninput="this.value=this.value.toUpperCase()">
-                    <input type="text" name="vehicle_color" placeholder="Vehicle Color *" value="{{ old('vehicle_color') }}" data-titlecase>
+                    <div class="float-field"><input type="text" name="plate_number" placeholder=" " value="{{ old('plate_number') }}" oninput="this.value=this.value.toUpperCase()"><label>Plate Number <span class="ast">*</span></label></div>
+                    <div class="float-field"><input type="text" name="vehicle_color" placeholder=" " value="{{ old('vehicle_color') }}" data-titlecase><label>Vehicle Color <span class="ast">*</span></label></div>
                 </div>
 
                 <div class="row row-2">
-                    <input type="text" name="vehicle_model" placeholder="Vehicle Model *" value="{{ old('vehicle_model') }}" data-titlecase>
-                    <select name="vehicle_type" required>
+                    <div class="float-field"><input type="text" name="vehicle_model" placeholder=" " value="{{ old('vehicle_model') }}" data-titlecase><label>Vehicle Model <span class="ast">*</span></label></div>
+                    <div class="float-field"><select name="vehicle_type" required>
                         <option value="" disabled selected hidden>Vehicle Type *</option>
                         <option value="Car">Car</option>
                         <option value="Motorcycle">Motorcycle</option>
                         <option value="Tricycle">Tricycle</option>
                         <option value="Others">Others</option>
-                    </select>
+                    </select><label>Vehicle Type <span class="ast">*</span></label></div>
                 </div>
 
                 <div class="note-row">
@@ -152,8 +159,10 @@
                     <span>I hereby certify that the information provided herein is true and correct to the best of my knowledge and belief and agree to abide by the University's Traffic, Parking and Security Rules and Regulations. <span class="ast">*</span></span>
                 </label>
 
-                <p class="form-progress" id="formProgress" onclick="openMissingFieldsModal()" role="button" tabindex="0"></p>
-                <button type="submit" class="btn-submit" id="submitBtn" disabled title="Please complete all required fields">Submit</button>
+                <div class="submit-bar">
+                    <p class="form-progress" id="formProgress" onclick="openMissingFieldsModal()" role="button" tabindex="0"></p>
+                    <button type="submit" class="btn-submit" id="submitBtn" disabled title="Please complete all required fields">Submit</button>
+                </div>
             </form>
         </div>
     </div>
@@ -671,7 +680,90 @@
                 progressEl.textContent = '';
                 progressEl.classList.remove('form-progress--incomplete');
             }
+            updateSteps();
         }
+
+        function fieldFilled(name) {
+            const el = form.querySelector('[name="' + name + '"]');
+            if (!el) return false;
+            return (el.value || '').toString().trim() !== '';
+        }
+
+        function fileFilled(name) {
+            const input = document.querySelector('[name="' + name + '"]');
+            return !!(input && input.files && input.files.length > 0);
+        }
+
+        function updateSteps() {
+            const personal = ['first_name','last_name','sr_code','gsuite_account','contact_number',
+                'full_address_street','full_address_city','full_address_province','postal_code'];
+            const guardianNames = ['guardian_name','guardian_contact','guardian_address_street',
+                'guardian_address_city','guardian_address_province','guardian_postal_code'];
+            const vehicle = ['plate_number','vehicle_color','vehicle_model','vehicle_type'];
+            const docs = ['vehicle_official_receipt','vehicle_certificate_registration','vehicle_drivers_license'];
+            const guardianVisible = guardianSection.style.display !== 'none';
+            const states = {
+                personal: personal.every(fieldFilled),
+                guardian: !guardianVisible || guardianNames.every(fieldFilled),
+                vehicle: vehicle.every(fieldFilled),
+                documents: docs.every(fileFilled),
+            };
+            if (guardianVisible) {
+                states.documents = states.documents
+                    && fileFilled('guardian_authorization_letter')
+                    && fileFilled('guardian_valid_id');
+            }
+            const certifyEl = form.querySelector('[name="certify"]');
+            states.documents = states.documents && (!certifyEl || certifyEl.checked);
+            paintSteps(states);
+        }
+
+        function paintSteps(states) {
+            const order = ['personal', 'guardian', 'vehicle', 'documents'];
+            const firstOpen = order.find((k) => !states[k]);
+            order.forEach((k) => {
+                const li = document.querySelector('#formSteps [data-step="' + k + '"]');
+                if (!li) return;
+                li.classList.toggle('done', !!states[k]);
+                li.classList.toggle('active', k === firstOpen);
+            });
+        }
+
+        function validateField(el) {
+            const wrap = el.closest('.float-field');
+            if (!wrap || el.disabled) return;
+            if (guardianSection.contains(el) && guardianSection.style.display === 'none') {
+                wrap.classList.remove('invalid');
+                return;
+            }
+            const val = (el.value || '').toString().trim();
+            let msg = '';
+            if (el.name === 'middle_name') {
+                if (val !== '' && !el.checkValidity()) msg = 'Invalid format';
+            } else if (val === '') {
+                msg = 'This field is required';
+            } else if (!el.checkValidity()) {
+                msg = 'Invalid format';
+            }
+            let err = wrap.querySelector('.field-error');
+            if (!err) {
+                err = document.createElement('small');
+                err.className = 'field-error';
+                wrap.appendChild(err);
+            }
+            err.textContent = msg;
+            wrap.classList.toggle('invalid', msg !== '');
+        }
+
+        form.querySelectorAll('.float-field input, .float-field select').forEach((el) => {
+            el.addEventListener('blur', () => validateField(el));
+            el.addEventListener('input', () => {
+                if (el.closest('.float-field').classList.contains('invalid')) validateField(el);
+            });
+            el.addEventListener('change', () => {
+                if (el.closest('.float-field').classList.contains('invalid')) validateField(el);
+            });
+        });
 
         form.addEventListener('input', validateForm);
         form.addEventListener('change', validateForm);

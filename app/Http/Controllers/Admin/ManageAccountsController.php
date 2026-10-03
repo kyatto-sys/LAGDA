@@ -112,6 +112,7 @@ class ManageAccountsController extends Controller
             'city'         => $title($fd['full_address_city'] ?? ''),
             'prov'         => PhilippineProvinces::name($fd['full_address_province'] ?? ''),
             'postal'       => $fd['postal_code'] ?? '',
+            'vehicle_prov' => PhilippineProvinces::name($fd['full_address_province'] ?? ''),
             'owner'        => $isOwn ? $fullName : $title($fd['guardian_name'] ?? ''),
             'owner_street' => $title($isOwn ? ($fd['full_address_street'] ?? '') : ($fd['guardian_address_street'] ?? '')),
             'owner_city'   => $title($isOwn ? ($fd['full_address_city'] ?? '') : ($fd['guardian_address_city'] ?? '')),

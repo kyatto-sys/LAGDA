@@ -34,6 +34,8 @@ class VehicleRegistrationPdf
         'v2_sticker' => [240.8, 885.5, 105],
         'v1_plate'   => [117.0, 870.9, 92],
         'v2_plate'   => [240.8, 870.9, 105],
+        'v1_state'   => [117.0, 855.7, 92],
+        'v2_state'   => [240.8, 855.7, 105],
         'v1_model'   => [117.0, 840.3, 92],
         'v2_model'   => [240.8, 840.3, 105],
         'v1_color'   => [117.0, 825.1, 92],
@@ -58,6 +60,8 @@ class VehicleRegistrationPdf
         'v2_sticker' => [240.8, 431.5, 105],
         'v1_plate'   => [117.0, 417.2, 92],
         'v2_plate'   => [240.8, 417.2, 105],
+        'v1_state'   => [117.0, 401.8, 92],
+        'v2_state'   => [240.8, 401.8, 105],
         'v1_model'   => [117.0, 386.6, 92],
         'v2_model'   => [240.8, 386.6, 105],
         'v1_color'   => [117.0, 371.2, 92],
@@ -149,6 +153,10 @@ class VehicleRegistrationPdf
             'v2_sticker' => $secondary['sticker'] ?? '',
             'v1_plate'   => $primary['plate'] ?? '',
             'v2_plate'   => $secondary['plate'] ?? '',
+            // Province/State follows the applicant's address province and
+            // only fills a column that actually holds a vehicle.
+            'v1_state'   => $primary ? ($d['vehicle_prov'] ?? '') : '',
+            'v2_state'   => $secondary ? ($d['vehicle_prov'] ?? '') : '',
             'v1_model'   => $primary['model'] ?? '',
             'v2_model'   => $secondary['model'] ?? '',
             'v1_color'   => $primary['color'] ?? '',

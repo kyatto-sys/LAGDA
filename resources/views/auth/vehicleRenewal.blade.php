@@ -29,58 +29,44 @@
 
                 <p class="required-notice">Fields marked with <span class="ast">*</span> are required.</p>
 
+                <ol class="form-steps" id="formSteps">
+                    <li data-step="personal" class="active"><span class="step-num">1</span><span>Personal</span></li>
+                    <li data-step="guardian"><span class="step-num">2</span><span>Guardian</span></li>
+                    <li data-step="vehicle"><span class="step-num">3</span><span>Vehicle</span></li>
+                    <li data-step="documents"><span class="step-num">4</span><span>Documents</span></li>
+                </ol>
+
                 @php
+                    use App\Helpers\PhilippineProvinces;
                     $data = $user->registrationRequests()->where('status', 'approved')->latest()->first()->form_data ?? [];
-                    $provinceMap = [
-                        'MM'=>'Metro Manila','ABR'=>'Abra','APA'=>'Apayao','BEN'=>'Benguet','IFU'=>'Ifugao',
-                        'KAL'=>'Kalinga','MOU'=>'Mountain Province','ILN'=>'Ilocos Norte','ILS'=>'Ilocos Sur',
-                        'LUN'=>'La Union','PAN'=>'Pangasinan','BTN'=>'Batanes','CAG'=>'Cagayan','ISA'=>'Isabela',
-                        'NUV'=>'Nueva Vizcaya','QUI'=>'Quirino','AUR'=>'Aurora','BAN'=>'Bataan','BUL'=>'Bulacan',
-                        'NUE'=>'Nueva Ecija','PAM'=>'Pampanga','TAR'=>'Tarlac','ZMB'=>'Zambales','BTG'=>'Batangas',
-                        'CAV'=>'Cavite','LAG'=>'Laguna','QUE'=>'Quezon','RIZ'=>'Rizal','MAD'=>'Marinduque',
-                        'MDC'=>'Occidental Mindoro','MDR'=>'Oriental Mindoro','PLW'=>'Palawan','ROM'=>'Romblon',
-                        'ALB'=>'Albay','CAN'=>'Camarines Norte','CAS'=>'Camarines Sur','CAT'=>'Catanduanes',
-                        'MAS'=>'Masbate','SOR'=>'Sorsogon','AKL'=>'Aklan','ANT'=>'Antique','CAP'=>'Capiz',
-                        'GUI'=>'Guimaras','ILI'=>'Iloilo','NEC'=>'Negros Occidental','BOH'=>'Bohol','CEB'=>'Cebu',
-                        'NER'=>'Negros Oriental','SIG'=>'Siquijor','BIL'=>'Biliran','EAS'=>'Eastern Samar',
-                        'LEY'=>'Leyte','NSA'=>'Northern Samar','WSA'=>'Samar','SLE'=>'Southern Leyte',
-                        'ZAN'=>'Zamboanga del Norte','ZAS'=>'Zamboanga del Sur','ZSI'=>'Zamboanga Sibugay',
-                        'BUK'=>'Bukidnon','CAM'=>'Camiguin','LAN'=>'Lanao del Norte','MSC'=>'Misamis Occidental',
-                        'MSR'=>'Misamis Oriental','COM'=>'Compostela Valley','DAV'=>'Davao del Norte',
-                        'DAS'=>'Davao del Sur','DAC'=>'Davao Occidental','DAO'=>'Davao Oriental','NCO'=>'Cotabato',
-                        'SAR'=>'Sarangani','SCO'=>'South Cotabato','SUK'=>'Sultan Kudarat','AGN'=>'Agusan del Norte',
-                        'AGS'=>'Agusan del Sur','DIN'=>'Dinagat Islands','SUN'=>'Surigao del Norte',
-                        'SUR'=>'Surigao del Sur','BAS'=>'Basilan','LAS'=>'Lanao del Sur','MAG'=>'Maguindanao',
-                        'SLU'=>'Sulu','TAW'=>'Tawi-tawi',
-                    ];
                     foreach (['full_address_province', 'guardian_address_province'] as $f) {
-                        if (!empty($data[$f]) && isset($provinceMap[strtoupper($data[$f])])) {
-                            $data[$f] = $provinceMap[strtoupper($data[$f])];
+                        if (!empty($data[$f])) {
+                            $data[$f] = PhilippineProvinces::name($data[$f]);
                         }
                     }
                 @endphp
 
                 <h2 class="section-title">Personal Information</h2>
                 <div class="row row-4">
-                    <input type="text" value="{{ $data['first_name'] ?? '' }}" readonly>
-                    <input type="text" value="{{ $data['middle_name'] ?? '' }}" readonly placeholder="Middle Name (optional)">
-                    <input type="text" value="{{ $data['last_name'] ?? '' }}" readonly>
-                    <input type="text" value="{{ $data['sr_code'] ?? '' }}" readonly>
+                    <div class="float-field"><input type="text" value="{{ $data['first_name'] ?? '' }}" readonly placeholder=" "><label>First Name</label></div>
+                    <div class="float-field"><input type="text" value="{{ $data['middle_name'] ?? '' }}" readonly placeholder=" "><label>Middle Name</label></div>
+                    <div class="float-field"><input type="text" value="{{ $data['last_name'] ?? '' }}" readonly placeholder=" "><label>Last Name</label></div>
+                    <div class="float-field"><input type="text" value="{{ $data['sr_code'] ?? '' }}" readonly placeholder=" "><label>SR Code</label></div>
                 </div>
 
                 <div class="row row-2">
-                    <input type="email" value="{{ $data['gsuite_account'] ?? '' }}" readonly>
-                    <input type="text" value="{{ $data['contact_number'] ?? '' }}" readonly>
+                    <div class="float-field"><input type="email" value="{{ $data['gsuite_account'] ?? '' }}" readonly placeholder=" "><label>GSuite Account</label></div>
+                    <div class="float-field"><input type="text" value="{{ $data['contact_number'] ?? '' }}" readonly placeholder=" "><label>Contact Number</label></div>
                 </div>
 
                 <div class="row row-1">
-                    <input type="text" value="{{ $data['full_address_street'] ?? '' }}" readonly>
+                    <div class="float-field"><input type="text" value="{{ $data['full_address_street'] ?? '' }}" readonly placeholder=" "><label>Street Address</label></div>
                 </div>
 
                 <div class="address-group">
-                    <input type="text" value="{{ $data['full_address_province'] ?? '' }}" readonly>
-                    <input type="text" value="{{ $data['full_address_city'] ?? '' }}" readonly>
-                    <input type="text" value="{{ $data['postal_code'] ?? '' }}" readonly>
+                    <div class="float-field"><input type="text" value="{{ $data['full_address_province'] ?? '' }}" readonly placeholder=" "><label>Province</label></div>
+                    <div class="float-field"><input type="text" value="{{ $data['full_address_city'] ?? '' }}" readonly placeholder=" "><label>City / Municipality</label></div>
+                    <div class="float-field"><input type="text" value="{{ $data['postal_code'] ?? '' }}" readonly placeholder=" "><label>Postal Code</label></div>
                 </div>
 
                 <label class="checkbox-row">
@@ -91,16 +77,16 @@
                 <div id="guardianSection">
                     <h2 class="section-title">Guardian Information</h2>
                     <div class="row row-2">
-                        <input type="text" name="guardian_name" placeholder="Full Name *" value="{{ old('guardian_name') }}" data-titlecase oninput="this.value=this.value.replace(/[0-9]/g,'')">
-                        <input type="text" name="guardian_contact" placeholder="Contact Number *" value="{{ old('guardian_contact') }}" inputmode="numeric" pattern="\d{11}" maxlength="11" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)">
+                        <div class="float-field"><input type="text" name="guardian_name" placeholder=" " value="{{ old('guardian_name') }}" data-titlecase oninput="this.value=this.value.replace(/[0-9]/g,'')"><label>Full Name <span class="ast">*</span></label></div>
+                        <div class="float-field"><input type="text" name="guardian_contact" placeholder=" " value="{{ old('guardian_contact') }}" inputmode="numeric" pattern="\d{11}" maxlength="11" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)"><label>Contact Number <span class="ast">*</span></label></div>
                     </div>
 
                     <div class="row row-1">
-                        <input type="text" name="guardian_address_street" placeholder="Street / House No., Barangay *" value="{{ old('guardian_address_street') }}" data-titlecase>
+                        <div class="float-field"><input type="text" name="guardian_address_street" placeholder=" " value="{{ old('guardian_address_street') }}" data-titlecase><label>Street / House No., Barangay <span class="ast">*</span></label></div>
                     </div>
 
                     <div class="address-group">
-                        <select
+                        <div class="float-field"><select
                             name="guardian_address_province"
                             id="guardian_address_province"
                             data-philippines-province-select
@@ -109,8 +95,8 @@
                             required
                         >
                             <option value="" disabled selected hidden>Select Province *</option>
-                        </select>
-                        <select
+                        </select><label>Province <span class="ast">*</span></label></div>
+                        <div class="float-field"><select
                             name="guardian_address_city"
                             id="guardian_address_city"
                             data-philippines-city-select
@@ -118,8 +104,8 @@
                             required
                         >
                             <option value="" disabled selected hidden>Select City *</option>
-                        </select>
-                        <input type="text" name="guardian_postal_code" placeholder="Postal Code *" value="{{ old('guardian_postal_code') }}" inputmode="numeric" pattern="\d{4}" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)">
+                        </select><label>City <span class="ast">*</span></label></div>
+                        <div class="float-field"><input type="text" name="guardian_postal_code" placeholder=" " value="{{ old('guardian_postal_code') }}" inputmode="numeric" pattern="\d{4}" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)"><label>Postal Code <span class="ast">*</span></label></div>
                     </div>
 
                     <div class="note-row">
@@ -136,19 +122,19 @@
 
                 <h2 class="section-title">Vehicle Information</h2>
                 <div class="row row-2">
-                    <input type="text" name="plate_number" placeholder="Plate Number *" value="{{ $vehicle->plate_number ?? old('plate_number') }}" oninput="this.value=this.value.toUpperCase()">
-                    <input type="text" name="vehicle_color" placeholder="Vehicle Color *" value="{{ old('vehicle_color') }}" data-titlecase>
+                    <div class="float-field"><input type="text" name="plate_number" placeholder=" " value="{{ $vehicle->plate_number ?? old('plate_number') }}" oninput="this.value=this.value.toUpperCase()"><label>Plate Number <span class="ast">*</span></label></div>
+                    <div class="float-field"><input type="text" name="vehicle_color" placeholder=" " value="{{ old('vehicle_color') }}" data-titlecase><label>Vehicle Color <span class="ast">*</span></label></div>
                 </div>
 
                 <div class="row row-2">
-                    <input type="text" name="vehicle_model" placeholder="Vehicle Model *" value="{{ old('vehicle_model') }}" data-titlecase>
-                    <select name="vehicle_type" required>
+                    <div class="float-field"><input type="text" name="vehicle_model" placeholder=" " value="{{ old('vehicle_model') }}" data-titlecase><label>Vehicle Model <span class="ast">*</span></label></div>
+                    <div class="float-field"><select name="vehicle_type" required>
                         <option value="" disabled selected hidden>Vehicle Type *</option>
                         <option value="Car">Car</option>
                         <option value="Motorcycle">Motorcycle</option>
                         <option value="Tricycle">Tricycle</option>
                         <option value="Others">Others</option>
-                    </select>
+                    </select><label>Vehicle Type <span class="ast">*</span></label></div>
                 </div>
 
                 <div class="note-row">
@@ -171,8 +157,10 @@
                     <span>I hereby certify that the information provided herein is true and correct to the best of my knowledge and belief and agree to abide by the University's Traffic, Parking and Security Rules and Regulations. <span class="ast">*</span></span>
                 </label>
 
-                <p class="form-progress" id="formProgress" onclick="openMissingFieldsModal()" role="button" tabindex="0"></p>
-                <button type="submit" class="btn-submit" id="submitBtn" disabled title="Please complete all required fields">Submit</button>
+                <div class="submit-bar">
+                    <p class="form-progress" id="formProgress" onclick="openMissingFieldsModal()" role="button" tabindex="0"></p>
+                    <button type="submit" class="btn-submit" id="submitBtn" disabled title="Please complete all required fields">Submit</button>
+                </div>
             </form>
         </div>
     </div>
@@ -559,7 +547,86 @@
                 progressEl.textContent = '';
                 progressEl.classList.remove('form-progress--incomplete');
             }
+            updateSteps();
         }
+
+        function fieldFilled(name) {
+            const el = form.querySelector('[name="' + name + '"]');
+            if (!el) return false;
+            return (el.value || '').toString().trim() !== '';
+        }
+
+        function fileFilled(name) {
+            const input = document.querySelector('[name="' + name + '"]');
+            return !!(input && input.files && input.files.length > 0);
+        }
+
+        function updateSteps() {
+            const guardianNames = ['guardian_name','guardian_contact','guardian_address_street',
+                'guardian_address_city','guardian_address_province','guardian_postal_code'];
+            const vehicle = ['plate_number','vehicle_color','vehicle_model','vehicle_type'];
+            const docs = ['vehicle_official_receipt','vehicle_certificate_registration','vehicle_drivers_license'];
+            const guardianVisible = guardianSection.style.display !== 'none';
+            const states = {
+                personal: true,
+                guardian: !guardianVisible || guardianNames.every(fieldFilled),
+                vehicle: vehicle.every(fieldFilled),
+                documents: docs.every(fileFilled),
+            };
+            if (guardianVisible) {
+                states.documents = states.documents
+                    && fileFilled('guardian_authorization_letter')
+                    && fileFilled('guardian_valid_id');
+            }
+            const certifyEl = form.querySelector('[name="certify"]');
+            states.documents = states.documents && (!certifyEl || certifyEl.checked);
+            paintSteps(states);
+        }
+
+        function paintSteps(states) {
+            const order = ['personal', 'guardian', 'vehicle', 'documents'];
+            const firstOpen = order.find((k) => !states[k]);
+            order.forEach((k) => {
+                const li = document.querySelector('#formSteps [data-step="' + k + '"]');
+                if (!li) return;
+                li.classList.toggle('done', !!states[k]);
+                li.classList.toggle('active', k === firstOpen);
+            });
+        }
+
+        function validateField(el) {
+            const wrap = el.closest('.float-field');
+            if (!wrap || el.disabled) return;
+            if (guardianSection.contains(el) && guardianSection.style.display === 'none') {
+                wrap.classList.remove('invalid');
+                return;
+            }
+            const val = (el.value || '').toString().trim();
+            let msg = '';
+            if (val === '') {
+                msg = 'This field is required';
+            } else if (!el.checkValidity()) {
+                msg = 'Invalid format';
+            }
+            let err = wrap.querySelector('.field-error');
+            if (!err) {
+                err = document.createElement('small');
+                err.className = 'field-error';
+                wrap.appendChild(err);
+            }
+            err.textContent = msg;
+            wrap.classList.toggle('invalid', msg !== '');
+        }
+
+        form.querySelectorAll('.float-field input, .float-field select').forEach((el) => {
+            el.addEventListener('blur', () => validateField(el));
+            el.addEventListener('input', () => {
+                if (el.closest('.float-field').classList.contains('invalid')) validateField(el);
+            });
+            el.addEventListener('change', () => {
+                if (el.closest('.float-field').classList.contains('invalid')) validateField(el);
+            });
+        });
 
         form.addEventListener('input', validateForm);
         form.addEventListener('change', validateForm);

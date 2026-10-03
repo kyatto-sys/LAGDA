@@ -152,25 +152,25 @@
 
                     <h2 class="section-title">Personal Information</h2>
                     <div class="row row-4">
-                        <input type="text" value="{{ $data['first_name'] ?? '' }}" readonly placeholder="First Name">
-                        <input type="text" value="{{ $data['middle_name'] ?? '' }}" readonly placeholder="Middle Name (optional)">
-                        <input type="text" value="{{ $data['last_name'] ?? '' }}" readonly placeholder="Last Name">
-                        <input type="text" value="{{ $data['sr_code'] ?? '' }}" readonly placeholder="SR Code">
+                        <div class="float-field"><input type="text" value="{{ $data['first_name'] ?? '' }}" readonly placeholder=" "><label>First Name</label></div>
+                        <div class="float-field"><input type="text" value="{{ $data['middle_name'] ?? '' }}" readonly placeholder=" "><label>Middle Name</label></div>
+                        <div class="float-field"><input type="text" value="{{ $data['last_name'] ?? '' }}" readonly placeholder=" "><label>Last Name</label></div>
+                        <div class="float-field"><input type="text" value="{{ $data['sr_code'] ?? '' }}" readonly placeholder=" "><label>SR Code</label></div>
                     </div>
 
                     <div class="row row-2">
-                        <input type="email" value="{{ $data['gsuite_account'] ?? '' }}" readonly placeholder="GSuite Account">
-                        <input type="text" value="{{ $data['contact_number'] ?? '' }}" readonly placeholder="Contact Number">
+                        <div class="float-field"><input type="email" value="{{ $data['gsuite_account'] ?? '' }}" readonly placeholder=" "><label>GSuite Account</label></div>
+                        <div class="float-field"><input type="text" value="{{ $data['contact_number'] ?? '' }}" readonly placeholder=" "><label>Contact Number</label></div>
                     </div>
 
                     <div class="row row-1">
-                        <input type="text" value="{{ $data['full_address_street'] ?? '' }}" readonly placeholder="Street Address">
+                        <div class="float-field"><input type="text" value="{{ $data['full_address_street'] ?? '' }}" readonly placeholder=" "><label>Street Address</label></div>
                     </div>
 
                     <div class="address-group">
-                        <input type="text" value="{{ $data['full_address_province'] ?? '' }}" readonly placeholder="Province">
-                        <input type="text" value="{{ $data['full_address_city'] ?? '' }}" readonly placeholder="City / Municipality">
-                        <input type="text" value="{{ $data['postal_code'] ?? '' }}" readonly placeholder="Postal Code">
+                        <div class="float-field"><input type="text" value="{{ $data['full_address_province'] ?? '' }}" readonly placeholder=" "><label>Province</label></div>
+                        <div class="float-field"><input type="text" value="{{ $data['full_address_city'] ?? '' }}" readonly placeholder=" "><label>City / Municipality</label></div>
+                        <div class="float-field"><input type="text" value="{{ $data['postal_code'] ?? '' }}" readonly placeholder=" "><label>Postal Code</label></div>
                     </div>
 
                     <label class="checkbox-row">
@@ -181,30 +181,30 @@
                     <div id="guardianSection" class="{{ $hasGuardian ? 'section-visible' : 'section-hidden' }}">
                         <h2 class="section-title">Guardian Information</h2>
                         <div class="row row-2">
-                            <input type="text" value="{{ $data['guardian_name'] ?? '' }}" readonly placeholder="Guardian Name">
-                            <input type="text" value="{{ $data['guardian_contact'] ?? '' }}" readonly placeholder="Guardian Contact Number">
+                            <div class="float-field"><input type="text" value="{{ $data['guardian_name'] ?? '' }}" readonly placeholder=" "><label>Guardian Name</label></div>
+                            <div class="float-field"><input type="text" value="{{ $data['guardian_contact'] ?? '' }}" readonly placeholder=" "><label>Guardian Contact Number</label></div>
                         </div>
 
                         <div class="row row-1">
-                            <input type="text" value="{{ $data['guardian_address_street'] ?? '' }}" readonly placeholder="Street Address">
+                            <div class="float-field"><input type="text" value="{{ $data['guardian_address_street'] ?? '' }}" readonly placeholder=" "><label>Street Address</label></div>
                         </div>
 
                         <div class="address-group">
-                            <input type="text" value="{{ $data['guardian_address_province'] ?? '' }}" readonly placeholder="Province">
-                            <input type="text" value="{{ $data['guardian_address_city'] ?? '' }}" readonly placeholder="City / Municipality">
-                            <input type="text" value="{{ $data['guardian_postal_code'] ?? '' }}" readonly placeholder="Postal Code">
+                            <div class="float-field"><input type="text" value="{{ $data['guardian_address_province'] ?? '' }}" readonly placeholder=" "><label>Province</label></div>
+                            <div class="float-field"><input type="text" value="{{ $data['guardian_address_city'] ?? '' }}" readonly placeholder=" "><label>City / Municipality</label></div>
+                            <div class="float-field"><input type="text" value="{{ $data['guardian_postal_code'] ?? '' }}" readonly placeholder=" "><label>Postal Code</label></div>
                         </div>
                     </div>
 
                     <h2 class="section-title">Vehicle Information</h2>
                     <div class="row row-2">
-                        <input type="text" id="vehiclePlate" value="{{ $vehicle->plate_number ?? '—' }}" readonly placeholder="Plate Number">
-                        <input type="text" id="vehicleColor" value="{{ $vehicle->color ?? '—' }}" readonly placeholder="Color">
+                        <div class="float-field"><input type="text" id="vehiclePlate" value="{{ $vehicle->plate_number ?? '—' }}" readonly placeholder=" "><label>Plate Number</label></div>
+                        <div class="float-field"><input type="text" id="vehicleColor" value="{{ $vehicle->color ?? '—' }}" readonly placeholder=" "><label>Color</label></div>
                     </div>
 
                     <div class="row row-2">
-                        <input type="text" id="vehicleModel" value="{{ $vehicle->model ?? '—' }}" readonly placeholder="Make / Model">
-                        <input type="text" id="vehicleType" value="{{ $vehicle->vehicle_type ?? '—' }}" readonly placeholder="Vehicle Type">
+                        <div class="float-field"><input type="text" id="vehicleModel" value="{{ $vehicle->model ?? '—' }}" readonly placeholder=" "><label>Make / Model</label></div>
+                        <div class="float-field"><input type="text" id="vehicleType" value="{{ $vehicle->vehicle_type ?? '—' }}" readonly placeholder=" "><label>Vehicle Type</label></div>
                     </div>
 
                     @if($vehicles->count() > 1)
