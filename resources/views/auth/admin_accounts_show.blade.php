@@ -27,9 +27,20 @@
         }
         .btn-print-account:hover { background: #f5e9e9; }
 
+        /* Keeps Delete / Print / Documents (ZIP) side by side in one row. */
+        .detail-actions {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+        .detail-actions .detail-delete-form { margin-left: 0; }
+
         @media print {
             .header, .sidebar, .sidebar-toggle, .sidebar-overlay,
-            .breadcrumb, .detail-delete-form, .btn-print-account,
+            .breadcrumb, .detail-actions, .btn-print-account,
             .vehicle-tabs, .sticker-edit, .alert-success, .alert-error,
             .modal-overlay { display: none !important; }
             .layout { display: block; }
@@ -111,13 +122,15 @@
                     <span class="detail-badge">Type: <strong id="accountTypeBadge">Registration</strong></span>
                     <span class="detail-badge">Registered: <strong id="vehicleRegisteredDate">{{ ($vehicle->created_at ?? $user->created_at)?->format('m/d/Y h:i:s A') }}</strong></span>
 
-                    <form method="POST" action="{{ route('admin.manage_accounts.destroy', $user) }}" class="detail-delete-form" id="deleteAccountForm">
-                        @csrf
-                        @method('DELETE')
-                        <button type="button" class="btn-delete-account" onclick="openDeleteModal()"><i class="fa-solid fa-trash-can"></i> Delete Account</button>
-                    </form>
-                    <a href="{{ route('admin.manage_accounts.print', $user) }}" target="_blank" class="btn-print-account"><i class="fa-solid fa-print"></i> Print</a>
-                    <a href="{{ route('admin.manage_accounts.documents_zip', $user) }}" class="btn-print-account"><i class="fa-solid fa-file-zipper"></i> Documents (ZIP)</a>
+                    <div class="detail-actions">
+                        <form method="POST" action="{{ route('admin.manage_accounts.destroy', $user) }}" class="detail-delete-form" id="deleteAccountForm">
+                            @csrf
+                            @method('DELETE')
+                            <button type="button" class="btn-delete-account" onclick="openDeleteModal()"><i class="fa-solid fa-trash-can"></i> Delete Account</button>
+                        </form>
+                        <a href="{{ route('admin.manage_accounts.print', $user) }}" target="_blank" class="btn-print-account"><i class="fa-solid fa-print"></i> Print</a>
+                        <a href="{{ route('admin.manage_accounts.documents_zip', $user) }}" class="btn-print-account"><i class="fa-solid fa-file-zipper"></i> Documents (ZIP)</a>
+                    </div>
                 </div>
 
                 @if(session('success'))
