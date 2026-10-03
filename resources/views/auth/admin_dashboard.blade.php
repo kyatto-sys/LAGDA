@@ -89,8 +89,12 @@
                             <i class="fa-solid fa-chevron-down arrow"></i>
                         </div>
                         <div class="custom-select-dropdown" role="listbox" aria-label="Select year">
-                            @for ($y = now()->year; $y >= now()->year - 3; $y--)
-                                <div class="custom-select-option {{ (int)($year ?? now()->year) === $y ? 'selected' : '' }}" data-value="{{ $y }}" role="option" aria-selected="{{ (int)($year ?? now()->year) === $y ? 'true' : 'false' }}">
+                            @php
+                                $selectedYear = (int) ($year ?? now()->year);
+                                if ($selectedYear > 2025) { $selectedYear = 2025; }
+                            @endphp
+                            @for ($y = 2025; $y >= 2022; $y--)
+                                <div class="custom-select-option {{ $selectedYear === $y ? 'selected' : '' }}" data-value="{{ $y }}" role="option" aria-selected="{{ $selectedYear === $y ? 'true' : 'false' }}">
                                     {{ $y }}
                                 </div>
                             @endfor

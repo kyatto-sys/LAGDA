@@ -19,13 +19,13 @@ class DashboardController extends Controller
     public function index(Request $request)
     {
         $month = (int) $request->input('month', now()->month);
-        $year  = (int) $request->input('year', now()->year);
+        $year  = (int) $request->input('year', 2025);
 
         // Don't allow selecting months that haven't happened yet
         if ($year === (int) now()->year && $month > (int) now()->month) {
             $month = (int) now()->month;
         } elseif ($year > (int) now()->year) {
-            $year  = (int) now()->year;
+            $year  = 2025;
             $month = (int) now()->month;
         }
 
