@@ -33,7 +33,7 @@
                 </div>
                 <div class="user-name">
                     Hello<br>
-                    <strong>Admin!</strong>
+                    <strong>{{ auth('admin')->user()->name ?? 'Admin' }}!</strong>
                 </div>
             </div>
             <div class="datetime">

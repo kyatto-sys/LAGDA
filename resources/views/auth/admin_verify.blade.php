@@ -31,7 +31,7 @@
                 <div class="user-avatar">
                     <i class="fa-solid fa-circle-user"></i>
                 </div>
-                <div class="user-name">Hello<br><strong>Admin!</strong></div>
+                <div class="user-name">Hello<br><strong>{{ auth('admin')->user()->name ?? 'Admin' }}!</strong></div>
             </div>
             <div class="datetime">
                 <span id="date"></span><br>
