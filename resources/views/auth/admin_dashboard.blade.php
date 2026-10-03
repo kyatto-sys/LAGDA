@@ -57,34 +57,44 @@
             <h2 class="page-title">Monthly Vehicle Summary</h2>
 
             <!-- Filters -->
-            <form method="GET" action="{{ route('admin.dashboard') }}" class="filters-row dashboard-filters">
+            <form method="GET" action="{{ route('admin.dashboard') }}" class="filters-row dashboard-filters" id="dashboard-filter-form">
                 <div class="filter-group">
                     <label>Select Month:</label>
-                    <div class="select-wrapper">
-                        <i class="fa-solid fa-calendar-days"></i>
-                        <select name="month" id="month-select" onchange="this.form.submit()">
+                    <div class="custom-select" id="month-custom-select">
+                        <input type="hidden" name="month" id="month-input" value="{{ $month ?? now()->month }}">
+                        <div class="custom-select-trigger" tabindex="0" role="button" aria-haspopup="listbox" aria-expanded="false">
+                            <i class="fa-solid fa-calendar-days"></i>
+                            <span class="custom-select-value">{{ Carbon\Carbon::createFromDate(null, $month ?? now()->month)->format('F') }}</span>
+                            <i class="fa-solid fa-chevron-down arrow"></i>
+                        </div>
+                        <div class="custom-select-dropdown" role="listbox" aria-label="Select month">
                             @php
                                 $maxMonth = (int) $year === (int) now()->year ? (int) now()->month : 12;
                             @endphp
                             @for ($m = 1; $m <= $maxMonth; $m++)
-                                <option value="{{ $m }}" {{ (int)($month ?? now()->month) === $m ? 'selected' : '' }}>
+                                <div class="custom-select-option {{ (int)($month ?? now()->month) === $m ? 'selected' : '' }}" data-value="{{ $m }}" role="option" aria-selected="{{ (int)($month ?? now()->month) === $m ? 'true' : 'false' }}">
                                     {{ Carbon\Carbon::createFromDate(null, $m)->format('F') }}
-                                </option>
+                                </div>
                             @endfor
-                        </select>
-                        <i class="fa-solid fa-chevron-down arrow"></i>
+                        </div>
                     </div>
                 </div>
                 <div class="filter-group">
                     <label>Select Year:</label>
-                    <div class="select-wrapper">
-                        <i class="fa-solid fa-calendar-days"></i>
-                        <select name="year" id="year-select" onchange="this.form.submit()">
+                    <div class="custom-select" id="year-custom-select">
+                        <input type="hidden" name="year" id="year-input" value="{{ $year ?? now()->year }}">
+                        <div class="custom-select-trigger" tabindex="0" role="button" aria-haspopup="listbox" aria-expanded="false">
+                            <i class="fa-solid fa-calendar-days"></i>
+                            <span class="custom-select-value">{{ $year ?? now()->year }}</span>
+                            <i class="fa-solid fa-chevron-down arrow"></i>
+                        </div>
+                        <div class="custom-select-dropdown" role="listbox" aria-label="Select year">
                             @for ($y = now()->year; $y >= now()->year - 3; $y--)
-                                <option value="{{ $y }}" {{ (int)($year ?? now()->year) === $y ? 'selected' : '' }}>{{ $y }}</option>
+                                <div class="custom-select-option {{ (int)($year ?? now()->year) === $y ? 'selected' : '' }}" data-value="{{ $y }}" role="option" aria-selected="{{ (int)($year ?? now()->year) === $y ? 'true' : 'false' }}">
+                                    {{ $y }}
+                                </div>
                             @endfor
-                        </select>
-                        <i class="fa-solid fa-chevron-down arrow"></i>
+                        </div>
                     </div>
                 </div>
             </form>
@@ -154,6 +164,67 @@
     </div>
 
     <script>
+        // Custom select dropdowns
+        document.querySelectorAll('.custom-select').forEach(function (select) {
+            const trigger = select.querySelector('.custom-select-trigger');
+            const dropdown = select.querySelector('.custom-select-dropdown');
+            const options = select.querySelectorAll('.custom-select-option');
+            const hiddenInput = select.querySelector('input[type="hidden"]');
+            const valueLabel = select.querySelector('.custom-select-value');
+            const form = document.getElementById('dashboard-filter-form');
+
+            function closeAll() {
+                document.querySelectorAll('.custom-select.open').forEach(function (s) {
+                    s.classList.remove('open');
+                    s.querySelector('.custom-select-trigger').setAttribute('aria-expanded', 'false');
+                });
+            }
+
+            trigger.addEventListener('click', function (e) {
+                e.stopPropagation();
+                const isOpen = select.classList.contains('open');
+                closeAll();
+                if (!isOpen) {
+                    select.classList.add('open');
+                    trigger.setAttribute('aria-expanded', 'true');
+                }
+            });
+
+            trigger.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    trigger.click();
+                }
+            });
+
+            options.forEach(function (option) {
+                option.addEventListener('click', function () {
+                    options.forEach(function (o) {
+                        o.classList.remove('selected');
+                        o.setAttribute('aria-selected', 'false');
+                    });
+                    option.classList.add('selected');
+                    option.setAttribute('aria-selected', 'true');
+                    hiddenInput.value = option.getAttribute('data-value');
+                    valueLabel.textContent = option.textContent.trim();
+                    closeAll();
+                    form.submit();
+                });
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!select.contains(e.target)) {
+                    closeAll();
+                }
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    closeAll();
+                }
+            });
+        });
+
         // Live clock
         function updateDateTime() {
             const now = new Date();
