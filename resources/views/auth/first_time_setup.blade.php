@@ -37,7 +37,7 @@
                 </div>
                 <div>
                     Hello<br>
-                    <strong>{{ auth()->user()->name ?? 'Student' }}!</strong>
+                    <strong>{{ strtok(auth()->user()->name ?? 'Student', ' ') }}!</strong>
                 </div>
             </div>
             <form method="POST" action="{{ route('logout') }}">
