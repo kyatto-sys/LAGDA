@@ -90,10 +90,14 @@
                         </div>
                         <div class="custom-select-dropdown" role="listbox" aria-label="Select year">
                             @php
-                                $selectedYear = (int) ($year ?? now()->year);
-                                if ($selectedYear > 2025) { $selectedYear = 2025; }
+                                $latestYear   = (int) now()->year;
+                                $earliestYear = $latestYear - 1;
+                                $selectedYear = (int) ($year ?? $latestYear);
+                                if ($selectedYear > $latestYear || $selectedYear < $earliestYear) {
+                                    $selectedYear = $latestYear;
+                                }
                             @endphp
-                            @for ($y = 2025; $y >= 2022; $y--)
+                            @for ($y = $latestYear; $y >= $earliestYear; $y--)
                                 <div class="custom-select-option {{ $selectedYear === $y ? 'selected' : '' }}" data-value="{{ $y }}" role="option" aria-selected="{{ $selectedYear === $y ? 'true' : 'false' }}">
                                     {{ $y }}
                                 </div>

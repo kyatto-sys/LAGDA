@@ -18,14 +18,21 @@ class DashboardController extends Controller
     // and pass them to the admin_dashboard view.
     public function index(Request $request)
     {
+        // Selectable range: current year and the year before it.
+        $latestYear   = (int) now()->year;
+        $earliestYear = $latestYear - 1;
+
         $month = (int) $request->input('month', now()->month);
-        $year  = (int) $request->input('year', 2025);
+        $year  = (int) $request->input('year', $latestYear);
+
+        // Ignore years outside the selectable range.
+        if ($year > $latestYear || $year < $earliestYear) {
+            $year  = $latestYear;
+            $month = (int) now()->month;
+        }
 
         // Don't allow selecting months that haven't happened yet
-        if ($year === (int) now()->year && $month > (int) now()->month) {
-            $month = (int) now()->month;
-        } elseif ($year > (int) now()->year) {
-            $year  = 2025;
+        if ($year === $latestYear && $month > (int) now()->month) {
             $month = (int) now()->month;
         }
 
