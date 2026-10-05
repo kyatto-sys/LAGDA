@@ -20,6 +20,8 @@
         .res-no-photo { width: 170px; height: 170px; margin: 0 auto; border-radius: 14px; background: #f3f4f6; display: none; align-items: center; justify-content: center; color: #9ca3af; font-size: 72px; }
         .res-no-photo.show { display: flex; }
         .res-name { margin-top: 12px; font-size: 24px; font-weight: 800; color: #111; text-transform: uppercase; }
+        .res-dept { display: inline-block; margin-top: 6px; padding: 4px 14px; background: #8B0000; color: #fff; font-size: 14px; font-weight: 800; letter-spacing: 1px; border-radius: 8px; }
+        .res-dept:empty { display: none; }
         .res-code-label { margin-top: 4px; font-size: 13px; color: #555; }
         .res-code { font-size: 52px; font-weight: 800; color: #8B0000; line-height: 1.1; }
         .res-badges { margin-top: 10px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
@@ -115,6 +117,7 @@
                     <img class="res-photo" id="resPhoto" alt="Student photo">
                     <div class="res-no-photo" id="resNoPhoto"><i class="fa-solid fa-circle-user"></i></div>
                     <div class="res-name" id="resName"></div>
+                    <div class="res-dept" id="resDept"></div>
                     <div class="res-code-label" id="resCodeLabel">Sticker Number:</div>
                     <div class="res-code" id="resCode"></div>
                     <div class="res-badges">
@@ -229,6 +232,8 @@
             }
             document.getElementById('resName').textContent =
                 (data.last_name + ', ' + data.first_name_mi).toUpperCase().replace(/,\s*$/, '');
+            // Department abbreviation (hidden entirely when not set)
+            document.getElementById('resDept').textContent = data.dept || '';
             document.getElementById('resCodeLabel').textContent = 'Sticker Number:';
             document.getElementById('resCode').textContent = data.sticker_number || '';
             document.getElementById('resBadge').textContent = data.registration_status || 'REGISTERED';
@@ -251,6 +256,7 @@
             document.getElementById('resPhoto').style.display = 'none';
             document.getElementById('resNoPhoto').classList.add('show');
             document.getElementById('resName').textContent = (data.full_name || 'GUEST').toUpperCase();
+            document.getElementById('resDept').textContent = ''; // guests have no department
             document.getElementById('resCodeLabel').textContent = 'Slot Code:';
             document.getElementById('resCode').textContent = data.slot_code || '';
             document.getElementById('resBadge').textContent = 'GUEST';

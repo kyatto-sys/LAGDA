@@ -578,6 +578,9 @@ class ScanQrController extends Controller
             'last_name' => strtoupper($lastName),
             'first_name_mi' => trim($firstName . ' ' . $middleInitial),
             'sr_code' => $user->sr_code,
+            // Department abbreviation only (CICS, CABEIHM, CET, ...) as picked
+            // during first-time setup — never the full college name.
+            'dept' => $user->department ?: '',
             'sticker_number' => $vehicle->sticker_number,
             'coding_day' => $codingDay,                       // for the LCD (no more computing on the Pi)
             'expiring_in_days' => (function () use ($user, $vehicle) {
