@@ -21,7 +21,14 @@ class RecordsController extends Controller
             if ($request->filled('date')) {
                 $query->whereDate('entry_date', $request->date);
             }
-            $records = $query->latest('entry_date')->paginate(10)->withQueryString();
+            // Newest first. entry_date has no time part, so entry_time (and
+            // then id as a tiebreaker) is needed for same-day scans.
+            $records = $query
+                ->orderByDesc('entry_date')
+                ->orderByDesc('entry_time')
+                ->orderByDesc('id')
+                ->paginate(10)
+                ->withQueryString();
             return view('auth.guard_records', compact('records', 'userType'));
         }
 
@@ -40,7 +47,14 @@ class RecordsController extends Controller
             $query->whereDate('entry_date', $request->date);
         }
 
-        $records = $query->latest('entry_date')->paginate(10)->withQueryString();
+        // Newest first. entry_date has no time part, so entry_time (and then
+        // id as a tiebreaker) is needed for same-day scans.
+        $records = $query
+            ->orderByDesc('entry_date')
+            ->orderByDesc('entry_time')
+            ->orderByDesc('id')
+            ->paginate(10)
+            ->withQueryString();
         return view('auth.guard_records', compact('records', 'userType'));
     }
 }
