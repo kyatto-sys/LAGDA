@@ -60,13 +60,21 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/accounts', [ManageAccountsController::class, 'index'])->name('manage_accounts');
         Route::get('/accounts/{user}', [ManageAccountsController::class, 'show'])->name('manage_accounts.show');
         Route::get('/accounts/{user}/print', [ManageAccountsController::class, 'print'])->name('manage_accounts.print');
-        Route::get('/accounts/{user}/documents-zip', [ManageAccountsController::class, 'documentsZip'])->name('manage_accounts.documents_zip');
+        Route::get('/accounts/{user}/download', [ManageAccountsController::class, 'download'])->name('manage_accounts.download');
         Route::post('/accounts/{user}/deactivate', [ManageAccountsController::class, 'deactivate'])->name('manage_accounts.deactivate');
         Route::post('/accounts/{user}/activate', [ManageAccountsController::class, 'activate'])->name('manage_accounts.activate');
         Route::post('/accounts/{user}/sticker', [ManageAccountsController::class, 'updateSticker'])->name('manage_accounts.sticker');
+        Route::delete('/accounts/{user}/vehicles/{vehicle}', [ManageAccountsController::class, 'destroyVehicle'])->name('manage_accounts.destroy_vehicle');
         Route::delete('/accounts/{user}', [ManageAccountsController::class, 'destroy'])->name('manage_accounts.destroy');
         Route::get('/verify', [VerifyDocumentController::class, 'index'])->name('verify_document');
         Route::get('/verify/{id}', [VerifyDocumentController::class, 'show'])->name('verify_detail');
+        // Print / Download of the application shown above — kept on
+        // ManageAccountsController because that is where the PDF builder
+        // lives, and bound by request so a still-pending application can be
+        // printed (the /accounts/{user}/print route cannot: it only ever
+        // resolves approved registrations).
+        Route::get('/verify/{registration}/print', [ManageAccountsController::class, 'printRequest'])->name('verify_detail.print');
+        Route::get('/verify/{registration}/download', [ManageAccountsController::class, 'downloadRequest'])->name('verify_detail.download');
         Route::post('/verify/{id}/approve', [VerifyDocumentController::class, 'approve'])->name('approve');
         Route::post('/verify/{id}/reject', [VerifyDocumentController::class, 'reject'])->name('reject');
 

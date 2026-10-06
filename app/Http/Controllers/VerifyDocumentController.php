@@ -188,6 +188,39 @@ class VerifyDocumentController extends Controller
             return redirect()->back()->with('error', 'This student already has 2 registered vehicles. Cannot approve more.');
         }
 
+        if (!$vehicle && $plateNumber) {
+            // `plate_number` carries a UNIQUE index that counts REMOVED
+            // vehicles as well, while every check above looks only at what is
+            // registered right now — so a student re-applying for a plate they
+            // once had, or anyone taking up a plate somebody else removed, gets
+            // past all of them and then dies on the INSERT below (the error is
+            // swallowed into a redirect to the home page, which reads as being
+            // logged out). Reclaim the row first: when it is this same
+            // person's own removed vehicle, put it back on the account with
+            // the application's details; a row left by anyone else is dead and
+            // simply goes — nothing references vehicles by id, so Remove
+            // Vehicle taking one out of an account loses nothing here.
+            $removed = Vehicle::withTrashed()->where('plate_number', $plateNumber)->first();
+
+            if ($removed) {
+                if ((int) $removed->user_id === (int) $user->id) {
+                    $removed->restore();
+                    $removed->update([
+                        'vehicle_type'      => $data['vehicle_type'] ?? $removed->vehicle_type,
+                        'model'             => $data['vehicle_model'] ?? $removed->model,
+                        'color'             => $data['vehicle_color'] ?? $removed->color,
+                        // Cleared so the QR is rebuilt below against the
+                        // sticker this approval actually settles on.
+                        'qr_code'           => null,
+                        'qr_sticker_number' => null,
+                    ]);
+                    $vehicle = $removed;
+                } else {
+                    $removed->forceDelete();
+                }
+            }
+        }
+
         if (!$vehicle) {
             $vehicle = Vehicle::create([
                 'user_id'        => $user->id,

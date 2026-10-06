@@ -109,16 +109,25 @@
                 <div class="card qr-preview-card">
                     <p class="card-label">Temporary QR Code Preview</p>
                     <div class="qr-box" id="qrBox">
+                        <!-- Both branches must render the SAME four nodes: the
+                             selection script looks them up by id. The assigned
+                             branch used to hand it neither a label nor a
+                             placeholder, so the next slot click threw half way
+                             through and the previous slot stayed on screen. -->
                         @if(session('assigned_qr'))
+                            <div class="qr-placeholder" id="qrPlaceholder" style="display:none">
+                                <i class="fa-solid fa-qrcode"></i>
+                            </div>
                             <img src="{{ session('assigned_qr') }}" alt="QR Code" class="qr-image" id="previewQrImg">
-                            <p class="qr-slot-label">{{ session('assigned_slot') }}</p>
-                            <button class="btn-print" onclick="printQR()">Print</button>
+                            <p class="qr-slot-label" id="previewSlotLabel">{{ session('assigned_slot') }}</p>
+                            <button type="button" class="btn-print" id="previewPrintBtn" onclick="printQR()">Print</button>
                         @else
                             <div class="qr-placeholder" id="qrPlaceholder">
                                 <i class="fa-solid fa-qrcode"></i>
                             </div>
-                            <img src="" alt="QR Code" class="qr-image is-hidden" id="previewQrImg">
-                            <p class="qr-slot-label is-hidden" id="previewSlotLabel"></p>
+                            <img src="" alt="QR Code" class="qr-image" id="previewQrImg" style="display:none">
+                            <p class="qr-slot-label" id="previewSlotLabel" style="display:none"></p>
+                            <button type="button" class="btn-print" id="previewPrintBtn" onclick="printQR()" style="display:none">Print</button>
                         @endif
                     </div>
                 </div>
@@ -135,7 +144,7 @@
                 </div>
 
                 <div class="filters-right">
-                    <a href="{{ route('admin.temp_qrcode.print_all') }}" target="_blank" class="btn-print-all">
+                    <a href="{{ route('admin.temp_qrcode.print_all') }}" data-print-pdf target="_blank" class="btn-print-all">
                         <i class="fa-solid fa-print"></i> Print All QR Codes
                     </a>
                 </div>
@@ -327,17 +336,20 @@
                 const placeholder = document.getElementById('qrPlaceholder');
                 const img = document.getElementById('previewQrImg');
                 const label = document.getElementById('previewSlotLabel');
+                const printBtn = document.getElementById('previewPrintBtn');
 
+                // Move the whole preview over to the clicked slot. Each lookup
+                // is guarded: one missing node used to throw here, which is how
+                // the previous slot's QR and label survived the next selection.
                 if (qrSrc) {
                     if (placeholder) placeholder.style.display = 'none';
-                    img.src = qrSrc;
-                    img.style.display = 'block';
-                    label.textContent = slotCode;
-                    label.style.display = 'block';
+                    if (img) { img.src = qrSrc; img.style.display = 'block'; }
+                    if (label) { label.textContent = slotCode; label.style.display = 'block'; }
+                    if (printBtn) printBtn.style.display = '';
                 } else {
-                    img.src = '';
-                    img.style.display = 'none';
-                    label.style.display = 'none';
+                    if (img) { img.src = ''; img.style.display = 'none'; }
+                    if (label) { label.style.display = 'none'; }
+                    if (printBtn) printBtn.style.display = 'none';
                     if (placeholder) placeholder.style.display = 'flex';
                 }
             });
@@ -405,6 +417,8 @@
         }
     @endif
     </script>
+
+    @include('partials.print_pdf')
 
 </body>
 </html>

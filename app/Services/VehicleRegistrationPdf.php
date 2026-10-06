@@ -13,8 +13,11 @@ use setasign\Fpdi\Fpdi;
 // from the template itself (page is 612 x 1008 pt, origin bottom-left).
 //
 // The sheet holds TWO identical copies (top: sections I-IV, bottom:
-// sections V-VIII). Both copies are filled identically — Vehicle 1 in
-// the VEHICLE 1 column, Vehicle 2 (if any) in the VEHICLE 2 column.
+// sections V-VIII), but only the FIRST one is ever written. It carries
+// exactly ONE vehicle: Vehicle 1 in the VEHICLE 1 column, or a later
+// vehicle (or a verify-page application) in the VEHICLE 2 (Optional)
+// column beside it. The second copy stays exactly as the blank template
+// prints it, so the first table is the only one that ever holds values.
 class VehicleRegistrationPdf
 {
     // Blank template (tracked in git, deployed with the project).
@@ -92,15 +95,18 @@ class VehicleRegistrationPdf
     private const PAGE_H_PT = 1008.0;
 
     /**
-     * Copy 1 (sections I-IV) always shows Vehicle 1 in the VEHICLE 1
-     * column; its VEHICLE 2 column stays blank. Copy 2 (sections V-VIII)
-     * stays completely blank unless a second vehicle exists — then it
-     * shows Vehicle 2 in the VEHICLE 2 (Optional) column.
+     * Copy 1 (sections I-IV) carries ONE vehicle: the primary one in its
+     * VEHICLE 1 column, or an optional one in the VEHICLE 2 (Optional)
+     * column beside it — one or the other, never both, so the sheet itself
+     * states which vehicle is being printed. Copy 2 (sections V-VIII) is
+     * written only when a $d['v2'] is handed in, and nothing passes one
+     * today: Manage Account prints a single vehicle onto the first copy.
      */
     /**
      * $d keys: full_name, sr_code, contact, street, city, prov, postal,
      * owner, owner_street, owner_city, owner_prov, req_date,
-     * v1 => [sticker, plate, model, color], v2 => same|null.
+     * v1 => [sticker, plate, model, color], v2 => same|null,
+     * v1_optional => same|null (one application, top copy only).
      */
     public function fill(array $d): string
     {
@@ -121,9 +127,18 @@ class VehicleRegistrationPdf
 
         $v1 = $d['v1'];
         $v2 = $d['v2'] ?? null;
+        // Form 1's Optional column, used by both print paths: a verify
+        // application claims it alone — VEHICLE 1 is left exactly as the
+        // blank template prints it — and Manage Account reaches it through
+        // the Vehicle 2 tab. Either way the sheet names the column this
+        // vehicle belongs to instead of implying a second one.
+        $v1opt = $d['v1_optional'] ?? null;
+        if ($v1opt) {
+            $v1 = null;
+        }
 
-        // Copy 1: Vehicle 1 only (optional column stays blank).
-        $this->writeCopy($pdf, self::COPY1, $d, $v1, null);
+        // Copy 1: the primary vehicle, or the application's Optional column.
+        $this->writeCopy($pdf, self::COPY1, $d, $v1, $v1opt);
         $this->checkBox($pdf, self::STUDENT_BOX[0]);
 
         // Copy 2: only when a second vehicle exists (optional column).

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\GuestSlot;
+use App\Services\GuestQrPdf;
 use Illuminate\Support\Facades\Log;
 
 // TEMP QR CODE / GUEST SLOTS CONTROLLER (Admin)
@@ -110,11 +111,29 @@ class TempQrcodeController extends Controller
         }
     }
 
-    // ACTION: print the QRs of all slots (print-friendly page).
+    // ACTION: print the QRs of all slots — handed back as a PDF, the same way
+    // the registration form prints. This used to render a print-friendly web
+    // page, so "Print All QR Codes" landed the admin on a website instead of a
+    // document; the browser's own print dialog now takes over the sheet itself.
     public function printAll()
     {
         $slots = GuestSlot::orderBy('slot_code')->get();
 
-        return view('auth.admin_qr_print', compact('slots'));
+        if ($slots->isEmpty()) {
+            return redirect()->back()->with('error', 'There are no guest slots to print.');
+        }
+
+        try {
+            $pdf = (new GuestQrPdf())->fill($slots->all());
+        } catch (\Throwable $e) {
+            Log::error('Failed to build guest QR sheet: ' . $e->getMessage());
+
+            return redirect()->back()->with('error', 'Failed to build the guest QR sheet.');
+        }
+
+        return response($pdf, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="guest-qr-codes.pdf"',
+        ]);
     }
 }

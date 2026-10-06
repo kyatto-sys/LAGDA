@@ -457,4 +457,29 @@
     padding: 20px;
 }
 
+/* ── Phone: match the rest of the admin tables ──────────────────────────
+   admin_main.css already shrinks the shared chrome at 768px — .page-title
+   to 18px and .data-table to 10px over 6px/8px padding — but this file
+   loads after it, so its own 22px .page-title wins the cascade, and
+   .qr-table (this page's table, not .data-table) never picked up the 10px
+   treatment at all. The result was a phone view that read a full size
+   larger than every other admin table next to it. The same numbers are
+   restated here. */
+@media (max-width: 768px) {
+    .page-title { font-size: 18px; }
+
+    .qr-table thead th,
+    .qr-table tbody td {
+        padding: 6px 8px;
+        font-size: 10px;
+    }
+
+    /* The rest of the app's buttons sit at 12px below 768px; this one
+       was the only 13px control left on the page. */
+    .btn-print-all {
+        font-size: 12px;
+        padding: 0 14px;
+    }
+}
+
 

@@ -12,6 +12,174 @@
     @vite(['resources/css/header_sidebar.css'])
     @vite(['resources/css/vehicleRegistration.css'])
     @vite(['resources/css/admin_verify_show.css'])
+
+    <style>
+        /* ── Mobile: content drops to 11px, the same treatment Account
+           Detail (admin_accounts_show) got. This page — "Additional Vehicle
+           Application" for that request type — carried NO breakpoint of its
+           own: the 30px .form-title-readonly and 13px body text left the
+           readonly form far taller than the phone showing it. Everything
+           below is <=700px only, so desktop keeps its comfortable size, and
+           it is scoped to this page's own containers so the student-facing
+           /vehicleregistration form (which shares admin_main.css,
+           vehicleRegistration.css and the generic input rules) is untouched. */
+
+        /* ── Print / Download sit inside the section heading ─────────────
+           The h1 is a plain block here, so margin-left:auto on the span
+           would do nothing — it has to become a flex row first. flex-wrap
+           lets the two buttons drop to their own line instead of being
+           squeezed (and pushed off the edge) when the heading is long:
+           "Application for Additional Vehicle" is ~1.7x the width of
+           Account Detail's "Vehicle Registration", so at 375px it and the
+           buttons cannot honestly share a row. Same shape Account Detail
+           uses for its own heading. */
+        .form-wrapper .form-title-readonly {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px 12px;
+        }
+        .form-title-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 0 0 auto;
+            margin-left: auto;
+        }
+
+        /* ── Approve / Reject sit side by side ────────────────────────────
+           admin_verify_show.css already lays .detail-actions out as a row
+           (display:flex, justify-content:center) but never sets
+           flex-direction, so admin_main.css's own responsive rule —
+           `.detail-actions { flex-direction: column }` — slips through and
+           stacks the two buttons one over the other on a phone. Restating
+           row here cancels it for this page; the buttons are ~94px and
+           ~79px wide at the mobile size, so 375px holds both with room to
+           spare. Desktop already rendered as a row, so nothing moves there. */
+        .detail-actions { flex-direction: row; }
+
+        /* ── Print / Download buttons ────────────────────────────────────
+           Lifted verbatim from Account Detail: its btn styles live in that
+           page's own <style>, not in any stylesheet this page also loads,
+           so the markup would otherwise render as bare unstyled anchors. */
+        .btn-print-account {
+            background: #fff;
+            color: #8B0000;
+            border: 1.5px solid #8B0000;
+            padding: 6px 16px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: background 0.2s;
+        }
+        .btn-print-account:hover { background: #f5e9e9; }
+        /* The short label is the mobile twin of .btn-label; hidden here so
+           a button never reads "Print Print". */
+        .btn-label-short { display: none; }
+
+        @media (max-width: 700px) {
+            /* Breadcrumb — scoped to .records-panel because .breadcrumb
+               lives directly under it, not inside a header wrapper. */
+            .records-panel .breadcrumb,
+            .records-panel .breadcrumb a,
+            .records-panel .breadcrumb-sep { font-size: 11px; }
+
+            /* Badges: the same one-row treatment as Account Detail, but this
+               row starts out WIDER — "Type: Additional Vehicle" runs 25px
+               longer than "Type: Registration", so at Account Detail's exact
+               settings (9px / 3px 6px / gap 5) it measured 310px against the
+               309px available and still wrapped to two lines. Three levers
+               then: clock hidden (.badge-time) — dropping the time is what
+               actually buys the room, font size alone never closed it on
+               Account Detail either — 8.5px type, 3px 5px padding and a 4px
+               gap. Measured: ~288 <= 309, one row. */
+            .detail-info { gap: 4px; }
+            .detail-info .detail-badge { padding: 3px 5px; }
+            .detail-info .detail-badge,
+            .detail-info .detail-badge strong { font-size: 8.5px; }
+            .badge-time { display: none; }
+
+            /* Flash messages */
+            .alert-success, .alert-error { font-size: 11px; }
+
+            /* Registration form contents */
+            .form-wrapper { font-size: 11px; }
+            /* 40px of side gutter is 80px of a 375px screen — same call
+               Account Detail made, lifting available width to 277px. */
+            .form-wrapper { padding: 32px 16px; }
+            .form-wrapper .form-title-readonly {
+                font-size: 13px;
+                padding-bottom: 8px;
+                margin-bottom: 12px;
+                /* Same column-gap Account Detail gave its own title row —
+                   keeps the buttons off the heading text when they do fit. */
+                gap: 10px 6px;
+            }
+            .form-wrapper .form-title-actions { gap: 6px; }
+            /* Account Detail's exact mobile box for these two: 10px / 6px,
+               both icons kept (dropping them is what made the old header
+               buttons collapse into labels alone). With the gutter already
+               at 16px, a 13-char heading such as "Vehicle Registration"
+               measures 129 + 6 + 128 = 269 against 277 — it fits. The
+               34-char "Application for Additional Vehicle" cannot: it runs
+               ~219 and the flex-wrap above drops the buttons to their own
+               right-aligned line rather than shoving them off screen. */
+            .form-wrapper .form-title-actions .btn-print-account {
+                font-size: 10px;
+                padding: 6px 6px;
+            }
+
+            /* Floating labels: each readonly box now names itself
+               ("First Name", "Middle Name", ...) exactly as Account Detail
+               does. .form-wrapper .float-field > label is (0,2,0), which
+               loses to the float-up rule (0,2,1) — so a field holding a
+               value still shows its label at the top at 10.5px; this only
+               sets the size of a field that is EMPTY and resting, where the
+               label sits centred as the placeholder. 15px would tower over
+               the 11px form around it. */
+            .form-wrapper .float-field > label { font-size: 11px; }
+
+            /* Approve / Reject — the only action row on this page. They ship
+               at .btn-submit's 16px / 14px padding, which at 375px is wider
+               than two of them can fit side by side and towers over the 11px
+               form they sit under. 12px / 9px 12px is the same size Account
+               Detail's mobile Delete button ended up at. */
+            .detail-actions { gap: 8px; }
+            .detail-actions .btn-submit {
+                font-size: 12px;
+                padding: 9px 12px;
+                margin-top: 8px;
+                max-width: 160px;
+            }
+            .form-wrapper .section-title { font-size: 11px; margin: 12px 0 8px; }
+            .form-wrapper .doc-panel-title { font-size: 11px; }
+            /* input[type="text"] from vehicleRegistration.css sits at
+               (0,1,1); the extra .form-wrapper class raises this to
+               (0,2,1) so it actually wins. */
+            .form-wrapper input[type="text"],
+            .form-wrapper input[type="email"],
+            .form-wrapper select {
+                font-size: 11px;
+                padding: 8px 10px;
+            }
+            .form-wrapper .checkbox-row { font-size: 11px; margin: 12px 0 6px; }
+            .form-wrapper .upload-item p,
+            .form-wrapper .doc-link,
+            .form-wrapper .no-docs { font-size: 11px; }
+            .form-wrapper .plate-duplicate-warning { font-size: 11px; padding: 10px 12px; }
+            .form-wrapper .plate-duplicate-warning i { font-size: 14px; }
+
+            /* Approve / Reject (.btn-submit) are deliberately NOT shrunk:
+               action buttons keep their tap size here, exactly as Account
+               Detail holds its own actions at 13px rather than 11px. */
+        }
+    </style>
 </head>
 <body>
 
@@ -113,34 +281,48 @@
                 <div class="detail-info">
                     <span class="detail-badge">Status: <strong>{{ ucfirst($req->status) }}</strong></span>
                     <span class="detail-badge">Type: <strong>{{ $req->type === 'additional_vehicle' ? 'Additional Vehicle' : ucfirst($req->type) }}</strong></span>
-                    <span class="detail-badge">Submitted: <strong>{{ \Carbon\Carbon::parse($req->created_at)->format('m/d/Y h:i:s A') }}</strong></span>
+                    {{-- The clock lives in its own span so phones can drop it
+                         (.badge-time) and still fit all three badges on one
+                         row; laptops keep the full timestamp. --}}
+                    <span class="detail-badge">Submitted: <strong>{{ \Carbon\Carbon::parse($req->created_at)->format('m/d/Y') }}<span class="badge-time">{{ \Carbon\Carbon::parse($req->created_at)->format(' h:i:s A') }}</span></strong></span>
                 </div>
 
                 <!-- Registration Form (read-only) -->
                 <div class="form-wrapper">
-                    <h1 class="form-title-readonly">{{ $req->type === 'additional_vehicle' ? 'Application for Additional Vehicle' : 'Vehicle Registration' }}</h1>
+                    {{-- Print and Download describe THIS application, so they
+                         hang off the section heading the way Account Detail
+                         hangs its own off "Vehicle Registration". No Delete
+                         / Remove / Sticker here — those belong to an
+                         account, not to an application. --}}
+                    <h1 class="form-title-readonly">
+                        {{ $req->type === 'additional_vehicle' ? 'Application for Additional Vehicle' : 'Vehicle Registration' }}
+                        <span class="form-title-actions">
+                            <a href="{{ route('admin.verify_detail.print', $req) }}" data-print-pdf target="_blank" class="btn-print-account" title="Print this application"><i class="fa-solid fa-print"></i><span class="btn-label">Print</span><span class="btn-label-short">Print</span></a>
+                            <a href="{{ route('admin.verify_detail.download', $req) }}" class="btn-print-account" title="Download this application"><i class="fa-solid fa-download"></i><span class="btn-label">Download</span><span class="btn-label-short">Download</span></a>
+                        </span>
+                    </h1>
 
                     <h2 class="section-title">Personal Information</h2>
                     <div class="row row-4">
-                        <input type="text" value="{{ $data['first_name'] ?? '' }}" readonly>
-                        <input type="text" value="{{ $data['middle_name'] ?? '' }}" readonly placeholder="Middle Name (optional)">
-                        <input type="text" value="{{ $data['last_name'] ?? '' }}" readonly>
-                        <input type="text" value="{{ $data['sr_code'] ?? '' }}" readonly>
+                        <div class="float-field"><input type="text" value="{{ $data['first_name'] ?? '' }}" readonly placeholder=" "><label>First Name</label></div>
+                        <div class="float-field"><input type="text" value="{{ $data['middle_name'] ?? '' }}" readonly placeholder=" "><label>Middle Name</label></div>
+                        <div class="float-field"><input type="text" value="{{ $data['last_name'] ?? '' }}" readonly placeholder=" "><label>Last Name</label></div>
+                        <div class="float-field"><input type="text" value="{{ $data['sr_code'] ?? '' }}" readonly placeholder=" "><label>SR Code</label></div>
                     </div>
 
                     <div class="row row-2">
-                        <input type="email" value="{{ $data['gsuite_account'] ?? '' }}" readonly>
-                        <input type="text" value="{{ $data['contact_number'] ?? '' }}" readonly>
+                        <div class="float-field"><input type="email" value="{{ $data['gsuite_account'] ?? '' }}" readonly placeholder=" "><label>GSuite Account</label></div>
+                        <div class="float-field"><input type="text" value="{{ $data['contact_number'] ?? '' }}" readonly placeholder=" "><label>Contact Number</label></div>
                     </div>
 
                     <div class="row row-1">
-                        <input type="text" value="{{ $data['full_address_street'] ?? '' }}" readonly>
+                        <div class="float-field"><input type="text" value="{{ $data['full_address_street'] ?? '' }}" readonly placeholder=" "><label>Street Address</label></div>
                     </div>
 
                     <div class="address-group">
-                        <input type="text" value="{{ $data['full_address_province'] ?? '' }}" readonly>
-                        <input type="text" value="{{ $data['full_address_city'] ?? '' }}" readonly>
-                        <input type="text" value="{{ $data['postal_code'] ?? '' }}" readonly>
+                        <div class="float-field"><input type="text" value="{{ $data['full_address_province'] ?? '' }}" readonly placeholder=" "><label>Province</label></div>
+                        <div class="float-field"><input type="text" value="{{ $data['full_address_city'] ?? '' }}" readonly placeholder=" "><label>City / Municipality</label></div>
+                        <div class="float-field"><input type="text" value="{{ $data['postal_code'] ?? '' }}" readonly placeholder=" "><label>Postal Code</label></div>
                     </div>
 
                     <label class="checkbox-row">
@@ -151,18 +333,18 @@
                     <div id="guardianSection" class="{{ $hasGuardian ? 'section-visible' : 'section-hidden' }}">
                         <h2 class="section-title">Guardian Information</h2>
                         <div class="row row-2">
-                            <input type="text" value="{{ $data['guardian_name'] ?? '' }}" readonly>
-                            <input type="text" value="{{ $data['guardian_contact'] ?? '' }}" readonly>
+                            <div class="float-field"><input type="text" value="{{ $data['guardian_name'] ?? '' }}" readonly placeholder=" "><label>Guardian Name</label></div>
+                            <div class="float-field"><input type="text" value="{{ $data['guardian_contact'] ?? '' }}" readonly placeholder=" "><label>Guardian Contact Number</label></div>
                         </div>
 
                         <div class="row row-1">
-                            <input type="text" value="{{ $data['guardian_address_street'] ?? '' }}" readonly>
+                            <div class="float-field"><input type="text" value="{{ $data['guardian_address_street'] ?? '' }}" readonly placeholder=" "><label>Street Address</label></div>
                         </div>
 
                         <div class="address-group">
-                            <input type="text" value="{{ $data['guardian_address_province'] ?? '' }}" readonly>
-                            <input type="text" value="{{ $data['guardian_address_city'] ?? '' }}" readonly>
-                            <input type="text" value="{{ $data['guardian_postal_code'] ?? '' }}" readonly>
+                            <div class="float-field"><input type="text" value="{{ $data['guardian_address_province'] ?? '' }}" readonly placeholder=" "><label>Province</label></div>
+                            <div class="float-field"><input type="text" value="{{ $data['guardian_address_city'] ?? '' }}" readonly placeholder=" "><label>City / Municipality</label></div>
+                            <div class="float-field"><input type="text" value="{{ $data['guardian_postal_code'] ?? '' }}" readonly placeholder=" "><label>Postal Code</label></div>
                         </div>
                     </div>
 
@@ -182,13 +364,13 @@
                     @endif
 
                     <div class="row row-2">
-                        <input type="text" value="{{ $data['plate_number'] ?? '' }}" readonly>
-                        <input type="text" value="{{ $data['vehicle_color'] ?? '' }}" readonly>
+                        <div class="float-field"><input type="text" value="{{ $data['plate_number'] ?? '' }}" readonly placeholder=" "><label>Plate Number</label></div>
+                        <div class="float-field"><input type="text" value="{{ $data['vehicle_color'] ?? '' }}" readonly placeholder=" "><label>Color</label></div>
                     </div>
 
                     <div class="row row-2">
-                        <input type="text" value="{{ $data['vehicle_model'] ?? '' }}" readonly>
-                        <input type="text" value="{{ $data['vehicle_type'] ?? '' }}" readonly>
+                        <div class="float-field"><input type="text" value="{{ $data['vehicle_model'] ?? '' }}" readonly placeholder=" "><label>Make / Model</label></div>
+                        <div class="float-field"><input type="text" value="{{ $data['vehicle_type'] ?? '' }}" readonly placeholder=" "><label>Vehicle Type</label></div>
                     </div>
 
                     <h2 class="section-title section-title--docs">Submitted Documents</h2>
@@ -312,6 +494,8 @@
         updateDateTime();
         setInterval(updateDateTime, 1000);
     </script>
+
+    @include('partials.print_pdf')
 
 </body>
 </html>
