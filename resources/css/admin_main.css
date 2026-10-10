@@ -1267,12 +1267,15 @@
 .bulk-count {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    height: 36px;
+    box-sizing: border-box;
+    padding: 0 14px;
     font-size: 12px;
     font-weight: 700;
     color: #8B0000;
     background: #fdecea;
     border: 1px solid #f5c6cb;
-    padding: 4px 10px;
     border-radius: 20px;
     white-space: nowrap;
 }
@@ -1370,7 +1373,7 @@
 @media (max-width: 640px) {
     .bulk-float { bottom: 12px; padding: 8px 8px 8px 14px; gap: 8px; }
     .bulk-float .bulk-delete-btn { width: auto; padding: 0 14px; }
-    .bulk-float .bulk-count { font-size: 11px; padding: 3px 8px; }
+    .bulk-float .bulk-count { font-size: 11px; padding: 0 10px; }
 }
 
 .btn-delete-frame {
