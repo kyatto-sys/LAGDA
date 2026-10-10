@@ -1081,14 +1081,11 @@
     margin-top: 0;
 }
 .frame-month {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+    display: block;
 }
-/* One check mark per heading: a day picks every photo under it, a month picks
-   every one of its days. They sit left of the heading text the way a file
-   list marks a group, and share the photo tiles' maroon so selection reads
-   the same at every level. */
+/* A day heading carries one check mark that picks every photo under it. It
+   sits left of the date the way a file list marks a group, and shares the
+   photo tiles' maroon so selection reads the same wherever it happens. */
 .frame-head-check {
     display: inline-flex;
     align-items: center;
