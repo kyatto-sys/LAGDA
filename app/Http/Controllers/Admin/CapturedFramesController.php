@@ -41,37 +41,22 @@ class CapturedFramesController extends Controller
 
     /**
      * Turns the page of frames into the gallery's building blocks: grouped by
-     * capture date (newest day first) so each group can carry its own heading,
-     * and carrying each photo's aspect ratio read straight off the file.
+     * capture date (newest day first) so each group can carry its own heading.
      *
-     * The ratio is measured server-side on purpose: the justified rows have to
-     * be the right width on first paint, and waiting for every <img> to fire
-     * its load event first would reflow the whole page as they trickle in
-     * (Google Photos does the same measurement ahead of time). Frames whose
-     * file is gone fall back to 4:3, the shape the YOLO camera shoots.
+     * Nothing is measured off disk here — the grid gives every photo the same
+     * cell and CSS decides its size, so there is no per-photo geometry for the
+     * server to work out. `has_file` is the one thing worth checking: a frame
+     * whose picture has been deleted must not be rendered as a broken tile.
      *
      * @param  \Illuminate\Support\Collection<int, CapturedFrame>  $frames
      * @return \Illuminate\Support\Collection<string, \Illuminate\Support\Collection<int, array<string, mixed>>>
      */
     private function cardsForGallery($frames)
     {
-        $cards = $frames->map(function (CapturedFrame $frame) {
-            $hasFile = (bool) ($frame->image_path && Storage::disk('public')->exists($frame->image_path));
-            $aspect = 4 / 3;
-
-            if ($hasFile) {
-                $size = @getimagesize(Storage::disk('public')->path($frame->image_path));
-                if (!empty($size[0]) && !empty($size[1])) {
-                    $aspect = $size[0] / $size[1];
-                }
-            }
-
-            return [
-                'frame' => $frame,
-                'has_file' => $hasFile,
-                'aspect' => round($aspect, 4),
-            ];
-        });
+        $cards = $frames->map(fn (CapturedFrame $frame) => [
+            'frame' => $frame,
+            'has_file' => (bool) ($frame->image_path && Storage::disk('public')->exists($frame->image_path)),
+        ]);
 
         return $cards->groupBy(fn (array $card) => optional($card['frame']->captured_date)->format('Y-m-d') ?? 'unknown');
     }

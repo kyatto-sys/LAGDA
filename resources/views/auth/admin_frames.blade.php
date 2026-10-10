@@ -10,6 +10,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LAGDA - Captured Frames</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    {{-- Roboto is what Google Photos sets its date headings and captions in;
+         it only styles this page's gallery, and the layout stands on the
+         system fonts if the CDN is unreachable. --}}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
     @vite(['resources/css/admin_main.css', 'resources/css/header_sidebar.css'])
 </head>
 <body>
@@ -47,7 +53,7 @@
 @include('partials.admin_sidebar')
 
         <div class="main-content">
-            <div class="records-panel">
+            <div class="records-panel frames-page">
 
                 <div class="page-title-row">
                     <h2 class="page-title">Captured Frames</h2>
@@ -90,7 +96,7 @@
                     </button>
                 </div>
 
-                <div class="table-section">
+                <div class="table-section frames-section">
                     @if(($frames ?? collect())->isEmpty())
                     <div class="empty-state" style="text-align:center; padding:60px 20px; color:#6b7280;">
                         <i class="fa-solid fa-camera" style="font-size:48px; margin-bottom:16px; display:block; color:#d1d5db;"></i>
@@ -130,12 +136,10 @@
                     </div>
 
                     {{-- Desktop gallery, Google Photos style: the photos are
-                         grouped under the day they were captured and JS packs
-                         each group into justified rows that fill the width.
-                         server-rendered (rather than built in JS) so the page
-                         is complete without JavaScript, and the aspect ratio
-                         on every card lets the rows size themselves before a
-                         single image has loaded. --}}
+                         grouped under the day they were captured, and every
+                         tile is the same size — the grid is pure CSS, so the
+                         page needs no script to lay itself out. The markup is
+                         server-rendered so it is complete without JavaScript. --}}
                     <div class="frame-gallery">
                         @forelse($frameCards as $dayIso => $dayCards)
                             <section class="frame-day">
@@ -146,7 +150,7 @@
                                 <div class="frame-day-grid">
                                     @foreach($dayCards as $card)
                                         @if($card['has_file'])
-                                        <div class="frame-card" data-aspect="{{ $card['aspect'] }}" onclick="openImgModal({{ $card['frame']->id }}, '{{ $card['frame']->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $card['frame']->image_path) }}')">
+                                        <div class="frame-card" onclick="openImgModal({{ $card['frame']->id }}, '{{ $card['frame']->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $card['frame']->image_path) }}')">
                                             <label class="frame-checkbox-wrap" onclick="event.stopPropagation()">
                                                 <input type="checkbox" class="frame-checkbox" value="{{ $card['frame']->id }}" aria-label="Select frame {{ $card['frame']->id }}">
                                             </label>
@@ -494,106 +498,6 @@
             if (e.target === this) closeDeleteModal();
         });
 
-        // ---- Google Photos style justified rows (desktop gallery) ---------
-        // The cards arrive grouped by date and in no particular row order, so
-        // JS re-wraps them: keep adding photos until the row would overflow
-        // the width at the target height, then scale that row back until it
-        // fits exactly. Same idea as Google Photos: rows always span the full
-        // width, and each row's height depends on the photos it ended up with.
-        const FRAME_ROW_TARGET = 180;   // px the row aims for while packing
-        const FRAME_ROW_GAP = 6;
-        const FRAME_ROW_MIN = 110;
-        const FRAME_ROW_MAX = 260;
-
-        function frameAspect(card) {
-            var known = parseFloat(card.dataset.aspect);
-            if (known > 0) return known;
-            var img = card.querySelector('img');
-            if (img && img.naturalWidth && img.naturalHeight) return img.naturalWidth / img.naturalHeight;
-            return 4 / 3;   // the YOLO camera's shape
-        }
-
-        function layoutFrameGallery() {
-            document.querySelectorAll('.frame-day-grid').forEach(function (grid) {
-                var cards = Array.prototype.slice.call(grid.querySelectorAll('.frame-card'));
-                if (!cards.length) return;
-                var width = grid.clientWidth;
-                if (!width) return;
-
-                grid.innerHTML = '';
-                var row = [];
-                var ratioSum = 0;
-
-                function flushRow() {
-                    if (!row.length) return;
-                    var gaps = FRAME_ROW_GAP * (row.length - 1);
-                    var natural = (width - gaps) / ratioSum;
-                    var height = Math.round(Math.max(FRAME_ROW_MIN, Math.min(FRAME_ROW_MAX, natural)));
-
-                    // A row whose photos would need to be taller than the cap
-                    // stops reaching the panel edge, and Google Photos answers
-                    // that by cropping rather than leaving a hole: hand the
-                    // leftover width to the photos in proportion to their own
-                    // width. A lone photo is left at its own shape instead —
-                    // stretching one photo across the whole panel looks broken.
-                    var stretch = natural > FRAME_ROW_MAX && row.length > 1;
-
-                    var rowEl = document.createElement('div');
-                    rowEl.className = 'frame-row';
-                    rowEl.style.height = height + 'px';
-                    row.forEach(function (card) {
-                        var aspect = frameAspect(card);
-                        card.style.width = Math.round(stretch
-                            ? (width - gaps) * (aspect / ratioSum)
-                            : aspect * height) + 'px';
-                        card.style.height = height + 'px';
-                        rowEl.appendChild(card);
-                    });
-                    grid.appendChild(rowEl);
-                    row = [];
-                    ratioSum = 0;
-                }
-
-                cards.forEach(function (card) {
-                    row.push(card);
-                    ratioSum += frameAspect(card);
-                    var packed = ratioSum * FRAME_ROW_TARGET + FRAME_ROW_GAP * (row.length - 1);
-                    if (packed >= width) flushRow();
-                });
-                flushRow();
-            });
-        }
-
-        // Cards built by the live-update path arrive without a server-measured
-        // ratio, so measure them as their images load and re-pack the rows.
-        function watchFrameImages(root) {
-            (root || document).querySelectorAll('.frame-day-grid img').forEach(function (img) {
-                if (img.dataset.ratioWatched) return;
-                img.dataset.ratioWatched = '1';
-                var measure = function () {
-                    var card = img.closest('.frame-card');
-                    if (card && !card.dataset.aspect && img.naturalWidth && img.naturalHeight) {
-                        card.dataset.aspect = (img.naturalWidth / img.naturalHeight).toFixed(4);
-                    }
-                    layoutFrameGallery();
-                };
-                if (img.complete) measure();
-                else img.addEventListener('load', measure);
-            });
-        }
-
-        if (document.querySelector('.frame-gallery')) {
-            layoutFrameGallery();
-            watchFrameImages();
-            // Web fonts and the sidebar settling can nudge the panel width.
-            window.addEventListener('load', function () { layoutFrameGallery(); });
-            var frameRelayoutTimer = null;
-            window.addEventListener('resize', function () {
-                clearTimeout(frameRelayoutTimer);
-                frameRelayoutTimer = setTimeout(layoutFrameGallery, 150);
-            });
-        }
-
         // ---- Auto-reload / Live update ----
         (function(){
             const pollUrl = "{{ route('admin.captured_frames.poll') }}";
@@ -684,9 +588,8 @@
                     }
                 }
                 if (gallery) {
-                    // Rebuild the same shape the server renders: one section per
-                    // capture date, then let the justified-row engine pack the
-                    // photos inside each one.
+                    // Rebuild the same shape the server renders: one section
+                    // per capture date. The grid itself needs no JavaScript.
                     gallery.innerHTML = '';
                     if (!frames.length) {
                         gallery.innerHTML = '<div class="empty-state">No frames found.</div>';
@@ -723,8 +626,6 @@
                             section.appendChild(grid);
                             gallery.appendChild(section);
                         });
-                        watchFrameImages(gallery);
-                        layoutFrameGallery();
                     }
                 }
                 updateBulkBar();
