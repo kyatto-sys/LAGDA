@@ -88,5 +88,12 @@ jobs:
             WEB=~/domains/bsumalvar-lagda.com/public_html
             sed -i "s#__DIR__\.'/\\.\\./#__DIR__.'/../laravel-app/#g" $WEB/index.php
             if [ ! -L $WEB/storage ]; then rm -rf $WEB/storage; ln -s ../laravel-app/storage/app/public $WEB/storage; fi
+            # Pending migrations must ship WITH the code that needs them: the
+            # Remove Vehicle wipe writes vehicles.vehicle_type = null, which only
+            # works once the column is nullable. Without this step the site ran
+            # new code against an old schema (the app looked like it "logged the
+            # admin out" whenever the new SQL failed). `set -e` above means a
+            # failed migration fails the deploy loudly instead of silently.
+            cd $APP && php artisan migrate --force
             cd $APP && php artisan config:clear && php artisan route:clear && php artisan view:clear
             curl -s -o /dev/null -w "site:%{http_code}\n" https://bsumalvar-lagda.com/login --max-time 30
