@@ -42,9 +42,14 @@ class CapturedFramesController extends Controller
             $frame->id => (bool) ($frame->image_path && Storage::disk('public')->exists($frame->image_path)),
         ]);
 
+        // Both views skip a frame whose picture is gone, so the numbering
+        // counts only the photos that actually appear on the page.
+        $visible = $frames->filter(fn (CapturedFrame $frame) => $frameExists->get($frame->id, false));
+
         return view('auth.admin_frames', [
             'frames' => $frames,
             'frameExists' => $frameExists,
+            'framePositions' => $this->numberByPosition($visible),
             'frameCards' => $this->cardsForGallery($frames, $frameExists),
         ]);
     }
@@ -65,6 +70,30 @@ class CapturedFramesController extends Controller
     private function newestFirst($query)
     {
         return $query->orderByDesc('created_at')->orderByDesc('id');
+    }
+
+    /**
+     * Numbers the photos the way the page reads them: #1 is the oldest photo
+     * on screen and the count runs up to the newest at the top.
+     *
+     * The number is the frame's position in the timeline, not its database id,
+     * and it is worked out again on every render. Deleting a frame therefore
+     * closes the gap instead of leaving a hole, so the sequence stays 1..N and
+     * never has to be renumbered by hand.
+     *
+     * @param  \Illuminate\Support\Collection<int, CapturedFrame>  $frames  newest first
+     * @return array<int, int>  frame id => frame number
+     */
+    private function numberByPosition($frames)
+    {
+        $numbers = [];
+        $total = $frames->count();
+
+        foreach ($frames->values() as $index => $frame) {
+            $numbers[$frame->id] = $total - $index;
+        }
+
+        return $numbers;
     }
 
     /**
@@ -122,8 +151,22 @@ class CapturedFramesController extends Controller
         ];
 
         if ($request->boolean('full')) {
-            $payload['frames'] = $this->newestFirst($query)->get()->map(fn (CapturedFrame $frame) => [
+            $frames = $this->newestFirst($query)->get();
+
+            // Same numbering the page was rendered with: positions over the
+            // photos that have a file, so a rebuilt gallery keeps the numbers
+            // the admin is already reading.
+            $exists = $frames->mapWithKeys(fn (CapturedFrame $frame) => [
+                $frame->id => (bool) ($frame->image_path && Storage::disk('public')->exists($frame->image_path)),
+            ]);
+
+            $visible = $frames->filter(fn (CapturedFrame $frame) => $exists->get($frame->id, false));
+            $positions = $this->numberByPosition($visible);
+
+            $payload['frames'] = $frames->map(fn (CapturedFrame $frame) => [
                 'id' => $frame->id,
+                'position' => $positions[$frame->id] ?? null,
+                'has_file' => $exists->get($frame->id, false),
                 'date' => $frame->captured_date?->format('F d, Y') ?? '—',
                 'date_iso' => $frame->captured_date?->format('Y-m-d') ?? 'unknown',
                 'time' => $frame->captured_time ? \Carbon\Carbon::parse($frame->captured_time)->format('h:i:s A') : '—',

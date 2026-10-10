@@ -139,7 +139,7 @@
                                 @if($frame->image_path && \Storage::disk('public')->exists($frame->image_path))
                                 <tr onclick="openImgModal({{ $frame->id }}, '{{ $frame->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $frame->image_path) }}')">
                                     <td class="col-check" onclick="event.stopPropagation()"><input type="checkbox" class="frame-checkbox" value="{{ $frame->id }}" aria-label="Select frame {{ $frame->id }}"></td>
-                                    <td>#{{ $frame->id }}</td>
+                                    <td>#{{ $framePositions[$frame->id] ?? '' }}</td>
                                     <td>{{ $frame->captured_date?->format('F d, Y') ?? '—' }}</td>
                                     <td>{{ $frame->captured_time ? \Carbon\Carbon::parse($frame->captured_time)->format('h:i:s A') : '—' }}</td>
                                     <td>{{ $frame->camera_name ?? 'Gate Camera' }}</td>
@@ -194,7 +194,7 @@
                                                 <img src="{{ asset('storage/' . $card['frame']->image_path) }}" alt="Frame {{ $card['frame']->id }}" loading="lazy">
                                             </div>
                                             <div class="frame-meta">
-                                                <span class="fid">Frame #{{ $card['frame']->id }}</span>
+                                                <span class="fid">Frame #{{ $framePositions[$card['frame']->id] ?? '' }}</span>
                                                 <span class="fdatetime">{{ $card['frame']->captured_time ? \Carbon\Carbon::parse($card['frame']->captured_time)->format('h:i:s A') : '—' }}</span>
                                             </div>
                                         </div>
@@ -272,6 +272,13 @@
     @endphp
     <script>
         let allFrames = @json($framesData);
+        // id => the number shown under the photo. Comes from the server so the
+        // modal and the delete confirmation quote the same number the card
+        // shows, and the poller refreshes it whenever it rebuilds the gallery.
+        let framePositions = @json($framePositions);
+        function frameNumber(id) {
+            return framePositions[id] != null ? framePositions[id] : '';
+        }
         let currentFrameIndex = -1;
 
         function updateDateTime() {
@@ -302,7 +309,7 @@
             currentImgFrameId = id;
             var idx = allFrames.findIndex(f => f.id === id);
             if (idx !== -1) currentFrameIndex = idx;
-            document.getElementById('imgModalTitle').textContent = `Captured Frame — ID ${id} | ${date}`;
+            document.getElementById('imgModalTitle').textContent = `Captured Frame — #${frameNumber(id)} | ${date}`;
             var img = document.getElementById('imgModalSrc');
             var icon = document.getElementById('imgModalIcon');
             if (imgUrl) {
@@ -556,7 +563,7 @@
         function openDeleteModal(id) {
             deleteId = id;
             document.getElementById('deleteMsg').textContent =
-                'Are you sure you want to delete Frame #' + id + '? This action cannot be undone.';
+                'Are you sure you want to delete Frame #' + frameNumber(id) + '? This action cannot be undone.';
             document.getElementById('deleteModal').classList.add('active');
         }
         function closeDeleteModal() {
@@ -629,6 +636,10 @@
                     softUpdateFrames(incoming);
                     // also update allFrames for modal navigation
                     allFrames = incoming.map(f => ({id: f.id, date: f.date, url: f.url}));
+                    // and the id => number lookup the card, modal and delete
+                    // confirmation all read
+                    framePositions = {};
+                    incoming.forEach(function(f){ if (f.position != null) framePositions[f.id] = f.position; });
                     currentTotal = incomingTotal;
                 } else {
                     window.location.reload();
@@ -644,6 +655,9 @@
             function softUpdateFrames(frames){
                 const tbody = document.querySelector('.frame-mobile-table tbody');
                 const gallery = document.querySelector('.frame-gallery');
+                // The server leaves out a frame whose picture is gone; rebuild
+                // the same list so the numbering keeps matching what it rendered.
+                frames = frames.filter(function(f){ return f.has_file; });
                 if (tbody) {
                     tbody.innerHTML = '';
                     if (!frames.length) {
@@ -653,7 +667,7 @@
                             const tr = document.createElement('tr');
                             tr.setAttribute('onclick', "openImgModal(" + f.id + ", '" + esc(f.date).replace(/'/g, "\\'") + "', '" + esc(f.url).replace(/'/g, "\\'") + "')");
                             tr.innerHTML = '<td class="col-check" onclick="event.stopPropagation()"><input type="checkbox" class="frame-checkbox" value="' + f.id + '" aria-label="Select frame ' + f.id + '"></td>' +
-                                '<td>#' + f.id + '</td>' +
+                                '<td>#' + f.position + '</td>' +
                                 '<td>' + esc(f.date) + '</td>' +
                                 '<td>' + esc(f.time) + '</td>' +
                                 '<td>' + esc(f.camera) + '</td>' +
@@ -709,8 +723,8 @@
                                 card.className = 'frame-card';
                                 card.setAttribute('onclick', "openImgModal(" + f.id + ", '" + esc(f.date).replace(/'/g, "\\'") + "', '" + esc(f.url).replace(/'/g, "\\'") + "')");
                                 card.innerHTML = '<label class="frame-checkbox-wrap" onclick="event.stopPropagation()"><input type="checkbox" class="frame-checkbox" value="' + f.id + '" aria-label="Select frame ' + f.id + '"></label>' +
-                                    '<div class="frame-placeholder">' + (f.url ? '<img src="' + esc(f.url) + '" alt="Frame ' + f.id + '" loading="lazy">' : '') + '</div>' +
-                                    '<div class="frame-meta"><span class="fid">Frame #' + f.id + '</span><span class="fdatetime">' + esc(f.time) + '</span></div>';
+                                    '<div class="frame-placeholder">' + (f.url ? '<img src="' + esc(f.url) + '" alt="Frame ' + f.position + '" loading="lazy">' : '') + '</div>' +
+                                    '<div class="frame-meta"><span class="fid">Frame #' + f.position + '</span><span class="fdatetime">' + esc(f.time) + '</span></div>';
                                 grid.appendChild(card);
                             });
                             section.appendChild(grid);
