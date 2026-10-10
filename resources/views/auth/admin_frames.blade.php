@@ -96,6 +96,23 @@
                     </button>
                 </div>
 
+                {{-- The page carries every frame now, so selecting a day far
+                     down the scroll leaves the bar above a long way off. This
+                     copy of its actions slides in from the top edge while the
+                     real bar is out of view, and steps aside when it is back
+                     on screen, so the two are never on top of each other. --}}
+                <div class="bulk-float" id="bulkFloat">
+                    <span class="bulk-count" id="bulkFloatCount">0 selected</span>
+                    <div class="bulk-float-actions">
+                        <button type="button" class="bulk-float-clear" onclick="clearSelection()" aria-label="Clear selection" title="Clear selection">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                        <button type="button" class="btn-danger bulk-delete-btn" id="bulkFloatDelete" onclick="openBulkDeleteModal()" disabled>
+                            <i class="fa-solid fa-trash-can"></i> Delete (<span id="bulkFloatNum">0</span>)
+                        </button>
+                    </div>
+                </div>
+
                 <div class="table-section frames-section">
                     @if(($frames ?? collect())->isEmpty())
                     <div class="empty-state" style="text-align:center; padding:60px 20px; color:#6b7280;">
@@ -424,6 +441,7 @@
                 if (cb) tr.classList.toggle('is-selected', cb.checked);
             });
             syncHeadingChecks();
+            refreshFloatBar();
         }
         // A day heading's check mark mirrors the photos under it: filled when
         // every one is picked, half-filled when only some are. It carries its
@@ -445,6 +463,38 @@
             boxes.forEach(function(cb){ cb.checked = checked; });
             updateBulkBar();
         }
+        // ---- Floating action bar ----
+        // The same delete action as the bar above, pinned to the top edge for
+        // when a selection is made somewhere the bar cannot be seen. It shows
+        // only while a selection is on AND the real bar is off screen, so the
+        // two never sit on top of each other.
+        var bulkBarVisible = true;
+        function refreshFloatBar() {
+            var floatBar = document.getElementById('bulkFloat');
+            if (!floatBar) return;
+            var count = new Set(getSelectedIds()).size;
+            document.getElementById('bulkFloatCount').textContent = count + ' selected';
+            document.getElementById('bulkFloatNum').textContent = count;
+            var btn = document.getElementById('bulkFloatDelete');
+            if (btn) btn.disabled = count === 0;
+            floatBar.classList.toggle('is-on', count > 0 && !bulkBarVisible);
+        }
+        function clearSelection() {
+            setAllCheckboxes(false);
+        }
+        // The observer is kept in a variable on purpose: nothing else points at
+        // it, and a browser is free to collect an unreferenced one, which would
+        // leave the floating bar stuck in whatever state it was left in.
+        var bulkBarWatcher = null;
+        (function watchBulkBar(){
+            var bar = document.getElementById('bulkBar');
+            if (!bar || !('IntersectionObserver' in window)) return;
+            bulkBarWatcher = new IntersectionObserver(function(entries){
+                bulkBarVisible = entries[0].isIntersecting;
+                refreshFloatBar();
+            });
+            bulkBarWatcher.observe(bar);
+        })();
         document.addEventListener('change', function(e){
             // One tick on a day heading picks every photo under it. The photos
             // keep the existing per-frame sync with the phone table.
