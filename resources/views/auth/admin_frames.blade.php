@@ -152,11 +152,19 @@
                                 @php $monthLabel = \Carbon\Carbon::parse($dayIso)->format('F Y'); @endphp
                                 @if($monthLabel !== $frameMonth)
                                     @php $frameMonth = $monthLabel; @endphp
-                                    <h2 class="frame-month">{{ $monthLabel }}</h2>
+                                    <h2 class="frame-month">
+                                        <label class="frame-head-check">
+                                            <input type="checkbox" class="frame-month-checkbox" data-month="{{ \Carbon\Carbon::parse($dayIso)->format('Y-m') }}" aria-label="Select every {{ $monthLabel }} photo">
+                                        </label>
+                                        <span class="frame-month-label">{{ $monthLabel }}</span>
+                                    </h2>
                                 @endif
                             @endif
                             <section class="frame-day">
                                 <h3 class="frame-day-head">
+                                    <label class="frame-head-check">
+                                        <input type="checkbox" class="frame-day-checkbox" data-day="{{ $dayIso }}" aria-label="Select every photo from {{ $dayIso === 'unknown' ? 'unknown date' : \Carbon\Carbon::parse($dayIso)->format('F j, Y') }}">
+                                    </label>
                                     <span class="frame-day-date">{{ $dayIso === 'unknown' ? 'Unknown date' : \Carbon\Carbon::parse($dayIso)->format('l, F j, Y') }}</span>
                                     <span class="frame-day-count">{{ $dayCards->count() }} {{ \Illuminate\Support\Str::plural('photo', $dayCards->count()) }}</span>
                                 </h3>
@@ -417,6 +425,35 @@
                 var cb = tr.querySelector('.frame-checkbox');
                 if (cb) tr.classList.toggle('is-selected', cb.checked);
             });
+            syncHeadingChecks();
+        }
+        // A heading's own check mark mirrors the photos under it: filled when
+        // every one is picked, half-filled when only some are. They carry
+        // their own class so they are never counted as selected frames.
+        function syncHeadingChecks() {
+            var dayState = {};
+            document.querySelectorAll('.frame-day').forEach(function(section){
+                var dayCb = section.querySelector('.frame-day-checkbox');
+                var boxes = section.querySelectorAll('.frame-checkbox');
+                var on = 0;
+                boxes.forEach(function(cb){ if (cb.checked) on++; });
+                if (dayCb) {
+                    dayCb.checked = boxes.length > 0 && on === boxes.length;
+                    dayCb.indeterminate = on > 0 && on < boxes.length;
+                    dayState[dayCb.dataset.day] = { on: on, total: boxes.length };
+                }
+            });
+            document.querySelectorAll('.frame-month-checkbox').forEach(function(monthCb){
+                var month = monthCb.dataset.month || '';
+                var on = 0, total = 0;
+                Object.keys(dayState).forEach(function(day){
+                    if (day.indexOf(month) !== 0) return;   // '2026-08' matches 2026-08-*
+                    on += dayState[day].on;
+                    total += dayState[day].total;
+                });
+                monthCb.checked = total > 0 && on === total;
+                monthCb.indeterminate = on > 0 && on < total;
+            });
         }
         function setAllCheckboxes(checked) {
             // set by unique id to keep table+gallery in sync
@@ -425,6 +462,28 @@
             updateBulkBar();
         }
         document.addEventListener('change', function(e){
+            // One tick on a heading picks everything under it: a day picks its
+            // photos, a month picks every one of its days. The photos keep the
+            // existing per-frame sync with the phone table.
+            if (e.target.classList.contains('frame-day-checkbox')) {
+                var section = e.target.closest('.frame-day');
+                if (section) {
+                    section.querySelectorAll('.frame-checkbox').forEach(function(cb){ cb.checked = e.target.checked; });
+                }
+                updateBulkBar();
+                return;
+            }
+            if (e.target.classList.contains('frame-month-checkbox')) {
+                var month = e.target.dataset.month || '';
+                document.querySelectorAll('.frame-day-checkbox').forEach(function(dayCb){
+                    if ((dayCb.dataset.day || '').indexOf(month) !== 0) return;
+                    var daySection = dayCb.closest('.frame-day');
+                    if (!daySection) return;
+                    daySection.querySelectorAll('.frame-checkbox').forEach(function(cb){ cb.checked = e.target.checked; });
+                });
+                updateBulkBar();
+                return;
+            }
             if (e.target.classList.contains('frame-checkbox') || e.target.id === 'selectAll' || e.target.id === 'selectAllTable') {
                 if (e.target.id === 'selectAll' || e.target.id === 'selectAllTable') {
                     setAllCheckboxes(e.target.checked);
@@ -605,7 +664,8 @@
                                     lastMonth = monthLabel;
                                     var monthHead = document.createElement('h2');
                                     monthHead.className = 'frame-month';
-                                    monthHead.textContent = monthLabel;
+                                    monthHead.innerHTML = '<label class="frame-head-check"><input type="checkbox" class="frame-month-checkbox" data-month="' + esc(key.slice(0, 7)) + '" aria-label="Select every ' + esc(monthLabel) + ' photo"></label>' +
+                                        '<span class="frame-month-label">' + esc(monthLabel) + '</span>';
                                     gallery.appendChild(monthHead);
                                 }
                             }
@@ -616,7 +676,8 @@
                             var pretty = key === 'unknown'
                                 ? 'Unknown date'
                                 : new Date(key + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-                            head.innerHTML = '<span class="frame-day-date">' + esc(pretty) + '</span>' +
+                            head.innerHTML = '<label class="frame-head-check"><input type="checkbox" class="frame-day-checkbox" data-day="' + esc(key) + '" aria-label="Select every photo from ' + esc(pretty) + '"></label>' +
+                                             '<span class="frame-day-date">' + esc(pretty) + '</span>' +
                                              '<span class="frame-day-count">' + photos.length + ' ' + (photos.length === 1 ? 'photo' : 'photos') + '</span>';
                             section.appendChild(head);
 

@@ -1051,7 +1051,7 @@
 }
 .frame-day-head {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 8px;
     margin: 0 0 12px;
 }
@@ -1079,6 +1079,63 @@
 }
 .frame-gallery .frame-month:first-child {
     margin-top: 0;
+}
+.frame-month {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+/* One check mark per heading: a day picks every photo under it, a month picks
+   every one of its days. They sit left of the heading text the way a file
+   list marks a group, and share the photo tiles' maroon so selection reads
+   the same at every level. */
+.frame-head-check {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    cursor: pointer;
+    flex: none;
+}
+.frame-head-check input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    margin: 0;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid #bdc1c6;
+    background: transparent;
+    cursor: pointer;
+    position: relative;
+}
+.frame-head-check input[type="checkbox"]:hover {
+    border-color: #8B0000;
+}
+.frame-head-check input[type="checkbox"]:checked,
+.frame-head-check input[type="checkbox"]:indeterminate {
+    background: #8B0000;
+    border-color: #8B0000;
+}
+.frame-head-check input[type="checkbox"]:checked::after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 0;
+    width: 4px;
+    height: 8px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+/* Some, but not all, of the group is picked: a bar instead of the tick. */
+.frame-head-check input[type="checkbox"]:indeterminate::after {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 5px;
+    width: 6px;
+    height: 2px;
+    background: #fff;
 }
 /* auto-fill keeps every tile the same width at any panel size, and only ever
    starts whole columns — a day with two photos just stops two columns in. */
