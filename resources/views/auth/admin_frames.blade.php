@@ -129,23 +129,42 @@
                         </table>
                     </div>
 
+                    {{-- Desktop gallery, Google Photos style: the photos are
+                         grouped under the day they were captured and JS packs
+                         each group into justified rows that fill the width.
+                         server-rendered (rather than built in JS) so the page
+                         is complete without JavaScript, and the aspect ratio
+                         on every card lets the rows size themselves before a
+                         single image has loaded. --}}
                     <div class="frame-gallery">
-                        @foreach($frames as $frame)
-                        @if($frame->image_path && \Storage::disk('public')->exists($frame->image_path))
-                        <div class="frame-card" onclick="openImgModal({{ $frame->id }}, '{{ $frame->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $frame->image_path) }}')">
-                            <label class="frame-checkbox-wrap" onclick="event.stopPropagation()">
-                                <input type="checkbox" class="frame-checkbox" value="{{ $frame->id }}" aria-label="Select frame {{ $frame->id }}">
-                            </label>
-                            <div class="frame-placeholder">
-                                <img src="{{ asset('storage/' . $frame->image_path) }}" alt="Frame {{ $frame->id }}" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;">
-                            </div>
-                            <div class="frame-meta">
-                                <span class="fid">Frame #{{ $frame->id }}</span>
-                                <span class="fdatetime">{{ $frame->captured_date?->format('F d, Y') ?? '—' }} &middot; {{ $frame->captured_time ? \Carbon\Carbon::parse($frame->captured_time)->format('h:i:s A') : '—' }}</span>
-                            </div>
-                        </div>
-                        @endif
-                        @endforeach
+                        @forelse($frameCards as $dayIso => $dayCards)
+                            <section class="frame-day">
+                                <h3 class="frame-day-head">
+                                    <span class="frame-day-date">{{ $dayIso === 'unknown' ? 'Unknown date' : \Carbon\Carbon::parse($dayIso)->format('l, F j, Y') }}</span>
+                                    <span class="frame-day-count">{{ $dayCards->count() }} {{ \Illuminate\Support\Str::plural('photo', $dayCards->count()) }}</span>
+                                </h3>
+                                <div class="frame-day-grid">
+                                    @foreach($dayCards as $card)
+                                        @if($card['has_file'])
+                                        <div class="frame-card" data-aspect="{{ $card['aspect'] }}" onclick="openImgModal({{ $card['frame']->id }}, '{{ $card['frame']->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $card['frame']->image_path) }}')">
+                                            <label class="frame-checkbox-wrap" onclick="event.stopPropagation()">
+                                                <input type="checkbox" class="frame-checkbox" value="{{ $card['frame']->id }}" aria-label="Select frame {{ $card['frame']->id }}">
+                                            </label>
+                                            <div class="frame-placeholder">
+                                                <img src="{{ asset('storage/' . $card['frame']->image_path) }}" alt="Frame {{ $card['frame']->id }}" loading="lazy">
+                                            </div>
+                                            <div class="frame-meta">
+                                                <span class="fid">Frame #{{ $card['frame']->id }}</span>
+                                                <span class="fdatetime">{{ $card['frame']->captured_time ? \Carbon\Carbon::parse($card['frame']->captured_time)->format('h:i:s A') : '—' }}</span>
+                                            </div>
+                                        </div>
+                                        @endif
+                                    @endforeach
+                                </div>
+                            </section>
+                        @empty
+                            <div class="empty-state" style="text-align:center; padding:40px 20px; color:#6b7280;">No frames found.</div>
+                        @endforelse
                     </div>
 
                     <div class="pagination-row">
@@ -475,6 +494,106 @@
             if (e.target === this) closeDeleteModal();
         });
 
+        // ---- Google Photos style justified rows (desktop gallery) ---------
+        // The cards arrive grouped by date and in no particular row order, so
+        // JS re-wraps them: keep adding photos until the row would overflow
+        // the width at the target height, then scale that row back until it
+        // fits exactly. Same idea as Google Photos: rows always span the full
+        // width, and each row's height depends on the photos it ended up with.
+        const FRAME_ROW_TARGET = 180;   // px the row aims for while packing
+        const FRAME_ROW_GAP = 6;
+        const FRAME_ROW_MIN = 110;
+        const FRAME_ROW_MAX = 260;
+
+        function frameAspect(card) {
+            var known = parseFloat(card.dataset.aspect);
+            if (known > 0) return known;
+            var img = card.querySelector('img');
+            if (img && img.naturalWidth && img.naturalHeight) return img.naturalWidth / img.naturalHeight;
+            return 4 / 3;   // the YOLO camera's shape
+        }
+
+        function layoutFrameGallery() {
+            document.querySelectorAll('.frame-day-grid').forEach(function (grid) {
+                var cards = Array.prototype.slice.call(grid.querySelectorAll('.frame-card'));
+                if (!cards.length) return;
+                var width = grid.clientWidth;
+                if (!width) return;
+
+                grid.innerHTML = '';
+                var row = [];
+                var ratioSum = 0;
+
+                function flushRow() {
+                    if (!row.length) return;
+                    var gaps = FRAME_ROW_GAP * (row.length - 1);
+                    var natural = (width - gaps) / ratioSum;
+                    var height = Math.round(Math.max(FRAME_ROW_MIN, Math.min(FRAME_ROW_MAX, natural)));
+
+                    // A row whose photos would need to be taller than the cap
+                    // stops reaching the panel edge, and Google Photos answers
+                    // that by cropping rather than leaving a hole: hand the
+                    // leftover width to the photos in proportion to their own
+                    // width. A lone photo is left at its own shape instead —
+                    // stretching one photo across the whole panel looks broken.
+                    var stretch = natural > FRAME_ROW_MAX && row.length > 1;
+
+                    var rowEl = document.createElement('div');
+                    rowEl.className = 'frame-row';
+                    rowEl.style.height = height + 'px';
+                    row.forEach(function (card) {
+                        var aspect = frameAspect(card);
+                        card.style.width = Math.round(stretch
+                            ? (width - gaps) * (aspect / ratioSum)
+                            : aspect * height) + 'px';
+                        card.style.height = height + 'px';
+                        rowEl.appendChild(card);
+                    });
+                    grid.appendChild(rowEl);
+                    row = [];
+                    ratioSum = 0;
+                }
+
+                cards.forEach(function (card) {
+                    row.push(card);
+                    ratioSum += frameAspect(card);
+                    var packed = ratioSum * FRAME_ROW_TARGET + FRAME_ROW_GAP * (row.length - 1);
+                    if (packed >= width) flushRow();
+                });
+                flushRow();
+            });
+        }
+
+        // Cards built by the live-update path arrive without a server-measured
+        // ratio, so measure them as their images load and re-pack the rows.
+        function watchFrameImages(root) {
+            (root || document).querySelectorAll('.frame-day-grid img').forEach(function (img) {
+                if (img.dataset.ratioWatched) return;
+                img.dataset.ratioWatched = '1';
+                var measure = function () {
+                    var card = img.closest('.frame-card');
+                    if (card && !card.dataset.aspect && img.naturalWidth && img.naturalHeight) {
+                        card.dataset.aspect = (img.naturalWidth / img.naturalHeight).toFixed(4);
+                    }
+                    layoutFrameGallery();
+                };
+                if (img.complete) measure();
+                else img.addEventListener('load', measure);
+            });
+        }
+
+        if (document.querySelector('.frame-gallery')) {
+            layoutFrameGallery();
+            watchFrameImages();
+            // Web fonts and the sidebar settling can nudge the panel width.
+            window.addEventListener('load', function () { layoutFrameGallery(); });
+            var frameRelayoutTimer = null;
+            window.addEventListener('resize', function () {
+                clearTimeout(frameRelayoutTimer);
+                frameRelayoutTimer = setTimeout(layoutFrameGallery, 150);
+            });
+        }
+
         // ---- Auto-reload / Live update ----
         (function(){
             const pollUrl = "{{ route('admin.captured_frames.poll') }}";
@@ -544,8 +663,7 @@
                 const gallery = document.querySelector('.frame-gallery');
                 const showing = document.querySelector('.showing-text');
                 if (showing && typeof total === 'number') {
-                    const shown = Math.min(frames.length, 10);
-                    showing.textContent = 'Showing 1–' + shown + ' of ' + total + ' results';
+                    showing.textContent = 'Showing 1–' + frames.length + ' of ' + total + ' results';
                 }
                 if (tbody) {
                     tbody.innerHTML = '';
@@ -566,20 +684,47 @@
                     }
                 }
                 if (gallery) {
+                    // Rebuild the same shape the server renders: one section per
+                    // capture date, then let the justified-row engine pack the
+                    // photos inside each one.
                     gallery.innerHTML = '';
                     if (!frames.length) {
                         gallery.innerHTML = '<div class="empty-state">No frames found.</div>';
                     } else {
-                        frames.forEach(function(f){
-                            const card = document.createElement('div');
-                            card.className = 'frame-card';
-                            card.setAttribute('onclick', "openImgModal(" + f.id + ", '" + esc(f.date).replace(/'/g, "\\'") + "', '" + esc(f.url).replace(/'/g, "\\'") + "')");
-                            card.innerHTML = '<label class="frame-checkbox-wrap" onclick="event.stopPropagation()"><input type="checkbox" class="frame-checkbox" value="' + f.id + '" aria-label="Select frame ' + f.id + '"></label>' +
-                                '<div class="frame-placeholder">' + (f.url ? '<img src="' + esc(f.url) + '" alt="Frame ' + f.id + '" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;">' : '') +
-                                '<i class="fa-solid fa-camera"' + (f.url ? ' style="display:none"' : '') + '></i><span class="cam-label">' + esc(f.camera) + '</span></div>' +
-                                '<div class="frame-meta"><span class="fid">Frame #' + f.id + '</span><span class="fdatetime">' + esc(f.date) + ' &middot; ' + esc(f.time) + '</span></div>';
-                            gallery.appendChild(card);
+                        var byDay = {};
+                        frames.forEach(function (f) {
+                            var key = f.date_iso || 'unknown';
+                            (byDay[key] = byDay[key] || []).push(f);
                         });
+                        Object.keys(byDay).forEach(function (key) {
+                            var photos = byDay[key];
+                            var section = document.createElement('section');
+                            section.className = 'frame-day';
+                            var head = document.createElement('h3');
+                            head.className = 'frame-day-head';
+                            var pretty = key === 'unknown'
+                                ? 'Unknown date'
+                                : new Date(key + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+                            head.innerHTML = '<span class="frame-day-date">' + esc(pretty) + '</span>' +
+                                             '<span class="frame-day-count">' + photos.length + ' ' + (photos.length === 1 ? 'photo' : 'photos') + '</span>';
+                            section.appendChild(head);
+
+                            var grid = document.createElement('div');
+                            grid.className = 'frame-day-grid';
+                            photos.forEach(function (f) {
+                                const card = document.createElement('div');
+                                card.className = 'frame-card';
+                                card.setAttribute('onclick', "openImgModal(" + f.id + ", '" + esc(f.date).replace(/'/g, "\\'") + "', '" + esc(f.url).replace(/'/g, "\\'") + "')");
+                                card.innerHTML = '<label class="frame-checkbox-wrap" onclick="event.stopPropagation()"><input type="checkbox" class="frame-checkbox" value="' + f.id + '" aria-label="Select frame ' + f.id + '"></label>' +
+                                    '<div class="frame-placeholder">' + (f.url ? '<img src="' + esc(f.url) + '" alt="Frame ' + f.id + '" loading="lazy">' : '') + '</div>' +
+                                    '<div class="frame-meta"><span class="fid">Frame #' + f.id + '</span><span class="fdatetime">' + esc(f.time) + '</span></div>';
+                                grid.appendChild(card);
+                            });
+                            section.appendChild(grid);
+                            gallery.appendChild(section);
+                        });
+                        watchFrameImages(gallery);
+                        layoutFrameGallery();
                     }
                 }
                 updateBulkBar();

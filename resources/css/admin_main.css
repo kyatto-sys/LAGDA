@@ -958,11 +958,13 @@
 .img-nav-arrow:disabled { cursor: default; }
 .img-nav-arrow:focus-visible { outline: 2px solid rgba(255,255,255,0.6); outline-offset: 2px; }
 
-/* Frame Gallery */
+/* Frame Gallery — Google Photos style: one section per capture date, and JS
+   packs each day's photos into justified rows that fill the panel width.
+   The rows are built in JS because a justified row's height depends on which
+   photos ended up in it, which only the browser knows once it has the real
+   panel width. */
 .frame-gallery {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 20px;
+    display: block;
 }
 .frame-mobile-table { display: none; }
 .frame-card {
@@ -1013,6 +1015,87 @@
 .frame-card .frame-meta .fdatetime {
     font-size: 12px;
     color: #666;
+}
+
+/* ── Justified rows + date headings (desktop gallery) ─────────────────
+   Each day gets a heading, then its photos are packed into full-width rows.
+   The card no longer carries a caption bar — the heading already says when
+   the photos were taken, so each card only reveals its frame number and time
+   on hover, the way a photo viewer labels a single shot. */
+.frame-day {
+    margin-bottom: 26px;
+}
+.frame-day-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #e5e7eb;
+}
+.frame-day-date {
+    font-size: 15px;
+    font-weight: 700;
+    color: #222;
+}
+.frame-day-count {
+    font-size: 12px;
+    color: #888;
+}
+.frame-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+.frame-row:last-child {
+    margin-bottom: 0;
+}
+.frame-day-grid .frame-card {
+    flex: 0 0 auto;
+    border-radius: 8px;
+    box-shadow: 0 1px 5px rgba(0,0,0,0.14);
+}
+.frame-day-grid .frame-card:hover {
+    transform: scale(1.015);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+}
+/* The card's size now comes from the row, so the placeholder's 4:3 ratio has
+   to step aside or it would fight the width the row just set. */
+.frame-day-grid .frame-placeholder {
+    aspect-ratio: auto;
+    height: 100%;
+}
+.frame-day-grid .frame-placeholder img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.frame-day-grid .frame-meta {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 20px 10px 7px;
+    background: linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,0.72));
+    opacity: 0;
+    transition: opacity 0.18s ease;
+    pointer-events: none;
+}
+.frame-day-grid .frame-card:hover .frame-meta,
+.frame-day-grid .frame-card.is-selected .frame-meta {
+    opacity: 1;
+}
+.frame-day-grid .frame-meta .fid {
+    color: #fff;
+    font-size: 11px;
+}
+.frame-day-grid .frame-meta .fdatetime {
+    color: rgba(255,255,255,0.85);
+    font-size: 11px;
+}
+.frame-day-grid .frame-card.is-selected .frame-placeholder {
+    opacity: 0.96;
 }
 
 /* Bulk selection bar — polished */
