@@ -81,26 +81,10 @@
                     <div class="alert-success">{{ session('success') }}</div>
                 @endif
 
-                {{-- Bulk actions bar --}}
-                <div class="bulk-bar" id="bulkBar" style="display:none;">
-                    <div class="bulk-left">
-                        <label class="bulk-select-all">
-                            <input type="checkbox" id="selectAll">
-                            <span>Select all</span>
-                        </label>
-                        <span class="bulk-divider" aria-hidden="true"></span>
-                        <span class="bulk-count" id="selectedCount">0 selected</span>
-                    </div>
-                    <button type="button" class="btn-danger bulk-delete-btn" id="bulkDeleteBtn" onclick="openBulkDeleteModal()" disabled>
-                        <i class="fa-solid fa-trash-can"></i> Delete Selected (<span id="bulkCount">0</span>)
-                    </button>
-                </div>
-
-                {{-- The page carries every frame now, so selecting a day far
-                     down the scroll leaves the bar above a long way off. This
-                     copy of its actions slides in from the top edge while the
-                     real bar is out of view, and steps aside when it is back
-                     on screen, so the two are never on top of each other. --}}
+                {{-- The floating bar below is the only selection toolbar: it
+                     slides in from the bottom edge as soon as a photo is
+                     picked, so the delete action is always within reach no
+                     matter how far down the timeline the admin is. --}}
                 <div class="bulk-float" id="bulkFloat">
                     <span class="bulk-count" id="bulkFloatCount">0 selected</span>
                     <div class="bulk-float-actions">
@@ -420,23 +404,11 @@
             var ids = getSelectedIds();
             var unique = Array.from(new Set(ids));
             var count = unique.length;
-            var bar = document.getElementById('bulkBar');
-            var countEl = document.getElementById('selectedCount');
-            var bulkCountEl = document.getElementById('bulkCount');
-            var btn = document.getElementById('bulkDeleteBtn');
             var allBoxes = document.querySelectorAll('.frame-checkbox');
-            // show bar only if there is at least one frame on page
-            if (allBoxes.length > 0) bar.style.display = 'flex';
-            else bar.style.display = 'none';
-            if (countEl) countEl.textContent = count + ' selected';
-            if (bulkCountEl) bulkCountEl.textContent = count;
-            if (btn) btn.disabled = count === 0;
             // sync select-all checkboxes (unique values — table + gallery duplicates)
-            var selectAll = document.getElementById('selectAll');
             var selectAllTable = document.getElementById('selectAllTable');
             var totalUnique = new Set(Array.from(allBoxes).map(function(cb){return cb.value;})).size;
             var isAll = count === totalUnique && totalUnique > 0;
-            if (selectAll) { selectAll.checked = isAll; selectAll.indeterminate = count > 0 && !isAll; }
             if (selectAllTable) { selectAllTable.checked = isAll; selectAllTable.indeterminate = count > 0 && !isAll; }
             // highlight selected cards
             document.querySelectorAll('.frame-card').forEach(function(card){
@@ -471,11 +443,9 @@
             updateBulkBar();
         }
         // ---- Floating action bar ----
-        // The same delete action as the bar above, pinned to the top edge for
-        // when a selection is made somewhere the bar cannot be seen. It shows
-        // only while a selection is on AND the real bar is off screen, so the
-        // two never sit on top of each other.
-        var bulkBarVisible = true;
+        // The one selection toolbar on the page: it slides up from the bottom
+        // edge whenever a photo is picked and hides again once nothing is
+        // selected, so the delete action is within reach at any scroll depth.
         function refreshFloatBar() {
             var floatBar = document.getElementById('bulkFloat');
             if (!floatBar) return;
@@ -484,24 +454,11 @@
             document.getElementById('bulkFloatNum').textContent = count;
             var btn = document.getElementById('bulkFloatDelete');
             if (btn) btn.disabled = count === 0;
-            floatBar.classList.toggle('is-on', count > 0 && !bulkBarVisible);
+            floatBar.classList.toggle('is-on', count > 0);
         }
         function clearSelection() {
             setAllCheckboxes(false);
         }
-        // The observer is kept in a variable on purpose: nothing else points at
-        // it, and a browser is free to collect an unreferenced one, which would
-        // leave the floating bar stuck in whatever state it was left in.
-        var bulkBarWatcher = null;
-        (function watchBulkBar(){
-            var bar = document.getElementById('bulkBar');
-            if (!bar || !('IntersectionObserver' in window)) return;
-            bulkBarWatcher = new IntersectionObserver(function(entries){
-                bulkBarVisible = entries[0].isIntersecting;
-                refreshFloatBar();
-            });
-            bulkBarWatcher.observe(bar);
-        })();
         document.addEventListener('change', function(e){
             // One tick on a day heading picks every photo under it. The photos
             // keep the existing per-frame sync with the phone table.
@@ -513,8 +470,8 @@
                 updateBulkBar();
                 return;
             }
-            if (e.target.classList.contains('frame-checkbox') || e.target.id === 'selectAll' || e.target.id === 'selectAllTable') {
-                if (e.target.id === 'selectAll' || e.target.id === 'selectAllTable') {
+            if (e.target.classList.contains('frame-checkbox') || e.target.id === 'selectAllTable') {
+                if (e.target.id === 'selectAllTable') {
                     setAllCheckboxes(e.target.checked);
                 } else {
                     // sync duplicate checkboxes for same frame id (gallery + table)
