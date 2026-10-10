@@ -1066,6 +1066,20 @@
     font-weight: 400;
     color: #5f6368;
 }
+/* One heading per month, far larger than the 16px day headings under it: the
+   month boundary reads as a section break on its own, no divider needed. The
+   extra top margin adds to the 28px each day section already leaves behind,
+   so the jump is visible even when the first day of a month is off-screen. */
+.frame-month {
+    font-size: 26px;
+    font-weight: 500;
+    color: #202124;
+    letter-spacing: -0.3px;
+    margin: 34px 0 16px;
+}
+.frame-gallery .frame-month:first-child {
+    margin-top: 0;
+}
 /* auto-fill keeps every tile the same width at any panel size, and only ever
    starts whole columns — a day with two photos just stops two columns in. */
 .frame-day-grid {

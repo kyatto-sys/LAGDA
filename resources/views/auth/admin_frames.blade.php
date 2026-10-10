@@ -86,7 +86,7 @@
                     <div class="bulk-left">
                         <label class="bulk-select-all">
                             <input type="checkbox" id="selectAll">
-                            <span>Select all on this page</span>
+                            <span>Select all</span>
                         </label>
                         <span class="bulk-divider" aria-hidden="true"></span>
                         <span class="bulk-count" id="selectedCount">0 selected</span>
@@ -141,7 +141,20 @@
                          page needs no script to lay itself out. The markup is
                          server-rendered so it is complete without JavaScript. --}}
                     <div class="frame-gallery">
+                        @php $frameMonth = null; @endphp
                         @forelse($frameCards as $dayIso => $dayCards)
+                            {{-- Each month opens with its own heading, much
+                                 larger than the day headings beneath it, so
+                                 scrolling from one month into the next is
+                                 visible at a glance instead of something you
+                                 have to read the dates to notice. --}}
+                            @if($dayIso !== 'unknown')
+                                @php $monthLabel = \Carbon\Carbon::parse($dayIso)->format('F Y'); @endphp
+                                @if($monthLabel !== $frameMonth)
+                                    @php $frameMonth = $monthLabel; @endphp
+                                    <h2 class="frame-month">{{ $monthLabel }}</h2>
+                                @endif
+                            @endif
                             <section class="frame-day">
                                 <h3 class="frame-day-head">
                                     <span class="frame-day-date">{{ $dayIso === 'unknown' ? 'Unknown date' : \Carbon\Carbon::parse($dayIso)->format('l, F j, Y') }}</span>
@@ -171,24 +184,6 @@
                         @endforelse
                     </div>
 
-                    <div class="pagination-row">
-                        <span class="showing-text">Showing {{ $frames->firstItem() ?? 0 }}–{{ $frames->lastItem() ?? 0 }} of {{ $frames->total() ?? 0 }} results</span>
-                        <div class="pagination">
-                            @if ($frames->onFirstPage())
-                                <span class="page-btn disabled"><i class="fa-solid fa-chevron-left"></i></span>
-                            @else
-                                <a href="{{ $frames->previousPageUrl() }}" class="page-btn"><i class="fa-solid fa-chevron-left"></i></a>
-                            @endif
-
-                            <span class="page-num active">{{ $frames->currentPage() }}</span>
-
-                            @if ($frames->hasMorePages())
-                                <a href="{{ $frames->nextPageUrl() }}" class="page-btn"><i class="fa-solid fa-chevron-right"></i></a>
-                            @else
-                                <span class="page-btn disabled"><i class="fa-solid fa-chevron-right"></i></span>
-                            @endif
-                        </div>
-                    </div>
                     @endif
                 </div>
 
@@ -255,8 +250,6 @@
     <script>
         let allFrames = @json($framesData);
         let currentFrameIndex = -1;
-        let currentAdminPage = {{ $frames->currentPage() }};
-        let adminTotal = {{ $frames->total() }};
 
         function updateDateTime() {
             const now = new Date();
@@ -501,8 +494,7 @@
         // ---- Auto-reload / Live update ----
         (function(){
             const pollUrl = "{{ route('admin.captured_frames.poll') }}";
-            const currentPage = {{ $frames->currentPage() }};
-            let currentTotal = {{ $frames->total() }};
+            let currentTotal = {{ $frames->count() }};
             let livePendingFrames = null;
             let livePendingTotal = null;
             let liveUpdateTimer = null;
@@ -544,13 +536,19 @@
 
             window.applyLiveUpdate = function(){
                 clearTimeout(liveUpdateTimer);
-                // if on first page and we have fresh frames, do soft DOM update instead of full reload
-                if (currentPage === 1 && livePendingFrames && livePendingFrames.length) {
-                    softUpdateFrames(livePendingFrames, livePendingTotal);
+                // Soft DOM update rather than a full reload: reloading would
+                // throw whoever is scrolling hundreds of photos back to the top.
+                if (livePendingFrames && livePendingFrames.length) {
+                    // Take the payload before dismissing: dismissLiveBanner()
+                    // nulls it, and reading it afterwards would throw, leaving
+                    // allFrames stale so the poller saw the same "change" forever.
+                    const incoming = livePendingFrames;
+                    const incomingTotal = livePendingTotal;
                     dismissLiveBanner();
+                    softUpdateFrames(incoming);
                     // also update allFrames for modal navigation
-                    allFrames = livePendingFrames.map(f => ({id: f.id, date: f.date, url: f.url}));
-                    currentTotal = livePendingTotal;
+                    allFrames = incoming.map(f => ({id: f.id, date: f.date, url: f.url}));
+                    currentTotal = incomingTotal;
                 } else {
                     window.location.reload();
                 }
@@ -562,13 +560,9 @@
                 });
             }
 
-            function softUpdateFrames(frames, total){
+            function softUpdateFrames(frames){
                 const tbody = document.querySelector('.frame-mobile-table tbody');
                 const gallery = document.querySelector('.frame-gallery');
-                const showing = document.querySelector('.showing-text');
-                if (showing && typeof total === 'number') {
-                    showing.textContent = 'Showing 1–' + frames.length + ' of ' + total + ' results';
-                }
                 if (tbody) {
                     tbody.innerHTML = '';
                     if (!frames.length) {
@@ -599,8 +593,22 @@
                             var key = f.date_iso || 'unknown';
                             (byDay[key] = byDay[key] || []).push(f);
                         });
+                        var lastMonth = null;
                         Object.keys(byDay).forEach(function (key) {
                             var photos = byDay[key];
+                            // Same month heading the server prints: one per month,
+                            // before its first day, so the rebuilt gallery is
+                            // identical to the one loaded from the page.
+                            if (key !== 'unknown') {
+                                var monthLabel = new Date(key + 'T00:00:00').toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+                                if (monthLabel !== lastMonth) {
+                                    lastMonth = monthLabel;
+                                    var monthHead = document.createElement('h2');
+                                    monthHead.className = 'frame-month';
+                                    monthHead.textContent = monthLabel;
+                                    gallery.appendChild(monthHead);
+                                }
+                            }
                             var section = document.createElement('section');
                             section.className = 'frame-day';
                             var head = document.createElement('h3');
@@ -640,17 +648,22 @@
                     const res = await fetch(url, { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, cache: 'no-store' });
                     if (!res.ok) throw new Error('poll failed');
                     const data = await res.json();
-                    const serverIds = (data.frames || []).map(f=>f.id);
+                    // The light payload carries ids only — enough to notice a change.
+                    const serverIds = data.ids || [];
                     const localIds = allFrames.map(f=>f.id);
                     const hasNew = data.latest_id && localIds[0] !== data.latest_id;
                     const countChanged = typeof data.total === 'number' && data.total !== currentTotal;
-                    // also detect deleted frames (local id not in server latest but was in previous)
-                    const hasDiff = hasNew || countChanged || JSON.stringify(serverIds) !== JSON.stringify(localIds.slice(0, serverIds.length));
+                    // also catch a frame deleted elsewhere: it is in localIds but no longer in serverIds
+                    const hasDiff = hasNew || countChanged || JSON.stringify(serverIds) !== JSON.stringify(localIds);
                     if (hasDiff && serverIds.length) {
                         // avoid spamming if already pending same data
                         if (JSON.stringify(serverIds) !== JSON.stringify((livePendingFrames||[]).map(f=>f.id))) {
-                            livePendingFrames = data.frames;
-                            livePendingTotal = data.total;
+                            // ids cannot rebuild the gallery, so ask once for the photo list
+                            const fullRes = await fetch(url + (qs ? '&' : '?') + 'full=1', { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, cache: 'no-store' });
+                            if (!fullRes.ok) throw new Error('poll full failed');
+                            const fullData = await fullRes.json();
+                            livePendingFrames = fullData.frames || [];
+                            livePendingTotal = fullData.total;
                             showLiveBanner();
                         }
                     }

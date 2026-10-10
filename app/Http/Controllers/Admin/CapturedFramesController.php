@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Storage;
 // filter by camera name or date, then show them in the view.
 class CapturedFramesController extends Controller
 {
-    // Main page: show all frames (8 per page) with search/date filter.
+    // Main page: every frame the filters allow, newest first.
     public function index(Request $request)
     {
         $query = CapturedFrame::query();
@@ -29,14 +29,42 @@ class CapturedFramesController extends Controller
             $query->whereDate('captured_date', $request->date);
         }
 
-        // 60 a page: the desktop gallery lays the photos out in justified
-        // rows, and 10 at a time left barely one row plus a stub.
-        $frames = $query->latest()->paginate(60);
+        // No pagination: the page is a photo timeline, so it carries every
+        // frame and you scroll through it the way Google Photos does instead
+        // of stepping through page numbers. Images are lazy, so only what is
+        // actually on screen is downloaded.
+        $frames = $this->newestFirst($query)->get();
+
+        // One existence check per frame, shared by the phone table and the
+        // gallery. With no pagination this walks every row, and checking each
+        // file twice would double the stat() calls per page load.
+        $frameExists = $frames->mapWithKeys(fn (CapturedFrame $frame) => [
+            $frame->id => (bool) ($frame->image_path && Storage::disk('public')->exists($frame->image_path)),
+        ]);
 
         return view('auth.admin_frames', [
             'frames' => $frames,
-            'frameCards' => $this->cardsForGallery($frames->getCollection()),
+            'frameExists' => $frameExists,
+            'frameCards' => $this->cardsForGallery($frames, $frameExists),
         ]);
+    }
+
+    /**
+     * Newest first, with the id as a tiebreak.
+     *
+     * `latest()` orders by created_at alone, and these frames routinely share
+     * a timestamp — several captures land in the same second. Where there are
+     * ties MySQL may return those rows in any order, so two queries over the
+     * same rows can disagree about the sequence. The poller reads any
+     * disagreement as "the list changed" and would rebuild the gallery every
+     * three seconds for as long as the page stayed open.
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder<CapturedFrame>  $query
+     * @return \Illuminate\Database\Eloquent\Builder<CapturedFrame>
+     */
+    private function newestFirst($query)
+    {
+        return $query->orderByDesc('created_at')->orderByDesc('id');
     }
 
     /**
@@ -45,17 +73,19 @@ class CapturedFramesController extends Controller
      *
      * Nothing is measured off disk here — the grid gives every photo the same
      * cell and CSS decides its size, so there is no per-photo geometry for the
-     * server to work out. `has_file` is the one thing worth checking: a frame
-     * whose picture has been deleted must not be rendered as a broken tile.
+     * server to work out. A frame whose picture has been deleted must not be
+     * rendered as a broken tile, so `has_file` comes from the check index()
+     * already did rather than repeating it.
      *
      * @param  \Illuminate\Support\Collection<int, CapturedFrame>  $frames
+     * @param  \Illuminate\Support\Collection<int, bool>  $exists  frame id => file still present
      * @return \Illuminate\Support\Collection<string, \Illuminate\Support\Collection<int, array<string, mixed>>>
      */
-    private function cardsForGallery($frames)
+    private function cardsForGallery($frames, $exists)
     {
         $cards = $frames->map(fn (CapturedFrame $frame) => [
             'frame' => $frame,
-            'has_file' => (bool) ($frame->image_path && Storage::disk('public')->exists($frame->image_path)),
+            'has_file' => $exists->get($frame->id, false),
         ]);
 
         return $cards->groupBy(fn (array $card) => optional($card['frame']->captured_date)->format('Y-m-d') ?? 'unknown');
@@ -78,24 +108,32 @@ class CapturedFramesController extends Controller
         }
 
         $total = $query->count();
-        // Same page size as index() so a live update never shrinks the grid.
-        $perPage = 60;
-        $latest = $query->latest()->take($perPage)->get()->map(fn($f) => [
-            'id' => $f->id,
-            'date' => $f->captured_date?->format('F d, Y') ?? '—',
-            'date_iso' => $f->captured_date?->format('Y-m-d') ?? 'unknown',
-            'time' => $f->captured_time ? \Carbon\Carbon::parse($f->captured_time)->format('h:i:s A') : '—',
-            'camera' => $f->camera_name ?? 'Gate Camera',
-            'url' => asset('storage/' . $f->image_path),
-            'created_at' => $f->created_at?->toISOString(),
-        ])->values();
 
-        return response()->json([
+        // The light path carries ids only. The page now holds every photo, so
+        // sending the whole list every three seconds would mean tens of
+        // kilobytes per poll just to notice that nothing changed — the caller
+        // only needs the ids, and asks for ?full=1 once when they differ.
+        $ids = $this->newestFirst($query)->pluck('id');
+
+        $payload = [
             'total' => $total,
-            'per_page' => $perPage,
-            'frames' => $latest,
-            'latest_id' => $latest->first()['id'] ?? null,
-        ]);
+            'latest_id' => $ids->first(),
+            'ids' => $ids->all(),
+        ];
+
+        if ($request->boolean('full')) {
+            $payload['frames'] = $this->newestFirst($query)->get()->map(fn (CapturedFrame $frame) => [
+                'id' => $frame->id,
+                'date' => $frame->captured_date?->format('F d, Y') ?? '—',
+                'date_iso' => $frame->captured_date?->format('Y-m-d') ?? 'unknown',
+                'time' => $frame->captured_time ? \Carbon\Carbon::parse($frame->captured_time)->format('h:i:s A') : '—',
+                'camera' => $frame->camera_name ?? 'Gate Camera',
+                'url' => asset('storage/' . $frame->image_path),
+                'created_at' => $frame->created_at?->toISOString(),
+            ])->values();
+        }
+
+        return response()->json($payload);
     }
 
     // Delete a single captured frame (and its image file) after the admin
