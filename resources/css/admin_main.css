@@ -217,6 +217,18 @@
 .filter-group { display: flex; flex-direction: column; gap: 4px; }
 .filter-group label { font-size: 12px; font-weight: 600; color: #666; }
 
+/* "All dates" reset link shown next to the date filter when one is active
+   (default is always every date, this is the way back to it). */
+.filter-reset {
+    font-size: 12px;
+    font-weight: 600;
+    color: #8B0000;
+    text-decoration: none;
+    white-space: nowrap;
+    align-self: flex-start;
+}
+.filter-reset:hover { text-decoration: underline; }
+
 .search-wrapper {
     display: flex;
     align-items: center;

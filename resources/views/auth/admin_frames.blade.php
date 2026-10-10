@@ -71,7 +71,12 @@
                             <label>Filter by Date:</label>
                             <div class="select-wrapper">
                                 <i class="fa-solid fa-calendar-days"></i>
-                                <input type="date" name="date" value="{{ request('date') }}" onchange="this.form.submit()">
+                                <input type="date" name="date" value="{{ $selectedDate ?? '' }}"
+                                       max="{{ \Carbon\Carbon::today()->toDateString() }}"
+                                       onchange="this.form.submit()">
+                                @if(!empty($selectedDate))
+                                    <a href="{{ route('admin.captured_frames') }}" class="filter-reset" title="Show all dates">✕ All dates</a>
+                                @endif
                             </div>
                         </div>
                     </div>

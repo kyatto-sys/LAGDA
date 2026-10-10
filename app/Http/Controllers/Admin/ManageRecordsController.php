@@ -18,6 +18,13 @@ class ManageRecordsController extends Controller
     {
         $userType = $request->input('user_type', 'student');
 
+        // Dates that have not happened yet have no data and must not be
+        // usable: a future date is ignored, so the page falls back to
+        // showing every date.
+        $selectedDate = ($request->filled('date') && $request->date <= now()->toDateString())
+            ? $request->date
+            : null;
+
         if ($userType === 'guest') {
             $query = \App\Models\GuestRecord::query();
 
@@ -25,12 +32,12 @@ class ManageRecordsController extends Controller
                 $search = $request->search;
                 $query->where('full_name', 'like', "%$search%");
             }
-            if ($request->filled('date')) {
-                $query->whereDate('entry_date', $request->date);
+            if ($selectedDate) {
+                $query->whereDate('entry_date', $selectedDate);
             }
 
             $records = $query->orderByDesc('entry_date')->orderByDesc('entry_time')->paginate(10)->withQueryString();
-            return view('auth.admin_manageRecords', compact('records', 'userType'));
+            return view('auth.admin_manageRecords', compact('records', 'userType', 'selectedDate'));
         }
 
         // Student (default) — guest passes (sr_code = 'GUEST') are
@@ -45,12 +52,12 @@ class ManageRecordsController extends Controller
                   ->orWhere('dept', 'like', "%$search%");
             });
         }
-        if ($request->filled('date')) {
-            $query->whereDate('entry_date', $request->date);
+        if ($selectedDate) {
+            $query->whereDate('entry_date', $selectedDate);
         }
 
             $records = $query->orderByDesc('entry_date')->orderByDesc('entry_time')->paginate(10)->withQueryString();
-        return view('auth.admin_manageRecords', compact('records', 'userType'));
+        return view('auth.admin_manageRecords', compact('records', 'userType', 'selectedDate'));
     }
 
     // ACTION: delete an entry record.
@@ -108,8 +115,14 @@ class ManageRecordsController extends Controller
                 });
             }
 
-            if ($request->filled('date')) {
-                $query->whereDate('entry_date', $request->date);
+            // Same future-date rule as the list: a date that has not
+            // happened yet is ignored.
+            $selectedDate = ($request->filled('date') && $request->date <= now()->toDateString())
+                ? $request->date
+                : null;
+
+            if ($selectedDate) {
+                $query->whereDate('entry_date', $selectedDate);
             }
 
             $records = $query->latest('entry_date')->get();

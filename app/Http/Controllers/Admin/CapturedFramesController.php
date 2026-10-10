@@ -25,8 +25,15 @@ class CapturedFramesController extends Controller
             });
         }
 
-        if ($request->date) {
-            $query->whereDate('captured_date', $request->date);
+        // Dates that have not happened yet have no frames and must not be
+        // usable: a future date is ignored, so the page falls back to
+        // showing every date.
+        $selectedDate = ($request->filled('date') && $request->date <= now()->toDateString())
+            ? $request->date
+            : null;
+
+        if ($selectedDate) {
+            $query->whereDate('captured_date', $selectedDate);
         }
 
         // No pagination: the page is a photo timeline, so it carries every
@@ -51,6 +58,7 @@ class CapturedFramesController extends Controller
             'frameExists' => $frameExists,
             'framePositions' => $this->numberByPosition($visible),
             'frameCards' => $this->cardsForGallery($frames, $frameExists),
+            'selectedDate' => $selectedDate,
         ]);
     }
 
@@ -132,7 +140,9 @@ class CapturedFramesController extends Controller
             });
         }
 
-        if ($request->date) {
+        // Same future-date rule as the page render: a date that has not
+        // happened yet is ignored, so the poll and the page always agree.
+        if ($request->filled('date') && $request->date <= now()->toDateString()) {
             $query->whereDate('captured_date', $request->date);
         }
 

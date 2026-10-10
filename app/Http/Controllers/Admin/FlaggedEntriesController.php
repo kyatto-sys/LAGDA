@@ -15,6 +15,13 @@ class FlaggedEntriesController extends Controller
     // Main page: list of flagged entries with search/date filter.
     public function index(Request $request)
     {
+        // Dates that have not happened yet have no data and must not be
+        // usable: a future date is ignored, so the page falls back to
+        // showing every date.
+        $selectedDate = ($request->filled('date') && $request->date <= now()->toDateString())
+            ? $request->date
+            : null;
+
         $flagged = EntryLog::where('is_flagged', true)
             ->whereRaw('id IN (
                 SELECT MAX(id) FROM entry_logs
@@ -25,14 +32,14 @@ class FlaggedEntriesController extends Controller
                 $q->where('full_name', 'like', "%{$request->search}%")
                   ->orWhere('sr_code', 'like', "%{$request->search}%");
             })
-            ->when($request->date, function ($q) use ($request) {
-                $q->whereDate('scanned_at', $request->date);
+            ->when($selectedDate, function ($q) use ($selectedDate) {
+                $q->whereDate('scanned_at', $selectedDate);
             })
             ->latest('scanned_at')
             ->paginate(6)
             ->withQueryString();
 
-        return view('auth.admin_flagged', compact('flagged'));
+        return view('auth.admin_flagged', compact('flagged', 'selectedDate'));
     }
 
     // ACTION: unflag an entry (removes it from the flagged list).
