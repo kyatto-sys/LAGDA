@@ -133,7 +133,8 @@ test('guard scanner XHR student scan returns GRANTED card JSON without redirect'
         ->assertJsonPath('status', 'GRANTED')
         ->assertJsonPath('type', 'student')
         ->assertJsonPath('sticker_number', 'S26-030')
-        ->assertJsonPath('last_name', 'CRUZ');
+        ->assertJsonPath('last_name', 'CRUZ')
+        ->assertJsonPath('dept', 'CICS');
     expect(EntryRecord::where('sr_code', $user->sr_code)->count())->toBe(1);
 });
 

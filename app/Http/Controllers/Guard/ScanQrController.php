@@ -328,6 +328,7 @@ class ScanQrController extends Controller
             'last_name' => strtoupper($lastName),
             'first_name_mi' => trim($firstName . ' ' . $middleInitial),
             'sr_code' => $user->sr_code,
+            'dept' => $user->department ?? 'N/A',
             'sticker_number' => $vehicle->sticker_number,
             'coding_day' => CodingDay::forSticker($vehicle->sticker_number ?? ''),
             'expiring_in_days' => $expiringInDays,
