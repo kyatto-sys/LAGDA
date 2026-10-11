@@ -67,16 +67,18 @@
                     <div class="filters-right">
                         <div class="filter-group">
                             <label>Filter by Date:</label>
-                            <div class="select-wrapper">
-                                <i class="fa-solid fa-calendar-days"></i>
-                                <input type="date" name="date" value="{{ $selectedDate ?? '' }}"
-                                       max="{{ \Carbon\Carbon::today()->toDateString() }}"
-                                       onchange="this.form.submit()">
+                            <div class="filter-date-row">
+                                <div class="select-wrapper">
+                                    <i class="fa-solid fa-calendar-days"></i>
+                                    <input type="date" name="date" value="{{ $selectedDate ?? '' }}"
+                                           max="{{ \Carbon\Carbon::today()->toDateString() }}"
+                                           onchange="this.form.submit()">
+                                </div>
+                                @if(!empty($selectedDate))
+                                    <a href="{{ route('admin.flagged_entries', request()->except(['date', 'page'])) }}"
+                                       class="filter-reset" title="Show all dates"><i class="fa-solid fa-xmark"></i> All dates</a>
+                                @endif
                             </div>
-                            @if(!empty($selectedDate))
-                                <a href="{{ route('admin.flagged_entries', request()->except(['date', 'page'])) }}"
-                                   class="filter-reset" title="Show all dates">✕ All dates</a>
-                            @endif
                         </div>
                     </div>
             </form>
@@ -166,6 +168,21 @@
     </form>
 
     <script>
+        // A refreshed page comes back to the default view: any date filter (and
+        // the page number it created) is dropped from the URL, so reloading the
+        // page always shows every date again. Normal navigation keeps the filter.
+        (function () {
+            try {
+                var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+                if (!nav || nav.type !== 'reload') return;
+                var url = new URL(window.location.href);
+                if (!url.searchParams.has('date')) return;
+                url.searchParams.delete('date');
+                url.searchParams.delete('page');
+                window.location.replace(url.toString());
+            } catch (e) {}
+        })();
+
         function updateDateTime() {
             const now = new Date();
             document.getElementById('date').textContent = now.toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'numeric', day:'numeric' });

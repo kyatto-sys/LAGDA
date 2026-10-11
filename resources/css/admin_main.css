@@ -217,17 +217,40 @@
 .filter-group { display: flex; flex-direction: column; gap: 4px; }
 .filter-group label { font-size: 12px; font-weight: 600; color: #666; }
 
-/* "All dates" reset link shown next to the date filter when one is active
-   (default is always every date, this is the way back to it). */
+/* "All dates" reset — shown next to the date filter when one is active
+   (the default is always every date, this is the way back to it). The row
+   keeps the input and the chip on one line, same height, so the filter
+   reads as one control group. */
+.filter-date-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.filter-date-row .select-wrapper {
+    flex: 1;
+    min-width: 0;
+}
 .filter-reset {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    box-sizing: border-box;
+    padding: 0 14px;
     font-size: 12px;
     font-weight: 600;
     color: #8B0000;
-    text-decoration: none;
+    background: #fdecea;
+    border: 1.5px solid #f5c6cb;
+    border-radius: 8px;
     white-space: nowrap;
-    align-self: flex-start;
+    flex-shrink: 0;
+    text-decoration: none;
+    transition: background 0.15s, border-color 0.15s;
 }
-.filter-reset:hover { text-decoration: underline; }
+.filter-reset:hover { background: #f9dcd9; border-color: #8B0000; text-decoration: none; }
+.filter-reset i { font-size: 11px; }
 
 .search-wrapper {
     display: flex;
@@ -1602,6 +1625,7 @@
         padding: 0 10px;
         font-size: 12px;
     }
+    .filter-reset { height: 34px; padding: 0 10px; font-size: 11px; gap: 4px; }
     .select-wrapper input[type="date"] {
         font-size: 12px;
     }

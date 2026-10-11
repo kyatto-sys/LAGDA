@@ -69,13 +69,15 @@
                     <div class="filters-right">
                         <div class="filter-group">
                             <label>Filter by Date:</label>
-                            <div class="select-wrapper">
-                                <i class="fa-solid fa-calendar-days"></i>
-                                <input type="date" name="date" value="{{ $selectedDate ?? '' }}"
-                                       max="{{ \Carbon\Carbon::today()->toDateString() }}"
-                                       onchange="this.form.submit()">
+                            <div class="filter-date-row">
+                                <div class="select-wrapper">
+                                    <i class="fa-solid fa-calendar-days"></i>
+                                    <input type="date" name="date" value="{{ $selectedDate ?? '' }}"
+                                           max="{{ \Carbon\Carbon::today()->toDateString() }}"
+                                           onchange="this.form.submit()">
+                                </div>
                                 @if(!empty($selectedDate))
-                                    <a href="{{ route('admin.captured_frames') }}" class="filter-reset" title="Show all dates">✕ All dates</a>
+                                    <a href="{{ route('admin.captured_frames') }}" class="filter-reset" title="Show all dates"><i class="fa-solid fa-xmark"></i> All dates</a>
                                 @endif
                             </div>
                         </div>
@@ -260,6 +262,21 @@
         $framesData = $frames->map(fn($f) => ['id' => $f->id, 'date' => $f->captured_date?->format('F d, Y') ?? '—', 'url' => asset('storage/' . $f->image_path)])->values();
     @endphp
     <script>
+        // A refreshed page comes back to the default view: any date filter (and
+        // the page number it created) is dropped from the URL, so reloading the
+        // page always shows every date again. Normal navigation keeps the filter.
+        (function () {
+            try {
+                var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+                if (!nav || nav.type !== 'reload') return;
+                var url = new URL(window.location.href);
+                if (!url.searchParams.has('date')) return;
+                url.searchParams.delete('date');
+                url.searchParams.delete('page');
+                window.location.replace(url.toString());
+            } catch (e) {}
+        })();
+
         let allFrames = @json($framesData);
         // id => the number shown under the photo. Comes from the server so the
         // modal and the delete confirmation quote the same number the card
