@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Guard;
 use App\Http\Controllers\Controller;
 use App\Models\CapturedFrame;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class FramesController extends Controller
 {
@@ -19,13 +20,41 @@ class FramesController extends Controller
             });
         }
 
-        if ($request->date) {
-            $query->whereDate('captured_date', $request->date);
+        // Dates that have not happened yet have no frames and must not be
+        // usable: a future date is ignored, so the page falls back to
+        // showing every date.
+        $selectedDate = ($request->filled('date') && $request->date <= now()->toDateString())
+            ? $request->date
+            : null;
+
+        if ($selectedDate) {
+            $query->whereDate('captured_date', $selectedDate);
         }
 
-        $frames = $query->latest()->paginate(10);
+        // No pagination: the page is a photo timeline, so it carries every
+        // frame and you scroll through it the way Google Photos does instead
+        // of stepping through page numbers. Images are lazy, so only what is
+        // actually on screen is downloaded.
+        $frames = $this->newestFirst($query)->get();
 
-        return view('auth.guard_frames', compact('frames'));
+        // One existence check per frame, shared by the phone table and the
+        // gallery. With no pagination this walks every row, and checking each
+        // file twice would double the stat() calls per page load.
+        $frameExists = $frames->mapWithKeys(fn (CapturedFrame $frame) => [
+            $frame->id => (bool) ($frame->image_path && Storage::disk('public')->exists($frame->image_path)),
+        ]);
+
+        // Both views skip a frame whose picture is gone, so the numbering
+        // counts only the photos that actually appear on the page.
+        $visible = $frames->filter(fn (CapturedFrame $frame) => $frameExists->get($frame->id, false));
+
+        return view('auth.guard_frames', [
+            'frames' => $frames,
+            'frameExists' => $frameExists,
+            'framePositions' => $this->numberByPosition($visible),
+            'frameCards' => $this->cardsForGallery($frames, $frameExists),
+            'selectedDate' => $selectedDate,
+        ]);
     }
 
     public function poll(Request $request)
@@ -44,19 +73,95 @@ class FramesController extends Controller
         }
 
         $total = $query->count();
-        $latest = $query->latest()->take(10)->get()->map(fn($f) => [
+        $latest = $this->newestFirst($query)->get()->map(fn($f) => [
             'id' => $f->id,
+            'position' => null, // filled below once the visible count is known
             'date' => $f->captured_date?->format('F d, Y') ?? '—',
+            'date_iso' => $f->captured_date?->format('Y-m-d') ?? 'unknown',
             'time' => $f->captured_time ? \Carbon\Carbon::parse($f->captured_time)->format('h:i:s A') : '—',
             'camera' => $f->camera_name ?? 'Gate Camera',
             'url' => asset('storage/' . $f->image_path),
+            'has_file' => (bool) ($f->image_path && Storage::disk('public')->exists($f->image_path)),
             'created_at' => $f->created_at?->toISOString(),
         ])->values();
+
+        // Position numbers count only the photos that actually appear (a
+        // frame whose picture is gone is skipped by both views), so the
+        // numbering matches what the page renders.
+        $visibleCount = $latest->where('has_file', true)->count();
+        $index = 0;
+        $latest = $latest->map(function ($f) use (&$index, $visibleCount) {
+            $f['position'] = $f['has_file'] ? ($visibleCount - $index) : null;
+            if ($f['has_file']) $index++;
+            return $f;
+        });
 
         return response()->json([
             'total' => $total,
             'frames' => $latest,
             'latest_id' => $latest->first()['id'] ?? null,
         ]);
+    }
+
+    /**
+     * Newest first, with the id as a tiebreak.
+     *
+     * `latest()` orders by created_at alone, and these frames routinely share
+     * a timestamp — several captures land in the same second. Where there are
+     * ties MySQL may return those rows in any order, so two queries over the
+     * same rows can disagree about the sequence. The poller reads any
+     * disagreement as "the list changed" and would rebuild the gallery every
+     * three seconds for as long as the page stayed open.
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder<CapturedFrame>  $query
+     * @return \Illuminate\Database\Eloquent\Builder<CapturedFrame>
+     */
+    private function newestFirst($query)
+    {
+        return $query->orderByDesc('created_at')->orderByDesc('id');
+    }
+
+    /**
+     * Numbers the photos the way the page reads them: #1 is the oldest photo
+     * on screen and the count runs up to the newest at the top.
+     *
+     * The number is the frame's position in the timeline, not its database id,
+     * and it is worked out again on every render.
+     *
+     * @param  \Illuminate\Support\Collection<int, CapturedFrame>  $frames  newest first
+     * @return array<int, int>  frame id => frame number
+     */
+    private function numberByPosition($frames)
+    {
+        $numbers = [];
+        $total = $frames->count();
+
+        foreach ($frames->values() as $index => $frame) {
+            $numbers[$frame->id] = $total - $index;
+        }
+
+        return $numbers;
+    }
+
+    /**
+     * Turns the page of frames into the gallery's building blocks: grouped by
+     * capture date (newest day first) so each group can carry its own heading.
+     *
+     * A frame whose picture has been deleted must not be rendered as a broken
+     * tile, so `has_file` comes from the check index() already did rather
+     * than repeating it.
+     *
+     * @param  \Illuminate\Support\Collection<int, CapturedFrame>  $frames
+     * @param  \Illuminate\Support\Collection<int, bool>  $exists  frame id => file still present
+     * @return \Illuminate\Support\Collection<string, \Illuminate\Support\Collection<int, array<string, mixed>>>
+     */
+    private function cardsForGallery($frames, $exists)
+    {
+        $cards = $frames->map(fn (CapturedFrame $frame) => [
+            'frame' => $frame,
+            'has_file' => $exists->get($frame->id, false),
+        ]);
+
+        return $cards->groupBy(fn (array $card) => optional($card['frame']->captured_date)->format('Y-m-d') ?? 'unknown');
     }
 }

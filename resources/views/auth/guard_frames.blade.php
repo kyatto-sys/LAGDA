@@ -1,5 +1,8 @@
 {{--
     GUARD PAGE: The images captured by the camera — so the guard can see which vehicle passed through.
+    Desktop layout mirrors the admin Captured Frames page (month/day grouped
+    gallery, position-based frame numbers, "All dates" chip) but the guard
+    panel has no delete feature — it is view-only.
 --}}
 <!DOCTYPE html>
 <html lang="en">
@@ -8,6 +11,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LAGDA - Captured Frames</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    {{--
+        Roboto is what Google Photos sets its date headings and captions in;
+        it only styles this page's gallery, and the layout stands on the
+        system fonts if the CDN is unreachable.
+    --}}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
     @vite(['resources/css/admin_main.css', 'resources/css/header_sidebar.css'])
     @vite(['resources/css/guard_responsive.css'])
 </head>
@@ -63,7 +74,7 @@
 @include('partials.guard_sidebar')
 
         <div class="main-content">
-            <div class="records-panel">
+            <div class="records-panel frames-page">
 
                 <div class="page-title-row">
                     <h2 class="page-title">Captured Frames</h2>
@@ -79,9 +90,16 @@
                     <div class="filters-right">
                         <div class="filter-group">
                             <label>Filter by Date:</label>
-                            <div class="select-wrapper">
-                                <i class="fa-solid fa-calendar-days"></i>
-                                <input type="date" name="date" value="{{ request('date') }}" onchange="this.form.submit()">
+                            <div class="filter-date-row">
+                                <div class="select-wrapper">
+                                    <i class="fa-solid fa-calendar-days"></i>
+                                    <input type="date" name="date" value="{{ $selectedDate ?? '' }}"
+                                           max="{{ \Carbon\Carbon::today()->toDateString() }}"
+                                           onchange="this.form.submit()">
+                                </div>
+                                @if(!empty($selectedDate))
+                                    <a href="{{ route('guard.frames') }}" class="filter-reset" title="Show all dates"><i class="fa-solid fa-xmark"></i> All dates</a>
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -91,7 +109,7 @@
                     <div class="alert-success">{{ session('success') }}</div>
                 @endif
 
-                <div class="table-section">
+                <div class="table-section frames-section">
                     @if(($frames ?? collect())->isEmpty())
                     <div class="empty-state" style="text-align:center; padding:60px 20px; color:#6b7280;">
                         <i class="fa-solid fa-camera" style="font-size:48px; margin-bottom:16px; display:block; color:#d1d5db;"></i>
@@ -99,6 +117,7 @@
                         <p style="font-size:13px;">Frames from the gate camera will appear here once the YOLO system detects violations.</p>
                     </div>
                     @else
+                    {{-- Mobile-only table (matches guard panel mobile view) --}}
                     <div class="table-scroll">
                         <table class="data-table frame-mobile-table">
                             <thead>
@@ -112,9 +131,9 @@
                             </thead>
                             <tbody>
                                 @forelse($frames as $frame)
-                                @if($frame->image_path && \Storage::disk('public')->exists($frame->image_path))
+                                @if($frameExists[$frame->id] ?? false)
                                 <tr onclick="openImgModal({{ $frame->id }}, '{{ $frame->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $frame->image_path) }}')">
-                                    <td>#{{ $frame->id }}</td>
+                                    <td>#{{ $framePositions[$frame->id] ?? '' }}</td>
                                     <td>{{ $frame->captured_date?->format('F d, Y') ?? '—' }}</td>
                                     <td>{{ $frame->captured_time ? \Carbon\Carbon::parse($frame->captured_time)->format('h:i:s A') : '—' }}</td>
                                     <td>{{ $frame->camera_name ?? 'Gate Camera' }}</td>
@@ -127,46 +146,67 @@
                         </table>
                     </div>
 
+                    {{--
+                        Desktop gallery, Google Photos style: the photos are
+                        grouped under the day they were captured, and every tile
+                        is the same size — the grid is pure CSS, so the page
+                        needs no script to lay itself out. The markup is
+                        server-rendered so it is complete without JavaScript.
+                        View-only here: no checkmarks, no delete — the guard
+                        panel never removes frames.
+                    --}}
                     <div class="frame-gallery">
-                        @foreach($frames as $frame)
-                        @if($frame->image_path && \Storage::disk('public')->exists($frame->image_path))
-                        <div class="frame-card" onclick="openImgModal({{ $frame->id }}, '{{ $frame->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $frame->image_path) }}')">
-                            <div class="frame-placeholder">
-                                <img src="{{ asset('storage/' . $frame->image_path) }}" alt="Frame {{ $frame->id }}" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;">
-                            </div>
-                            <div class="frame-meta">
-                                <span class="fid">Frame #{{ $frame->id }}</span>
-                                <span class="fdatetime">{{ $frame->captured_date?->format('F d, Y') ?? '—' }} &middot; {{ $frame->captured_time ? \Carbon\Carbon::parse($frame->captured_time)->format('h:i:s A') : '—' }}</span>
-                            </div>
-                        </div>
-                        @endif
-                        @endforeach
+                        @php $frameMonth = null; @endphp
+                        @forelse($frameCards as $dayIso => $dayCards)
+                            @if($dayIso !== 'unknown')
+                                @php $monthLabel = \Carbon\Carbon::parse($dayIso)->format('F Y'); @endphp
+                                @if($monthLabel !== $frameMonth)
+                                    @php $frameMonth = $monthLabel; @endphp
+                                    <h2 class="frame-month">{{ $monthLabel }}</h2>
+                                @endif
+                            @endif
+                            <section class="frame-day">
+                                <h3 class="frame-day-head">
+                                    <span class="frame-day-date">{{ $dayIso === 'unknown' ? 'Unknown date' : \Carbon\Carbon::parse($dayIso)->format('l, F j, Y') }}</span>
+                                    <span class="frame-day-count">{{ $dayCards->count() }} {{ \Illuminate\Support\Str::plural('photo', $dayCards->count()) }}</span>
+                                </h3>
+                                <div class="frame-day-grid">
+                                    @foreach($dayCards as $card)
+                                        @if($card['has_file'])
+                                        <div class="frame-card" onclick="openImgModal({{ $card['frame']->id }}, '{{ $card['frame']->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $card['frame']->image_path) }}')">
+                                            <div class="frame-placeholder">
+                                                <img src="{{ asset('storage/' . $card['frame']->image_path) }}" alt="Frame {{ $framePositions[$card['frame']->id] ?? '' }}" loading="lazy">
+                                            </div>
+                                            <div class="frame-meta">
+                                                <span class="fid">Frame #{{ $framePositions[$card['frame']->id] ?? '' }}</span>
+                                                <span class="fdatetime">{{ $card['frame']->captured_time ? \Carbon\Carbon::parse($card['frame']->captured_time)->format('h:i:s A') : '—' }}</span>
+                                            </div>
+                                        </div>
+                                        @endif
+                                    @endforeach
+                                </div>
+                            </section>
+                        @empty
+                            <div class="empty-state" style="text-align:center; padding:40px 20px; color:#6b7280;">No frames found.</div>
+                        @endforelse
                     </div>
 
-                    <div class="pagination-row">
-                        <span class="showing-text">Showing {{ $frames->firstItem() ?? 0 }}–{{ $frames->lastItem() ?? 0 }} of {{ $frames->total() ?? 0 }} results</span>
-                        <div class="pagination">
-                            @if ($frames->onFirstPage())
-                                <span class="page-btn disabled"><i class="fa-solid fa-chevron-left"></i></span>
-                            @else
-                                <a href="{{ $frames->previousPageUrl() }}" class="page-btn"><i class="fa-solid fa-chevron-left"></i></a>
-                            @endif
-
-                            <span class="page-num active">{{ $frames->currentPage() }}</span>
-
-                            @if ($frames->hasMorePages())
-                                <a href="{{ $frames->nextPageUrl() }}" class="page-btn"><i class="fa-solid fa-chevron-right"></i></a>
-                            @else
-                                <span class="page-btn disabled"><i class="fa-solid fa-chevron-right"></i></span>
-                            @endif
-                        </div>
-                    </div>
                     @endif
                 </div>
 
             </div>
         </div>
     </div>
+
+    {{--
+        Showing line (view-only — no pagination: the whole timeline loads at
+        once and the guard scrolls the way Google Photos does).
+    --}}
+    @if(($frames ?? collect())->isNotEmpty())
+    <div class="pagination-row" style="padding: 0 0 18px; justify-content: center;">
+        <span class="showing-text">Showing all {{ $frames->count() }} {{ \Illuminate\Support\Str::plural('frame', $frames->count()) }}</span>
+    </div>
+    @endif
 
     {{-- ===== BOTTOM NAV ===== --}}
     <nav class="guard-nav">
@@ -194,10 +234,30 @@
         $framesDataGuard = $frames->map(fn($f) => ['id' => $f->id, 'date' => $f->captured_date?->format('F d, Y') ?? '—', 'url' => asset('storage/' . $f->image_path)])->values();
     @endphp
     <script>
+        // A refreshed page comes back to the default view: any date filter (and
+        // the page number it created) is dropped from the URL, so reloading
+        // the page always shows every date again. Normal navigation keeps the filter.
+        (function () {
+            try {
+                var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+                if (!nav || nav.type !== 'reload') return;
+                var url = new URL(window.location.href);
+                if (!url.searchParams.has('date')) return;
+                url.searchParams.delete('date');
+                url.searchParams.delete('page');
+                window.location.replace(url.toString());
+            } catch (e) {}
+        })();
+
         let allFrames = @json($framesDataGuard);
+        // id => the number shown under the photo. Comes from the server so the
+        // modal quotes the same number the card shows.
+        let framePositions = @json($framePositions);
+        function frameNumber(id) {
+            return framePositions[id] != null ? framePositions[id] : '';
+        }
         let currentFrameIndex = -1;
-        let currentGuardPage = {{ $frames->currentPage() }};
-        let guardTotal = {{ $frames->total() }};
+        let guardTotal = {{ $frames->count() }};
 
         function updateDateTime() {
             const now = new Date();
@@ -229,7 +289,7 @@
             currentImgFrameId = id;
             var idx = allFrames.findIndex(f => f.id === id);
             if (idx !== -1) currentFrameIndex = idx;
-            document.getElementById('imgModalTitle').textContent = `Captured Frame — ID ${id} | ${date}`;
+            document.getElementById('imgModalTitle').textContent = `Captured Frame — #${frameNumber(id)} | ${date}`;
             var img = document.getElementById('imgModalSrc');
             var icon = document.getElementById('imgModalIcon');
             if (imgUrl) {
@@ -353,40 +413,83 @@
             }
             window.applyLiveUpdateGuard=function(){
                 clearTimeout(liveUpdateTimer);
-                if(currentGuardPage===1 && livePendingFrames && livePendingFrames.length){
+                if(livePendingFrames && livePendingFrames.length){
                     allFrames = livePendingFrames.map(f=>({id:f.id,date:f.date,url:f.url}));
                     guardTotal = livePendingTotal;
-                    const tbody=document.querySelector('.frame-mobile-table tbody');
-                    const gallery=document.querySelector('.frame-gallery');
-                    const showing=document.querySelector('.showing-text');
-                    if(showing && typeof livePendingTotal==='number'){
-                        const shown=Math.min(livePendingFrames.length,10);
-                        showing.textContent='Showing 1–'+shown+' of '+livePendingTotal+' results';
-                    }
-                    if(tbody){
-                        tbody.innerHTML='';
-                        if(!livePendingFrames.length) tbody.innerHTML='<tr><td colspan="5" class="empty-cell">No frames found.</td></tr>';
-                        else livePendingFrames.forEach(function(f){
-                            const tr=document.createElement('tr');
-                            tr.setAttribute('onclick',"openImgModal("+f.id+", '"+esc(f.date).replace(/'/g,"\\'")+"', '"+esc(f.url).replace(/'/g,"\\'")+"')");
-                            tr.innerHTML='<td>#'+f.id+'</td><td>'+esc(f.date)+'</td><td>'+esc(f.time)+'</td><td>'+esc(f.camera)+'</td><td><span class="view-photo-link"><i class="fa-solid fa-eye"></i> View Photo</span></td>';
-                            tbody.appendChild(tr);
-                        });
-                    }
-                    if(gallery){
-                        gallery.innerHTML='';
-                        if(!livePendingFrames.length) gallery.innerHTML='<div class="empty-state">No frames found.</div>';
-                        else livePendingFrames.forEach(function(f){
-                            const card=document.createElement('div');
-                            card.className='frame-card';
-                            card.setAttribute('onclick',"openImgModal("+f.id+", '"+esc(f.date).replace(/'/g,"\\'")+"', '"+esc(f.url).replace(/'/g,"\\'")+"')");
-                            card.innerHTML='<div class="frame-placeholder">'+(f.url?'<img src="'+esc(f.url)+'" alt="Frame '+f.id+'" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;">':'')+'<i class="fa-solid fa-camera"'+(f.url?' style="display:none"':'')+'></i><span class="cam-label">'+esc(f.camera)+'</span></div><div class="frame-meta"><span class="fid">Frame #'+f.id+'</span><span class="fdatetime">'+esc(f.date)+' &middot; '+esc(f.time)+'</span></div>';
-                            gallery.appendChild(card);
-                        });
-                    }
+                    softUpdateFrames(livePendingFrames);
                     dismissLiveBannerGuard();
                 } else window.location.reload();
             };
+            // Rebuild the same shape the server renders: month headings, one
+            // section per capture date, then the mobile table underneath.
+            function softUpdateFrames(frames){
+                const tbody = document.querySelector('.frame-mobile-table tbody');
+                const gallery = document.querySelector('.frame-gallery');
+                // The server leaves out a frame whose picture is gone; rebuild
+                // the same list so the numbering keeps matching what it rendered.
+                frames = frames.filter(function(f){ return f.has_file; });
+                if(tbody){
+                    tbody.innerHTML='';
+                    if(!frames.length) tbody.innerHTML='<tr><td colspan="5" class="empty-cell">No frames found.</td></tr>';
+                    else frames.forEach(function(f){
+                        const tr=document.createElement('tr');
+                        tr.setAttribute('onclick',"openImgModal("+f.id+", '"+esc(f.date).replace(/'/g,"\\'")+"', '"+esc(f.url).replace(/'/g,"\\'")+"')");
+                        tr.innerHTML='<td>#'+f.position+'</td>'+
+                            '<td>'+esc(f.date)+'</td>'+
+                            '<td>'+esc(f.time)+'</td>'+
+                            '<td>'+esc(f.camera)+'</td>'+
+                            '<td><span class="view-photo-link"><i class="fa-solid fa-eye"></i> View Photo</span></td>';
+                        tbody.appendChild(tr);
+                    });
+                }
+                if(gallery){
+                    gallery.innerHTML='';
+                    if(!frames.length) gallery.innerHTML='<div class="empty-state">No frames found.</div>';
+                    else {
+                        var byDay={};
+                        frames.forEach(function(f){
+                            var key=f.date_iso||'unknown';
+                            (byDay[key]=byDay[key]||[]).push(f);
+                        });
+                        var lastMonth=null;
+                        Object.keys(byDay).forEach(function(key){
+                            var photos=byDay[key];
+                            if(key!=='unknown'){
+                                var monthLabel=new Date(key+'T00:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'});
+                                if(monthLabel!==lastMonth){
+                                    lastMonth=monthLabel;
+                                    var monthHead=document.createElement('h2');
+                                    monthHead.className='frame-month';
+                                    monthHead.textContent=monthLabel;
+                                    gallery.appendChild(monthHead);
+                                }
+                            }
+                            var section=document.createElement('section');
+                            section.className='frame-day';
+                            var head=document.createElement('h3');
+                            head.className='frame-day-head';
+                            var pretty=key==='unknown'
+                                ?'Unknown date'
+                                :new Date(key+'T00:00:00').toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+                            head.innerHTML='<span class="frame-day-date">'+esc(pretty)+'</span>'+
+                                '<span class="frame-day-count">'+photos.length+' '+(photos.length===1?'photo':'photos')+'</span>';
+                            section.appendChild(head);
+                            var grid=document.createElement('div');
+                            grid.className='frame-day-grid';
+                            photos.forEach(function(f){
+                                const card=document.createElement('div');
+                                card.className='frame-card';
+                                card.setAttribute('onclick',"openImgModal("+f.id+", '"+esc(f.date).replace(/'/g,"\\'")+"', '"+esc(f.url).replace(/'/g,"\\'")+"')");
+                                card.innerHTML='<div class="frame-placeholder">'+(f.url?'<img src="'+esc(f.url)+'" alt="Frame '+f.position+'" loading="lazy">':'')+'</div>'+
+                                    '<div class="frame-meta"><span class="fid">Frame #'+f.position+'</span><span class="fdatetime">'+esc(f.time)+'</span></div>';
+                                grid.appendChild(card);
+                            });
+                            section.appendChild(grid);
+                            gallery.appendChild(section);
+                        });
+                    }
+                }
+            }
             async function poll(){
                 if(isPolling || shouldPause()) return;
                 isPolling=true;
