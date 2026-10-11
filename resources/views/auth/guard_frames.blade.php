@@ -156,29 +156,6 @@
                         panel never removes frames.
                     --}}
                     <div class="frame-gallery">
-                        {{--
-                            Month quick navigation: one pill per month, stuck
-                            under the header while the timeline scrolls past.
-                            Clicking a pill glides to that month; the pill for
-                            the month currently in view fills in maroon.
-                        --}}
-                        @php
-                            $frameMonths = [];
-                            foreach ($frameCards as $dayIso => $dayCards) {
-                                if ($dayIso === 'unknown') continue;
-                                $ym = substr($dayIso, 0, 7);
-                                if (!isset($frameMonths[$ym])) {
-                                    $frameMonths[$ym] = \Carbon\Carbon::parse($ym . '-01')->format('F Y');
-                                }
-                            }
-                        @endphp
-                        @if(count($frameMonths) > 1)
-                        <div class="frame-month-nav" id="frameMonthNav">
-                            @foreach($frameMonths as $ym => $label)
-                                <a href="#month-{{ $ym }}" class="frame-month-pill" data-month="{{ $ym }}">{{ $label }}</a>
-                            @endforeach>
-                        </div>
-                        @endif
                         @php $frameMonth = null; @endphp
                         @forelse($frameCards as $dayIso => $dayCards)
                             @if($dayIso !== 'unknown')
@@ -386,52 +363,6 @@
                 var dx=e.changedTouches[0].clientX-startX, dy=e.changedTouches[0].clientY-startY;
                 if(Math.abs(dx)>Math.abs(dy) && Math.abs(dx)>threshold){ if(dx>0) prevFrame(); else nextFrame(); }
             }, {passive:true});
-        })();
-
-        // ---- Month quick navigation ----
-        (function(){
-            var nav = document.getElementById('frameMonthNav');
-            if (!nav) return;
-            var pills = Array.prototype.slice.call(nav.querySelectorAll('.frame-month-pill'));
-            if (!pills.length) return;
-
-            // Clicking a pill glides to that month's heading.
-            pills.forEach(function(pill){
-                pill.addEventListener('click', function(e){
-                    e.preventDefault();
-                    var target = document.getElementById('month-' + pill.getAttribute('data-month'));
-                    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                });
-            });
-
-            // Scroll-spy: the pill for the month currently in view fills in.
-            var headings = [];
-            pills.forEach(function(pill){
-                var h = document.getElementById('month-' + pill.getAttribute('data-month'));
-                if (h) headings.push({ ym: pill.getAttribute('data-month'), el: h });
-            });
-            if (!headings.length) return;
-
-            var spyTicking = false;
-            function updateSpy(){
-                spyTicking = false;
-                // The active month is the last heading above the threshold
-                // line (sticky header 70px + nav bar + breathing room).
-                var threshold = 150;
-                var active = headings[0].ym;
-                for (var i = 0; i < headings.length; i++) {
-                    if (headings[i].el.getBoundingClientRect().top <= threshold) active = headings[i].ym;
-                }
-                pills.forEach(function(pill){
-                    pill.classList.toggle('active', pill.getAttribute('data-month') === active);
-                });
-            }
-            function onScroll(){
-                if (!spyTicking) { spyTicking = true; requestAnimationFrame(updateSpy); }
-            }
-            window.addEventListener('scroll', onScroll, { passive: true });
-            window.addEventListener('resize', onScroll);
-            updateSpy();
         })();
 
         // ---- Auto-reload / Live update for Guard ----
