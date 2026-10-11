@@ -380,13 +380,9 @@
             // Start scanning directly using facingMode: "environment" (rear camera)
             // This is the most reliable way to prompt permissions on Safari/Chrome.
             // We omit aspectRatio constraint to avoid OverconstrainedError failures on iOS.
-            // HD request: laptop webcams default to 640x480 which is too low to
-            // reliably read our dense encrypted QRs (phones use HD automatically).
-            var camEnv = { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } };
-            var camUser = { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } };
             html5QrCode.start(
-                camEnv,
-                { fps: 15, qrbox: qrbox },
+                { facingMode: "environment" },
+                { fps: 10, qrbox: qrbox },
                 onScanSuccess,
                 function() {}
             ).then(doneStarting).catch(function(err) {
@@ -394,8 +390,8 @@
 
                 // Fallback: try starting with the front/default camera
                 html5QrCode.start(
-                    camUser,
-                    { fps: 15, qrbox: qrbox },
+                    { facingMode: "user" },
+                    { fps: 10, qrbox: qrbox },
                     onScanSuccess,
                     function() {}
                 ).then(doneStarting).catch(function(fallbackErr) {
