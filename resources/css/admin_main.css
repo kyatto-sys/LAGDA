@@ -1198,6 +1198,49 @@
 .frame-month {
     display: block;
 }
+/* Month quick navigation — a sticky pill bar under the header. Clicking a
+   pill glides to that month's heading; the month currently in view fills
+   in maroon so the guard always knows where in the timeline they are. */
+.frame-month-nav {
+    position: sticky;
+    top: 70px;              /* directly under the sticky header */
+    z-index: 90;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 0;
+    margin: 0 0 18px;
+    background: #fff;       /* opaque while stuck — matches .frames-page */
+}
+.frame-month-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 999px;
+    background: #fff;
+    color: #4b5563;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+.frame-month-pill:hover {
+    border-color: #8B0000;
+    color: #8B0000;
+    background: #fff5f5;
+}
+.frame-month-pill.active {
+    background: #8B0000;
+    border-color: #8B0000;
+    color: #fff;
+}
+/* A heading jumped to from the pill bar must clear the sticky header + nav. */
+.frame-month {
+    scroll-margin-top: 130px;
+}
 /* A day heading carries one check mark that picks every photo under it. It
    sits left of the date the way a file list marks a group, and shares the
    photo tiles' maroon so selection reads the same wherever it happens. */
@@ -1772,6 +1815,7 @@
 
     /* Frame toggle: hide gallery, show table on mobile */
     .frame-gallery { display: none; }
+    .frame-month-nav { display: none; }
     .frame-mobile-table { display: table; width: 100%; min-width: 420px; }
     .frame-mobile-table tbody tr { cursor: pointer; }
     .frame-mobile-table tbody tr:nth-child(even) { background: #faf8f8; }
