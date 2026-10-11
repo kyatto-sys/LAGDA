@@ -234,23 +234,103 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 7px;
     height: 36px;
     box-sizing: border-box;
-    padding: 0 14px;
+    padding: 0 13px;
     font-size: 12px;
     font-weight: 600;
-    color: #8B0000;
-    background: #fdecea;
-    border: 1.5px solid #f5c6cb;
+    color: #4b5563;
+    background: #fff;
+    border: 1.5px solid #d1d5db;
     border-radius: 8px;
     white-space: nowrap;
     flex-shrink: 0;
     text-decoration: none;
-    transition: background 0.15s, border-color 0.15s;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
-.filter-reset:hover { background: #f9dcd9; border-color: #8B0000; text-decoration: none; }
-.filter-reset i { font-size: 11px; }
+.filter-reset i { color: #8B0000; font-size: 12px; }
+.filter-reset:hover { color: #8B0000; border-color: #8B0000; background: #fff5f5; text-decoration: none; }
+
+/* Request Type filter (Verify page): a custom menu, because the browser's
+   native dropdown list can't be styled. The trigger button mirrors
+   .select-wrapper; the open list is maroon-themed with a checkmark on the
+   active option. */
+.custom-select { position: relative; display: inline-block; }
+.custom-select-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 190px;
+    height: 36px;
+    box-sizing: border-box;
+    padding: 0 12px;
+    background: #fff;
+    border: 1.5px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #333;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+.custom-select-btn:hover { border-color: #8B0000; }
+.custom-select.is-open .custom-select-btn {
+    border-color: #8B0000;
+    box-shadow: 0 0 0 3px rgba(139, 0, 0, 0.08);
+}
+.custom-select-btn .arrow {
+    color: #8B0000;
+    font-size: 12px;
+    pointer-events: none;
+    transition: transform 0.2s;
+}
+.custom-select.is-open .custom-select-btn .arrow { transform: rotate(180deg); }
+
+.custom-select-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 920;
+    min-width: 100%;
+    padding: 6px;
+    background: #fff;
+    border: 1px solid #ececec;
+    border-radius: 10px;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.16);
+    display: none;
+}
+.custom-select.is-open .custom-select-menu {
+    display: block;
+    animation: selectPop 0.14s ease-out;
+}
+@keyframes selectPop {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+.custom-select-opt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 9px 12px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    font-size: 13px;
+    color: #333;
+    text-align: left;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.12s, color 0.12s;
+}
+.custom-select-opt:hover { background: #fdecea; color: #8B0000; }
+.custom-select-opt .fa-check { font-size: 11px; opacity: 0; }
+.custom-select-opt.is-active { background: #8B0000; color: #fff; font-weight: 600; }
+.custom-select-opt.is-active .fa-check { opacity: 1; }
+.custom-select-opt.is-active:hover { background: #760000; color: #fff; }
 
 .search-wrapper {
     display: flex;
@@ -1626,6 +1706,8 @@
         font-size: 12px;
     }
     .filter-reset { height: 34px; padding: 0 10px; font-size: 11px; gap: 4px; }
+    .custom-select { display: block; width: 100%; }
+    .custom-select-btn { width: 100%; min-width: 0; height: 34px; font-size: 12px; }
     .select-wrapper input[type="date"] {
         font-size: 12px;
     }

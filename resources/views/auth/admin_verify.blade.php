@@ -70,15 +70,35 @@
 
                     <div class="filters-right">
                         <div class="filter-group">
-                            <label>Request Type:</label>
-                            <div class="select-wrapper">
-                                <select name="type" onchange="this.form.submit()">
-                                    <option value="all" {{ request('type', 'all') === 'all' ? 'selected' : '' }}>All</option>
-                                    <option value="registration" {{ request('type') === 'registration' ? 'selected' : '' }}>Registration</option>
-                                    <option value="renewal" {{ request('type') === 'renewal' ? 'selected' : '' }}>Renewal</option>
-                                    <option value="additional_vehicle" {{ request('type') === 'additional_vehicle' ? 'selected' : '' }}>Additional Vehicle</option>
-                                </select>
-                                <i class="fa-solid fa-chevron-down arrow"></i>
+                            <label id="typeFilterLabel">Request Type:</label>
+                            @php
+                                $reqType = request('type', 'all');
+                                $reqLabels = [
+                                    'all'                => 'All',
+                                    'registration'       => 'Registration',
+                                    'renewal'            => 'Renewal',
+                                    'additional_vehicle' => 'Additional Vehicle',
+                                ];
+                            @endphp
+                            {{-- Custom menu instead of a native <select>: the browser's
+                                 own dropdown list can't be styled, this one matches the
+                                 maroon theme. Picking an option re-submits the filter. --}}
+                            <div class="custom-select" id="typeSelect">
+                                <input type="hidden" name="type" value="{{ $reqType }}">
+                                <button type="button" class="custom-select-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="typeFilterLabel">
+                                    <span class="custom-select-label">{{ $reqLabels[$reqType] ?? 'All' }}</span>
+                                    <i class="fa-solid fa-chevron-down arrow"></i>
+                                </button>
+                                <div class="custom-select-menu" role="listbox" aria-labelledby="typeFilterLabel">
+                                    @foreach ($reqLabels as $value => $text)
+                                        <button type="button" class="custom-select-opt{{ $reqType === $value ? ' is-active' : '' }}"
+                                                data-value="{{ $value }}" role="option"
+                                                aria-selected="{{ $reqType === $value ? 'true' : 'false' }}">
+                                            <span>{{ $text }}</span>
+                                            <i class="fa-solid fa-check"></i>
+                                        </button>
+                                    @endforeach
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -217,6 +237,44 @@
         }
         updateDateTime();
         setInterval(updateDateTime, 1000);
+
+        // Request Type dropdown: open/close the custom menu, close it on
+        // outside click / Escape, and re-submit the filter when the value
+        // actually changes (picking the current value only closes the menu).
+        (function () {
+            var wrap = document.getElementById('typeSelect');
+            if (!wrap) return;
+            var btn = wrap.querySelector('.custom-select-btn');
+            var hidden = wrap.querySelector('input[name="type"]');
+            var label = wrap.querySelector('.custom-select-label');
+            var opts = wrap.querySelectorAll('.custom-select-opt');
+
+            function setOpen(open) {
+                wrap.classList.toggle('is-open', open);
+                btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            }
+
+            btn.addEventListener('click', function () {
+                setOpen(!wrap.classList.contains('is-open'));
+            });
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target)) setOpen(false);
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') setOpen(false);
+            });
+
+            opts.forEach(function (opt) {
+                opt.addEventListener('click', function () {
+                    setOpen(false);
+                    if (opt.getAttribute('data-value') === hidden.value) return;
+                    hidden.value = opt.getAttribute('data-value');
+                    label.textContent = opt.querySelector('span').textContent;
+                    var form = wrap.closest('form');
+                    if (form) form.submit();
+                });
+            });
+        })();
 
         document.querySelectorAll('.live-search-input').forEach(function(input) {
             var timer;
