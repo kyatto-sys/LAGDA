@@ -198,16 +198,6 @@
         </div>
     </div>
 
-    {{--
-        Showing line (view-only — no pagination: the whole timeline loads at
-        once and the guard scrolls the way Google Photos does).
-    --}}
-    @if(($frames ?? collect())->isNotEmpty())
-    <div class="pagination-row" style="padding: 0 0 18px; justify-content: center;">
-        <span class="showing-text">Showing all {{ $frames->count() }} {{ \Illuminate\Support\Str::plural('frame', $frames->count()) }}</span>
-    </div>
-    @endif
-
     {{-- ===== BOTTOM NAV ===== --}}
     <nav class="guard-nav">
         <a href="{{ route('guard.records') }}"><i class="fa-solid fa-folder"></i><span>Manage Records</span></a>
