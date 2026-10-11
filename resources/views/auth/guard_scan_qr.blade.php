@@ -24,11 +24,8 @@
         .res-code-label { margin-top: 4px; font-size: 13px; color: #555; }
         .res-code { font-size: 52px; font-weight: 800; color: #8B0000; line-height: 1.1; }
         .res-badges { margin-top: 10px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-        .res-badge-ok { background: #22c55e; color: #fff; font-weight: 800; letter-spacing: 1px; padding: 8px 22px; border-radius: 10px; font-size: 15px; }
-        .res-badge-coding { border: 2px solid #d1d5db; border-radius: 10px; padding: 6px 14px; font-size: 14px; font-weight: 700; color: #111; }
-        .res-badge-coding span { color: #8B0000; }
         .res-badge-bad { background: #dc2626; color: #fff; font-weight: 800; letter-spacing: 1px; padding: 8px 22px; border-radius: 10px; font-size: 15px; }
-        .res-expiry { margin-top: 2px; font-size: 13px; color: #dc2626; }
+        .res-expiry { margin-top: 10px; font-size: 13px; color: #dc2626; }
         .res-msg { margin-top: 8px; font-size: 14px; color: #444; }
         .res-again { margin-top: 16px; padding: 12px 44px; font-size: 17px; font-weight: 800; letter-spacing: 1px; color: #111; background: #fff; border: 2px solid #d1d5db; border-radius: 12px; cursor: pointer; }
         .res-again:active { background: #f3f4f6; }
@@ -119,10 +116,6 @@
                     <div class="res-dept" id="resDept"></div>
                     <div class="res-code-label" id="resCodeLabel">Sticker Number:</div>
                     <div class="res-code" id="resCode"></div>
-                    <div class="res-badges">
-                        <span class="res-badge-ok" id="resBadge">REGISTERED</span>
-                        <span class="res-badge-coding" id="resCoding">Coding Day: <span id="resCodingDay"></span></span>
-                    </div>
                     <div class="res-expiry" id="resExpiry"></div>
                     <div><button type="button" class="res-again" onclick="scanAgain()">SCAN AGAIN</button></div>
                 </div>
@@ -216,8 +209,7 @@
         }
 
         // Student card — same placements as the kiosk LCD:
-        // photo, LASTNAME FIRST M.I., sticker number, REGISTERED +
-        // coding-day badges, expiring line.
+        // photo, LASTNAME FIRST M.I., sticker number, expiring line.
         function showStudent(data) {
             var photo = document.getElementById('resPhoto');
             var noPhoto = document.getElementById('resNoPhoto');
@@ -239,9 +231,6 @@
             deptEl.textContent = data.dept || 'N/A';
             document.getElementById('resCodeLabel').textContent = 'Sticker Number:';
             document.getElementById('resCode').textContent = data.sticker_number || '';
-            document.getElementById('resBadge').textContent = data.registration_status || 'REGISTERED';
-            document.getElementById('resCoding').style.display = '';
-            document.getElementById('resCodingDay').textContent = data.coding_day || 'None';
             var exp = document.getElementById('resExpiry');
             if (typeof data.expiring_in_days === 'number' && data.expiring_in_days <= 30) {
                 exp.textContent = 'Expiring in ' + data.expiring_in_days + ' days';
@@ -262,8 +251,6 @@
             document.getElementById('resDept').style.display = 'none'; // guests have no department
             document.getElementById('resCodeLabel').textContent = 'Slot Code:';
             document.getElementById('resCode').textContent = data.slot_code || '';
-            document.getElementById('resBadge').textContent = 'GUEST';
-            document.getElementById('resCoding').style.display = 'none';
             document.getElementById('resExpiry').style.display = 'none';
             hideScannerShow(document.getElementById('scanResult'));
         }
