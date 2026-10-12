@@ -118,25 +118,15 @@
                 <span class="breadcrumb-current">Generate QR Code</span>
             </nav>
 
-            {{-- QR Card — the printed / downloaded card: logo, the university
-                 line, the student's name, then the code itself. --}}
+            {{-- QR Card — drawn by the server as ONE PNG (the university seal, the
+                 university line, the student's name in caps, then the
+                 code). Printing it, downloading it, and "Save image as" on
+                 it all hand back the same document. --}}
             @foreach($vehicles as $i => $v)
-            @php $qrSrc = $v->qr_code ? 'data:image/svg+xml;base64,' . base64_encode($v->qr_code) : ''; @endphp
             <div class="qr-card qr-card-selectable" id="qrCard{{ $i }}" style="{{ $i === 0 ? '' : 'display:none' }}">
-                <div class="qr-card-header">
-                    <img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo" class="uni-logo">
-                    <span class="uni-name">Batangas State University</span>
-                </div>
-
-                <div class="qr-card-owner">{{ \App\Helpers\NameFormat::forQr(auth()->user()->name) }}</div>
-
-                <div class="qr-card-body">
-                    @if($v->qr_code)
-                        <img src="{{ $qrSrc }}" alt="QR Code" class="qr-img">
-                    @else
-                        <div class="qr-img-placeholder">QR Code will appear here once generated.</div>
-                    @endif
-                </div>
+                <img src="{{ route('vehicle.qr.card', $v) }}"
+                     alt="QR card — {{ \App\Helpers\NameFormat::forQr(auth()->user()->name) }}"
+                     class="qr-card-image">
             </div>
             @endforeach
 
@@ -274,16 +264,26 @@
         }
     }
 
+    // The route hands back a PDF card (the same sheet Print shows), so the
+    // download keeps that type — naming it .png is what made the browser say
+    // it could not read the file. The filename is read from the SAME response
+    // so it always matches the student and the vehicle.
     document.getElementById('downloadLink').addEventListener('click', function(e) {
         e.preventDefault();
         var url = this.dataset.url;
         if (!url) return;
+
         fetch(url)
-            .then(function(r) { return r.blob(); })
-            .then(function(blob) {
+            .then(function(r) {
+                var match = /filename="?([^";]+)"?/.exec(r.headers.get('Content-Disposition') || '');
+                return r.blob().then(function(blob) {
+                    return { blob: blob, name: match ? match[1] : 'QR_Card.pdf' };
+                });
+            })
+            .then(function(file) {
                 var a = document.createElement('a');
-                a.href = URL.createObjectURL(blob);
-                a.download = 'qr_code.png';
+                a.href = URL.createObjectURL(file.blob);
+                a.download = file.name;
                 document.body.appendChild(a);
                 a.click();
                 a.remove();

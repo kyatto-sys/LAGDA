@@ -92,6 +92,37 @@ class VehicleController extends Controller
         }
     }
 
+    // ACTION: the printable QR card as ONE PNG image — the same sheet the
+    // Print button shows and the Download button saves, drawn as a single
+    // picture. That is what makes "Save image as" on the card hand back a
+    // ready-to-print PNG of the whole card instead of a bare QR in SVG.
+    // SECURITY: if the vehicle does not belong to this student, forbidden (403).
+    public function cardImage(Vehicle $vehicle)
+    {
+        $user = auth()->user();
+
+        if ($vehicle->user_id !== $user->id) {
+            abort(403);
+        }
+
+        $png = (new \App\Services\StudentQrCardImage())->build(
+            (string) $user->sr_code,
+            (string) $user->name,
+            $vehicle->sticker_number,
+        );
+
+        $filename = 'QR_Card_' . str_replace([' ', '/', '\\'], '_', (string) $user->sr_code)
+            . '_' . str_replace([' ', '/', '\\'], '_', (string) $vehicle->sticker_number) . '.png';
+
+        return response($png, 200, [
+            'Content-Type' => 'image/png',
+            'Content-Length' => (string) strlen($png),
+            // inline, so the card still shows on the page; the filename is
+            // what "Save image as" offers when the student right-clicks it.
+            'Content-Disposition' => 'inline; filename="' . $filename . '"',
+        ]);
+    }
+
     // ACTION: download the printable QR card as a PDF — the same sheet the
     // Print button shows (logo, university line, the student's name, then
     // the code), so what is printed and what is saved are one document.

@@ -248,16 +248,20 @@ body {
 }
 
 /* ── QR Card ──
-   The printable card: white sheet, the university seal, the university
-   line in maroon, the student's name in caps, then the code. The footer
-   (sticker | plate) moved into the sidebar, so the card itself is just
-   what gets printed onto the sticker. */
+   The card is ONE picture drawn by the server (seal, university line, the
+   student's name in caps, then the code), so printing it, downloading it
+   and "Save image as" on it all produce the same document. */
 .qr-card {
     width: 100%;
     background: #fff;
     border-radius: 10px;
     overflow: hidden;
     box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+.qr-card-image {
+    display: block;
+    width: 100%;
+    height: auto;
 }
 .qr-card-header {
     background: #fff;
@@ -397,7 +401,8 @@ body {
     .left-col > *:not(.qr-card-selectable) { display: none !important; }
     .content-row { padding: 0; margin: 0; display: block !important; }
     .left-col { display: block !important; padding: 0; margin: 0; width: 100%; }
-    .qr-card { box-shadow: none; page-break-after: avoid; max-width: 300px; margin: 0 auto; border: 2px solid #000; }
+    .qr-card { box-shadow: none; page-break-after: avoid; max-width: 320px; margin: 0 auto; border: 1px solid #000; }
+    .qr-card-image { width: 100%; height: auto; }
     .qr-card-header { padding: 12px 16px 2px; gap: 5px; }
     .qr-card-header .uni-logo { width: 46px; height: 46px; }
     .qr-card-header .uni-name { font-size: 11px; }

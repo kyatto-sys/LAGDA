@@ -1,0 +1,268 @@
+<?php
+
+namespace App\Services;
+
+use App\Helpers\NameFormat;
+use Endroid\QrCode\Builder\Builder;
+use Endroid\QrCode\Writer\PngWriter;
+use Illuminate\Support\Facades\Crypt;
+
+// DRAWS the printable QR card as ONE PNG image — the university seal, the
+// university line, the student's name in caps, then the code, on a white
+// sheet. It is the same layout the Print button shows.
+//
+// Why an image and not HTML: the student can then RIGHT-CLICK the card and
+// "Save image as" to get a ready-to-print PNG of the whole card, instead of
+// only the bare QR in a format that would not open. Print and Download use
+// this same drawing, so all three are one document.
+class StudentQrCardImage
+{
+    // The card, in pixels. Roughly the proportions of the printed sticker:
+    // a little taller than wide, with the code filling the lower half.
+    private const W = 620;
+    private const H = 860;
+
+    // Vertical rhythm, measured from the top of the card.
+    private const MARGIN = 40;
+    private const LOGO_H = 150;
+    private const HEADER_TOP = 210;      // "Batangas State University"
+    private const HEADER_FONT = 26;
+    private const HEADER_GAP = 10;       // baseline nudge so it sits centred
+
+    private const NAME_TOP = 272;        // "DATINGALING, JANNICE E."
+    private const NAME_FONT = 38;
+
+    private const QR_TOP = 350;
+    private const QR_SIZE = 380;
+
+    private const HEADER = 'Batangas State University';
+
+    // The university maroon, same as the panels.
+    private const MAROON = [139, 0, 0];
+    private const INK = [17, 17, 17];
+
+    /** @var string[] */
+    private array $tempFiles = [];
+
+    /**
+     * Build the card for one vehicle and hand back the PNG bytes.
+     */
+    public function build(string $srCode, string $studentName, ?string $stickerNumber): string
+    {
+        $canvas = imagecreatetruecolor(self::W, self::H);
+        imagefilledrectangle($canvas, 0, 0, self::W, self::H, imagecolorallocate($canvas, 255, 255, 255));
+
+        // Both images are placed with imagecopy() on a PRE-SCALED copy, not
+        // with imagecopyresampled() straight onto the card: resampling a
+        // flattened truecolor image onto the card comes out blank on this
+        // GD build, while a plain copy is exact. Each is therefore drawn at
+        // the size it needs to be, by resizing a copy of ITSELF, then
+        // copied on with alpha blending OFF (the card's pixels are replaced,
+        // not mixed) — the images carry no alpha by the time they get here.
+        imagealphablending($canvas, false);
+
+        $font = $this->font();
+        $bold = $this->font(true);
+
+        // The seal, centred.
+        $logo = $this->logoSource();
+        if ($logo) {
+            [$logoImage, $logoWidth] = $logo;
+            $scaled = $this->scaleTo($logoImage, $logoWidth, self::LOGO_H);
+            imagecopy($canvas, $scaled, (int) round((self::W - imagesx($scaled)) / 2), self::MARGIN, 0, 0, imagesx($scaled), imagesy($scaled));
+            imagedestroy($scaled);
+        }
+
+        if ($font) {
+            $this->centeredText($canvas, $font, self::HEADER_TOP + self::HEADER_GAP, self::HEADER_FONT, self::HEADER, self::MAROON);
+            $this->centeredText($canvas, $bold, self::NAME_TOP + 10, self::NAME_FONT, NameFormat::forQr($studentName), self::INK);
+        }
+
+        // The code, centred so it keeps its quiet zone. It is copied WHOLE: the
+        // builder adds a margin around the modules, and taking a window of
+        // the picture would clip part of the code itself.
+        $qr = $this->flatten($this->qrSource($srCode, (string) $stickerNumber));
+        imagecopy($canvas, $qr, (int) round((self::W - imagesx($qr)) / 2), self::QR_TOP, 0, 0, imagesx($qr), imagesy($qr));
+        imagedestroy($qr);
+
+        try {
+            ob_start();
+            imagepng($canvas, null, 6);
+            return (string) ob_get_clean();
+        } finally {
+            imagedestroy($canvas);
+            foreach ($this->tempFiles as $file) {
+                @unlink($file);
+            }
+            $this->tempFiles = [];
+        }
+    }
+
+    // Write a line of text centred on the card, SHRUNK to fit if it would
+    // otherwise run past the edges. imagettftext draws from the BASELINE, so
+    // the caller passes a baseline, not a top.
+    private function centeredText($canvas, $font, int $baseline, int $size, string $text, array $rgb): void
+    {
+        $color = imagecolorallocate($canvas, $rgb[0], $rgb[1], $rgb[2]);
+
+        // Keep a little breathing room on each side of the card.
+        $max = self::W - (2 * self::MARGIN);
+        $size = $this->fitFontSize($font, $size, $text, $max);
+        if ($size < 8) {
+            return;
+        }
+
+        $width = $this->textWidth($font, $size, $text);
+        imagettftext($canvas, $size, 0, (int) round((self::W - $width) / 2), $baseline, $color, $font, $text);
+    }
+
+    /**
+     * The largest size at or below $size that still renders $text within
+     * $maxWidth pixels — so a long name shrinks instead of being cut off.
+     */
+    private function fitFontSize(string $font, int $size, string $text, float $maxWidth): int
+    {
+        for ($s = $size; $s > 8; $s--) {
+            if ($this->textWidth($font, $s, $text) <= $maxWidth) {
+                return $s;
+            }
+        }
+
+        return $s;
+    }
+
+    private function textWidth(string $font, int $size, string $text): float
+    {
+        $box = imagettfbbox($size, 0, $font, $text);
+
+        return $box ? ($box[2] - $box[0]) : 0.0;
+    }
+
+    /**
+     * A TrueType font to draw the text with.
+     *
+     * Only a bold, plain face is wanted, so a font that actually exists on
+     * this server is used; when none is found the card is still produced —
+     * it just carries the seal and the code without the two text lines,
+     * rather than failing the download.
+     */
+    private function font(bool $bold = false): ?string
+    {
+        $candidates = array_filter([
+            resource_path('fonts/' . ($bold ? 'bold' : 'regular') . '.ttf'),
+            '/usr/share/fonts/truetype/dejavu/DejaVuSans' . ($bold ? '-Bold' : '') . '.ttf',
+            '/usr/share/fonts/truetype/liberation/LiberationSans' . ($bold ? '-Bold' : '-Regular') . '.ttf',
+            'C:/Windows/Fonts/arial' . ($bold ? 'bd' : '') . '.ttf',
+            'C:/Windows/Fonts/calibri' . ($bold ? 'b' : '') . '.ttf',
+        ], 'is_file');
+
+        return $candidates ? reset($candidates) : null;
+    }
+
+    /**
+     * Scale an image to a target height (or width when it is taller than it
+     * is wide) and flatten it onto white, so it can be copied onto the card
+     * with a plain imagecopy().
+     *
+     * The seal is only ever shrunk, and the code is copied 1:1, so the
+     * resample here is between two freshly-created truecolor images — never
+     * straight onto the card, which is where GD's resample goes blank.
+     */
+    private function scaleTo(\GdImage $image, int $sourceWidth, int $targetHeight): \GdImage
+    {
+        $ratio = $targetHeight / imagesy($image);
+        $w = max(1, (int) round($sourceWidth * $ratio));
+        $h = max(1, $targetHeight);
+
+        $flat = $this->flatten($image);
+        $scaled = imagecreatetruecolor($w, $h);
+        imagefilledrectangle($scaled, 0, 0, $w, $h, imagecolorallocate($scaled, 255, 255, 255));
+        imagealphablending($scaled, true);
+        imagecopyresampled($scaled, $flat, 0, 0, 0, 0, $w, $h, imagesx($flat), imagesy($flat));
+
+        return $scaled;
+    }
+
+    /**
+     * Paint an image's pixels onto an opaque white sheet.
+     *
+     * Both the seal and the code arrive as PNGs with a transparent
+     * background. Copied straight onto the card they vanish, because the
+     * card is drawn with alpha blending OFF (see build()), which replaces
+     * each pixel instead of mixing it. Compositing them here first — over
+     * white — gives them something solid to bring along.
+     */
+    private function flatten(\GdImage $image): \GdImage
+    {
+        $w = imagesx($image);
+        $h = imagesy($image);
+
+        $flat = imagecreatetruecolor($w, $h);
+        imagefilledrectangle($flat, 0, 0, $w, $h, imagecolorallocate($flat, 255, 255, 255));
+        imagealphablending($flat, true);
+        imagecopy($flat, $image, 0, 0, 0, 0, $w, $h);
+
+        return $flat;
+    }
+
+    /**
+     * The university seal as a GD image, or null when neither copy of the
+     * asset survived a deployment.
+     *
+     * @return array{0: \GdImage, 1: int}|null  [image, width]
+     */
+    private function logoSource(): ?array
+    {
+        foreach ([resource_path('assets/logo.png'), public_path('images/logo.png')] as $path) {
+            if (!is_file($path)) {
+                continue;
+            }
+
+            $image = @imagecreatefrompng($path) ?: null;
+            if ($image) {
+                return [$image, imagesx($image)];
+            }
+
+            $image = @imagecreatefromjpeg($path) ?: null;
+            if ($image) {
+                return [$image, imagesx($image)];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The code as a GD image.
+     *
+     * It is REBUILT from the vehicle rather than lifted out of the stored
+     * SVG — GD draws raster images — with the same encrypted
+     * "sr_code|sticker_number" payload the scanner expects. The ciphertext is
+     * fresh each time, but the gate only decrypts what it scans and gets the
+     * same student back either way.
+     */
+    private function qrSource(string $srCode, string $stickerNumber): \GdImage
+    {
+        $png = (new Builder(
+            data: Crypt::encryptString($srCode . '|' . $stickerNumber),
+            writer: new PngWriter(),
+            size: self::QR_SIZE,
+        ))->build()->getString();
+
+        // tempnam() has already made the file — GD wants a path, and the
+        // reader needs the extension to pick the loader.
+        $file = tempnam(sys_get_temp_dir(), 'sqi');
+        file_put_contents($file, $png);
+        $this->tempFiles[] = $file;
+
+        $image = @imagecreatefromstring($png);
+        if (!$image) {
+            // A blank square is still a printable card; the seal and the
+            // name above it still say whose it is.
+            $image = imagecreatetruecolor(self::QR_SIZE, self::QR_SIZE);
+            imagefilledrectangle($image, 0, 0, self::QR_SIZE, self::QR_SIZE, imagecolorallocate($image, 255, 255, 255));
+        }
+
+        return $image;
+    }
+}

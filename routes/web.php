@@ -156,6 +156,12 @@ Route::middleware(['auth', 'inactivity'])->group(function () {
     Route::get('/dashboard', [StudentDashboardController::class, 'index'])->name('dashboard');
     Route::get('/generate-qr', [VehicleController::class, 'qr'])->name('qr.generate');
     Route::get('/vehicle/{vehicle}/qr-png', [VehicleController::class, 'downloadPng'])->name('vehicle.qr.png');
+    // The whole card (seal, university line, student name, then the code) as
+    // one PNG, so "Save image as" on the card gives a printable image
+    // instead of a bare QR in a format that would not open. The URL carries
+    // no ".png" so it matches the way the other vehicle routes do; the
+    // response's Content-Type is what makes the browser treat it as a PNG.
+    Route::get('/vehicle/{vehicle}/qr-card', [VehicleController::class, 'cardImage'])->name('vehicle.qr.card');
     Route::get('/my-vehicle', [VehicleController::class, 'show'])->name('vehicle.show');
     Route::get('/renewal', [VehicleController::class, 'renewal'])->name('renewal.create');
     Route::post('/vehiclerenewal', [RegistrationController::class, 'storeRenewal'])->name('vehicle.renewal.post');
