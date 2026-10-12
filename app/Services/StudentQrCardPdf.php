@@ -25,17 +25,22 @@ use Illuminate\Support\Facades\Crypt;
 // same student back either way.
 class StudentQrCardPdf
 {
-    // Card sheet, in millimetres — the unit FPDF is constructed with.
+    // Card sheet, in millimetres — the unit FPDF is constructed with. This is
+    // the whole page: one sticker per sheet, so the layout fills it rather
+    // than leaving a wide empty band underneath the code.
     private const PAGE_W = 100.0;
     private const PAGE_H = 140.0;
 
     // Card contents, measured from the sheet's top edge.
-    private const LOGO_TOP = 6.0;
-    private const LOGO_H = 16.0;
-    private const HEADER_TOP = 24.0;
-    private const NAME_TOP = 31.0;
-    private const QR_TOP = 42.0;
-    private const QR_SIZE = 52.0;
+    private const MARGIN_X = 8.0;
+    private const LOGO_TOP = 7.0;
+    private const LOGO_H = 19.0;
+    private const HEADER_TOP = 32.0;
+    private const NAME_TOP = 40.0;
+    private const QR_TOP = 50.0;
+    // The code takes the full width between the margins — the sticker is
+    // mostly code, so the code gets most of the sheet.
+    private const QR_SIZE = 84.0;
 
     private const HEADER = 'Batangas State University';
 
@@ -56,31 +61,29 @@ class StudentQrCardPdf
         $pdf->AddPage();
 
         try {
-            // The cut line, so two stickers fit one printed sheet.
-            $pdf->SetDrawColor(200, 200, 200);
-            $pdf->SetLineWidth(0.2);
-            $pdf->Line(self::PAGE_W / 2, 4, self::PAGE_W / 2, self::PAGE_H - 4);
-
+            // One sticker fills the sheet: no cut line and no empty band.
+            // The seal, the university line and the name sit above the code,
+            // and the code runs to within a few millimetres of the bottom.
             if ($logo && $logoRatio) {
                 $logoW = self::LOGO_H * $logoRatio;
                 $pdf->Image($logo, (self::PAGE_W - $logoW) / 2, self::LOGO_TOP, $logoW, self::LOGO_H, 'png');
             }
 
             $pdf->SetTextColor(139, 0, 0);
-            $pdf->SetFont('Arial', '', 10);
+            $pdf->SetFont('Arial', '', 11);
             $pdf->SetXY(0, self::HEADER_TOP);
             $pdf->Cell(self::PAGE_W, 5, self::HEADER, 0, 1, 'C');
 
             // The name the guard reads off the sticker.
             $pdf->SetTextColor(17, 17, 17);
-            $pdf->SetFont('Arial', 'B', 13);
+            $pdf->SetFont('Arial', 'B', 14);
             $pdf->SetXY(0, self::NAME_TOP);
             $pdf->Cell(self::PAGE_W, 6, NameFormat::forQr($studentName), 0, 1, 'C');
 
             // The code, centred so it keeps its quiet zone.
             $pdf->Image(
                 $this->qrPng($srCode, (string) $stickerNumber),
-                (self::PAGE_W - self::QR_SIZE) / 2,
+                self::MARGIN_X,
                 self::QR_TOP,
                 self::QR_SIZE,
                 self::QR_SIZE,
