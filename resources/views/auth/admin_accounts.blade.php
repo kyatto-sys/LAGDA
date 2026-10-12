@@ -76,7 +76,7 @@
                     <tbody>
                         @forelse($users ?? [] as $user)
                         @php
-                            $stickers = $user->vehicles->pluck('sticker_number')->filter()->implode(', ');
+                            $stickers = $user->vehicles->pluck('sticker_number')->filter()->implode(' / ');
                             $firstVehicle = $user->vehicles->first();
                         @endphp
                         <tr class="clickable-row" data-url="{{ route('admin.manage_accounts.show', $user) }}">
