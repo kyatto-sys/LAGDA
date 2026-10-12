@@ -74,22 +74,25 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse($vehicles ?? [] as $vehicle)
-                        @php $u = $vehicle->user; @endphp
-                        <tr class="clickable-row" data-url="{{ route('admin.manage_accounts.show', $u) }}">
-                            <td>{{ $u->name ?? '—' }}</td>
-                            <td>{{ $u->email ?? '—' }}</td>
-                            <td>{{ $vehicle->sticker_number ?? '—' }}</td>
-                            <td>{{ $vehicle->created_at?->format('F d, Y') }}</td>
-                            <td>{{ $vehicle->valid_until?->format('F d, Y') ?? '—' }}</td>
+                        @forelse($users ?? [] as $user)
+                        @php
+                            $stickers = $user->vehicles->pluck('sticker_number')->filter()->implode(', ');
+                            $firstVehicle = $user->vehicles->first();
+                        @endphp
+                        <tr class="clickable-row" data-url="{{ route('admin.manage_accounts.show', $user) }}">
+                            <td>{{ $user->name ?? '—' }}</td>
+                            <td>{{ $user->email ?? '—' }}</td>
+                            <td>{{ $stickers ?: '—' }}</td>
+                            <td>{{ $firstVehicle?->created_at?->format('F d, Y') }}</td>
+                            <td>{{ $firstVehicle?->valid_until?->format('F d, Y') ?? '—' }}</td>
                             <td class="row-actions">
-                                @if($u && $u->is_active)
-                                    <form method="POST" action="{{ route('admin.manage_accounts.deactivate', $u) }}" class="inline-form">
+                                @if($user->is_active)
+                                    <form method="POST" action="{{ route('admin.manage_accounts.deactivate', $user) }}" class="inline-form">
                                         @csrf
                                         <button type="submit" class="btn-deactivate">DEACTIVATE</button>
                                     </form>
-                                @elseif($u)
-                                    <form method="POST" action="{{ route('admin.manage_accounts.activate', $u) }}" class="inline-form">
+                                @else
+                                    <form method="POST" action="{{ route('admin.manage_accounts.activate', $user) }}" class="inline-form">
                                         @csrf
                                         <button type="submit" class="btn-activate">ACTIVATE</button>
                                     </form>
@@ -105,22 +108,22 @@
                 </table>
                 </div>
 
-                @if(method_exists($vehicles, 'firstItem'))
+                @if(method_exists($users, 'firstItem'))
                 <div class="pagination-row">
                     <span class="showing-text">
-                        Showing {{ $vehicles->firstItem() }}–{{ $vehicles->lastItem() }} of {{ $vehicles->total() }} results
+                        Showing {{ $users->firstItem() }}–{{ $users->lastItem() }} of {{ $users->total() }} results
                     </span>
                     <div class="pagination">
-                        @if($vehicles->onFirstPage())
+                        @if($users->onFirstPage())
                             <span class="page-btn disabled"><i class="fa-solid fa-chevron-left"></i></span>
                         @else
-                            <a href="{{ $vehicles->previousPageUrl() }}" class="page-btn"><i class="fa-solid fa-chevron-left"></i></a>
+                            <a href="{{ $users->previousPageUrl() }}" class="page-btn"><i class="fa-solid fa-chevron-left"></i></a>
                         @endif
 
-                        <span class="page-num active">{{ $vehicles->currentPage() }}</span>
+                        <span class="page-num active">{{ $users->currentPage() }}</span>
 
-                        @if($vehicles->hasMorePages())
-                            <a href="{{ $vehicles->nextPageUrl() }}" class="page-btn"><i class="fa-solid fa-chevron-right"></i></a>
+                        @if($users->hasMorePages())
+                            <a href="{{ $users->nextPageUrl() }}" class="page-btn"><i class="fa-solid fa-chevron-right"></i></a>
                         @else
                             <span class="page-btn disabled"><i class="fa-solid fa-chevron-right"></i></span>
                         @endif

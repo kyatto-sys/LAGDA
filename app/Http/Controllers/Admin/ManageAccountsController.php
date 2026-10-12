@@ -28,20 +28,22 @@ use Illuminate\Support\Facades\Storage;
 class ManageAccountsController extends Controller
 {
     // Main page: list of all accounts with vehicles (searchable).
+    // ONE ROW PER ACCOUNT — a student with an additional vehicle shows both
+    // sticker numbers comma-separated in the same cell.
     public function index(Request $request)
     {
-        $vehicles = Vehicle::with('user')
-            ->whereHas('user', function ($q) use ($request) {
+        $users = User::whereHas('vehicles', function ($q) use ($request) {
                 if ($search = $request->search) {
                     $q->where('name', 'like', "%{$search}%")
                       ->orWhere('email', 'like', "%{$search}%");
                 }
             })
+            ->with(['vehicles' => fn ($q) => $q->oldest()])
             ->latest()
             ->paginate(10)
             ->withQueryString();
 
-        return view('auth.admin_accounts', compact('vehicles'));
+        return view('auth.admin_accounts', compact('users'));
     }
 
     // View a student's full profile (their registration form, vehicles).
