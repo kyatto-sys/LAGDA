@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
-use App\Models\EntryLog;
+use App\Models\EntryRecord;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Endroid\QrCode\Builder\Builder;
@@ -23,7 +23,13 @@ class DashboardController extends Controller
         $user = auth()->user();
         $vehicles = $user->vehicles()->oldest()->get();
         $vehicle = $vehicles->first();
-        $entryLogs = EntryLog::where('sr_code', $user->sr_code)->latest()->paginate(5);
+        // CENTRALIZED: read from entry_records — the same "logged entry
+        // records" table the admin Manage Records page reads. This is the one
+        // source of truth for the gate log, so the student's Recent Entry
+        // Logs can never drift from what the admin sees (same sticker,
+        // same vehicle type, same validity). entry_logs stays only for the
+        // live/online lookups the gate systems use.
+        $entryLogs = EntryRecord::where('sr_code', $user->sr_code)->latest()->paginate(5);
         $lastEntry = $entryLogs->first();
 
         $this->ensureProfileQr($user, $vehicle);

@@ -1,5 +1,11 @@
 {{--
     STUDENT PAGE (Home): The dashboard — name, vehicle, sticker QR, last entry, and quick links (QR, renewal, additional vehicle).
+
+    CENTRALIZED DATA: the Recent Entry Logs table reads from entry_records —
+    the SAME "logged entry records" table the admin Manage Records page reads.
+    One source of truth means the student's logs can never drift from what
+    the admin sees (same sticker, same vehicle type, same validity).
+    entry_logs stays only for the live/online lookups the gate systems use.
 --}}
 <!DOCTYPE html>
 <html lang="en">
@@ -12,8 +18,6 @@
 </head>
 <body>
 
-   
-    
     <!-- Header -->
     <div class="header">
         <div class="header-left">
@@ -149,7 +153,6 @@
 
     <!-- Content Row -->
     <div class="content-row">
-
         <!-- Left Column -->
         <div class="left-col">
 
@@ -169,7 +172,7 @@
                 </a>
             </div>
 
-            <!-- Entry Logs Table -->
+            <!-- Entry Logs Table (CENTRALIZED: same entry_records table as admin) -->
             <div class="logs-section">
                 <div class="logs-header">RECENT ENTRY LOGS</div>
                 <table class="logs-table">
@@ -184,10 +187,10 @@
                     <tbody>
                         @forelse($entryLogs as $log)
                         <tr>
-                            <td>{{ \Carbon\Carbon::parse($log->scanned_at)->format('F d, Y') }}</td>
-                            <td>{{ \Carbon\Carbon::parse($log->scanned_at)->format('h:i:s A') }}</td>
-                            <td>{{ $log->vehicle->vehicle_type ?? '—' }}</td>
-                            <td>{{ $log->sticker_number ?? $log->vehicle->sticker_number ?? '—' }}</td>
+                            <td>{{ $log->entry_date->format('F d, Y') }}</td>
+                            <td>{{ \Carbon\Carbon::parse($log->entry_time)->format('h:i:s A') }}</td>
+                            <td>{{ $log->vehicle_type ?? '—' }}</td>
+                            <td>{{ $log->sticker_no ?? '—' }}</td>
                         </tr>
                         @empty
                         <tr>
@@ -246,10 +249,10 @@
                 <div class="info-box-title">Last Entry</div>
                 @if($lastEntry ?? null)
                     <div class="last-entry-day">
-                        {{ \Carbon\Carbon::parse($lastEntry->scanned_at)->isToday() ? 'Today' : \Carbon\Carbon::parse($lastEntry->scanned_at)->format('F d, Y') }}
+                        {{ $lastEntry->entry_date->isToday() ? 'Today' : $lastEntry->entry_date->format('F d, Y') }}
                     </div>
                     <div class="last-entry-time text-red">
-                        {{ \Carbon\Carbon::parse($lastEntry->scanned_at)->format('F d, Y | h:i:s A') }}
+                        {{ $lastEntry->entry_date->format('F d, Y') }} | {{ \Carbon\Carbon::parse($lastEntry->entry_time)->format('h:i:s A') }}
                     </div>
                 @else
                     <div class="last-entry-day">No entries yet.</div>
@@ -257,7 +260,6 @@
             </div>
 
         </div>
-
     </div>
 
      @php
