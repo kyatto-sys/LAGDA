@@ -141,15 +141,23 @@ class StudentQrCardImage
     /**
      * A TrueType font to draw the text with.
      *
-     * Only a bold, plain face is wanted, so a font that actually exists on
-     * this server is used; when none is found the card is still produced —
-     * it just carries the seal and the code without the two text lines,
-     * rather than failing the download.
+     * The fonts bundled in resources/fonts come FIRST, because a bare web
+     * host does not ship any — the shared host this runs on has no font at
+     * all, and the card came out with the seal and the code but no name on
+     * it. DejaVu Sans is bundled for exactly that reason: it is free to
+     * redistribute, so the card looks the same on every server.
+     *
+     * A server font is used only when the bundled pair is missing. When
+     * neither is there the card is still produced — it just carries the
+     * seal and the code without the two text lines, rather than failing the
+     * download.
      */
     private function font(bool $bold = false): ?string
     {
         $candidates = array_filter([
+            // Bundled with the app — always present once deployed.
             resource_path('fonts/' . ($bold ? 'bold' : 'regular') . '.ttf'),
+            // Fallbacks for a server that has fonts of its own.
             '/usr/share/fonts/truetype/dejavu/DejaVuSans' . ($bold ? '-Bold' : '') . '.ttf',
             '/usr/share/fonts/truetype/liberation/LiberationSans' . ($bold ? '-Bold' : '-Regular') . '.ttf',
             'C:/Windows/Fonts/arial' . ($bold ? 'bd' : '') . '.ttf',
