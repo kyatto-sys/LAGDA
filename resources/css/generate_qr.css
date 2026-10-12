@@ -247,24 +247,29 @@ body {
     font-weight: 600;
 }
 
-/* ── QR Card ── */
+/* ── QR Card ──
+   The printable card: white sheet, the university seal, the university
+   line in maroon, the student's name in caps, then the code. The footer
+   (sticker | plate) moved into the sidebar, so the card itself is just
+   what gets printed onto the sticker. */
 .qr-card {
     width: 100%;
-    background: #e0e0e0;
+    background: #fff;
     border-radius: 10px;
     overflow: hidden;
     box-shadow: 0 2px 10px rgba(0,0,0,0.1);
 }
 .qr-card-header {
-    background: #d0d0d0;
+    background: #fff;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    padding: 12px 24px;
+    gap: 6px;
+    padding: 18px 20px 4px;
 }
 .uni-logo {
-    width: 48px; height: 48px;
+    width: 62px; height: 62px;
     object-fit: contain;
 }
 .uni-logo-placeholder {
@@ -276,20 +281,33 @@ body {
     flex-shrink: 0;
 }
 .uni-name {
-    font-size: 24px;
-    font-weight: bold;
-    color: #1a1a1a;
+    font-size: 14px;
+    font-weight: 600;
+    color: #8B0000;
+    letter-spacing: 0.02em;
+    text-align: center;
+}
+/* "DATINGALING, JANNICE E." — the name the guard reads off the sticker. */
+.qr-card-owner {
+    background: #fff;
+    text-align: center;
+    padding: 2px 16px 10px;
+    font-size: 19px;
+    font-weight: 700;
+    color: #111;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
 }
 .qr-card-body {
-    padding: 24px;
+    padding: 6px 24px 24px;
     display: flex;
     justify-content: center;
     align-items: center;
-    background: #e8e8e8;
+    background: #fff;
     min-height: 200px;
 }
 .qr-img {
-    width: 180px; height: 180px;
+    width: 240px; height: 240px;
     object-fit: contain;
 }
 .qr-img-placeholder {
@@ -380,11 +398,12 @@ body {
     .content-row { padding: 0; margin: 0; display: block !important; }
     .left-col { display: block !important; padding: 0; margin: 0; width: 100%; }
     .qr-card { box-shadow: none; page-break-after: avoid; max-width: 300px; margin: 0 auto; border: 2px solid #000; }
-    .qr-card-header { padding: 8px 16px; gap: 8px; }
-    .qr-card-header .uni-logo { width: 30px; height: 30px; }
-    .qr-card-header .uni-name { font-size: 16px; }
-    .qr-card-body { min-height: auto; padding: 12px; }
-    .qr-img { width: 160px; height: 160px; }
+    .qr-card-header { padding: 12px 16px 2px; gap: 5px; }
+    .qr-card-header .uni-logo { width: 46px; height: 46px; }
+    .qr-card-header .uni-name { font-size: 11px; }
+    .qr-card-owner { font-size: 15px; padding: 2px 12px 6px; }
+    .qr-card-body { min-height: auto; padding: 4px 12px 14px; }
+    .qr-img { width: 200px; height: 200px; }
     .qr-card-footer { border-top: none; font-size: 14px; padding: 10px; }
     .right-col { display: none !important; }
 }

@@ -118,7 +118,8 @@
                 <span class="breadcrumb-current">Generate QR Code</span>
             </nav>
 
-            <!-- QR Card -->
+            {{-- QR Card — the printed / downloaded card: logo, the university
+                 line, the student's name, then the code itself. --}}
             @foreach($vehicles as $i => $v)
             @php $qrSrc = $v->qr_code ? 'data:image/svg+xml;base64,' . base64_encode($v->qr_code) : ''; @endphp
             <div class="qr-card qr-card-selectable" id="qrCard{{ $i }}" style="{{ $i === 0 ? '' : 'display:none' }}">
@@ -127,16 +128,14 @@
                     <span class="uni-name">Batangas State University</span>
                 </div>
 
+                <div class="qr-card-owner">{{ \App\Helpers\NameFormat::forQr(auth()->user()->name) }}</div>
+
                 <div class="qr-card-body">
                     @if($v->qr_code)
                         <img src="{{ $qrSrc }}" alt="QR Code" class="qr-img">
                     @else
                         <div class="qr-img-placeholder">QR Code will appear here once generated.</div>
                     @endif
-                </div>
-
-                <div class="qr-card-footer">
-                    {{ $v->sticker_number ?? '—' }} | {{ $v->plate_number ?? '—' }}
                 </div>
             </div>
             @endforeach
@@ -148,7 +147,7 @@
                     $firstUrl = $firstVehicle ? route('vehicle.qr.png', $firstVehicle) : '#';
                 @endphp
                 <a id="downloadLink" href="#" data-url="{{ $firstUrl }}" class="btn-download">
-                    <i class="fa-solid fa-download"></i> Download
+                    <i class="fa-solid fa-download"></i> Download Card
                 </a>
                 <button onclick="window.print()" class="btn-print">
                     <i class="fa-solid fa-print"></i> Print

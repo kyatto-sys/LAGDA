@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Log;
 // - show(): the "My Vehicle" page (vehicle details + latest entry)
 // - qr(): the QR code page (to print/download the QR)
 // - renewal(): the renewal form page
-// - downloadPng(): download the QR as a PNG file (to print and stick on the vehicle)
+// - downloadPng(): download the printable QR card as a PDF (to print and stick on the vehicle)
 class VehicleController extends Controller
 {
     // ACTION: show the "My Vehicle" page.
@@ -92,7 +92,9 @@ class VehicleController extends Controller
         }
     }
 
-    // ACTION: download the QR as PNG (300px, clearer for printing).
+    // ACTION: download the printable QR card as a PDF — the same sheet the
+    // Print button shows (logo, university line, the student's name, then
+    // the code), so what is printed and what is saved are one document.
     // SECURITY: if the vehicle does not belong to this student, forbidden (403).
     public function downloadPng(Vehicle $vehicle)
     {
@@ -102,18 +104,17 @@ class VehicleController extends Controller
             abort(403);
         }
 
-        $qrData = Crypt::encryptString($user->sr_code . '|' . ($vehicle->sticker_number ?? ''));
+        $pdf = (new \App\Services\StudentQrCardPdf())->build(
+            (string) $user->sr_code,
+            (string) $user->name,
+            $vehicle->sticker_number,
+        );
 
-        $result = (new Builder(
-            data: $qrData,
-            writer: new PngWriter(),
-            size: 400,
-        ))->build();
+        $filename = 'QR_' . str_replace([' ', '/', '\\'], '_', $user->sr_code)
+            . '_' . str_replace([' ', '/', '\\'], '_', (string) $vehicle->sticker_number) . '.pdf';
 
-        $filename = 'QR_' . str_replace([' ', '/', '\\'], '_', $user->sr_code) . '_V' . $vehicle->id . '.png';
-
-        return response($result->getString(), 200, [
-            'Content-Type' => 'image/png',
+        return response($pdf, 200, [
+            'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="' . $filename . '"',
         ]);
     }
