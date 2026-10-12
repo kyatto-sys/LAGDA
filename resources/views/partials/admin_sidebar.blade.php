@@ -55,4 +55,13 @@
             </li>
         </ul>
     </div>
+
+    <div class="sidebar-bottom">
+        <div class="sidebar-divider"></div>
+        <ul>
+            <li class="{{ request()->routeIs('admin.update_password') ? 'active' : '' }}">
+                <a href="{{ route('admin.update_password') }}"><i class="fa-solid fa-key"></i><span>Update Password</span></a>
+            </li>
+        </ul>
+    </div>
 </div>
