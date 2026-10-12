@@ -18,22 +18,24 @@ use Illuminate\Support\Facades\Crypt;
 class StudentQrCardImage
 {
     // The card, in pixels. Roughly the proportions of the printed sticker:
-    // a little taller than wide, with the code filling the lower half.
-    private const W = 620;
-    private const H = 860;
+    // a little taller than wide, with the code filling the lower half. Kept
+    // compact on purpose — it is a sticker, so it should print small and
+    // load fast.
+    private const W = 420;
+    private const H = 600;
 
     // Vertical rhythm, measured from the top of the card.
-    private const MARGIN = 40;
-    private const LOGO_H = 150;
-    private const HEADER_TOP = 210;      // "Batangas State University"
-    private const HEADER_FONT = 26;
-    private const HEADER_GAP = 10;       // baseline nudge so it sits centred
+    private const MARGIN = 26;
+    private const LOGO_H = 100;
+    private const HEADER_TOP = 136;      // "Batangas State University"
+    private const HEADER_FONT = 18;
+    private const HEADER_GAP = 8;        // baseline nudge so it sits centred
 
-    private const NAME_TOP = 272;        // "DATINGALING, JANNICE E."
-    private const NAME_FONT = 38;
+    private const NAME_TOP = 180;        // "DATINGALING, JANNICE E."
+    private const NAME_FONT = 26;
 
-    private const QR_TOP = 350;
-    private const QR_SIZE = 380;
+    private const QR_TOP = 232;
+    private const QR_SIZE = 340;
 
     private const HEADER = 'Batangas State University';
 
