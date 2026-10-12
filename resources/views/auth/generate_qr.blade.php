@@ -85,14 +85,19 @@
                     </div>
                 </div>
                 @foreach($vehicles as $i => $v)
-                @php $qrSrc = $v->qr_code ? 'data:image/svg+xml;base64,' . base64_encode($v->qr_code) : ''; @endphp
                 <div class="vehicle-qr-content" id="vehicleQr{{ $i }}" style="{{ $i === 0 ? '' : 'display:none' }}">
                     <div class="qr-panel-title">
                         {{ $v->sticker_number ?? '—' }}
                     </div>
-                    <div class="qr-code-box">
+                    {{-- The SAME card the Print and Download buttons hand back.
+                         This panel used to show a bare QR on its own, so the
+                         card looked like it had never changed even after it
+                         did: the student saw the old QR at the top of the
+                         page and the new card further down. --}}
+                    <div class="qr-hero-card">
                         @if($v->qr_code)
-                            <img src="{{ $qrSrc }}" alt="QR Code" id="qrImg{{ $i }}">
+                            <img src="{{ route('vehicle.qr.card', $v) }}?v={{ (int) @filemtime(app_path('Services/StudentQrCardImage.php')) }}"
+                                 alt="QR card — {{ \App\Helpers\NameFormat::forQr(auth()->user()->name) }}">
                         @else
                             <div class="qr-placeholder">No QR Code yet</div>
                         @endif
@@ -241,7 +246,12 @@
         document.getElementById('infoStatusText').textContent = v.effective_status === 'approved' ? 'Registered' : (v.effective_status === 'expired' ? 'EXPIRED' : 'Unregistered');
         document.getElementById('infoStatusText').className = v.effective_status === 'approved' ? 'text-green' : 'text-red';
         document.getElementById('infoValidUntil').textContent = v.valid;
-        document.querySelector('.qr-panel-title').textContent = v.sticker;
+        // Every panel carries its own title, so all of them are kept in
+        // sync — only the visible one shows, but they must not disagree
+        // about which sticker belongs to which card.
+        document.querySelectorAll('.qr-panel-title').forEach(function(el, i) {
+            if (vehicles[i]) el.textContent = vehicles[i].sticker;
+        });
         document.getElementById('srCodeBoxSticker').textContent = v.sticker;
         var digits = v.sticker.replace(/[^0-9]/g, '');
         if (digits === '') {
