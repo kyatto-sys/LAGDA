@@ -4,10 +4,10 @@ namespace App\Helpers;
 
 // ONE formatting of a student's name for the printed / downloaded QR card.
 //
-// "DATINGALING, JANNICE E." — surname first in caps, then the given name and
-// the middle initial. The guard scan card and the print card must spell a
-// student the same way, so the rule lives here instead of being repeated in
-// each view.
+// "DATINGALING, JANNICE E." — surname first, and the WHOLE name in capitals.
+// The card is read at a glance at the gate, and mixed case crowds a small
+// print. The print and the download must also spell a student the same way,
+// so the rule lives here instead of being repeated in each view.
 class NameFormat
 {
     /**
@@ -29,8 +29,6 @@ class NameFormat
         $firstName = array_shift($parts);
         $middleInitial = $parts ? strtoupper(substr($parts[0], 0, 1)) . '.' : '';
 
-        $given = trim(ucfirst($firstName) . ' ' . $middleInitial);
-
-        return strtoupper($lastName) . ', ' . $given;
+        return strtoupper(trim($lastName . ', ' . $firstName . ' ' . $middleInitial));
     }
 }

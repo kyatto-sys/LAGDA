@@ -35,9 +35,52 @@ test('a guard cannot pull another student card', function () {
 });
 
 test('the card carries the student name in the same format as the scan card', function () {
-    expect(\App\Helpers\NameFormat::forQr('Jannice Elarmo Datingaling'))->toBe('DATINGALING, Jannice E.');
-    expect(\App\Helpers\NameFormat::forQr('Maria Clara'))->toBe('CLARA, Maria');
+    expect(\App\Helpers\NameFormat::forQr('Jannice Elarmo Datingaling'))->toBe('DATINGALING, JANNICE E.');
+    expect(\App\Helpers\NameFormat::forQr('Maria Clara'))->toBe('CLARA, MARIA');
     expect(\App\Helpers\NameFormat::forQr(null))->toBe('—');
+});
+
+// The print view and the download must be the same document — only the QR
+// differs between two students. The PDF therefore places the very picture
+// the print view shows rather than drawing the layout a second time, which
+// is how the two used to drift apart.
+test('the downloaded pdf is the same card the print view shows', function () {
+    $user = User::factory()->create(['name' => 'Jannice Elarmo Datingaling']);
+    $vehicle = Vehicle::factory()->create([
+        'user_id' => $user->id,
+        'sticker_number' => 'S26-001',
+    ]);
+
+    $pdf = (new \App\Services\StudentQrCardPdf())->build(
+        (string) $user->sr_code,
+        (string) $user->name,
+        $vehicle->sticker_number,
+    );
+
+    // A PDF, opening with its signature.
+    expect(substr($pdf, 0, 4))->toBe('%PDF');
+
+    // Exactly the card, nothing else on the page: its proportions match the
+    // picture the Print button shows.
+    $png = (new \App\Services\StudentQrCardImage())->build(
+        (string) $user->sr_code,
+        (string) $user->name,
+        $vehicle->sticker_number,
+    );
+    $card = imagecreatefromstring($png);
+    $cardRatio = imagesx($card) / imagesy($card);
+
+    $p = new \ReflectionClass(\FPDF::class);
+    $out = (new \App\Services\StudentQrCardPdf())->build(
+        (string) $user->sr_code,
+        (string) $user->name,
+        $vehicle->sticker_number,
+    );
+    preg_match('/\/MediaBox\s*\[([^\]]+)\]/', $out, $box);
+    $dims = array_map('floatval', preg_split('/\s+/', trim($box[1])));
+    $pageRatio = $dims[2] / $dims[3];
+
+    expect(round($pageRatio, 3))->toBe(round($cardRatio, 3));
 });
 
 // A shared host often has NO fonts installed, and without one the card came
