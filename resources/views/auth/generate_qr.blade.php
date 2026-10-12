@@ -85,19 +85,14 @@
                     </div>
                 </div>
                 @foreach($vehicles as $i => $v)
+                @php $qrSrc = $v->qr_code ? 'data:image/svg+xml;base64,' . base64_encode($v->qr_code) : ''; @endphp
                 <div class="vehicle-qr-content" id="vehicleQr{{ $i }}" style="{{ $i === 0 ? '' : 'display:none' }}">
                     <div class="qr-panel-title">
                         {{ $v->sticker_number ?? '—' }}
                     </div>
-                    {{-- The SAME card the Print and Download buttons hand back.
-                         This panel used to show a bare QR on its own, so the
-                         card looked like it had never changed even after it
-                         did: the student saw the old QR at the top of the
-                         page and the new card further down. --}}
-                    <div class="qr-hero-card">
+                    <div class="qr-code-box">
                         @if($v->qr_code)
-                            <img src="{{ route('vehicle.qr.card', $v) }}?v={{ (int) @filemtime(app_path('Services/StudentQrCardImage.php')) }}"
-                                 alt="QR card — {{ \App\Helpers\NameFormat::forQr(auth()->user()->name) }}">
+                            <img src="{{ $qrSrc }}" alt="QR Code" id="qrImg{{ $i }}">
                         @else
                             <div class="qr-placeholder">No QR Code yet</div>
                         @endif
