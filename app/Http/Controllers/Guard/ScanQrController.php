@@ -252,14 +252,15 @@ class ScanQrController extends Controller
         // Also save in entry_logs (source = 'qr' — so we know this is
         // a real QR scan; used by the YOLO recentScan).
         EntryLog::create([
-            'sr_code'      => $user->sr_code,
-            'full_name'    => $user->name,
-            'department'   => $user->department,
-            'vehicle_type' => $vehicle->vehicle_type,
-            'flag_reason'  => $flagReason,
-            'is_flagged'   => $flagReason !== null,
-            'scanned_at'   => now(),
-            'source'       => 'qr',
+            'sr_code'        => $user->sr_code,
+            'full_name'      => $user->name,
+            'department'     => $user->department,
+            'vehicle_type'   => $vehicle->vehicle_type,
+            'sticker_number' => $vehicle->sticker_number,
+            'flag_reason'    => $flagReason,
+            'is_flagged'     => $flagReason !== null,
+            'scanned_at'     => now(),
+            'source'         => 'qr',
         ]);
 
         // Go to the result card (JSON) or the records page (form fallback).
@@ -554,14 +555,15 @@ class ScanQrController extends Controller
         ]);
 
         EntryLog::create([
-            'sr_code'      => $user->sr_code,
-            'full_name'    => $user->name,
-            'department'   => $user->department,
-            'vehicle_type' => $vehicle->vehicle_type,
-            'flag_reason'  => $flagReason,
-            'is_flagged'   => $flagReason !== null,
-            'scanned_at'   => now(),
-            'source'       => 'api',   // this came from the API (kiosk), not the guard browser
+            'sr_code'        => $user->sr_code,
+            'full_name'      => $user->name,
+            'department'     => $user->department,
+            'vehicle_type'   => $vehicle->vehicle_type,
+            'sticker_number' => $vehicle->sticker_number,
+            'flag_reason'    => $flagReason,
+            'is_flagged'     => $flagReason !== null,
+            'scanned_at'     => now(),
+            'source'         => 'api',   // this came from the API (kiosk), not the guard browser
         ]);
 
         // --- Build the name for the LCD (LASTNAME, First M.I.) ---

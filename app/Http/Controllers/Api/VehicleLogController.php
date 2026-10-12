@@ -217,13 +217,14 @@ class VehicleLogController extends Controller
 
         // Lightweight yolo trace (audit + replay dedupe) — NOT an entry row.
         EntryLog::create([
-            'sr_code'      => $user->sr_code,
-            'full_name'    => $user->name,
-            'department'   => $user->department,
-            'vehicle_type' => $vehicle?->vehicle_type ?? 'Unknown',
-            'scanned_at'   => $entryDate,
-            'source'       => 'yolo',
-            'client_id'    => $request->client_id,
+            'sr_code'        => $user->sr_code,
+            'full_name'      => $user->name,
+            'department'     => $user->department,
+            'vehicle_type'   => $vehicle?->vehicle_type ?? 'Unknown',
+            'sticker_number' => $vehicle?->sticker_number,
+            'scanned_at'     => $entryDate,
+            'source'         => 'yolo',
+            'client_id'      => $request->client_id,
         ]);
 
         Log::info('YOLO verified compliant pass', [
@@ -278,13 +279,14 @@ class VehicleLogController extends Controller
 
         // Log the violation (the student can be UNKNOWN if there is no plate match).
         $entryLog = EntryLog::create([
-            'sr_code'      => $user?->sr_code ?? 'UNKNOWN',
-            'full_name'    => $user?->name ?? 'Unknown',
-            'department'   => $user?->department ?? 'N/A',
-            'vehicle_type' => $vehicle?->vehicle_type ?? 'Unknown',
-            'scanned_at'   => $violationTime,
-            'source'       => 'yolo',
-            'client_id'    => $request->client_id,
+            'sr_code'        => $user?->sr_code ?? 'UNKNOWN',
+            'full_name'      => $user?->name ?? 'Unknown',
+            'department'     => $user?->department ?? 'N/A',
+            'vehicle_type'   => $vehicle?->vehicle_type ?? 'Unknown',
+            'sticker_number' => $vehicle?->sticker_number,
+            'scanned_at'     => $violationTime,
+            'source'         => 'yolo',
+            'client_id'      => $request->client_id,
         ]);
 
         // Save the evidence image in public storage (storage/app/public/violations/).

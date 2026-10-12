@@ -187,7 +187,7 @@
                             <td>{{ \Carbon\Carbon::parse($log->scanned_at)->format('F d, Y') }}</td>
                             <td>{{ \Carbon\Carbon::parse($log->scanned_at)->format('h:i:s A') }}</td>
                             <td>{{ $log->vehicle->vehicle_type ?? '—' }}</td>
-                            <td>{{ $log->vehicle->sticker_number ?? '—' }}</td>
+                            <td>{{ $log->sticker_number ?? $log->vehicle->sticker_number ?? '—' }}</td>
                         </tr>
                         @empty
                         <tr>

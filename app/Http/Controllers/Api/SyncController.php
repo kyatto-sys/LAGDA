@@ -201,15 +201,16 @@ class SyncController extends Controller
 
                 // Also record in entry_logs (with a client_id for dedupe).
                 EntryLog::create([
-                    'client_id'    => $entry['client_id'],
-                    'sr_code'      => $user->sr_code,
-                    'full_name'    => $entry['full_name'] ?: $user->name,
-                    'department'   => $entry['department'] ?: $user->department,
-                    'vehicle_type' => $entry['vehicle_type'] ?? 'Unknown',
-                    'flag_reason'  => $flagReason,
-                    'is_flagged'   => $flagReason !== null,
-                    'scanned_at'   => $scannedAt,
-                    'source'       => 'api',
+                    'client_id'      => $entry['client_id'],
+                    'sr_code'        => $user->sr_code,
+                    'full_name'      => $entry['full_name'] ?: $user->name,
+                    'department'     => $entry['department'] ?: $user->department,
+                    'vehicle_type'   => $entry['vehicle_type'] ?? 'Unknown',
+                    'sticker_number' => $entry['sticker_no'] ?? null,
+                    'flag_reason'    => $flagReason,
+                    'is_flagged'     => $flagReason !== null,
+                    'scanned_at'     => $scannedAt,
+                    'source'         => 'api',
                 ]);
 
                 $accepted[] = $entry['client_id'];

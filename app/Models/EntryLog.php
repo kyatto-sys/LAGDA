@@ -14,6 +14,7 @@ class EntryLog extends Model
 {
     protected $fillable = [
         'sr_code', 'full_name', 'department', 'vehicle_type',
+        'sticker_number',
         'flag_reason', 'is_flagged', 'scanned_at',
         'source', 'consumed_at', 'client_id',
     ];
