@@ -121,12 +121,15 @@
     display: flex; flex-direction: column; align-items: center;
     text-decoration: none; color: #333;
     font-size: 12px; font-weight: 700;
-    padding: 4px 12px; border-radius: 10px;
+    /* Four items share the bar now (Records, Scan, Flagged, Frames), so the
+       side padding is tight enough for the longest label on a 320px phone. */
+    padding: 4px 6px; border-radius: 10px;
     transition: all 0.15s;
     gap: 1px;
+    flex: 1 1 0; min-width: 0;
   }
   .guard-nav a i { font-size: 16px; color: #8B0000; width: 20px; text-align: center; }
-  .guard-nav a span { font-size: 11px; }
+  .guard-nav a span { font-size: 10px; text-align: center; line-height: 1.15; }
   .guard-nav a.active { color: #fff; background: #8B0000; }
   .guard-nav a.active i { color: #fff; }
   .guard-nav a:active { background: #e8d0d0; }
