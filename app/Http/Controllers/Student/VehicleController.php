@@ -120,6 +120,12 @@ class VehicleController extends Controller
             // inline, so the card still shows on the page; the filename is
             // what "Save image as" offers when the student right-clicks it.
             'Content-Disposition' => 'inline; filename="' . $filename . '"',
+            // The card is redrawn on every request and is cheap to make, so
+            // it must never be served from the browser's cache: a cached
+            // copy is what made an updated card look like "nothing changed".
+            'Cache-Control' => 'no-cache, no-store, must-revalidate',
+            'Pragma' => 'no-cache',
+            'Expires' => '0',
         ]);
     }
 

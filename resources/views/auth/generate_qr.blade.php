@@ -121,10 +121,14 @@
             {{-- QR Card — drawn by the server as ONE PNG (the university seal, the
                  university line, the student's name in caps, then the
                  code). Printing it, downloading it, and "Save image as" on
-                 it all hand back the same document. --}}
+                 it all hand back the same document.
+
+                 The ?v= is the mtime of the drawing code: whenever the card
+                 changes, the URL changes with it, so the browser cannot keep
+                 showing an older card from its cache. --}}
             @foreach($vehicles as $i => $v)
             <div class="qr-card qr-card-selectable" id="qrCard{{ $i }}" style="{{ $i === 0 ? '' : 'display:none' }}">
-                <img src="{{ route('vehicle.qr.card', $v) }}"
+                <img src="{{ route('vehicle.qr.card', $v) }}?v={{ (int) @filemtime(app_path('Services/StudentQrCardImage.php')) }}"
                      alt="QR card — {{ \App\Helpers\NameFormat::forQr(auth()->user()->name) }}"
                      class="qr-card-image">
             </div>
