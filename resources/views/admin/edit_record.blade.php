@@ -49,7 +49,11 @@
                 <div class="sidebar-group-label">Records</div>
                 <ul>
                     <li class="active"><a href="{{ route('admin.manage_records') }}"><i class="fa-solid fa-address-card"></i><span>Manage Records</span></a></li>
-                    <li><a href="{{ route('admin.flagged_entries') }}"><i class="fa-solid fa-flag"></i><span>Flagged Entries</span></a></li>
+                    <li><a href="{{ route('admin.flagged_entries') }}"><i class="fa-solid fa-flag"></i><span>Flagged Entries</span>
+                        @if(($flaggedCount ?? 0) > 0)
+                        <span class="pending-badge">{{ $flaggedCount }}</span>
+                        @endif
+                    </a></li>
                     <li><a href="{{ route('admin.verify_document') }}"><i class="fa-solid fa-file-circle-check"></i><span>Verify Document</span></a></li>
                 </ul>
                 <div class="sidebar-divider"></div>

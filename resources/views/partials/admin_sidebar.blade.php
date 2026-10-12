@@ -23,7 +23,13 @@
                 <a href="{{ route('admin.manage_records') }}"><i class="fa-solid fa-address-card"></i><span>Manage Records</span></a>
             </li>
             <li class="{{ request()->routeIs('admin.flagged_entries') ? 'active' : '' }}">
-                <a href="{{ route('admin.flagged_entries') }}"><i class="fa-solid fa-flag"></i><span>Flagged Entries</span></a>
+                <a href="{{ route('admin.flagged_entries') }}">
+                    <i class="fa-solid fa-flag"></i>
+                    <span>Flagged Entries</span>
+                    @if(($flaggedCount ?? 0) > 0)
+                    <span class="pending-badge">{{ $flaggedCount }}</span>
+                    @endif
+                </a>
             </li>
             <li class="{{ request()->routeIs('admin.verify_document') || request()->routeIs('admin.verify_detail') ? 'active' : '' }}">
                 <a href="{{ route('admin.verify_document') }}">
