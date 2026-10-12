@@ -2,7 +2,6 @@
 
 namespace App\Providers;
 
-use App\Models\EntryLog;
 use App\Models\RegistrationRequest;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -34,21 +33,6 @@ class AppServiceProvider extends ServiceProvider
     {
         View::composer('auth.admin_*', function ($view) {
             $view->with('pendingCount', RegistrationRequest::where('status', 'pending')->count());
-        });
-
-        // Same red-badge treatment for the guard panel: "flaggedCount" is the
-        // number of flagged entries the guard can see, shown on the Flagged
-        // Entries link. It counts the SAME list the page shows — only the
-        // latest flagged entry per student per day — so the badge can never
-        // disagree with what the guard sees when they open it.
-        View::composer('auth.guard_*', function ($view) {
-            $view->with('flaggedCount', EntryLog::where('is_flagged', true)
-                ->whereRaw('id IN (
-                    SELECT MAX(id) FROM entry_logs
-                    WHERE is_flagged = 1
-                    GROUP BY sr_code, DATE(scanned_at)
-                )')
-                ->count());
         });
 
         RateLimiter::for('login', function (Request $request) {

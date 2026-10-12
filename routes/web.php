@@ -8,7 +8,6 @@ use App\Http\Controllers\Admin\ManageRecordsController;
 use App\Http\Controllers\Admin\TempQrcodeController;
 use App\Http\Controllers\Admin\UpdatePasswordController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\Guard\FlaggedEntriesController as GuardFlaggedEntriesController;
 use App\Http\Controllers\Guard\FramesController;
 use App\Http\Controllers\Guard\RecordsController;
 use App\Http\Controllers\Guard\ScanQrController;
@@ -121,7 +120,6 @@ Route::prefix('guard')->name('guard.')->group(function () {
         Route::redirect('/dashboard', '/guard/scan-qr')->name('dashboard');
 
         Route::get('/records', [RecordsController::class, 'index'])->name('records');
-        Route::get('/flagged', [GuardFlaggedEntriesController::class, 'index'])->name('flagged');
         Route::get('/scan-qr', [ScanQrController::class, 'index'])->name('scan_qr');
         Route::get('/scan-qr/token', function () {
             return response()->json(['token' => csrf_token()]);
