@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\TempQrcodeController;
 use App\Http\Controllers\Admin\UpdatePasswordController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Guard\FramesController;
+use App\Http\Controllers\Guard\PasswordController as GuardPasswordController;
 use App\Http\Controllers\Guard\RecordsController;
 use App\Http\Controllers\Guard\ScanQrController;
 use App\Http\Controllers\ProfileController;
@@ -127,6 +128,8 @@ Route::prefix('guard')->name('guard.')->group(function () {
         Route::post('/scan-qr', [ScanQrController::class, 'lookup'])->name('scan_qr.post');
         Route::get('/frames', [FramesController::class, 'index'])->name('frames');
         Route::get('/frames/poll', [FramesController::class, 'poll'])->name('frames.poll');
+        Route::get('/account', [GuardPasswordController::class, 'edit'])->name('password');
+        Route::post('/account', [GuardPasswordController::class, 'update'])->name('password.post');
         Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
     });
 });

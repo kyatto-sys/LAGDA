@@ -305,12 +305,13 @@ test('printing all guest QR codes hands back a PDF sheet, not a web page', funct
 test('admin can update own password', function () {
     $this->post(route('admin.update_password.post'), [
         'old_password' => 'password',
-        'new_password' => 'newpassword123',
-        'new_password_confirmation' => 'newpassword123',
+        // strong: upper + lower + number + symbol (the student's own rule)
+        'new_password' => 'NewPassword#123',
+        'new_password_confirmation' => 'NewPassword#123',
         'username' => 'Updated Admin',
     ])->assertSessionHas('success');
 
-    expect(Hash::check('newpassword123', $this->admin->fresh()->password))->toBeTrue();
+    expect(Hash::check('NewPassword#123', $this->admin->fresh()->password))->toBeTrue();
     expect($this->admin->fresh()->name)->toBe('Updated Admin');
 });
 

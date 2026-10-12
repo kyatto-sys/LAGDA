@@ -30,7 +30,7 @@ class SetupController extends Controller
     public function complete(Request $request)
     {
         $request->validate([
-            'password' => ['required', 'confirmed', Password::min(8)->letters()->mixedCase()->numbers()->symbols()],
+            'password' => ['required', 'confirmed', \App\Rules\StrongPassword::rule()],
             'photo' => ['required', 'image', 'max:10240'],
             'department' => ['required', 'string', 'in:CET,CTE,CABEIHM,CICS,CAS,CCJE'],
         ]);

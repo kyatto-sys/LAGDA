@@ -49,7 +49,7 @@ class NewPasswordController extends Controller
         $request->validate([
             'token' => ['required'],
             'email' => ['required', 'email'],
-            'password' => ['required', 'confirmed', PasswordRule::min(8)->letters()->mixedCase()->numbers()->symbols()],
+            'password' => ['required', 'confirmed', \App\Rules\StrongPassword::rule()],
         ]);
 
         // Here we will attempt to reset the user's password. If it is successful we
