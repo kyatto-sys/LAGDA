@@ -266,7 +266,13 @@ body {
    student's name in caps, then the code), so printing it, downloading it
    and "Save image as" on it all produce the same document. */
 .qr-card {
-    width: 100%;
+    /* A sticker-sized card, NOT the width of the column. The column is
+       flexible and stretches across the page, and the card is portrait
+       (420x600), so letting it follow the column turned one small sticker
+       into something taller than the screen. Fixed width, and never wider
+       than its column on a phone. */
+    width: 280px;
+    max-width: 100%;
     background: #fff;
     border-radius: 10px;
     overflow: hidden;
@@ -415,7 +421,7 @@ body {
     .left-col > *:not(.qr-card-selectable) { display: none !important; }
     .content-row { padding: 0; margin: 0; display: block !important; }
     .left-col { display: block !important; padding: 0; margin: 0; width: 100%; }
-    .qr-card { box-shadow: none; page-break-after: avoid; max-width: 320px; margin: 0 auto; border: 1px solid #000; }
+    .qr-card { width: 320px; max-width: 100%; box-shadow: none; page-break-after: avoid; margin: 0 auto; border: 1px solid #000; }
     .qr-card-image { width: 100%; height: auto; }
     .qr-card-header { padding: 12px 16px 2px; gap: 5px; }
     .qr-card-header .uni-logo { width: 46px; height: 46px; }
