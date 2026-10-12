@@ -174,11 +174,6 @@ body {
     background: #a00000;
 }
 
-.qr-panel-title {
-    font-size: 13px; font-weight: bold; color: #333;
-    margin-bottom: 10px;
-    display: flex; justify-content: center; align-items: center;
-}
 .qr-code-box {
     /* Matches the reference panel: the code is the point of the card, so
        it gets the room — a box big enough to scan off the screen. */
