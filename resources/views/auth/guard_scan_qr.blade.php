@@ -133,7 +133,11 @@
     <nav class="guard-nav">
         <a href="{{ route('guard.records') }}"><i class="fa-solid fa-folder"></i><span>Manage Records</span></a>
         <a href="{{ route('guard.scan_qr') }}" class="active"><i class="fa-solid fa-qrcode"></i><span>Scan QR Code</span></a>
-        <a href="{{ route('guard.flagged') }}"><i class="fa-solid fa-flag"></i><span>Flagged</span></a>
+        <a href="{{ route('guard.flagged') }}"><i class="fa-solid fa-flag"></i><span>Flagged</span>
+            @if(($flaggedCount ?? 0) > 0)
+            <span class="guard-nav-badge">{{ $flaggedCount }}</span>
+            @endif
+        </a>
         <a href="{{ route('guard.frames') }}"><i class="fa-solid fa-eye"></i><span>Frames</span></a>
     </nav>
 
