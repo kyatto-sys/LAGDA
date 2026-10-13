@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Helpers\DeniedScan;
 use App\Helpers\EntryFlag;
+use App\Models\DeniedEntry;
 use App\Models\EntryRecord;
 use App\Models\EntryLog;
 use App\Models\GuestRecord;
@@ -115,6 +117,16 @@ class SyncController extends Controller
             'entries.*.client_id'     => 'required|string',
             'entries.*.is_guest'      => 'nullable|boolean',
             'entries.*.slot_code'     => 'nullable|string',
+            // A REFUSAL: the kiosk turned this student away instead of letting
+            // them in. The reason is matched against a fixed set rather than
+            // taken as free text, because it becomes the row an admin reads
+            // and a kiosk with a typo must not be able to invent a fourth kind
+            // of denial the page has no column for.
+            'entries.*.denied'        => 'nullable|boolean',
+            'entries.*.denial_reason' => 'nullable|string|in:'
+                .DeniedScan::EXPIRED_ACCOUNT . ','
+                .DeniedScan::EXPIRED_STICKER . ','
+                .DeniedScan::CODING_DAY,
         ]);
 
         $accepted = [];   // accepted client_ids
@@ -124,6 +136,54 @@ class SyncController extends Controller
         foreach ($request->entries as $entry) {
             try {
                 $scannedAt = Carbon::parse($entry['scanned_at']);
+
+                // --- A REFUSAL? (the kiosk turned this student away) ---
+                //
+                // Queued on the kiosk and uploaded in the same batch as
+                // entries, because it is the same event: a student at the gate
+                // who did not get in. It goes to denied_entries and nothing
+                // else — an entry here would report an entry that did not
+                // happen, and a row in entry_logs would let recentScan() tell
+                // the camera the vehicle had legitimately passed.
+                if (! empty($entry['denied'])) {
+                    if (DeniedEntry::where('client_id', $entry['client_id'])->exists()) {
+                        continue;   // already have it — the kiosk is replaying
+                    }
+
+                    $srCode = $entry['sr_code'] ?? '';
+                    if ($srCode === '') {
+                        $rejected[] = ['client_id' => $entry['client_id'], 'reason' => 'denial_without_sr_code'];
+                        continue;
+                    }
+
+                    $user = User::where('sr_code', $srCode)->first();
+                    if (! $user) {
+                        $rejected[] = ['client_id' => $entry['client_id'], 'reason' => 'unknown_sr_code'];
+                        continue;
+                    }
+
+                    // The kiosk only reports the sticker it read. A student
+                    // who was deleted on the website in the meantime still
+                    // gets the refusal recorded — what happened at the gate did
+                    // not stop being true just because the account is gone.
+                    $vehicle = Vehicle::where('user_id', $user->id)
+                        ->where('sticker_number', $entry['sticker_no'] ?? '')
+                        ->first();
+
+                    DeniedEntry::create([
+                        'client_id'   => $entry['client_id'],
+                        'sr_code'     => $user->sr_code,
+                        'full_name'   => $user->name,
+                        'department'  => $user->department,
+                        'vehicle_type'=> $vehicle->vehicle_type ?? ($entry['vehicle_type'] ?? null),
+                        'sticker_no'  => $entry['sticker_no'] ?? null,
+                        'flag_reason' => $entry['denial_reason'] ?? DeniedScan::EXPIRED_STICKER,
+                        'denied_at'   => $scannedAt,
+                    ]);
+
+                    $accepted[] = $entry['client_id'];
+                    continue;
+                }
 
                 // DEDUPE: is there already an entry with this client_id?
                 // If yes, skip it (we have received it before — no need to repeat).
@@ -193,7 +253,11 @@ class SyncController extends Controller
                 EntryRecord::create([
                     'sr_code'          => $user->sr_code,
                     'full_name'        => $entry['full_name'] ?: $user->name,
-                    'dept'             => $entry['department'] ?: $user->department,
+                    // `??` not `?:` here: department is validated as nullable, so the key can be
+// absent entirely, and reaching for it with [] throws on PHP 8 and takes the
+// whole entry down with it. A kiosk that leaves an optional field out should
+// cost it one field, not the entry.
+                    'dept'             => ($entry['department'] ?? null) ?: $user->department,
                     'vehicle_type'     => $entry['vehicle_type'] ?? 'Unknown',
                     'entry_date'       => $scannedAt->toDateString(),
                     'entry_time'       => $scannedAt->format('H:i:s'),
@@ -207,7 +271,7 @@ class SyncController extends Controller
                     'client_id'      => $entry['client_id'],
                     'sr_code'        => $user->sr_code,
                     'full_name'      => $entry['full_name'] ?: $user->name,
-                    'department'     => $entry['department'] ?: $user->department,
+                    'department'     => ($entry['department'] ?? null) ?: $user->department,
                     'vehicle_type'   => $entry['vehicle_type'] ?? 'Unknown',
                     'sticker_number' => $entry['sticker_no'] ?? null,
                     'flag_reason'    => $flagReason,

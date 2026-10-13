@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 class DeniedEntry extends Model
 {
     protected $fillable = [
+        'client_id',
         'sr_code', 'full_name', 'department', 'vehicle_type',
         'sticker_no', 'flag_reason', 'denied_at', 'cleared_at',
     ];
