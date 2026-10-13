@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\EntryLog;
+use App\Models\EntryRecord;
 
 // FLAGGED ENTRIES CONTROLLER (Admin)
 // The page for "problematic" entries — e.g. expired sticker,
@@ -42,11 +43,33 @@ class FlaggedEntriesController extends Controller
         return view('auth.admin_flagged', compact('flagged', 'selectedDate'));
     }
 
-    // ACTION: unflag an entry (removes it from the flagged list).
+    // ACTION: unflag an entry (removes it from the flagged list and clears the flag in entry_records).
     public function unflag($id)
     {
         $entry = EntryLog::findOrFail($id);
         $entry->update(['is_flagged' => false, 'flag_reason' => null]);
+
+        // Keep entry_records in sync with entry_logs so Manage Records and CSV export reflect the unflagged status.
+        if ($entry->sr_code && $entry->scanned_at) {
+            $date = $entry->scanned_at->toDateString();
+            $time = $entry->scanned_at->format('H:i:s');
+
+            $matchedRecord = EntryRecord::where('sr_code', $entry->sr_code)
+                ->whereDate('entry_date', $date)
+                ->where('entry_time', $time)
+                ->first();
+
+            if (! $matchedRecord) {
+                $matchedRecord = EntryRecord::where('sr_code', $entry->sr_code)
+                    ->whereDate('entry_date', $date)
+                    ->whereNotNull('flag_reason')
+                    ->latest('id')
+                    ->first();
+            }
+
+            $matchedRecord?->update(['flag_reason' => null]);
+        }
+
         return back()->with('success', 'Entry unflagged.');
     }
 }

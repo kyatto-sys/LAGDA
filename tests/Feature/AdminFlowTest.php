@@ -237,13 +237,30 @@ test('admin can export records as CSV', function () {
 });
 
 test('admin can unflag an entry', function () {
+    $now = now();
+    $record = EntryRecord::create([
+        'sr_code'          => '23-55555',
+        'full_name'        => 'Flag Person',
+        'dept'             => 'CICS',
+        'vehicle_type'     => 'Car',
+        'entry_date'       => $now->toDateString(),
+        'entry_time'       => $now->format('H:i:s'),
+        'sticker_no'       => 'S26-001',
+        'sticker_validity' => 'Valid',
+        'flag_reason'      => EntryFlag::RAPID_RE_ENTRY,
+    ]);
     $log = EntryLog::create([
-        'sr_code' => '23-55555', 'full_name' => 'Flag Person',
-        'is_flagged' => true, 'flag_reason' => EntryFlag::RAPID_RE_ENTRY,
-        'scanned_at' => now(), 'source' => 'qr',
+        'sr_code'     => '23-55555',
+        'full_name'   => 'Flag Person',
+        'is_flagged'  => true,
+        'flag_reason' => EntryFlag::RAPID_RE_ENTRY,
+        'scanned_at'  => $now,
+        'source'      => 'qr',
     ]);
     $this->patch(route('admin.flagged_entries.unflag', $log->id))->assertSessionHas('success');
     expect($log->fresh()->is_flagged)->toBeFalse();
+    expect($log->fresh()->flag_reason)->toBeNull();
+    expect($record->fresh()->flag_reason)->toBeNull();
 });
 
 test('admin can manage guest slots', function () {
