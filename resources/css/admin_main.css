@@ -144,7 +144,19 @@
 .btn-view-photo:hover { background: #f5f5f5; border-color: #8B0000; color: #8B0000; }
 
 /* ---- Flagged entries: the three tabs ---- */
-.flag-tabs-form { margin-bottom: 4px; }
+.flag-tabs-form {
+    margin-bottom: 4px;
+    /* The tab bar and the Export button share one row, the toggle left and
+       the export right — the same arrangement Manage Records uses, so the two
+       pages feel like the same page. */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.flag-tabs-form .type-toggle { flex-shrink: 0; }
+.flag-tabs-form .btn-export { flex-shrink: 0; }
 /* The count rides inside its own tab rather than in a heading above the table.
    Three headings above three tables would say the same thing three times, and
    the one that matters is the count — an admin opens this page to find out

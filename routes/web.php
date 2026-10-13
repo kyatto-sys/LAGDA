@@ -86,6 +86,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('/records/{entryRecord}', [ManageRecordsController::class, 'destroy'])->name('manage_records.destroy');
 
         Route::get('/flagged', [FlaggedEntriesController::class, 'index'])->name('flagged_entries');
+        Route::get('/flagged/export', [FlaggedEntriesController::class, 'export'])->name('flagged_entries.export');
         Route::patch('/flagged/{id}/unflag', [FlaggedEntriesController::class, 'unflag'])->name('flagged_entries.unflag');
         Route::patch('/flagged/frame/{id}/clear', [FlaggedEntriesController::class, 'clearFrameWarning'])->name('flagged_entries.clear_frame');
         Route::patch('/flagged/denied/{id}/clear', [FlaggedEntriesController::class, 'clearDenied'])->name('flagged_entries.clear_denied');

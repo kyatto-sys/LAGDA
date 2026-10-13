@@ -116,6 +116,20 @@
                         <span class="tab-count">{{ count($frameWarnings) }}</span>
                     </button>
                 </div>
+
+                {{-- Export. Carries the search and date across, and exports
+                     the student list on purpose: photographs have no rows to
+                     put in a spreadsheet, and an admin reading a photo needs
+                     to see it, not open a file to find out what it was.
+                     The button is the same .btn-export as Manage Records — two
+                     exports on two pages that look the same must not look
+                     different. --}}
+                @if($view === 'entries')
+                <a href="{{ route('admin.flagged_entries.export', request()->only(['search', 'date'])) }}"
+                   class="btn-export">
+                    <i class="fa-solid fa-file-export"></i> Export CSV
+                </a>
+                @endif
             </form>
 
             @if($view === 'entries')

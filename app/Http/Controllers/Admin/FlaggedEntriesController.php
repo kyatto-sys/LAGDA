@@ -144,6 +144,100 @@ class FlaggedEntriesController extends Controller
     }
 
 /**
+     * ACTION: download what is on screen as CSV.
+     *
+     * Exports exactly the rows the list shows, honouring the same search and
+     * date filter — an admin who has narrowed the page to one day downloads
+     * that day, not every flagged row the system has ever kept.
+     *
+     * The two sources are merged and ordered the same way the page merges and
+     * orders them, so the file and the list can be read against each other
+     * row for row. Only id and timestamp come out of each query for the same
+     * reason as the page: this list runs to a row per student per day, and
+     * dragging every column across just to order it is wasted work.
+     */
+    public function export(Request $request)
+    {
+        try {
+            $selectedDate = ($request->filled('date') && $request->date <= now()->toDateString())
+                ? $request->date
+                : null;
+
+            $entryKeys = EntryLog::where('is_flagged', true)
+                ->whereRaw('id IN (
+                    SELECT MAX(id) FROM entry_logs
+                    WHERE is_flagged = 1
+                    GROUP BY sr_code, DATE(scanned_at)
+                )')
+                ->when($request->search, function ($q) use ($request) {
+                    $q->where('full_name', 'like', "%{$request->search}%")
+                      ->orWhere('sr_code', 'like', "%{$request->search}%");
+                })
+                ->when($selectedDate, fn ($q) => $q->whereDate('scanned_at', $selectedDate))
+                ->get(['id', 'scanned_at'])
+                ->map(fn ($row) => ['kind' => 'entry', 'id' => $row->id, 'at' => $row->scanned_at]);
+
+            $deniedKeys = DeniedEntry::outstanding()
+                ->when($request->search, function ($q) use ($request) {
+                    $q->where('full_name', 'like', "%{$request->search}%")
+                      ->orWhere('sr_code', 'like', "%{$request->search}%");
+                })
+                ->when($selectedDate, fn ($q) => $q->whereDate('denied_at', $selectedDate))
+                ->get(['id', 'denied_at'])
+                ->map(fn ($row) => ['kind' => 'denied', 'id' => $row->id, 'at' => $row->denied_at]);
+
+            $merged = collect($entryKeys)
+                ->concat($deniedKeys)
+                ->sortByDesc('at')
+                ->values();
+
+            $entryRows = EntryLog::whereIn('id', $merged->where('kind', 'entry')->pluck('id'))->get()->keyBy('id');
+            $deniedRows = DeniedEntry::whereIn('id', $merged->where('kind', 'denied')->pluck('id'))->get()->keyBy('id');
+
+            $filename = 'flagged_entries_' . now()->format('Ymd_His') . '.csv';
+            $headers = [
+                'Content-Type'        => 'text/csv',
+                'Content-Disposition' => "attachment; filename=\"$filename\"",
+            ];
+
+            $callback = function () use ($merged, $entryRows, $deniedRows) {
+                $handle = fopen('php://output', 'w');
+                fputcsv($handle, [
+                    '#', 'SR Code', 'Full Name', 'Dept', 'Vehicle Type',
+                    'Date', 'Time', 'Flag Reason',
+                ]);
+
+                // 1, 2, 3 — the same numbering the page shows, so a row can be
+                // named across the two without either side counting.
+                foreach ($merged as $index => $key) {
+                    $row = $key['kind'] === 'entry'
+                        ? $entryRows->get($key['id'])
+                        : $deniedRows->get($key['id']);
+
+                    $when = $row->scanned_at ?? $row->denied_at;
+
+                    fputcsv($handle, [
+                        $index + 1,
+                        $row->sr_code,
+                        $row->full_name,
+                        $row->department ?: '',
+                        $row->vehicle_type ?: '',
+                        $when->format('F d, Y'),
+                        $when->format('h:i:s A'),
+                        $row->flag_reason,
+                    ]);
+                }
+
+                fclose($handle);
+            };
+
+            return response()->stream($callback, 200, $headers);
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Failed to export flagged entries.');
+        }
+    }
+
+    /**
      * ACTION: unflag a flagged entry.
      *
      * Clears the flag in entry_logs AND in the matching entry_records row, so
