@@ -109,6 +109,76 @@
 }
 .page-title-row .page-title { margin-bottom: 0; }
 
+/* ---- Flagged entries: the two tables ----
+   Two kinds of warning reach this page and are listed apart. Each needs its
+   own heading, because "Flagged Entries" above a wall of rows tells an admin
+   nothing about which table they are looking at. */
+.page-subtitle {
+    font-size: 13px;
+    line-height: 1.55;
+    color: #6b6b6b;
+    margin-bottom: 18px;
+    max-width: 76ch;
+}
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #333;
+    margin: 26px 0 10px;
+}
+.section-heading i { color: #8B0000; font-size: 13px; }
+/* The count sits on the heading rather than in the table's empty state, so it
+   is readable before scrolling to the bottom of a long list to find out how
+   many rows there are. */
+.section-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 7px;
+    border-radius: 10px;
+    background: #8B0000;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* The frame-warning thumbnail. Wide rather than square, matching what the
+   gate camera actually produces, and cropped rather than squashed so a tall
+   frame loses its edges instead of its proportions — a squashed photo is hard
+   to recognise a vehicle from, and recognising the vehicle is the point. */
+.frame-warning-table .fw-photo { width: 132px; }
+.frame-warning-table .fw-photo a { display: inline-block; line-height: 0; }
+.frame-warning-table .fw-photo img {
+    width: 120px;
+    height: 74px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid #e5e7eb;
+    display: block;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.frame-warning-table .fw-photo a:hover img {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.18);
+}
+/* Who raised it, then when — the two halves of "a guard pointed at this". */
+.frame-warning-table .fw-by {
+    display: block;
+    font-weight: 600;
+    color: #333;
+}
+.frame-warning-table .fw-when {
+    display: block;
+    font-size: 12px;
+    color: #777;
+    margin-top: 1px;
+}
+
 /* Filters */
 .filters {
     display: flex;
