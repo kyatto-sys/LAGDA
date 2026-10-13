@@ -1895,13 +1895,6 @@
     .frame-mobile-table { display: table; width: 100%; min-width: 420px; }
     .frame-mobile-table tbody tr { cursor: pointer; }
     .frame-mobile-table tbody tr:nth-child(even) { background: #faf8f8; }
-    /* A flagged row is tinted as well as marked. The mark alone is 20px, small
-       enough to slip past while scanning a list of thirty frames — the tint is
-       what makes the flagged ones findable at a glance. A selected row still
-       wins over this: that rule is !important and has to, or ticking a frame
-       would look identical to flagging one. */
-    .frame-mobile-table tbody tr.is-flagged { background: #fffbeb; }
-    .frame-mobile-table tbody tr:nth-child(even).is-flagged { background: #fef9c3; }
     .frame-mobile-table tbody tr:active { background: #f0e0e0; }
     .frame-mobile-table .empty-cell { text-align: center; color: #888; padding: 20px 10px; }
     .view-photo-link {

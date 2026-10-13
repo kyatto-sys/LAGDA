@@ -1,7 +1,7 @@
-<?php
+﻿<?php
 
 // ============================================================
-// TEST: FRAME WARNINGS — the guard raising a warning on a captured
+// TEST: FRAME WARNINGS â€” the guard raising a warning on a captured
 // frame, and the mark it leaves for both panels.
 //
 // The rule these hold in place: the GUARD sets a warning and the ADMIN only
@@ -13,7 +13,7 @@ use App\Models\CapturedFrame;
 use App\Models\Guard;
 use Illuminate\Support\Facades\Storage;
 
-// A frame with a picture on disk, so the gallery renders it at all — both
+// A frame with a picture on disk, so the gallery renders it at all â€” both
 // panels skip a frame whose file has gone missing.
 function makeFrame(array $overrides = []): CapturedFrame
 {
@@ -35,7 +35,7 @@ function makeGuard(): Guard
     ]);
 }
 
-// The Admin model has no factory — the admins table is seeded by hand.
+// The Admin model has no factory â€” the admins table is seeded by hand.
 function makeAdmin(): \App\Models\Admin
 {
     return \App\Models\Admin::create([
@@ -48,7 +48,7 @@ function makeAdmin(): \App\Models\Admin
 // The gallery's MARKUP, with the poller's <script> lifted out.
 //
 // The icon's class also appears inside that script, as the string the poller
-// builds new tiles from — counting it there would be measuring the JavaScript
+// builds new tiles from â€” counting it there would be measuring the JavaScript
 // rather than what the browser is handed.
 function renderedTiles(string $html): string
 {
@@ -114,7 +114,7 @@ test('the guard page carries every identifier its warning button needs', functio
     $html = $this->actingAs(makeGuard(), 'guard')->get(route('guard.frames'))->assertOk()->getContent();
 
     // The button's handler reads each of these. Any one of them missing is
-    // a ReferenceError at tap time — which surfaces only as "Could not save
+    // a ReferenceError at tap time â€” which surfaces only as "Could not save
     // the warning", with nothing said about the real cause. That is exactly
     // what happened once already: the endpoint URL was dropped while the
     // handler was being moved between scopes, and no other test noticed
@@ -282,9 +282,9 @@ test('a warning is visible in the admin mobile table, which is what a phone gets
     expect($table)->toContain('fa-triangle-exclamation');
     expect($table)->toContain('Juan Dela Cruz');
 
-    // Tinted as well as marked: a 20px dot is small enough to slip past while
-    // scanning a long list, so the row has to look different as well.
-    expect($table)->toContain('is-flagged');
+    // The mark and nothing else. A tinted row was tried and dropped: the icon
+    // is the warning, and a row behind a colour wash only makes the list harder to read.
+    expect($table)->not->toContain('is-flagged');
 });
 
 test('a warning is visible in the guard mobile table too', function () {
@@ -298,7 +298,7 @@ test('a warning is visible in the guard mobile table too', function () {
     expect($table)->not->toBe('');
     expect($table)->toContain('frame-flag-inline');
     expect($table)->toContain('fa-triangle-exclamation');
-    expect($table)->toContain('is-flagged');
+    expect($table)->not->toContain('is-flagged');
 });
 
 test('an unflagged frame is left unmarked in the mobile table', function () {
@@ -332,10 +332,10 @@ test('the poller rebuilds the warning back into the mobile table', function () {
     foreach ($pages as $html) {
         // A row the poller rebuilds replaces the server's markup wholesale, so
         // a mark that lived only in the server-rendered table would vanish the
-        // first time the list refreshed � on a phone, permanently and silently.
+        // first time the list refreshed — on a phone, permanently and silently.
         expect($html)->toContain('function warnMark(f)');
         expect($html)->toContain('warnMark(f)');
-        expect($html)->toContain('if (f.flagged) tr.className');
+        expect($html)->toContain("tr.setAttribute('data-frame-id', f.id)");
     }
 });
 
@@ -355,4 +355,55 @@ test('the poll payload carries the warning the mobile table needs', function () 
         ->assertOk()->json('frames.0');
 
     expect($guard['flagged'])->toBeTrue();
+});
+
+// ---- the list must catch up with the warning ----
+
+test('raising a warning repaints the row a phone is shown, not just the tile', function () {
+    makeFrame(['flagged_at' => now(), 'flagged_by' => 'Juan Dela Cruz']);
+
+    $html = $this->actingAs(makeGuard(), 'guard')
+        ->get(route('guard.frames'))->assertOk()->getContent();
+
+    // Painting only the tile meant the guard tapped a warning on a phone and
+    // the list in front of them did not move: the thing that changed was the
+    // tile they never see. paintRowFlag is the other half.
+    expect($html)->toContain('function paintRowFlag(');
+    expect($html)->toMatch('/function paintTileFlag\([\s\S]*?paintRowFlag\(/');
+
+    // And the rows have to be findable by id for that to work at all.
+    expect($html)->toMatch('/frame-mobile-table[\s\S]*?data-frame-id=/');
+});
+
+test('closing the photo checks the list at once', function () {
+    makeFrame();
+
+    $html = $this->actingAs(makeGuard(), 'guard')
+        ->get(route('guard.frames'))->assertOk()->getContent();
+
+    // Polling pauses while a photo is open, so the moment it closes is the
+    // first chance to notice what changed underneath it.
+    expect($html)->toMatch('/function closeImgModal\(\)[\s\S]*?window\.pollFramesNow\(\)/');
+    // And the poller has to be reachable to ask. On window, not declared
+    // inside the closure: closeImgModal is top-level and could not see a
+    // plain declaration there — that is a ReferenceError on the X tap and
+    // nothing else.
+    expect($html)->toContain('window.pollFramesNow = poll;');
+});
+
+test('the poller compares the warnings, not just which frames exist', function () {
+    makeFrame();
+
+    $html = $this->actingAs(makeGuard(), 'guard')
+        ->get(route('guard.frames'))->assertOk()->getContent();
+
+    // A warning changes no frame count, no newest id and no list of ids, so
+    // the existing comparison was blind to it: a warning raised here — or by
+    // another guard on another phone — would never reach this page.
+    expect($html)->toContain('serverFlags');
+    expect($html)->toContain('flagsChanged');
+
+    // And it is applied straight away rather than behind a banner: the guard
+    // who raised it is looking at that photo right now.
+    expect($html)->toMatch('/if \(flagsChanged\)[\s\S]*?applyLiveUpdateGuard\(\)/');
 });

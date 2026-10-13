@@ -139,7 +139,7 @@
                             <tbody>
                                 @forelse($frames as $frame)
                                 @if($frameExists[$frame->id] ?? false)
-                                <tr class="{{ $frame->isFlagged() ? 'is-flagged' : '' }}" onclick="openImgModal({{ $frame->id }}, '{{ $frame->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $frame->image_path) }}')">
+                                <tr data-frame-id="{{ $frame->id }}" onclick="openImgModal({{ $frame->id }}, '{{ $frame->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $frame->image_path) }}')">
                                     <td>
                                         <span class="frame-num">#{{ $framePositions[$frame->id] ?? '' }}</span>
                                         {{-- The same warning the tile carries, repeated here
@@ -195,7 +195,7 @@
                                 <div class="frame-day-grid">
                                     @foreach($dayCards as $card)
                                         @if($card['has_file'])
-                                        <div class="frame-card{{ $card['frame']->isFlagged() ? ' is-flagged' : '' }}"
+                                        <div class="frame-card"
                                              data-frame-id="{{ $card['frame']->id }}"
                                              onclick="openImgModal({{ $card['frame']->id }}, '{{ $card['frame']->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $card['frame']->image_path) }}')">
                                             {{-- THE WARNING MARK, once one has been
@@ -407,7 +407,15 @@
                 showFrame(f.id, f.date, f.url);
             }
         }
-        function closeImgModal() { document.getElementById('imgModal').classList.remove('active'); }
+        function closeImgModal() {
+            document.getElementById('imgModal').classList.remove('active');
+            // Polling is paused while a photo is open, so anything that
+            // changed while it was — including a warning the guard just
+            // raised, or one another guard raised meanwhile — went unchecked.
+            // The photo is closed now, so check at once instead of leaving the
+            // list a few seconds out of date with what the guard just did.
+            if (window.pollFramesNow) window.pollFramesNow();
+        }
 
         document.getElementById('imgModal').addEventListener('click', function(e) {
             if (e.target === this) this.classList.remove('active');
@@ -515,22 +523,50 @@
             // frames have a warning without a button ever sitting on a
             // picture.
             function paintTileFlag(frameId, flagged, by, at){
-                const card = document.querySelector('.frame-card[data-frame-id="' + frameId + '"]');
-                if(!card) return;
+                const title = 'Warning raised by ' + (by || 'Guard') + (at ? ' on ' + at : '');
 
-                card.classList.toggle('is-flagged', !!flagged);
-                const old = card.querySelector('.frame-flag');
+                // The tile on the desktop gallery.
+                const card = document.querySelector('.frame-card[data-frame-id="' + frameId + '"]');
+                if(card){
+                    const old = card.querySelector('.frame-flag');
+                    if(old) old.remove();
+                    if(flagged){
+                        const span = document.createElement('span');
+                        span.className = 'frame-flag';
+                        span.setAttribute('aria-label', 'This frame has a warning');
+                        span.title = title;
+                        span.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+                        // First child, so it is laid over the picture rather than
+                        // trailing after the caption.
+                        card.insertBefore(span, card.firstChild);
+                    }
+                }
+
+                // And the row a phone is actually shown. Painting only the tile
+                // meant that raising a warning on a phone changed something the
+                // guard never sees: they tapped it, closed the photo, and the
+                // list in front of them was unchanged — which reads as the tap
+                // having done nothing at all.
+                paintRowFlag(frameId, flagged, title);
+            }
+
+            function paintRowFlag(frameId, flagged, title){
+                const row = document.querySelector('.frame-mobile-table tbody tr[data-frame-id="' + frameId + '"]');
+                if(!row) return;
+
+                const old = row.querySelector('.frame-flag-inline');
                 if(old) old.remove();
                 if(!flagged) return;
 
                 const span = document.createElement('span');
-                span.className = 'frame-flag';
-                span.setAttribute('aria-label', 'This frame has a warning');
-                span.title = 'Warning raised by ' + (by || 'Guard') + (at ? ' on ' + at : '');
+                span.className = 'frame-flag-inline';
+                span.setAttribute('aria-label', 'Warning raised on this frame');
+                span.title = title;
                 span.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
-                // First child, so it is laid over the picture rather than
-                // trailing after the caption.
-                card.insertBefore(span, card.firstChild);
+                // Beside the frame number, which is where the server puts it.
+                const num = row.querySelector('.frame-num');
+                if(num) num.insertAdjacentElement('afterend', span);
+                else row.querySelector('td').appendChild(span);
             }
 
             // THE GUARD'S WARNING BUTTON.
@@ -610,7 +646,7 @@
                         // The row's tint follows the warning, for the same reason the
                         // mark does: a rebuilt row that forgot it would drop the warning
                         // off a phone — the very device most likely to be holding it.
-                        if (f.flagged) tr.className='is-flagged';
+                        tr.setAttribute('data-frame-id', f.id);
                         tr.setAttribute('onclick',"openImgModal("+f.id+", '"+esc(f.date).replace(/'/g,"\\'")+"', '"+esc(f.url).replace(/'/g,"\\'")+"')");
                         tr.innerHTML='<td><span class="frame-num">#'+f.position+'</span>'+warnMark(f)+'</td>'+
                             '<td>'+esc(f.date)+'</td>'+
@@ -660,7 +696,7 @@
                                 // warning leaves, and only when one exists.
                                 // No button here — that lives in the
                                 // full-size view.
-                                card.className='frame-card'+(f.flagged?' is-flagged':'');
+                                card.className='frame-card';
                                 card.setAttribute('data-frame-id', f.id);
                                 card.setAttribute('onclick',"openImgModal("+f.id+", '"+esc(f.date).replace(/'/g,"\\'")+"', '"+esc(f.url).replace(/'/g,"\\'")+"')");
                                 card.innerHTML=(f.flagged?'<span class="frame-flag" aria-label="This frame has a warning" title="Warning raised by '+esc(f.flagged_by||'Guard')+(f.flagged_at?' on '+esc(f.flagged_at):'')+'"><i class="fa-solid fa-triangle-exclamation"></i></span>':'')+
@@ -688,7 +724,33 @@
                     const hasNew=data.latest_id && localIds[0]!==data.latest_id;
                     const countChanged=typeof data.total==='number' && data.total!==guardTotal;
                     const hasDiff=hasNew||countChanged||JSON.stringify(serverIds)!==JSON.stringify(localIds.slice(0,serverIds.length));
-                    if(hasDiff && serverIds.length){
+
+                    // A warning changes none of the three things above: the
+                    // frame count, the newest id and the list of ids all look
+                    // exactly the same whether or not a warning was raised.
+                    // So the comparison above is blind to it, and a warning
+                    // raised here — or by another guard on another phone —
+                    // would never reach this page. Compare the warnings
+                    // themselves.
+                    const serverFlags = {};
+                    (data.frames||[]).forEach(function(f){ serverFlags[f.id] = f.flagged ? 1 : 0; });
+                    let flagsChanged = false;
+                    allFrames.forEach(function(f){
+                        const want = serverFlags[f.id];
+                        if (want !== undefined && want !== (f.flagged ? 1 : 0)) flagsChanged = true;
+                    });
+
+                    if (flagsChanged) {
+                        // A warning is a correction to a photo already on
+                        // screen, not new evidence to review, so it is applied
+                        // straight away. It must not sit behind a banner
+                        // waiting for a tap: the guard who raised it is
+                        // looking at that photo right now.
+                        livePendingFrames = data.frames;
+                        livePendingTotal = data.total;
+                        applyLiveUpdateGuard();
+                    }
+                    else if (hasDiff && serverIds.length) {
                         if(JSON.stringify(serverIds)!==JSON.stringify((livePendingFrames||[]).map(f=>f.id))){
                             livePendingFrames=data.frames;
                             livePendingTotal=data.total;
@@ -698,6 +760,12 @@
                     }
                 }catch(e){}finally{isPolling=false;}
             }
+            // Reachable from outside this closure so closing a photo can ask for
+            // an immediate check. Put on window rather than declared here:
+            // closeImgModal() is top-level, and a plain declaration in here
+            // would be a name it cannot see — which is a ReferenceError at the
+            // moment the guard taps the X, and nothing else.
+            window.pollFramesNow = poll;
             setInterval(poll,3000);
             document.addEventListener('visibilitychange',function(){ if(!document.hidden) poll(); });
         })();

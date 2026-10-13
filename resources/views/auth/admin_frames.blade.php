@@ -129,7 +129,7 @@
                             <tbody>
                                 @forelse($frames as $frame)
                                 @if($frame->image_path && \Storage::disk('public')->exists($frame->image_path))
-                                <tr class="{{ $frame->isFlagged() ? 'is-flagged' : '' }}" onclick="openImgModal({{ $frame->id }}, '{{ $frame->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $frame->image_path) }}')">
+                                <tr data-frame-id="{{ $frame->id }}" onclick="openImgModal({{ $frame->id }}, '{{ $frame->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $frame->image_path) }}')">
                                     <td class="col-check" onclick="event.stopPropagation()"><input type="checkbox" class="frame-checkbox" value="{{ $frame->id }}" aria-label="Select frame {{ $frame->id }}"></td>
                                     <td>
                                         <span class="frame-num">#{{ $framePositions[$frame->id] ?? '' }}</span>
@@ -194,7 +194,7 @@
                                 <div class="frame-day-grid">
                                     @foreach($dayCards as $card)
                                         @if($card['has_file'])
-                                        <div class="frame-card{{ $card['frame']->isFlagged() ? ' is-flagged' : '' }}" onclick="openImgModal({{ $card['frame']->id }}, '{{ $card['frame']->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $card['frame']->image_path) }}')">
+                                        <div class="frame-card" onclick="openImgModal({{ $card['frame']->id }}, '{{ $card['frame']->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $card['frame']->image_path) }}')">
                                             <label class="frame-checkbox-wrap" onclick="event.stopPropagation()">
                                                 <input type="checkbox" class="frame-checkbox" value="{{ $card['frame']->id }}" aria-label="Select frame {{ $card['frame']->id }}">
                                             </label>
@@ -656,10 +656,7 @@
                     } else {
                         frames.forEach(function(f){
                             const tr = document.createElement('tr');
-                            // The row's tint follows the warning, for the same reason the
-                            // mark does: a rebuilt row that forgot it would drop the
-                            // warning off a phone while leaving it on a desktop.
-                            if (f.flagged) tr.className = 'is-flagged';
+                            tr.setAttribute('data-frame-id', f.id);
                             tr.setAttribute('onclick', "openImgModal(" + f.id + ", '" + esc(f.date).replace(/'/g, "\\'") + "', '" + esc(f.url).replace(/'/g, "\\'") + "')");
                             tr.innerHTML = '<td class="col-check" onclick="event.stopPropagation()"><input type="checkbox" class="frame-checkbox" value="' + f.id + '" aria-label="Select frame ' + f.id + '"></td>' +
                                 '<td><span class="frame-num">#' + f.position + '</span>' + warnMark(f) + '</td>' +
@@ -715,7 +712,7 @@
                             grid.className = 'frame-day-grid';
                             photos.forEach(function (f) {
                                 const card = document.createElement('div');
-                                card.className = 'frame-card' + (f.flagged ? ' is-flagged' : '');
+                                card.className = 'frame-card';
                                 card.setAttribute('onclick', "openImgModal(" + f.id + ", '" + esc(f.date).replace(/'/g, "\\'") + "', '" + esc(f.url).replace(/'/g, "\\'") + "')");
                                 card.innerHTML = '<label class="frame-checkbox-wrap" onclick="event.stopPropagation()"><input type="checkbox" class="frame-checkbox" value="' + f.id + '" aria-label="Select frame ' + f.id + '"></label>' +
                                     // The guard's warning, beside the picture.
