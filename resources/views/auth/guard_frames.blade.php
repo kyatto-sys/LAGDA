@@ -2,13 +2,19 @@
     GUARD PAGE: The images captured by the camera — so the guard can see which vehicle passed through.
     Desktop layout mirrors the admin Captured Frames page (month/day grouped
     gallery, position-based frame numbers, "All dates" chip) but the guard
-    panel has no delete feature — it is view-only.
+    panel has no delete feature.
+
+    One thing is the guard's alone: the WARNING button on each photo. The
+    guard is the one looking at these, so the guard is the one who can say
+    which of them is worth a second look — the admin only ever sees the mark.
 --}}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {{-- Read by the warning button's fetch below. --}}
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>LAGDA - Captured Frames</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     {{--
@@ -174,7 +180,21 @@
                                 <div class="frame-day-grid">
                                     @foreach($dayCards as $card)
                                         @if($card['has_file'])
-                                        <div class="frame-card" onclick="openImgModal({{ $card['frame']->id }}, '{{ $card['frame']->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $card['frame']->image_path) }}')">
+                                        <div class="frame-card{{ $card['frame']->isFlagged() ? ' is-flagged' : '' }}"
+                                             data-frame-id="{{ $card['frame']->id }}"
+                                             onclick="openImgModal({{ $card['frame']->id }}, '{{ $card['frame']->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $card['frame']->image_path) }}')">
+                                            {{-- THE WARNING MARK, once one has been
+                                                 raised. The tile itself carries no
+                                                 button — the guard raises a warning
+                                                 from the full-size view, and this
+                                                 only reports that one exists. --}}
+                                            @if($card['frame']->isFlagged())
+                                            <span class="frame-flag"
+                                                  title="Warning raised by {{ e($card['frame']->flagged_by) }} on {{ $card['frame']->flagged_at->format('F d, Y h:i:s A') }}"
+                                                  aria-label="This frame has a warning">
+                                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                            </span>
+                                            @endif
                                             <div class="frame-placeholder">
                                                 <img src="{{ asset('storage/' . $card['frame']->image_path) }}" alt="Frame {{ $framePositions[$card['frame']->id] ?? '' }}" loading="lazy">
                                             </div>
@@ -214,6 +234,16 @@
                 <div class="img-modal-placeholder">
                     <img id="imgModalSrc" src="" alt="Captured Frame" style="max-width:100%;max-height:70vh;display:none;">
                     <i class="fa-solid fa-camera" id="imgModalIcon"></i>
+                    {{-- THE GUARD'S WARNING BUTTON.
+                         It lives here rather than on the tile: raising a
+                         warning means having looked at the photo properly,
+                         and a button on a small tile is far too easy to hit
+                         by accident while scrolling. Its state is set by
+                         showFrame(), which knows which photo is open. --}}
+                    <button type="button" id="modalFlagBtn" class="frame-flag-btn" onclick="toggleFrameFlag(currentImgFrameId, this)">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span id="modalFlagLabel">Raise warning</span>
+                    </button>
                 </div>
                 <button type="button" class="img-nav-arrow img-nav-right" onclick="nextFrame()"><i class="fa-solid fa-chevron-right"></i></button>
             </div>
@@ -222,7 +252,16 @@
     </div>
 
     @php
-        $framesDataGuard = $frames->map(fn($f) => ['id' => $f->id, 'date' => $f->captured_date?->format('F d, Y') ?? '—', 'url' => asset('storage/' . $f->image_path)])->values();
+        // The flag travels with the rest, so the full-size view can show the
+        // button's state the moment it opens rather than after a round trip.
+        $framesDataGuard = $frames->map(fn($f) => [
+            'id' => $f->id,
+            'date' => $f->captured_date?->format('F d, Y') ?? '—',
+            'url' => asset('storage/' . $f->image_path),
+            'flagged' => $f->isFlagged(),
+            'flagged_by' => $f->flagged_by,
+            'flagged_at' => $f->flagged_at?->format('F d, Y h:i:s A'),
+        ])->values();
     @endphp
     <script>
         // A refreshed page comes back to the default view: any date filter (and
@@ -281,6 +320,9 @@
             var idx = allFrames.findIndex(f => f.id === id);
             if (idx !== -1) currentFrameIndex = idx;
             document.getElementById('imgModalTitle').textContent = `Captured Frame — #${frameNumber(id)} | ${date}`;
+            // Which photo is open decides what the warning button says, so
+            // it is worked out again here every time the view moves on.
+            renderModalFlag();
             var img = document.getElementById('imgModalSrc');
             var icon = document.getElementById('imgModalIcon');
             if (imgUrl) {
@@ -402,10 +444,111 @@
                     return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
                 });
             }
+
+            // Draws the warning button as the photo currently open needs it:
+            // red and reading "Remove warning" once one is on, pale and
+            // reading "Raise warning" when it is not. The button lives in the
+            // full-size view, so this runs again every time that view moves
+            // to another photo.
+            //
+            // ON WINDOW: showFrame() lives outside this poller and calls it,
+            // so a plain function declaration here would be invisible to it
+            // and opening a photo would die with "not defined".
+            window.renderModalFlag = function(){
+                const btn = document.getElementById('modalFlagBtn');
+                const label = document.getElementById('modalFlagLabel');
+                if(!btn || !label) return;
+
+                const f = allFrames.find(x => x.id === currentImgFrameId);
+                const on = !!(f && f.flagged);
+
+                btn.classList.toggle('is-on', on);
+                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+                btn.title = on
+                    ? 'Warning raised by ' + (f.flagged_by || 'Guard') + '. Tap to take it back.'
+                    : 'Raise a warning on this frame';
+                label.textContent = on ? 'Remove warning' : 'Raise warning';
+            }
+
+            // Puts the mark on the photo's tile — and takes it away again.
+            // Only a flagged photo carries one, so the grid reports which
+            // frames have a warning without a button ever sitting on a
+            // picture.
+            function paintTileFlag(frameId, flagged, by, at){
+                const card = document.querySelector('.frame-card[data-frame-id="' + frameId + '"]');
+                if(!card) return;
+
+                card.classList.toggle('is-flagged', !!flagged);
+                const old = card.querySelector('.frame-flag');
+                if(old) old.remove();
+                if(!flagged) return;
+
+                const span = document.createElement('span');
+                span.className = 'frame-flag';
+                span.setAttribute('aria-label', 'This frame has a warning');
+                span.title = 'Warning raised by ' + (by || 'Guard') + (at ? ' on ' + at : '');
+                span.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+                // First child, so it is laid over the picture rather than
+                // trailing after the caption.
+                card.insertBefore(span, card.firstChild);
+            }
+
+            // THE GUARD'S WARNING BUTTON.
+            //
+            // The server owns the answer — this only mirrors it. Tapping
+            // twice while a request is still in flight would send two
+            // toggles and land back where it started, so the button is
+            // disarmed until the response comes back.
+            let flagBusy = false;
+            window.toggleFrameFlag = async function(frameId, btn){
+                if (flagBusy || !frameId) return;
+                flagBusy = true;
+                btn.disabled = true;
+                btn.classList.add('is-busy');
+
+                try{
+                    const res = await fetch(flagUrl.replace('__FRAME__', frameId), {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || ''
+                        },
+                        body: '{}'
+                    });
+                    if(!res.ok) throw new Error('flag');
+                    const data = await res.json();
+
+                    // Keep the page's own copy in step, so moving to another
+                    // photo and back shows the right state without asking
+                    // the server again.
+                    const f = allFrames.find(x => x.id === frameId);
+                    if(f){
+                        f.flagged = !!data.flagged;
+                        f.flagged_by = data.flagged_by;
+                        f.flagged_at = data.flagged_at;
+                    }
+
+                    paintTileFlag(frameId, data.flagged, data.flagged_by, data.flagged_at);
+                    renderModalFlag();
+                } catch(e){
+                    // Nothing changed on screen, so say so rather than leave
+                    // the guard wondering whether it took.
+                    alert('Could not save the warning. Please try again.');
+                } finally {
+                    flagBusy = false;
+                    btn.disabled = false;
+                    btn.classList.remove('is-busy');
+                }
+            };
             window.applyLiveUpdateGuard=function(){
                 clearTimeout(liveUpdateTimer);
                 if(livePendingFrames && livePendingFrames.length){
-                    allFrames = livePendingFrames.map(f=>({id:f.id,date:f.date,url:f.url}));
+                    // The flag travels too, so the full-size view opens on
+                    // the right button state for a photo that arrived after
+                    // the page was loaded.
+                    allFrames = livePendingFrames.map(f=>({id:f.id,date:f.date,url:f.url,flagged:f.flagged,flagged_by:f.flagged_by,flagged_at:f.flagged_at}));
                     guardTotal = livePendingTotal;
                     softUpdateFrames(livePendingFrames);
                     dismissLiveBannerGuard();
@@ -469,9 +612,15 @@
                             grid.className='frame-day-grid';
                             photos.forEach(function(f){
                                 const card=document.createElement('div');
-                                card.className='frame-card';
+                                // Same tile the server rendered: the mark a
+                                // warning leaves, and only when one exists.
+                                // No button here — that lives in the
+                                // full-size view.
+                                card.className='frame-card'+(f.flagged?' is-flagged':'');
+                                card.setAttribute('data-frame-id', f.id);
                                 card.setAttribute('onclick',"openImgModal("+f.id+", '"+esc(f.date).replace(/'/g,"\\'")+"', '"+esc(f.url).replace(/'/g,"\\'")+"')");
-                                card.innerHTML='<div class="frame-placeholder">'+(f.url?'<img src="'+esc(f.url)+'" alt="Frame '+f.position+'" loading="lazy">':'')+'</div>'+
+                                card.innerHTML=(f.flagged?'<span class="frame-flag" aria-label="This frame has a warning" title="Warning raised by '+esc(f.flagged_by||'Guard')+(f.flagged_at?' on '+esc(f.flagged_at):'')+'"><i class="fa-solid fa-triangle-exclamation"></i></span>':'')+
+                                    '<div class="frame-placeholder">'+(f.url?'<img src="'+esc(f.url)+'" alt="Frame '+f.position+'" loading="lazy">':'')+'</div>'+
                                     '<div class="frame-meta"><span class="fid">Frame #'+f.position+'</span><span class="fdatetime">'+esc(f.time)+'</span></div>';
                                 grid.appendChild(card);
                             });

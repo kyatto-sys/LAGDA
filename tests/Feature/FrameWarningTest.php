@@ -1,0 +1,207 @@
+<?php
+
+// ============================================================
+// TEST: FRAME WARNINGS — the guard raising a warning on a captured
+// frame, and the mark it leaves for both panels.
+//
+// The rule these hold in place: the GUARD sets a warning and the ADMIN only
+// ever sees one. The button lives in the full-size view, never on the tile,
+// and a photo carries a mark only once a warning actually exists.
+// ============================================================
+
+use App\Models\CapturedFrame;
+use App\Models\Guard;
+use Illuminate\Support\Facades\Storage;
+
+// A frame with a picture on disk, so the gallery renders it at all — both
+// panels skip a frame whose file has gone missing.
+function makeFrame(array $overrides = []): CapturedFrame
+{
+    Storage::disk('public')->put('frames/test-frame.jpg', 'not-really-a-jpeg');
+
+    return CapturedFrame::create(array_merge([
+        'camera_name' => 'Gate Camera',
+        'image_path' => 'frames/test-frame.jpg',
+        'captured_date' => now()->toDateString(),
+        'captured_time' => now()->format('H:i:s'),
+    ], $overrides));
+}
+
+function makeGuard(): Guard
+{
+    return Guard::factory()->create([
+        'name' => 'Juan Dela Cruz',
+        'email' => 'gate@lagda.edu',
+    ]);
+}
+
+// The Admin model has no factory — the admins table is seeded by hand.
+function makeAdmin(): \App\Models\Admin
+{
+    return \App\Models\Admin::create([
+        'name' => 'Test Admin',
+        'email' => 'admin@lagda.edu',
+        'password' => \Illuminate\Support\Facades\Hash::make('password'),
+    ]);
+}
+
+// The gallery's MARKUP, with the poller's <script> lifted out.
+//
+// The icon's class also appears inside that script, as the string the poller
+// builds new tiles from — counting it there would be measuring the JavaScript
+// rather than what the browser is handed.
+function renderedTiles(string $html): string
+{
+    return preg_replace('#<script\b[^>]*>.*?</script>#is', '', $html);
+}
+
+test('a guard can raise a warning on a captured frame', function () {
+    $frame = makeFrame();
+
+    $this->actingAs(makeGuard(), 'guard')
+        ->post(route('guard.frames.flag', $frame))
+        ->assertOk()
+        ->assertJson(['flagged' => true]);
+
+    $frame->refresh();
+    expect($frame->flagged_at)->not->toBeNull();
+});
+
+test('raising a warning records which guard raised it', function () {
+    $frame = makeFrame();
+
+    $this->actingAs(makeGuard(), 'guard')
+        ->post(route('guard.frames.flag', $frame))
+        ->assertOk();
+
+    expect($frame->refresh()->flagged_by)->toBe('Juan Dela Cruz');
+});
+
+test('tapping the warning again takes it back off', function () {
+    $frame = makeFrame();
+    $guard = makeGuard();
+
+    $this->actingAs($guard, 'guard')->post(route('guard.frames.flag', $frame))->assertOk();
+    expect($frame->refresh()->flagged_at)->not->toBeNull();
+
+    $this->actingAs($guard, 'guard')->post(route('guard.frames.flag', $frame))->assertOk();
+
+    $frame->refresh();
+    expect($frame->flagged_at)->toBeNull()
+        ->and($frame->flagged_by)->toBeNull();
+});
+
+test('the warning route requires a signed-in guard', function () {
+    $frame = makeFrame();
+
+    $this->post(route('guard.frames.flag', $frame))->assertRedirect(route('guard.login'));
+
+    expect($frame->refresh()->flagged_at)->toBeNull();
+});
+
+test('a student cannot raise a warning on a frame', function () {
+    $frame = makeFrame();
+    $student = \App\Models\User::factory()->create();
+
+    $this->actingAs($student)
+        ->post(route('guard.frames.flag', $frame))
+        ->assertRedirect(route('guard.login'));
+
+    expect($frame->refresh()->flagged_at)->toBeNull();
+});
+
+test("the guard's full-size view carries the warning button", function () {
+    $this->actingAs(makeGuard(), 'guard')
+        ->get(route('guard.frames'))
+        ->assertOk()
+        // The button is in the full-size view, so it is on the page but not
+        // inside any tile.
+        ->assertSee('modalFlagBtn')
+        ->assertSee('Raise warning');
+});
+
+test('the guard page has no warning button on the photo tiles', function () {
+    makeFrame();
+
+    $html = renderedTiles(
+        $this->actingAs(makeGuard(), 'guard')->get(route('guard.frames'))->assertOk()->getContent()
+    );
+
+    // Exactly ONE control on the page: the one in the full-size view. A
+    // warning is raised by looking at the photo properly, so no button is
+    // left sitting on a small tile where a scrolling thumb can hit it.
+    expect(substr_count($html, 'class="frame-flag-btn'))->toBe(1);
+});
+
+test('a tile shows the warning mark only when the frame has one', function () {
+    $frame = makeFrame();
+    $guard = makeGuard();
+
+    $plain = renderedTiles($this->actingAs($guard, 'guard')->get(route('guard.frames'))->getContent());
+    expect(substr_count($plain, 'class="frame-flag"'))->toBe(0);
+
+    $this->actingAs($guard, 'guard')->post(route('guard.frames.flag', $frame));
+
+    $flagged = renderedTiles($this->actingAs($guard, 'guard')->get(route('guard.frames'))->getContent());
+    expect(substr_count($flagged, 'class="frame-flag"'))->toBe(1);
+});
+
+test('the admin sees the warning mark beside a flagged photo', function () {
+    $frame = makeFrame(['flagged_at' => now(), 'flagged_by' => 'Juan Dela Cruz']);
+
+    $admin = makeAdmin();
+
+    $this->actingAs($admin, 'admin')
+        ->get(route('admin.captured_frames'))
+        ->assertOk()
+        // Only the rendered tile carries the guard's actual name; the poller
+        // builds its tooltip from the frame's data instead.
+        ->assertSee('Warning raised by Juan Dela Cruz on', false);
+});
+
+test('the admin page has no way to raise a warning', function () {
+    $frame = makeFrame();
+    $admin = makeAdmin();
+
+    $html = renderedTiles(
+        $this->actingAs($admin, 'admin')->get(route('admin.captured_frames'))->assertOk()->getContent()
+    );
+
+    // Only the mark, never the control.
+    expect(substr_count($html, 'frame-flag-btn'))->toBe(0);
+
+    // And no route to reach for either: the guard panel is behind its own
+    // login, so an admin is turned away before the controller is ever met.
+    $this->actingAs($admin, 'admin')
+        ->post('/guard/frames/' . $frame->id . '/flag')
+        ->assertRedirect(route('guard.login'));
+
+    expect($frame->refresh()->flagged_at)->toBeNull();
+});
+
+test('the frames poll reports the warning state', function () {
+    $frame = makeFrame();
+    $guard = makeGuard();
+
+    $before = $this->actingAs($guard, 'guard')->get(route('guard.frames.poll'))->assertOk()->json('frames.0');
+    expect($before['flagged'])->toBeFalse();
+
+    $this->actingAs($guard, 'guard')->post(route('guard.frames.flag', $frame));
+
+    $after = $this->actingAs($guard, 'guard')->get(route('guard.frames.poll'))->assertOk()->json('frames.0');
+    expect($after['flagged'])->toBeTrue()
+        ->and($after['flagged_by'])->toBe('Juan Dela Cruz')
+        ->and($after['flagged_at'])->not->toBeNull();
+});
+
+test("an unflagged frame is not marked in the admin grid either", function () {
+    makeFrame();
+
+    $admin = makeAdmin();
+
+    $html = renderedTiles(
+        $this->actingAs($admin, 'admin')->get(route('admin.captured_frames'))->assertOk()->getContent()
+    );
+
+    expect(substr_count($html, 'class="frame-flag"'))->toBe(0);
+});

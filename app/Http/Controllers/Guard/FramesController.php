@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Guard;
 use App\Http\Controllers\Controller;
 use App\Models\CapturedFrame;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
 class FramesController extends Controller
@@ -83,6 +84,12 @@ class FramesController extends Controller
             'url' => asset('storage/' . $f->image_path),
             'has_file' => (bool) ($f->image_path && Storage::disk('public')->exists($f->image_path)),
             'created_at' => $f->created_at?->toISOString(),
+            // The warning travels with the rest: a flag raised on another
+            // screen has to show up here without a reload, and the admin's
+            // page reads the same fields.
+            'flagged' => $f->isFlagged(),
+            'flagged_at' => $f->flagged_at?->format('F d, Y h:i:s A'),
+            'flagged_by' => $f->flagged_by,
         ])->values();
 
         // Position numbers count only the photos that actually appear (a
@@ -100,6 +107,40 @@ class FramesController extends Controller
             'total' => $total,
             'frames' => $latest,
             'latest_id' => $latest->first()['id'] ?? null,
+        ]);
+    }
+
+    /**
+     * Raise or lower the WARNING on one frame.
+     *
+     * The guard is the only one who can do this. They are the one looking at
+     * the wall of photos and the one who can tell which vehicle is worth a
+     * second look — the admin only ever sees the mark, never sets it.
+     *
+     * It is a toggle rather than two separate controls because the reason to
+     * take one back is usually "that was a mistake": the same tap, backwards.
+     *
+     * @return \Illuminate\Http\JsonResponse  the frame's new state
+     */
+    public function toggleFlag(Request $request, CapturedFrame $frame)
+    {
+        $guard = Auth::guard('guard')->user();
+
+        if ($frame->isFlagged()) {
+            $frame->update(['flagged_at' => null, 'flagged_by' => null]);
+            $flagged = false;
+        } else {
+            $frame->update([
+                'flagged_at' => now(),
+                'flagged_by' => $guard->name ?? 'Guard',
+            ]);
+            $flagged = true;
+        }
+
+        return response()->json([
+            'flagged' => $flagged,
+            'flagged_at' => $frame->flagged_at?->format('F d, Y h:i:s A'),
+            'flagged_by' => $frame->flagged_by,
         ]);
     }
 

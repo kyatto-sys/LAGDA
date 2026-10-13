@@ -128,6 +128,9 @@ Route::prefix('guard')->name('guard.')->group(function () {
         Route::post('/scan-qr', [ScanQrController::class, 'lookup'])->name('scan_qr.post');
         Route::get('/frames', [FramesController::class, 'index'])->name('frames');
         Route::get('/frames/poll', [FramesController::class, 'poll'])->name('frames.poll');
+        // Raise or lower the warning on one frame. Only the guard panel has
+        // this — the admin sees the mark but cannot set one.
+        Route::post('/frames/{frame}/flag', [FramesController::class, 'toggleFlag'])->name('frames.flag');
         Route::get('/account', [GuardPasswordController::class, 'edit'])->name('password');
         Route::post('/account', [GuardPasswordController::class, 'update'])->name('password.post');
         Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');

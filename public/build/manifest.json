@@ -16,7 +16,7 @@
     "src": "resources/assets/logo.png"
   },
   "resources/css/admin_main.css": {
-    "file": "assets/admin_main-CyjYNI5i.css",
+    "file": "assets/admin_main-BdpshvfX.css",
     "name": "admin_main",
     "names": [
       "admin_main.css"
@@ -34,7 +34,7 @@
     "isEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-DoCAQu3J.css",
+    "file": "assets/app-f6Uw9gln.css",
     "name": "app",
     "names": [
       "app.css"
@@ -52,7 +52,7 @@
     "isEntry": true
   },
   "resources/css/generate_qr.css": {
-    "file": "assets/generate_qr-B8cGXTEE.css",
+    "file": "assets/generate_qr-BAJXrJqf.css",
     "name": "generate_qr",
     "names": [
       "generate_qr.css"
@@ -64,7 +64,7 @@
     ]
   },
   "resources/css/guard_responsive.css": {
-    "file": "assets/guard_responsive-RHS74BRS.css",
+    "file": "assets/guard_responsive-BJ5oteGK.css",
     "name": "guard_responsive",
     "names": [
       "guard_responsive.css"
@@ -73,7 +73,7 @@
     "isEntry": true
   },
   "resources/css/header_sidebar.css": {
-    "file": "assets/header_sidebar-DVE7A5wP.css",
+    "file": "assets/header_sidebar-Dl_d_rla.css",
     "name": "header_sidebar",
     "names": [
       "header_sidebar.css"
@@ -82,7 +82,7 @@
     "isEntry": true
   },
   "resources/css/login.css": {
-    "file": "assets/login-CDuYGAhn.css",
+    "file": "assets/login-BzcTiJSo.css",
     "name": "login",
     "names": [
       "login.css"
@@ -94,7 +94,7 @@
     ]
   },
   "resources/css/my_vehicle.css": {
-    "file": "assets/my_vehicle-CpG9e5nB.css",
+    "file": "assets/my_vehicle-Z2RIGIbo.css",
     "name": "my_vehicle",
     "names": [
       "my_vehicle.css"
@@ -115,7 +115,7 @@
     "isEntry": true
   },
   "resources/css/renewal.css": {
-    "file": "assets/renewal-CxDIpNIa.css",
+    "file": "assets/renewal-CAiUAeXY.css",
     "name": "renewal",
     "names": [
       "renewal.css"
@@ -127,7 +127,7 @@
     ]
   },
   "resources/css/student_dashboard.css": {
-    "file": "assets/student_dashboard-Mi0c8tZU.css",
+    "file": "assets/student_dashboard-B0RJoOBM.css",
     "name": "student_dashboard",
     "names": [
       "student_dashboard.css"

@@ -1011,6 +1011,9 @@
     letter-spacing: 0.3px;
 }
 .img-modal-placeholder {
+    /* The warning button is laid over this box, so it needs to be the
+       containing element rather than the modal as a whole. */
+    position: relative;
     width: 520px;
     max-width: 80vw;
     aspect-ratio: 16 / 9;
@@ -1024,6 +1027,10 @@
     border: 1px solid #333;
 }
 .img-modal-placeholder i { color: #222; }
+/* The rule above would pin the warning button's own icon dark grey, which
+   turns invisible once the button goes red. Let it take the button's colour
+   instead — that is what makes it white when a warning is on. */
+.img-modal-placeholder .frame-flag-btn i { color: inherit; }
 .btn-close-img {
     background: #333;
     color: #fff;
@@ -1434,6 +1441,66 @@
 .frame-card { position: relative; overflow: hidden; }
 .frame-card.is-selected { outline: 2px solid #8B0000; outline-offset: 0; box-shadow: 0 4px 16px rgba(139,0,0,0.12); }
 .frame-card.is-selected .frame-placeholder { opacity: 0.96; }
+
+/* ── Frame warnings ──
+   A guard raises a warning from the full-size view; the mark it leaves is
+   what both panels then show ON the photo. Nothing warning-related sits on a
+   tile by default — only a photo that actually has one carries a mark, so a
+   warning is something you can spot at a glance rather than something you
+   have to go looking for. */
+
+/* The mark itself. Top right of the picture, opposite where the admin's
+   selection check sits, so the two never collide. */
+.frame-flag {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 3;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    line-height: 1;
+    background: #8B0000;
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    cursor: help;
+}
+
+/* The GUARD's control, laid over the photo it is about. A pill rather than
+   a circle because it carries words: the guard should not have to guess what
+   a bare icon is about to do to somebody's record. */
+.frame-flag-btn {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(0,0,0,0.10);
+    background: rgba(255,255,255,0.95);
+    color: #5f6368;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+    transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+.frame-flag-btn:hover { transform: translateY(-1px); color: #8B0000; }
+.frame-flag-btn.is-on {
+    background: #8B0000;
+    border-color: #8B0000;
+    color: #fff;
+}
+/* Set while the request is in flight: the button is disarmed then, so this
+   is also the signal that a tap is being saved rather than dropped. */
+.frame-flag-btn.is-busy { opacity: 0.6; cursor: wait; }
 .frame-mobile-table tbody tr.is-selected { background: #fdecea !important; }
 .frame-mobile-table tbody tr.is-selected td { color: #5a0a0a; }
 /* The floating copy of the selection actions — now the only selection

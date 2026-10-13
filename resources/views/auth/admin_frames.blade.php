@@ -177,10 +177,26 @@
                                 <div class="frame-day-grid">
                                     @foreach($dayCards as $card)
                                         @if($card['has_file'])
-                                        <div class="frame-card" onclick="openImgModal({{ $card['frame']->id }}, '{{ $card['frame']->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $card['frame']->image_path) }}')">
+                                        <div class="frame-card{{ $card['frame']->isFlagged() ? ' is-flagged' : '' }}" onclick="openImgModal({{ $card['frame']->id }}, '{{ $card['frame']->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $card['frame']->image_path) }}')">
                                             <label class="frame-checkbox-wrap" onclick="event.stopPropagation()">
                                                 <input type="checkbox" class="frame-checkbox" value="{{ $card['frame']->id }}" aria-label="Select frame {{ $card['frame']->id }}">
                                             </label>
+                                            {{-- THE GUARD'S WARNING, seen from the
+                                                 admin side — top right, opposite the
+                                                 selection check, so it sits beside
+                                                 the picture it belongs to.
+
+                                                 READ-ONLY here. The guard raises it,
+                                                 the admin sees who raised it and
+                                                 when. Only the guard panel can set
+                                                 or clear one. --}}
+                                            @if($card['frame']->isFlagged())
+                                            <span class="frame-flag"
+                                                  title="Warning raised by {{ e($card['frame']->flagged_by) }} on {{ $card['frame']->flagged_at->format('F d, Y h:i:s A') }}"
+                                                  aria-label="Warning raised on this frame">
+                                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                            </span>
+                                            @endif
                                             <div class="frame-placeholder">
                                                 <img src="{{ asset('storage/' . $card['frame']->image_path) }}" alt="Frame {{ $card['frame']->id }}" loading="lazy">
                                             </div>
@@ -699,9 +715,11 @@
                             grid.className = 'frame-day-grid';
                             photos.forEach(function (f) {
                                 const card = document.createElement('div');
-                                card.className = 'frame-card';
+                                card.className = 'frame-card' + (f.flagged ? ' is-flagged' : '');
                                 card.setAttribute('onclick', "openImgModal(" + f.id + ", '" + esc(f.date).replace(/'/g, "\\'") + "', '" + esc(f.url).replace(/'/g, "\\'") + "')");
                                 card.innerHTML = '<label class="frame-checkbox-wrap" onclick="event.stopPropagation()"><input type="checkbox" class="frame-checkbox" value="' + f.id + '" aria-label="Select frame ' + f.id + '"></label>' +
+                                    // The guard's warning, beside the picture.
+                                    (f.flagged ? '<span class="frame-flag" title="Warning raised by ' + esc(f.flagged_by || 'Guard') + ' on ' + esc(f.flagged_at || '') + '" aria-label="Warning raised on this frame"><i class="fa-solid fa-triangle-exclamation"></i></span>' : '') +
                                     '<div class="frame-placeholder">' + (f.url ? '<img src="' + esc(f.url) + '" alt="Frame ' + f.position + '" loading="lazy">' : '') + '</div>' +
                                     '<div class="frame-meta"><span class="fid">Frame #' + f.position + '</span><span class="fdatetime">' + esc(f.time) + '</span></div>';
                                 grid.appendChild(card);

@@ -183,6 +183,12 @@ class CapturedFramesController extends Controller
                 'camera' => $frame->camera_name ?? 'Gate Camera',
                 'url' => asset('storage/' . $frame->image_path),
                 'created_at' => $frame->created_at?->toISOString(),
+                // The warning a guard raised, so the icon appears on a frame
+                // that arrives after the page was opened, not only on the
+                // ones already on screen when it loaded.
+                'flagged' => $frame->isFlagged(),
+                'flagged_at' => $frame->flagged_at?->format('F d, Y h:i:s A'),
+                'flagged_by' => $frame->flagged_by,
             ])->values();
         }
 
