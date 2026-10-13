@@ -1,7 +1,8 @@
 {{--
     ADMIN PAGE: Images captured by the LAGDA-YOLO camera (captured frames) — with search by camera name and filter by date.
-    Layout mirrors the Guard panel: a data table on desktop and a card gallery on mobile,
-    with a Delete button + verification popup on every frame.
+    Layout mirrors the Guard panel: a data table on desktop and a card gallery on mobile.
+    Tapping a frame opens it full size; deletion happens from the selection toolbar,
+    never from inside the picture itself.
 --}}
 <!DOCTYPE html>
 <html lang="en">
@@ -238,23 +239,9 @@
                 </div>
                 <button type="button" class="img-nav-arrow img-nav-right" onclick="nextFrame()"><i class="fa-solid fa-chevron-right"></i></button>
             </div>
-            {{-- Only the destructive action is left down here — closing the
-                 photo is the X in the corner now. --}}
-            <div class="modal-actions">
-                <button type="button" class="btn-danger" onclick="openDeleteModal(currentImgFrameId)">Delete</button>
-            </div>
-        </div>
-    </div>
-
-    {{-- Verification popup shown before deleting a captured frame --}}
-    <div class="modal-overlay" id="deleteModal">
-        <div class="img-modal-box">
-            <h3>Delete Captured Frame</h3>
-            <p id="deleteMsg" class="delete-confirm-text">Are you sure you want to delete this frame? This action cannot be undone.</p>
-            <div class="modal-actions">
-                <button type="button" class="btn-cancel" onclick="closeDeleteModal()">Cancel</button>
-                <button type="button" class="btn-danger" onclick="confirmDelete()">Delete</button>
-            </div>
+            {{-- No Delete down here on purpose. A photo you tapped to look at
+                 should not be one stray tap away from being gone, so deleting
+                 is done from the selection toolbar on the list instead. --}}
         </div>
     </div>
 
@@ -270,11 +257,6 @@
         </div>
     </div>
 
-    {{-- Hidden form used to submit the DELETE request after verification --}}
-    <form id="deleteForm" method="POST" style="display:none;">
-        @csrf
-        @method('DELETE')
-    </form>
     {{-- Hidden form for bulk delete --}}
     <form id="bulkDeleteForm" method="POST" action="{{ route('admin.captured_frames.bulk_destroy') }}" style="display:none;">
         @csrf
@@ -560,27 +542,6 @@
             if (e.target === this) closeBulkDeleteModal();
         });
 
-        // ---- Delete verification flow (single) ----
-        let deleteId = null;
-        function openDeleteModal(id) {
-            deleteId = id;
-            document.getElementById('deleteMsg').textContent =
-                'Are you sure you want to delete Frame #' + frameNumber(id) + '? This action cannot be undone.';
-            document.getElementById('deleteModal').classList.add('active');
-        }
-        function closeDeleteModal() {
-            document.getElementById('deleteModal').classList.remove('active');
-            deleteId = null;
-        }
-        function confirmDelete() {
-            const form = document.getElementById('deleteForm');
-            form.action = '{{ url('/admin/frames') }}/' + deleteId;
-            form.submit();
-        }
-        document.getElementById('deleteModal').addEventListener('click', function(e) {
-            if (e.target === this) closeDeleteModal();
-        });
-
         // ---- Auto-reload / Live update ----
         (function(){
             const pollUrl = "{{ route('admin.captured_frames.poll') }}";
@@ -602,7 +563,6 @@
             function shouldPausePolling(){
                 if (document.hidden) return true;
                 if (document.getElementById('imgModal')?.classList.contains('active')) return true;
-                if (document.getElementById('deleteModal')?.classList.contains('active')) return true;
                 if (document.getElementById('bulkDeleteModal')?.classList.contains('active')) return true;
                 if (getSelectedIds().length > 0) return true;
                 const active = document.activeElement;
