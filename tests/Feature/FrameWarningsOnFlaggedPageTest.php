@@ -5,7 +5,7 @@
 //
 // A guard's warning on a captured photograph has to reach the admin somewhere
 // the admin actually reads. These hold it to that, and to the decision that it
-// is a tab of its own rather than rows mixed in with entry flags â€” the two
+// is a tab of its own rather than rows mixed in with entry flags —” the two
 // have no fields in common, and one table with half its cells blank is a table
 // nobody reads.
 // ============================================================
@@ -52,7 +52,7 @@ test('the frame warning table carries the photograph and who raised it', functio
     $html = frameTabHtml($this);
 
     // The photograph is the reason the guard pointed at the frame at all, so
-    // it has to be here â€” a table of names and dates would not tell an admin
+    // it has to be here —” a table of names and dates would not tell an admin
     // which vehicle to look at.
     expect($html)->toContain('storage/frames/warned.jpg');
 

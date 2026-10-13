@@ -17,7 +17,7 @@ use App\Helpers\DeniedScan;
 use App\Helpers\EntryFlag;
 
 /**
- * ScanQrController â€” the website's "scanner".
+ * ScanQrController —” the website's "scanner".
  *
  * This controller has TWO faces:
  *   1. index()/lookup()   -> for the GUARD logged in on the browser
@@ -25,7 +25,7 @@ use App\Helpers\EntryFlag;
  *   2. apiLookup()        -> for the PI KIOSK (JSON responses, token auth)
  *
  * Both decrypt the QR and verify whether the
- * student is valid â€” but the response format differs.
+ * student is valid —” but the response format differs.
  */
 class ScanQrController extends Controller
 {
@@ -62,7 +62,7 @@ class ScanQrController extends Controller
         try {
             $decrypted = Crypt::decryptString($qrCode);   // open the lockbox
 
-            // PROFILE QR format (JSON) â€” e.g. {"sr_code": "23-64458"}
+            // PROFILE QR format (JSON) —” e.g. {"sr_code": "23-64458"}
             $profileData = json_decode($decrypted, true);
             if (is_array($profileData) && isset($profileData['sr_code'])) {
                 $srCode = $profileData['sr_code'];
@@ -82,7 +82,7 @@ class ScanQrController extends Controller
             // PIPE format: "guest|SLOT_CODE" or "sr_code|sticker_number"
             $parts = explode('|', $decrypted);
 
-            // GUEST QR â€” "guest|GUEST-001"
+            // GUEST QR —” "guest|GUEST-001"
             if (count($parts) === 2 && $parts[0] === 'guest') {
                 $slotCode = $parts[1];
                 $slot = GuestSlot::where('slot_code', $slotCode)->first();
@@ -99,7 +99,7 @@ class ScanQrController extends Controller
 
                     // Also leave an EntryLog row (sr_code = 'GUEST') so the
                     // YOLO recent-scan lookup can find and claim this guest
-                    // scan â€” otherwise the guest's vehicle is wrongly
+                    // scan —” otherwise the guest's vehicle is wrongly
                     // logged as an UNKNOWN violation.
                     EntryLog::create([
                         'sr_code'      => 'GUEST',
@@ -124,7 +124,7 @@ class ScanQrController extends Controller
                 return $this->deny($request, 'Guest slot not found or not occupied.');
             }
 
-            // STUDENT QR â€” "23-64458|S26-001"
+            // STUDENT QR —” "23-64458|S26-001"
             if (count($parts) === 2) {
                 $srCode = $parts[0];
                 $stickerNumber = $parts[1];
@@ -148,7 +148,7 @@ class ScanQrController extends Controller
                 return $this->deny($request, "No student found with SR code: $srCode");
             }
         } catch (\Throwable $e) {
-            // The QR is not encrypted â€” continue to the plain-text fallbacks.
+            // The QR is not encrypted —” continue to the plain-text fallbacks.
         }
 
         // --- METHOD 2: plain text "sr_code|sticker_number" ---
@@ -190,9 +190,9 @@ class ScanQrController extends Controller
             $vehicle = Vehicle::with('user')->where('plate_number', $qrCode)->first();
         }
 
-        // Nothing was really found â€” log the attempt and deny.
+        // Nothing was really found —” log the attempt and deny.
         if (!$vehicle || !$vehicle->user) {
-            Log::warning('Guard scan failed â€” no vehicle found for QR code', ['qr_prefix' => substr($qrCode, 0, 30)]);
+            Log::warning('Guard scan failed —” no vehicle found for QR code', ['qr_prefix' => substr($qrCode, 0, 30)]);
             return $this->deny($request, 'No vehicle found for the scanned QR code.');
         }
 
@@ -206,7 +206,7 @@ class ScanQrController extends Controller
      * sticker expired? Then save to entry_records + entry_logs.
      *
      * For the scanner (XHR) this returns the GRANTED JSON for the inline
-     * result card â€” no redirect to the records page anymore. Plain form
+     * result card —” no redirect to the records page anymore. Plain form
      * posts keep the old redirect fallback.
      */
     private function logEntry(Request $request, $vehicle, $user)
@@ -286,7 +286,7 @@ class ScanQrController extends Controller
             'flag_reason'      => $flagReason,
         ]);
 
-        // Also save in entry_logs (source = 'qr' â€” so we know this is
+        // Also save in entry_logs (source = 'qr' —” so we know this is
         // a real QR scan; used by the YOLO recentScan).
         EntryLog::create([
             'sr_code'        => $user->sr_code,
@@ -322,10 +322,10 @@ class ScanQrController extends Controller
     }
 
     /**
-     * Denied scan â€” JSON for the scanner card, redirect fallback otherwise.
+     * Denied scan —” JSON for the scanner card, redirect fallback otherwise.
      *
-     * When the refusal is about a real student's entitlement â€” a lapsed
-     * registration, a lapsed sticker â€” it is written down before the response
+     * When the refusal is about a real student's entitlement —” a lapsed
+     * registration, a lapsed sticker —” it is written down before the response
      * goes out, so the attempt survives the gate. Passing no $reason (an
      * unreadable QR, a vehicle that matched nothing) records nothing: those
      * are misreads, and a list of them buries the refusals worth acting on.
@@ -395,7 +395,7 @@ class ScanQrController extends Controller
     /**
      * Build the GRANTED guest payload for the guard result card.
      * Mirrors the Pi kiosk online fallback (apiLookup guest branch):
-     * guest name + slot code, no photo / sticker / coding / expiry â€”
+     * guest name + slot code, no photo / sticker / coding / expiry —”
      * so the card shows the slot code in the sticker-number placement.
      */
     private function grantGuestJson($slot)
@@ -413,7 +413,7 @@ class ScanQrController extends Controller
      * POST /api/verify-qr
      *
      * This is what the Pi calls when it cannot verify offline. The logic is the
-     * same as lookup() but the response is JSON â€” so Python can parse it.
+     * same as lookup() but the response is JSON —” so Python can parse it.
      */
     public function apiLookup(Request $request)
     {
@@ -429,7 +429,7 @@ class ScanQrController extends Controller
         try {
             $decrypted = Crypt::decryptString($qrCode);
 
-            // PROFILE QR format (JSON) â€” e.g. {"sr_code": "23-64458"}
+            // PROFILE QR format (JSON) —” e.g. {"sr_code": "23-64458"}
             $profileData = json_decode($decrypted, true);
             if (is_array($profileData) && isset($profileData['sr_code'])) {
                 $user = User::where('sr_code', $profileData['sr_code'])->first();
@@ -450,13 +450,13 @@ class ScanQrController extends Controller
 
             $parts = explode('|', $decrypted);
 
-            // GUEST QR â€” "guest|GUEST-001"
+            // GUEST QR —” "guest|GUEST-001"
             if (count($parts) === 2 && $parts[0] === 'guest') {
                 $slotCode = $parts[1];
                 $slot = GuestSlot::where('slot_code', $slotCode)->first();
 
                 if ($slot && $slot->guest_name && $slot->status !== 'DEACTIVATED') {
-                    // Record the visitor's entry (SERVER-SIDE â€” the Pi no
+                    // Record the visitor's entry (SERVER-SIDE —” the Pi no
                     // longer needs to queue this).
                     GuestRecord::create([
                         'full_name'  => $slot->guest_name,
@@ -490,7 +490,7 @@ class ScanQrController extends Controller
                 ]);
             }
 
-            // STUDENT QR â€” "23-64458|S26-001"
+            // STUDENT QR —” "23-64458|S26-001"
             if (count($parts) === 2) {
                 $srCode = $parts[0];
                 $stickerNumber = $parts[1];
@@ -519,7 +519,7 @@ class ScanQrController extends Controller
                 ]);
             }
         } catch (\Throwable $e) {
-            // Not encrypted â€” continue to the plain-text fallbacks.
+            // Not encrypted —” continue to the plain-text fallbacks.
         }
 
         // --- Fallback: plain text sticker number (e.g. "S26-001") ---
@@ -550,7 +550,7 @@ class ScanQrController extends Controller
 
     /**
      * The SHARED grant logic for the API (used by both student QR
-     * paths above â€” so the code is not repeated).
+     * paths above —” so the code is not repeated).
      *
      * Sequence: validity checks (active/expired/coding) -> save the entry
      * -> return the GRANTED JSON with the full student info (for the LCD).
@@ -632,14 +632,14 @@ class ScanQrController extends Controller
             $middleInitial = strtoupper(substr($nameParts[0], 0, 1)) . '.';
         }
 
-        // --- The GRANTED JSON response â€” this is what the Pi shows on the LCD ---
+        // --- The GRANTED JSON response —” this is what the Pi shows on the LCD ---
         return response()->json([
             'status' => 'GRANTED',
             'last_name' => strtoupper($lastName),
             'first_name_mi' => trim($firstName . ' ' . $middleInitial),
             'sr_code' => $user->sr_code,
             // Department abbreviation only (CICS, CABEIHM, CET, ...) as picked
-            // during first-time setup â€” never the full college name.
+            // during first-time setup —” never the full college name.
             'dept' => $user->department ?: '',
             'sticker_number' => $vehicle->sticker_number,
             'coding_day' => $codingDay,                       // for the LCD (no more computing on the Pi)

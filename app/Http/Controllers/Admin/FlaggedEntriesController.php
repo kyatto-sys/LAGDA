@@ -53,14 +53,13 @@ class FlaggedEntriesController extends Controller
         // runs to a row per student per day. The full rows for the six on
         // screen are fetched afterwards, by id.
         $entryKeys = EntryLog::where('is_flagged', true)
-            // One flagged entry per student per day — the latest. Two flags for
-            // one student on one day is one thing that happened twice, not two
-            // things, and showing it twice teaches an admin to skim.
-            ->whereRaw('id IN (
-                SELECT MAX(id) FROM entry_logs
-                WHERE is_flagged = 1
-                GROUP BY sr_code, DATE(scanned_at)
-            )')
+            // Every flagged entry is its own row. This used to collapse them
+            // to one per student per day, on the theory that two flags for one
+            // student on one day was one thing happening twice — but it was two
+            // things: the vehicle came back in twice. A student who went out
+            // to lunch and came back and then came back again has two
+            // re-entries, and an admin looking at the second one needs to be
+            // able to see the first without scrolling back through the day.
             ->when($request->search, function ($q) use ($request) {
                 $q->where('full_name', 'like', "%{$request->search}%")
                   ->orWhere('sr_code', 'like', "%{$request->search}%");
@@ -108,6 +107,12 @@ class FlaggedEntriesController extends Controller
                     'full_name'    => $row->full_name,
                     'department'   => $row->department,
                     'vehicle_type' => $row->vehicle_type,
+                    // The two logs spell it differently — sticker_number on the
+                    // online log, sticker_no on the permanent one — because they
+                    // were written by different people at different times. The
+                    // admin is looking at one list, so the page shows one column
+                    // and the difference stops at this line.
+                    'sticker'      => $row->sticker_number ?? $row->sticker_no,
                     'when'         => $row->scanned_at ?? $row->denied_at,
                     'flag_reason'  => $row->flag_reason,
                 ];
@@ -164,11 +169,6 @@ class FlaggedEntriesController extends Controller
                 : null;
 
             $entryKeys = EntryLog::where('is_flagged', true)
-                ->whereRaw('id IN (
-                    SELECT MAX(id) FROM entry_logs
-                    WHERE is_flagged = 1
-                    GROUP BY sr_code, DATE(scanned_at)
-                )')
                 ->when($request->search, function ($q) use ($request) {
                     $q->where('full_name', 'like', "%{$request->search}%")
                       ->orWhere('sr_code', 'like', "%{$request->search}%");
@@ -203,7 +203,7 @@ class FlaggedEntriesController extends Controller
             $callback = function () use ($merged, $entryRows, $deniedRows) {
                 $handle = fopen('php://output', 'w');
                 fputcsv($handle, [
-                    '#', 'SR Code', 'Full Name', 'Dept', 'Vehicle Type',
+                    '#', 'SR Code', 'Full Name', 'Dept', 'Vehicle Type', 'Sticker No.',
                     'Date', 'Time', 'Flag Reason',
                 ]);
 
@@ -222,6 +222,7 @@ class FlaggedEntriesController extends Controller
                         $row->full_name,
                         $row->department ?: '',
                         $row->vehicle_type ?: '',
+                        $row->sticker_number ?? $row->sticker_no,
                         $when->format('F d, Y'),
                         $when->format('h:i:s A'),
                         $row->flag_reason,

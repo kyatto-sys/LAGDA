@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Models\CapturedFrame;
+use App\Models\DeniedEntry;
 use App\Models\EntryLog;
 use App\Models\RegistrationRequest;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -35,18 +37,30 @@ class AppServiceProvider extends ServiceProvider
         View::composer(['auth.admin_*', 'admin.edit_record'], function ($view) {
             $view->with('pendingCount', RegistrationRequest::where('status', 'pending')->count());
 
-            // The red badge on "Flagged Entries". It counts the SAME list the
-            // page shows — only the latest flagged entry per student per day
-            // — so the badge can never disagree with what the admin sees when
-            // they open it, and it disappears as soon as the last one is
-            // unflagged.
-            $view->with('flaggedCount', EntryLog::where('is_flagged', true)
-                ->whereRaw('id IN (
-                    SELECT MAX(id) FROM entry_logs
-                    WHERE is_flagged = 1
-                    GROUP BY sr_code, DATE(scanned_at)
-                )')
-                ->count());
+            // The red badge on "Flagged Entries".
+
+            // It counts what the page behind it will show, across both of its
+            // tabs: every flagged entry (each re-entry is its own row, so a
+            // student who came back in three times counts three times), plus
+            // every refusal the gate has not been shown and cleared, plus every
+            // photograph a guard has warned on.
+            //
+            // It used to count flagged entries alone, which was right when
+            // there was nothing else on the page and quietly wrong once there
+            // was. A badge that says 2 while the tab behind it opens on 9 is
+            // worse than no badge: it teaches an admin that the number is not
+            // worth reading.
+            //
+            // The photo count is of warnings raised, and can run one ahead of
+            // the rows on screen if a photo has since been deleted — the page
+            // drops those because there is nothing left to look at. Checking
+            // every file's existence on every admin page load, to keep a
+            // sidebar number exact, is not a trade worth making.
+            $view->with('flaggedCount',
+                EntryLog::where('is_flagged', true)->count()
+                + DeniedEntry::outstanding()->count()
+                + CapturedFrame::whereNotNull('flagged_at')->count()
+            );
         });
 
         RateLimiter::for('login', function (Request $request) {

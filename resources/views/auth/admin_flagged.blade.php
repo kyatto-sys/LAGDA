@@ -1,5 +1,15 @@
 {{--
-    ADMIN PAGE: List of FLAGGED entries (issues with entry â€” expired sticker, invalid, etc.) with search/date filter and unflag button.
+    ADMIN PAGE: Everything on this page wants a second look, in two tabs.
+
+    Entry Flags — students. A rapid re-entry and a student turned away at the
+    gate are the same columns about the same person, so they are one list,
+    ordered together, with the reason string saying which it was. Plus a CSV
+    export of exactly what the list shows.
+
+    Frame Warnings — photographs a guard has raised a warning on. A guard
+    pointing at a picture is not a row of data and cannot be made into one:
+    no SR code, no name, no department. So it gets its own tab rather than a
+    table of mostly-empty cells.
 --}}
 <!DOCTYPE html>
 <html lang="en">
@@ -133,7 +143,7 @@
             </form>
 
             @if($view === 'entries')
-            {{-- Table 1: entry flags â€” a possible rapid re-entry, and anything
+            {{-- Table 1: entry flags —” a possible rapid re-entry, and anything
                      else the entry log itself raises. The search box belongs to
                      this table and to the denied list; a photograph has no name
                      to search for. --}}
@@ -147,6 +157,7 @@
                             <th>Full Name</th>
                             <th>Dept.</th>
                             <th>Vehicle Type</th>
+                            <th>Sticker No.</th>
                             <th>Date</th>
                             <th>Time</th>
                             <th>Flag Reason</th>
@@ -156,7 +167,7 @@
                     <tbody>
                         {{-- One list of students. A rapid re-entry and a student
                                  turned away at the gate are the same columns and
-                                 the same question â€” who, and why â€” so they are
+                                 the same question —” who, and why —” so they are
                                  one table, ordered together, with the reason
                                  string saying which it was. An admin chasing a
                                  repeated student reads one list and it is the
@@ -170,13 +181,14 @@
                             <td class="row-num">{{ $flagged->firstItem() + $loop->index }}</td>
                             <td>{{ $row->sr_code }}</td>
                             <td>{{ $row->full_name }}</td>
-                            <td>{{ $row->department ?: 'â€”' }}</td>
-                            <td>{{ $row->vehicle_type ?: 'â€”' }}</td>
+                            <td>{{ $row->department ?: '—' }}</td>
+                            <td>{{ $row->vehicle_type ?: '—' }}</td>
+                            <td>{{ $row->sticker ?: '—' }}</td>
                             <td>{{ $row->when->format('M d, Y') }}</td>
                             <td>{{ $row->when->format('h:i:s A') }}</td>
                             <td><span class="denied-reason">{{ $row->flag_reason }}</span></td>
-                            {{-- One Unflag on every row. What it clears differs â€”
-                                 the flag, or the refusal â€” so the button is
+                            {{-- One Unflag on every row. What it clears differs —”
+                                 the flag, or the refusal —” so the button is
                                  pointed at whichever endpoint owns this row
                                  rather than at one path for both. --}}
                             <td class="actions">
@@ -190,7 +202,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td class="empty-cell" colspan="9">Nothing flagged yet.</td>
+                            <td class="empty-cell" colspan="10">Nothing flagged yet.</td>
                         </tr>
                         @endforelse
                     </tbody>
@@ -200,7 +212,7 @@
                 {{-- Pagination --}}
                 <div class="pagination-row">
                     <span class="showing-text">
-                        Showing {{ $flagged->firstItem() }}â€“{{ $flagged->lastItem() }} of {{ $flagged->total() }} results
+                        Showing {{ $flagged->firstItem() }}—“{{ $flagged->lastItem() }} of {{ $flagged->total() }} results
                     </span>
                     <div class="pagination">
                         @if($flagged->onFirstPage())
@@ -243,8 +255,8 @@
                         @forelse($frameWarnings as $frame)
                         <tr>
                             <td class="row-num">{{ $loop->iteration }}</td>
-                            <td>{{ $frame->captured_date?->format('M d, Y') ?? 'â€”' }}</td>
-                            <td>{{ $frame->captured_time ? \Carbon\Carbon::parse($frame->captured_time)->format('h:i:s A') : 'â€”' }}</td>
+                            <td>{{ $frame->captured_date?->format('M d, Y') ?? '—”' }}</td>
+                            <td>{{ $frame->captured_time ? \Carbon\Carbon::parse($frame->captured_time)->format('h:i:s A') : '—”' }}</td>
                             {{-- A photograph carries no reason string of its
                                  own, so what it IS gets said here in words: a
                                  vehicle went past a gate that should have

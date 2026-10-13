@@ -47,14 +47,41 @@ test('it downloads a csv of the flagged students', function () {
         'sr_code' => '23-50001', 'full_name' => 'Came Back',
         'is_flagged' => true, 'flag_reason' => 'Possible Rapid Re-entry',
         'scanned_at' => now()->subMinutes(20), 'source' => 'qr',
+        'sticker_number' => 'S26-501',
     ]);
 
     $rows = exportCsv($this);
 
-    expect($rows[0])->toBe(['#', 'SR Code', 'Full Name', 'Dept', 'Vehicle Type', 'Date', 'Time', 'Flag Reason']);
+    expect($rows[0])->toBe([
+        '#', 'SR Code', 'Full Name', 'Dept', 'Vehicle Type', 'Sticker No.',
+        'Date', 'Time', 'Flag Reason',
+    ]);
     expect($rows)->toHaveCount(2);
     expect($rows[1][1])->toBe('23-50001');
-    expect($rows[1][7])->toBe('Possible Rapid Re-entry');
+    expect($rows[1][5])->toBe('S26-501');
+    expect($rows[1][8])->toBe('Possible Rapid Re-entry');
+});
+
+test('the sticker number is exported for a refusal too, under the same column', function () {
+    // The two logs spell the column differently — sticker_number and
+    // sticker_no — and the admin is reading one list, so the file must carry
+    // one column, not two that happen to mean the same thing.
+    EntryLog::create([
+        'sr_code' => '23-50020', 'full_name' => 'From The Log',
+        'is_flagged' => true, 'flag_reason' => 'Possible Rapid Re-entry',
+        'scanned_at' => now(), 'source' => 'qr', 'sticker_number' => 'S26-520',
+    ]);
+    DeniedEntry::create([
+        'sr_code' => '23-50021', 'full_name' => 'From The Refusals',
+        'flag_reason' => DeniedScan::EXPIRED_STICKER,
+        'sticker_no' => 'S26-521', 'denied_at' => now()->subMinute(),
+    ]);
+
+    $rows = exportCsv($this);
+    $byCode = collect($rows)->skip(1)->keyBy(1);
+
+    expect($byCode['23-50020'][5])->toBe('S26-520');
+    expect($byCode['23-50021'][5])->toBe('S26-521');
 });
 
 test('a refusal is in the same file, numbered alongside the flags', function () {

@@ -1,7 +1,7 @@
 <?php
 
 // ============================================================
-// TEST: FRAME WARNINGS â€” the guard raising a warning on a captured
+// TEST: FRAME WARNINGS —” the guard raising a warning on a captured
 // frame, and the mark it leaves for both panels.
 //
 // The rule these hold in place: the GUARD sets a warning and the ADMIN only
@@ -13,7 +13,7 @@ use App\Models\CapturedFrame;
 use App\Models\Guard;
 use Illuminate\Support\Facades\Storage;
 
-// A frame with a picture on disk, so the gallery renders it at all â€” both
+// A frame with a picture on disk, so the gallery renders it at all —” both
 // panels skip a frame whose file has gone missing.
 function makeFrame(array $overrides = []): CapturedFrame
 {
@@ -35,7 +35,7 @@ function makeGuard(): Guard
     ]);
 }
 
-// The Admin model has no factory â€” the admins table is seeded by hand.
+// The Admin model has no factory —” the admins table is seeded by hand.
 function makeAdmin(): \App\Models\Admin
 {
     return \App\Models\Admin::create([
@@ -48,7 +48,7 @@ function makeAdmin(): \App\Models\Admin
 // The gallery's MARKUP, with the poller's <script> lifted out.
 //
 // The icon's class also appears inside that script, as the string the poller
-// builds new tiles from â€” counting it there would be measuring the JavaScript
+// builds new tiles from —” counting it there would be measuring the JavaScript
 // rather than what the browser is handed.
 function renderedTiles(string $html): string
 {
@@ -114,7 +114,7 @@ test('the guard page carries every identifier its warning button needs', functio
     $html = $this->actingAs(makeGuard(), 'guard')->get(route('guard.frames'))->assertOk()->getContent();
 
     // The button's handler reads each of these. Any one of them missing is
-    // a ReferenceError at tap time â€” which surfaces only as "Could not save
+    // a ReferenceError at tap time —” which surfaces only as "Could not save
     // the warning", with nothing said about the real cause. That is exactly
     // what happened once already: the endpoint URL was dropped while the
     // handler was being moved between scopes, and no other test noticed
