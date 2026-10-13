@@ -13,16 +13,27 @@ use Illuminate\Http\Request;
 
 define('LARAVEL_START', microtime(true));
 
+// The app base directory. On local dev the whole Laravel app sits next to
+// public/ (so the base is ../), but on Hostinger only this "front door"
+// lives in public_html/ and the real app is deployed one folder up, in
+// ../laravel-app/. Pick whichever actually exists so a partially deployed
+// site still boots instead of dying with "Failed opening required
+// vendor/autoload.php" (that is exactly what took the site down before).
+$appBase = __DIR__.'/../';
+if (is_dir(__DIR__.'/../laravel-app')) {
+    $appBase = __DIR__.'/../laravel-app/';
+}
+
 // Determine if the application is in maintenance mode...
-if (file_exists($maintenance = __DIR__.'/../storage/framework/maintenance.php')) {
+if (file_exists($maintenance = $appBase.'storage/framework/maintenance.php')) {
     require $maintenance;
 }
 
 // Register the Composer autoloader...
-require __DIR__.'/../vendor/autoload.php';
+require $appBase.'vendor/autoload.php';
 
 // Bootstrap Laravel and handle the request...
 /** @var Application $app */
-$app = require_once __DIR__.'/../bootstrap/app.php';
+$app = require_once $appBase.'bootstrap/app.php';
 
 $app->handleRequest(Request::capture());

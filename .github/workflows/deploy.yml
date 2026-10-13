@@ -7,7 +7,7 @@ name: Deploy to Hostinger
 #   1. composer install + npm build on the runner (full PHP/node)
 #   2. rsync project files  -> laravel-app/   (code, vendor, config...)
 #   3. rsync public/ files  -> public_html/   (web root only)
-#   4. over SSH: fix index.php paths, ensure storage link, clear caches
+#   4. over SSH: ensure storage link, migrate, clear caches, smoke-test
 #
 # Required repo Secrets (Settings -> Secrets and variables -> Actions):
 #   SSH_HOST, SSH_PORT, SSH_USERNAME, SSH_PASSWORD (or SSH_KEY)
@@ -86,7 +86,10 @@ jobs:
             set -e
             APP=~/domains/bsumalvar-lagda.com/laravel-app
             WEB=~/domains/bsumalvar-lagda.com/public_html
-            sed -i "s#__DIR__\.'/\\.\\./#__DIR__.'/../laravel-app/#g" $WEB/index.php
+            # public/index.php now picks its own app base (../laravel-app or ../),
+            # so the old sed path rewrite is gone. Fail loudly if vendor did not
+            # actually make it over: a missing autoloader = every page 500s.
+            test -f "$APP/vendor/autoload.php" || { echo "FATAL: $APP/vendor/autoload.php is missing"; exit 1; }
             if [ ! -L $WEB/storage ]; then rm -rf $WEB/storage; ln -s ../laravel-app/storage/app/public $WEB/storage; fi
             # Pending migrations must ship WITH the code that needs them: the
             # Remove Vehicle wipe writes vehicles.vehicle_type = null, which only
@@ -96,4 +99,7 @@ jobs:
             # failed migration fails the deploy loudly instead of silently.
             cd $APP && php artisan migrate --force
             cd $APP && php artisan config:clear && php artisan route:clear && php artisan view:clear
-            curl -s -o /dev/null -w "site:%{http_code}\n" https://bsumalvar-lagda.com/login --max-time 30
+            # Fail the run if the site is not actually serving: curl -f turns
+            # any 4xx/5xx (like the autoload fatal) into a non-zero exit so the
+            # red X on the workflow is a real signal, not a silent breakage.
+            curl -sf -o /dev/null https://bsumalvar-lagda.com/login --max-time 30
