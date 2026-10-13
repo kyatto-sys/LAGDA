@@ -258,6 +258,9 @@ body {
     display: block;
     width: 280px;
     max-width: 100%;
+    /* Centred in its column — the column itself is left-aligned, so the
+       card would otherwise hug the left edge. */
+    margin: 0 auto;
     background: #fff;
     border-radius: 10px;
     overflow: hidden;

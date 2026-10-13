@@ -24,20 +24,26 @@ class StudentQrCardImage
     private const W = 420;
     private const H = 600;
 
-    // Vertical rhythm, measured from the top of the card.
+    // Vertical rhythm, measured from the top of the card. The text lines are
+    // BASELINES, because that is what imagettftext draws from.
     private const MARGIN = 26;
-    private const LOGO_H = 100;
-    private const HEADER_TOP = 136;      // "Batangas State University"
+    private const LOGO_H = 90;
+    private const HEADER_BASE = 134;     // "Batangas State University"
     private const HEADER_FONT = 18;
-    private const HEADER_GAP = 8;        // baseline nudge so it sits centred
-
-    private const NAME_TOP = 180;        // "DATINGALING, JANNICE E."
+    private const TAGLINE_BASE = 160;    // "LAGDA"
+    private const TAGLINE_FONT = 15;
+    private const NAME_BASE = 198;       // "DATINGALING, JANNICE E."
     private const NAME_FONT = 26;
 
-    private const QR_TOP = 232;
+    private const QR_TOP = 214;
     private const QR_SIZE = 340;
 
+    // The sticker the guard reads off the vehicle, set under the code.
+    private const STICKER_BASE = 580;
+    private const STICKER_FONT = 20;
+
     private const HEADER = 'Batangas State University';
+    private const TAGLINE = 'LAGDA';
 
     // The university maroon, same as the panels.
     private const MAROON = [139, 0, 0];
@@ -76,8 +82,9 @@ class StudentQrCardImage
         }
 
         if ($font) {
-            $this->centeredText($canvas, $font, self::HEADER_TOP + self::HEADER_GAP, self::HEADER_FONT, self::HEADER, self::MAROON);
-            $this->centeredText($canvas, $bold, self::NAME_TOP + 10, self::NAME_FONT, NameFormat::forQr($studentName), self::INK);
+            $this->centeredText($canvas, $font, self::HEADER_BASE, self::HEADER_FONT, self::HEADER, self::MAROON);
+            $this->centeredText($canvas, $bold, self::TAGLINE_BASE, self::TAGLINE_FONT, self::TAGLINE, self::MAROON);
+            $this->centeredText($canvas, $bold, self::NAME_BASE, self::NAME_FONT, NameFormat::forQr($studentName), self::INK);
         }
 
         // The code, centred so it keeps its quiet zone. It is copied WHOLE: the
@@ -86,6 +93,20 @@ class StudentQrCardImage
         $qr = $this->flatten($this->qrSource($srCode, (string) $stickerNumber));
         imagecopy($canvas, $qr, (int) round((self::W - imagesx($qr)) / 2), self::QR_TOP, 0, 0, imagesx($qr), imagesy($qr));
         imagedestroy($qr);
+
+        // The sticker number, set under the code — the number the guard
+        // matches against the vehicle, spelled out so it can be read off the
+        // sticker without a scan.
+        if ($font) {
+            $this->centeredText(
+                $canvas,
+                $bold,
+                self::STICKER_BASE,
+                self::STICKER_FONT,
+                trim((string) $stickerNumber) !== '' ? (string) $stickerNumber : '—',
+                self::MAROON
+            );
+        }
 
         try {
             ob_start();
