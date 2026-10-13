@@ -281,9 +281,18 @@ test('admin can manage guest slots', function () {
     $this->post(route('admin.temp_qrcode.deactivate', $slot->id))->assertSessionHas('success');
     expect($slot->fresh()->status)->toBe('DEACTIVATED');
 
-    // reactivate
+    // reactivate (returns slot to EMPTY so it is ready for a new visitor)
     $this->post(route('admin.temp_qrcode.reactivate', $slot->id))->assertSessionHas('success');
+    expect($slot->fresh()->status)->toBe('EMPTY');
+    expect($slot->fresh()->guest_name)->toBeNull();
+
+    // can now re-assign to a new visitor cleanly
+    $this->post(route('admin.temp_qrcode.assign'), [
+        'guest_name' => 'New Visitor',
+        'slot_id'    => $slot->id,
+    ])->assertSessionHas('assigned_slot');
     expect($slot->fresh()->status)->toBe('OCCUPIED');
+    expect($slot->fresh()->guest_name)->toBe('New Visitor');
 
     // clear
     $this->delete(route('admin.temp_qrcode.delete', $slot->id))->assertSessionHas('success');
