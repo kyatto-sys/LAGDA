@@ -17,29 +17,30 @@ use Illuminate\Support\Facades\Crypt;
 // this same drawing, so all three are one document.
 class StudentQrCardImage
 {
-    // The card, in pixels. Roughly the proportions of the printed sticker:
-    // a little taller than wide, with the code filling the lower half. Kept
-    // compact on purpose — it is a sticker, so it should print small and
-    // load fast.
+    // The card, in pixels. Its proportions are the printed sticker's:
+    // 1.5in by 2.5in is 3:5, so 420x700 — that way the border of the card is
+    // exactly the size the student sets on their printer, and the PNG the
+    // Download button saves needs no rescaling to match. Kept compact on
+    // purpose: it is a sticker, so it should print small and load fast.
     private const W = 420;
-    private const H = 600;
+    private const H = 700;
 
     // Vertical rhythm, measured from the top of the card. The text lines are
     // BASELINES, because that is what imagettftext draws from.
     private const MARGIN = 26;
     private const LOGO_H = 90;
-    private const HEADER_BASE = 134;     // "Batangas State University"
+    private const HEADER_BASE = 142;     // "Batangas State University"
     private const HEADER_FONT = 18;
-    private const TAGLINE_BASE = 160;    // "LAGDA"
+    private const TAGLINE_BASE = 170;    // "LAGDA"
     private const TAGLINE_FONT = 15;
-    private const NAME_BASE = 198;       // "DATINGALING, JANNICE E."
+    private const NAME_BASE = 214;       // "DATINGALING, JANNICE E."
     private const NAME_FONT = 26;
 
-    private const QR_TOP = 214;
+    private const QR_TOP = 234;
     private const QR_SIZE = 340;
 
     // The sticker the guard reads off the vehicle, set under the code.
-    private const STICKER_BASE = 580;
+    private const STICKER_BASE = 640;
     private const STICKER_FONT = 20;
 
     private const HEADER = 'Batangas State University';
@@ -54,8 +55,15 @@ class StudentQrCardImage
 
     /**
      * Build the card for one vehicle and hand back the PNG bytes.
+     *
+     * $qrPayload is the vehicle's STORED encrypted code. It is passed in
+     * rather than re-encrypted here on purpose: encrypting takes a fresh
+     * random IV, so making a new one per request meant the code came out
+     * different every single time the card was drawn — and never matched the
+     * code already printed on the vehicle. The stored payload is the one
+     * thing the card, the panel and the sticker all agree on.
      */
-    public function build(string $srCode, string $studentName, ?string $stickerNumber): string
+    public function build(string $srCode, string $studentName, ?string $stickerNumber, ?string $qrPayload = null): string
     {
         $canvas = imagecreatetruecolor(self::W, self::H);
         imagefilledrectangle($canvas, 0, 0, self::W, self::H, imagecolorallocate($canvas, 255, 255, 255));
@@ -90,7 +98,7 @@ class StudentQrCardImage
         // The code, centred so it keeps its quiet zone. It is copied WHOLE: the
         // builder adds a margin around the modules, and taking a window of
         // the picture would clip part of the code itself.
-        $qr = $this->flatten($this->qrSource($srCode, (string) $stickerNumber));
+        $qr = $this->flatten($this->qrSource($srCode, (string) $stickerNumber, $qrPayload));
         imagecopy($canvas, $qr, (int) round((self::W - imagesx($qr)) / 2), self::QR_TOP, 0, 0, imagesx($qr), imagesy($qr));
         imagedestroy($qr);
 
@@ -272,10 +280,16 @@ class StudentQrCardImage
      * fresh each time, but the gate only decrypts what it scans and gets the
      * same student back either way.
      */
-    private function qrSource(string $srCode, string $stickerNumber): \GdImage
+    private function qrSource(string $srCode, string $stickerNumber, ?string $qrPayload = null): \GdImage
     {
+        // The vehicle's OWN payload when it has one, so the card carries the
+        // same code as the panel and as the sticker on the vehicle.
+        // Encrypting here is only a fallback for a vehicle that has none
+        // stored yet.
+        $data = $qrPayload ?: Crypt::encryptString($srCode . '|' . $stickerNumber);
+
         $png = (new Builder(
-            data: Crypt::encryptString($srCode . '|' . $stickerNumber),
+            data: $data,
             writer: new PngWriter(),
             size: self::QR_SIZE,
         ))->build()->getString();

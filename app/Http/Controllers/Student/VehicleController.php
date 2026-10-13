@@ -111,7 +111,12 @@ class VehicleController extends Controller
     private function ensureVehicleQrCodes(User $user, $vehicles)
     {
         foreach ($vehicles as $v) {
-            if ($v->qr_sticker_number !== $v->sticker_number) {
+            // Regenerate when the sticker has changed, and once for vehicles
+            // made before the payload was stored. Either way ONE payload is
+            // written and both the stored code and the printed card are
+            // drawn from that same string — so the code stops coming out
+            // different on every load.
+            if ($v->qr_sticker_number !== $v->sticker_number || !$v->qr_payload) {
                 try {
                     $qrData = Crypt::encryptString($user->sr_code . '|' . $v->sticker_number);
                     $result = (new Builder(
@@ -120,8 +125,9 @@ class VehicleController extends Controller
                         size: 200,
                     ))->build();
                     $v->update([
-                        'qr_code'          => $result->getString(),
+                        'qr_code'           => $result->getString(),
                         'qr_sticker_number' => $v->sticker_number,
+                        'qr_payload'        => $qrData,
                     ]);
                 } catch (\Throwable $e) {
                     Log::error('QR generation failed for vehicle ' . $v->id . ': ' . $e->getMessage());
@@ -146,21 +152,14 @@ class VehicleController extends Controller
             abort(403);
         }
 
-        $png = (new \App\Services\StudentQrCardImage())->build(
-            (string) $user->sr_code,
-            (string) $user->name,
-            $vehicle->sticker_number,
-        );
-
-        $filename = 'QR_Card_' . str_replace([' ', '/', '\\'], '_', (string) $user->sr_code)
-            . '_' . str_replace([' ', '/', '\\'], '_', (string) $vehicle->sticker_number) . '.png';
+        $png = $this->cardPng($user, $vehicle);
 
         return response($png, 200, [
             'Content-Type' => 'image/png',
             'Content-Length' => (string) strlen($png),
             // inline, so the card still shows on the page; the filename is
             // what "Save image as" offers when the student right-clicks it.
-            'Content-Disposition' => 'inline; filename="' . $filename . '"',
+            'Content-Disposition' => 'inline; filename="' . $this->cardFilename($user, $vehicle) . '"',
             // The card is redrawn on every request and is cheap to make, so
             // it must never be served from the browser's cache: a cached
             // copy is what made an updated card look like "nothing changed".
@@ -170,9 +169,11 @@ class VehicleController extends Controller
         ]);
     }
 
-    // ACTION: download the printable QR card as a PDF — the same sheet the
-    // Print button shows (logo, university line, the student's name, then
-    // the code), so what is printed and what is saved are one document.
+    // ACTION: download the printable QR card as a PNG — the very picture the
+    // Print button prints, handed back as a file. It used to be a PDF, which
+    // left the student with two different documents to keep straight; the
+    // card is one picture, so the download is that same picture, at the same
+    // 1.5in by 2.5in the card is drawn to.
     // SECURITY: if the vehicle does not belong to this student, forbidden (403).
     public function downloadPng(Vehicle $vehicle)
     {
@@ -182,18 +183,41 @@ class VehicleController extends Controller
             abort(403);
         }
 
-        $pdf = (new \App\Services\StudentQrCardPdf())->build(
+        $png = $this->cardPng($user, $vehicle);
+
+        return response($png, 200, [
+            'Content-Type' => 'image/png',
+            'Content-Length' => (string) strlen($png),
+            'Content-Disposition' => 'attachment; filename="' . $this->cardFilename($user, $vehicle) . '"',
+        ]);
+    }
+
+    // The card as PNG bytes, shared by the on-page image and the download so
+    // the two can never drift apart. The vehicle's stored payload is passed
+    // through, which is what keeps the code identical across every render.
+    private function cardPng(User $user, Vehicle $vehicle): string
+    {
+        // A vehicle that has never been through the QR page yet has no
+        // payload to draw from. Settle it first, so the card is never built
+        // from a throwaway code that would differ from the one on the panel.
+        if (!$vehicle->qr_payload) {
+            $this->ensureVehicleQrCodes($user, [$vehicle]);
+            $vehicle->refresh();
+        }
+
+        return (new \App\Services\StudentQrCardImage())->build(
             (string) $user->sr_code,
             (string) $user->name,
             $vehicle->sticker_number,
+            $vehicle->qr_payload,
         );
+    }
 
-        $filename = 'QR_' . str_replace([' ', '/', '\\'], '_', $user->sr_code)
-            . '_' . str_replace([' ', '/', '\\'], '_', (string) $vehicle->sticker_number) . '.pdf';
-
-        return response($pdf, 200, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
-        ]);
+    // QR_Card_<sr>_<sticker>.png — the same name for the card on the page
+    // and the one the Download button saves.
+    private function cardFilename(User $user, Vehicle $vehicle): string
+    {
+        return 'QR_Card_' . str_replace([' ', '/', '\\'], '_', (string) $user->sr_code)
+            . '_' . str_replace([' ', '/', '\\'], '_', (string) $vehicle->sticker_number) . '.png';
     }
 }

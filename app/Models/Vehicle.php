@@ -17,7 +17,7 @@ class Vehicle extends Model
 
     protected $fillable = [
         'user_id', 'vehicle_type', 'sticker_number', 'plate_number',
-        'model', 'color', 'status', 'qr_code', 'qr_sticker_number', 'valid_until',
+        'model', 'color', 'status', 'qr_code', 'qr_sticker_number', 'qr_payload', 'valid_until',
     ];
 
     protected $casts = [

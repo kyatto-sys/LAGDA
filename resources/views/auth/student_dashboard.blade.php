@@ -417,5 +417,8 @@
         })();
     </script>
 
+    {{-- The chosen vehicle follows the student between pages. --}}
+    @include('partials.vehicle_selection', ['list' => 'dashVehicles', 'select' => 'selectVehicle'])
+
 </body>
 </html>

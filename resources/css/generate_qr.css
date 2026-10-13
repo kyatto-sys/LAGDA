@@ -252,9 +252,9 @@ body {
 .qr-card {
     /* The card the Print and Download buttons hand back, shown here at
        sticker size. The column it sits in is flexible and stretches across
-       the page, and the card is portrait (420x600), so the width is fixed
-       rather than following the column — otherwise one small sticker
-       becomes taller than the screen. */
+       the page, and the card is portrait (420x700, the printed 1.5in by
+       2.5in), so the width is fixed rather than following the column —
+       otherwise one small sticker becomes taller than the screen. */
     display: block;
     width: 280px;
     max-width: 100%;
@@ -271,73 +271,9 @@ body {
     width: 100%;
     height: auto;
 }
-.qr-card-header {
-    background: #fff;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 18px 20px 4px;
-}
-.uni-logo {
-    width: 62px; height: 62px;
-    object-fit: contain;
-}
-.uni-logo-placeholder {
-    width: 60px; height: 60px;
-    background: #8B0000;
-    border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    color: white; font-size: 10px; font-weight: bold; text-align: center;
-    flex-shrink: 0;
-}
-.uni-name {
-    font-size: 14px;
-    font-weight: 600;
-    color: #8B0000;
-    letter-spacing: 0.02em;
-    text-align: center;
-}
-/* "DATINGALING, JANNICE E." — the name the guard reads off the sticker. */
-.qr-card-owner {
-    background: #fff;
-    text-align: center;
-    padding: 2px 16px 10px;
-    font-size: 19px;
-    font-weight: 700;
-    color: #111;
-    text-transform: uppercase;
-    letter-spacing: 0.01em;
-}
-.qr-card-body {
-    padding: 6px 24px 24px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background: #fff;
-    min-height: 200px;
-}
-.qr-img {
-    width: 240px; height: 240px;
-    object-fit: contain;
-}
-.qr-img-placeholder {
-    width: 180px; height: 180px;
-    background: #ccc;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 12px; color: #888; text-align: center;
-    border-radius: 4px; padding: 16px;
-}
-.qr-card-footer {
-    background: #e0e0e0;
-    text-align: center;
-    padding: 14px;
-    font-size: 18px;
-    font-weight: bold;
-    color: #1a1a1a;
-    border-top: 2px solid #c0c0c0;
-}
+/* The card's header, name, code and sticker are all drawn INTO the one PNG
+   by the server, so there is no HTML left inside .qr-card to style — only
+   the picture itself. (The rules that once styled those pieces are gone.) */
 
 /* ── Action Buttons ── */
 .qr-actions {
@@ -409,15 +345,22 @@ body {
     .left-col > *:not(.qr-card-selectable) { display: none !important; }
     .content-row { padding: 0; margin: 0; display: block !important; }
     .left-col { display: block !important; padding: 0; margin: 0; width: 100%; }
-    .qr-card { display: block; width: 320px; max-width: 100%; box-shadow: none; page-break-after: avoid; margin: 0 auto; border: 1px solid #000; }
-    .qr-card-image { width: 100%; height: auto; }
-    .qr-card-header { padding: 12px 16px 2px; gap: 5px; }
-    .qr-card-header .uni-logo { width: 46px; height: 46px; }
-    .qr-card-header .uni-name { font-size: 11px; }
-    .qr-card-owner { font-size: 15px; padding: 2px 12px 6px; }
-    .qr-card-body { min-height: auto; padding: 4px 12px 14px; }
-    .qr-img { width: 200px; height: 200px; }
-    .qr-card-footer { border-top: none; font-size: 14px; padding: 10px; }
+    /* The card prints at its true sticker size: 1.5in by 2.5in, measured
+       across the WHOLE border (box-sizing), which is what the card is drawn
+       to — 420x700px is exactly 3:5. So the print needs no scaling and the
+       Download PNG matches the printed card one-for-one. */
+    .qr-card {
+        display: block;
+        box-sizing: border-box;
+        width: 1.5in;
+        height: 2.5in;
+        max-width: 100%;
+        box-shadow: none;
+        page-break-after: avoid;
+        margin: 0 auto;
+        border: 1px solid #000;
+    }
+    .qr-card-image { width: 100%; height: 100%; object-fit: contain; }
     .right-col { display: none !important; }
 }
 

@@ -189,6 +189,9 @@ test('QR is not regenerated when the sticker number is unchanged', function () {
         'sticker_number' => 'S26-001',
         'qr_code' => 'old-qr-svg',
         'qr_sticker_number' => 'S26-001',
+        // A payload is what marks the code as already settled. Only a
+        // vehicle that has one can be left alone — see the backfill below.
+        'qr_payload' => 'stored-payload',
     ]);
     $this->actingAs($user);
 
@@ -197,6 +200,50 @@ test('QR is not regenerated when the sticker number is unchanged', function () {
 
     expect($vehicle->fresh()->qr_code)->toBe('old-qr-svg');
     expect($vehicle->fresh()->qr_sticker_number)->toBe('S26-001');
+});
+
+test('a vehicle without a payload is given one, and never churns again', function () {
+    $user = User::factory()->create(['sr_code' => '23-99887']);
+    $vehicle = Vehicle::factory()->create([
+        'user_id' => $user->id,
+        'sticker_number' => 'S26-001',
+        'qr_code' => 'old-qr-svg',
+        'qr_sticker_number' => 'S26-001',
+        'qr_payload' => null,
+    ]);
+    $this->actingAs($user);
+
+    $this->get(route('qr.generate'))->assertStatus(200);
+    $first = $vehicle->fresh();
+    expect($first->qr_payload)->not->toBeNull();
+
+    // A second visit must NOT touch it: the payload is what the panel and
+    // the printed card both draw from, so it has to stay put.
+    $this->get(route('qr.generate'))->assertStatus(200);
+    $second = $vehicle->fresh();
+
+    expect($second->qr_payload)->toBe($first->qr_payload);
+    expect($second->qr_code)->toBe($first->qr_code);
+});
+
+test('the printed card is byte-for-byte the same on every render', function () {
+    $user = User::factory()->create(['sr_code' => '23-99886']);
+    $vehicle = Vehicle::factory()->create([
+        'user_id' => $user->id,
+        'sticker_number' => 'S26-001',
+        'qr_payload' => 'the-one-and-only-payload',
+    ]);
+    $this->actingAs($user);
+
+    $service = new \App\Services\StudentQrCardImage();
+    $build = fn () => $service->build('23-99886', $user->name, 'S26-001', $vehicle->qr_payload);
+
+    $first = $build();
+    $second = $build();
+
+    // Encrypting fresh each time gave a different code every draw, which is
+    // why the card never matched the sticker on the vehicle.
+    expect($second)->toBe($first);
 });
 
 test('QR is regenerated when the sticker number changed', function () {

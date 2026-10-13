@@ -357,5 +357,8 @@
     updateClock();
     setInterval(updateClock, 1000);
 </script>
+
+{{-- The chosen vehicle follows the student between pages. --}}
+@include('partials.vehicle_selection', ['list' => 'myvVehicles', 'select' => 'selectVehicle'])
 </body>
 </html>

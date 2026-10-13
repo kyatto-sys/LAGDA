@@ -137,7 +137,10 @@
                     $firstVehicle = $vehicles->first();
                     $firstUrl = $firstVehicle ? route('vehicle.qr.png', $firstVehicle) : '#';
                 @endphp
-                <a id="downloadLink" href="#" data-url="{{ $firstUrl }}" class="btn-download">
+                {{-- The route answers with the card PNG as an attachment and
+                     its own filename, so the link simply points at it — the
+                     browser saves it, no client-side fetching required. --}}
+                <a id="downloadLink" href="{{ $firstUrl }}" class="btn-download">
                     <i class="fa-solid fa-download"></i> Download Card
                 </a>
                 <button onclick="window.print()" class="btn-print">
@@ -247,8 +250,8 @@
         badge.textContent = '▶ APPROVED';
         badge.className = 'status-badge registered';
         var link = document.getElementById('downloadLink');
-        if (v.qr) { link.dataset.url = v.downloadUrl; link.style.display = ''; }
-        else { link.dataset.url = ''; link.style.display = 'none'; }
+        if (v.qr) { link.href = v.downloadUrl; link.style.display = ''; }
+        else { link.href = '#'; link.style.display = 'none'; }
         document.getElementById('infoStatusText').textContent = v.effective_status === 'approved' ? 'Registered' : (v.effective_status === 'expired' ? 'EXPIRED' : 'Unregistered');
         document.getElementById('infoStatusText').className = v.effective_status === 'approved' ? 'text-green' : 'text-red';
         document.getElementById('infoValidUntil').textContent = v.valid;
@@ -291,33 +294,6 @@
         }
     }
 
-    // The route hands back a PDF card (the same sheet Print shows), so the
-    // download keeps that type — naming it .png is what made the browser say
-    // it could not read the file. The filename is read from the SAME response
-    // so it always matches the student and the vehicle.
-    document.getElementById('downloadLink').addEventListener('click', function(e) {
-        e.preventDefault();
-        var url = this.dataset.url;
-        if (!url) return;
-
-        fetch(url)
-            .then(function(r) {
-                var match = /filename="?([^";]+)"?/.exec(r.headers.get('Content-Disposition') || '');
-                return r.blob().then(function(blob) {
-                    return { blob: blob, name: match ? match[1] : 'QR_Card.pdf' };
-                });
-            })
-            .then(function(file) {
-                var a = document.createElement('a');
-                a.href = URL.createObjectURL(file.blob);
-                a.download = file.name;
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                URL.revokeObjectURL(a.href);
-            });
-    });
-
     function updateClock() {
         const now = new Date();
         const dateOptions = { weekday: 'long', month: 'numeric', day: 'numeric', year: 'numeric' };
@@ -327,5 +303,8 @@
     updateClock();
     setInterval(updateClock, 1000);
 </script>
+
+{{-- The chosen vehicle follows the student between pages. --}}
+@include('partials.vehicle_selection', ['list' => 'vehicles', 'select' => 'selectVehicle'])
 </body>
 </html>
