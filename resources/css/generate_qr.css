@@ -175,9 +175,10 @@ body {
 }
 
 .qr-code-box {
-    /* Matches the reference panel: the code is the point of the card, so
-       it gets the room — a box big enough to scan off the screen. */
-    width: 120px; height: 120px;
+    /* Same box as the student dashboard's vehicle QR — the panel is shared
+       between the two pages, so a different size here would make the same
+       code look like two different things. */
+    width: 80px; height: 80px;
     margin: 0 auto 10px;
     background: #f0f0f0;
     border: 1px solid #ddd;
@@ -459,7 +460,7 @@ body {
     .student-info ul li { font-size: 10px; }
     .hero-right { padding: 8px; }
     .qr-panel { padding: 10px 12px; }
-    .qr-code-box { width: 100px; height: 100px; }
+    .qr-code-box { width: 64px; height: 64px; }
     .content-row { padding: 8px; gap: 8px; }
     .sr-code { font-size: 20px; }
     .coding-day { font-size: 12px; }
