@@ -51,6 +51,17 @@
 
             <h2 class="page-title">Flagged Entries</h2>
 
+            {{-- Two kinds of warning reach this page, and they are kept apart on
+                 purpose. An entry flag is a judgement about a row of data; a
+                 frame warning is a guard pointing at a photograph. They have no
+                 fields in common, so they are two tables rather than one table
+                 with half its cells blank. --}}
+            <p class="page-subtitle">
+                Two kinds of warning land here — a student who went back in
+                through the gate too soon, and a photograph a guard wants an
+                admin to look at. They are listed separately.
+            </p>
+
             @if(session('success'))
                 <div class="alert-success">{{ session('success') }}</div>
             @endif
@@ -83,7 +94,16 @@
                     </div>
             </form>
 
-            {{-- Table --}}
+            {{-- Table 1: entry flags (a rapid re-entry and anything the log itself
+                     raises). The search box belongs to this table alone — it
+                     looks for a name or an SR code, and a photograph has
+                     neither. The date filter applies to both tables. --}}
+            <h3 class="section-heading">
+                <i class="fa-solid fa-flag"></i>
+                Entry Flags
+                <span class="section-count">{{ $flagged->total() }}</span>
+            </h3>
+
             <div class="table-section">
                 <div class="table-scroll">
                 <table class="data-table">
@@ -145,6 +165,75 @@
                             <span class="page-btn disabled"><i class="fa-solid fa-chevron-right"></i></span>
                         @endif
                     </div>
+                </div>
+            </div>
+
+            {{-- Table 2: the warnings a guard raised on captured photographs.
+
+                     No unflag button here, and that is deliberate. Clearing an
+                     entry flag is a note-taking act — "I have seen this row".
+                     Clearing a frame warning would be undoing a guard's
+                     judgement about a photograph, which is the one thing the
+                     guard panel is for and the one thing the admin does not do.
+                     The guard takes it back from their own page. --}}
+            <h3 class="section-heading">
+                <i class="fa-solid fa-camera"></i>
+                Frame Warnings
+                <span class="section-count">{{ count($frameWarnings) }}</span>
+            </h3>
+
+            <div class="table-section">
+                <div class="table-scroll">
+                <table class="data-table frame-warning-table">
+                    <thead>
+                        <tr>
+                            <th>Photo</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Warning</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($frameWarnings as $frame)
+                        <tr>
+                            {{-- The photograph leads, because it is the whole of
+                                 what a guard is pointing at. Thumbnail is
+                                 linked too: on a phone that is the thing you
+                                 actually tap. --}}
+                            <td class="fw-photo">
+                                <a href="{{ route('admin.captured_frames', request()->only('date')) }}"
+                                   title="Open Captured Frames">
+                                    <img src="{{ asset('storage/' . $frame->image_path) }}"
+                                         alt="Captured frame" loading="lazy">
+                                </a>
+                            </td>
+                            <td>{{ $frame->captured_date?->format('M d, Y') ?? '—' }}</td>
+                            <td>{{ $frame->captured_time ? \Carbon\Carbon::parse($frame->captured_time)->format('h:i:s A') : '—' }}</td>
+                            {{-- A photograph has no reason string of its own:
+                                 the warning IS the reason, so the column says
+                                 who raised it and when. --}}
+                            <td>
+                                <span class="fw-by">{{ $frame->flagged_by ?: 'Guard' }}</span>
+                                <span class="fw-when">raised {{ $frame->flagged_at->format('M d, Y h:i A') }}</span>
+                            </td>
+                            <td class="actions">
+                                <a class="btn-edit"
+                                   href="{{ route('admin.captured_frames', request()->only('date')) }}"
+                                   title="View this photo"><i class="fa-solid fa-eye"></i></a>
+                            </td>
+                        </tr>
+                        @empty
+                        <tr>
+                            <td colspan="5" class="empty-cell">
+                                {{ $selectedDate
+                                    ? 'No frame warnings on this date.'
+                                    : 'No frame warnings yet. A guard raises one from the full-size view on the Captured Frames page.' }}
+                            </td>
+                        </tr>
+                        @endforelse
+                    </tbody>
+                </table>
                 </div>
             </div>
 
