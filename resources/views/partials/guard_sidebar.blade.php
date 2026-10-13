@@ -21,9 +21,10 @@
                 <a href="{{ route('guard.frames') }}"><i class="fa-solid fa-camera"></i><span>Captured Frames</span></a>
             </li>
         </ul>
+    </div>
 
+    <div class="sidebar-bottom">
         <div class="sidebar-divider"></div>
-        <div class="sidebar-group-label">Account</div>
         <ul>
             <li class="{{ request()->routeIs('guard.password') ? 'active' : '' }}">
                 <a href="{{ route('guard.password') }}"><i class="fa-solid fa-key"></i><span>Update Account</span></a>

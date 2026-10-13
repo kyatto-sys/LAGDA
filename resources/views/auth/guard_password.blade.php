@@ -33,6 +33,7 @@
             color: #6b7280;
             line-height: 1.4;
         }
+        .account-form-wrap { width: 100%; max-width: 560px; }
     </style>
 </head>
 <body>
@@ -85,9 +86,8 @@
 
 @include('partials.guard_sidebar')
 
-        <div class="main-content">
-            <div class="records-panel">
-                <h2 class="page-title">Update Account</h2>
+        <div class="main">
+            <div class="account-form-wrap">
 
                 @if(session('success'))
                     <div class="alert-success">{{ session('success') }}</div>
@@ -105,7 +105,7 @@
                     </div>
                 @endif
 
-                <div class="card" style="max-width: 520px;">
+                <div class="card">
                     <h2>Guard Account</h2>
 
                     <form method="POST" action="{{ route('guard.password.post') }}">
