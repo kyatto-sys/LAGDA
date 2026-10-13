@@ -340,11 +340,30 @@ body {
 
 /* ── Print styles ── */
 @media print {
+    /* Chrome draws its print header (the date, the page title) and its
+       footer (the page URL, the page number) inside the PAGE MARGIN — that
+       is the strip outside the content box, and it is why "LAGDA - Generate
+       QR Code" and the bsumalvar-lagda.com link were landing on the sheet
+       beside the sticker. Giving the page no margin leaves those nowhere to
+       go, so they drop out and the card is all that prints.
+       The breathing room a real sheet needs is put back as padding below,
+       which lives inside the page rather than in its margin. */
+    @page { margin: 0; }
+
     html, body { background: #fff; margin: 0; padding: 0; }
     .header, .hero, .breadcrumb, .qr-actions, .right-col { display: none !important; }
     .left-col > *:not(.qr-card-selectable) { display: none !important; }
     .content-row { padding: 0; margin: 0; display: block !important; }
-    .left-col { display: block !important; padding: 0; margin: 0; width: 100%; }
+    /* The margin @page no longer supplies, restored as padding so the
+       sticker is not printed hard against the edge of the paper. Sized in
+       inches to stay put whatever the printer's own margins are. */
+    .left-col {
+        display: block !important;
+        box-sizing: border-box;
+        width: 100%;
+        margin: 0;
+        padding: 0.6in;
+    }
     /* The card prints at its true sticker size: 1.5in by 2.5in, measured
        across the WHOLE border (box-sizing), which is what the card is drawn
        to — 420x700px is exactly 3:5. So the print needs no scaling and the
