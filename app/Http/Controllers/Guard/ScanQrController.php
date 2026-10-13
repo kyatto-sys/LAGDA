@@ -240,12 +240,34 @@ class ScanQrController extends Controller
             );
         }
 
+        // Is it CODING DAY today? The booth has to answer the same as the kiosk.
+        //
+        // It did not, and the two gates disagreed about the same vehicle on the
+        // same day: the Pi kiosk refused a coding vehicle at the far end of
+        // the gate, and a guard at this booth waved the same sticker straight
+        // through. Both read the same CodingDay map — one of them just never
+        // asked. Number coding exists to keep traffic off the national road at
+        // rush hour, so letting it through at the booth undoes it, and it is
+        // checked here for the same reason and in the same order as
+        // apiGrantResponse(), so the two can never drift apart again.
+        $codingDay = CodingDay::forSticker($vehicle->sticker_number);
+
+        if ($codingDay === now()->format('l')) {
+            return $this->deny(
+                $request,
+                'Access denied: Vehicle is coding today (' . $codingDay . ').',
+                $user,
+                $vehicle,
+                DeniedScan::CODING_DAY,
+            );
+        }
+
         // --- FLAG LOGIC: possible rapid re-entry (shared rule) ---
         // The full timestamp, because the rule is about how close together two
         // scans are. Passing a date here could not tell 8:00 from 8:05.
         $flagReason = EntryFlag::forNewEntry($user->sr_code, now());
 
-        // sticker_validity is ENUM ['Valid','Invalid','Expired'] in MySQL â€”
+        // sticker_validity is ENUM ['Valid','Invalid','Expired'] in MySQL —
         // make sure the value is one of those.
         $stickerValidity = $vehicle->valid_until
             ? ($vehicle->valid_until->isFuture() ? 'Valid' : 'Expired')
