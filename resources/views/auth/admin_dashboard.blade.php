@@ -10,7 +10,7 @@
     <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-    @vite(['resources/css/admin_main.css'])
+    @vite(['resources/css/admin_main.css', 'resources/js/auto_refresh.js'])
     @vite(['resources/css/header_sidebar.css'])
 </head>
 <body>
@@ -108,7 +108,7 @@
             </form>
 
             <!-- Stat Cards -->
-            <div class="stat-cards">
+            <div class="stat-cards" id="dashboard-stats" data-refresh>
                 <div class="stat-card">
                     <div class="stat-label">Total Vehicles This Month<br>({{ $monthName ?? 'April' }} {{ $year ?? '2026' }})</div>
                     <div class="stat-value">{{ number_format($totalVehicles ?? 0) }}</div>
@@ -127,7 +127,7 @@
             <div class="data-row">
 
                 <!-- Daily Log Table -->
-                <div class="table-section">
+                <div class="table-section" id="dashboard-table" data-refresh>
                     <div class="table-scroll">
                     <table class="data-table">
                         <thead>

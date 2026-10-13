@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LAGDA - Verify Document</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    @vite(['resources/css/admin_main.css'])
+    @vite(['resources/css/admin_main.css', 'resources/js/auto_refresh.js'])
     @vite(['resources/css/header_sidebar.css'])
 </head>
 <body>
@@ -105,7 +105,7 @@
             </form>
 
             <!-- Table -->
-            <div class="table-section">
+            <div class="table-section" id="verify-table" data-refresh>
                 <div class="table-scroll">
                 <table class="data-table">
                     <thead>

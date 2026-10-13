@@ -26,18 +26,20 @@
                 <a href="{{ route('admin.flagged_entries') }}">
                     <i class="fa-solid fa-flag"></i>
                     <span>Flagged Entries</span>
-                    @if(($flaggedCount ?? 0) > 0)
-                    <span class="pending-badge">{{ $flaggedCount }}</span>
-                    @endif
+                    {{-- The wrapper always renders, even at zero, so the
+                         auto-refresh has an element to swap: the badge appearing
+                         from nothing is itself the thing an admin needs to
+                         notice. The inner span is hidden at zero rather than
+                         omitted so that a count dropping to zero has something
+                         to hide. --}}
+                    <span id="nav-flagged-badge" data-refresh><span class="pending-badge{{ ($flaggedCount ?? 0) > 0 ? '' : ' is-empty' }}">{{ $flaggedCount ?? 0 }}</span></span>
                 </a>
             </li>
             <li class="{{ request()->routeIs('admin.verify_document') || request()->routeIs('admin.verify_detail') ? 'active' : '' }}">
                 <a href="{{ route('admin.verify_document') }}">
                     <i class="fa-solid fa-file-circle-check"></i>
                     <span>Verify Document</span>
-                    @if(($pendingCount ?? 0) > 0)
-                    <span class="pending-badge">{{ $pendingCount }}</span>
-                    @endif
+                    <span id="nav-pending-badge" data-refresh><span class="pending-badge{{ ($pendingCount ?? 0) > 0 ? '' : ' is-empty' }}">{{ $pendingCount ?? 0 }}</span></span>
                 </a>
             </li>
         </ul>

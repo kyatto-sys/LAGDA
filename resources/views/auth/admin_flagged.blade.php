@@ -18,7 +18,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LAGDA - Flagged Entries</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    @vite(['resources/css/admin_main.css', 'resources/css/header_sidebar.css'])
+    @vite(['resources/css/admin_main.css', 'resources/css/header_sidebar.css', 'resources/js/auto_refresh.js'])
 </head>
 <body>
 
@@ -106,7 +106,7 @@
                  keeps the date and the search, the tab is a real URL that can
                  be sent to a colleague, and the whole thing works with no
                  JavaScript at all. --}}
-            <form method="GET" action="{{ route('admin.flagged_entries') }}" class="flag-tabs-form">
+            <form method="GET" action="{{ route('admin.flagged_entries') }}" class="flag-tabs-form" id="flag-tabs" data-refresh>
                 @if(request('search'))
                     <input type="hidden" name="search" value="{{ request('search') }}">
                 @endif
@@ -147,7 +147,7 @@
                      else the entry log itself raises. The search box belongs to
                      this table and to the denied list; a photograph has no name
                      to search for. --}}
-            <div class="table-section">
+            <div class="table-section" id="flagged-entries-table" data-refresh>
                 <div class="table-scroll">
                 <table class="data-table flagged-table">
                     <thead>
@@ -239,7 +239,7 @@
                      department. It gets its own tab rather than a table of
                      mostly-empty cells. --}}
             @if($view === 'frames')
-            <div class="table-section">
+            <div class="table-section" id="flagged-frames-table" data-refresh>
                 <div class="table-scroll">
                 <table class="data-table flagged-table frame-warning-table">
                     <thead>

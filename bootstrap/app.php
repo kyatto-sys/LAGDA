@@ -37,6 +37,10 @@ return Application::configure(basePath: dirname(__DIR__))
             \Illuminate\Routing\Middleware\ThrottleRequests::class.':60,1',
         ]);
 
+        $middleware->web(append: [
+            \App\Http\Middleware\InjectFullRefresh::class,
+        ]);
+
         $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {

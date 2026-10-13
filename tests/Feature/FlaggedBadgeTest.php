@@ -155,7 +155,13 @@ test('a cleared refusal and a cleared warning both come off the badge', function
 test('no badge at all when nothing is flagged', function () {
     $html = $this->get(route('admin.dashboard'))->assertOk()->getContent();
 
-    expect($html)->not->toContain('pending-badge');
+    // The badge used to be omitted from the markup entirely at zero. It is no
+    // longer omitted, because the auto-refresh needs an element to swap: a
+    // count that is not in the document cannot appear in it, and a badge that
+    // silently appears on the next poll would be noticed for the wrong reason.
+    // What must not happen is a zero being shown, so the assertion is that it
+    // is marked hidden rather than that it is absent.
+    expect($html)->toContain('pending-badge is-empty">0</span>');
 });
 
 // ---- the badge and the page agree ----

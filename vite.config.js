@@ -24,6 +24,7 @@ export default defineConfig({
                 'resources/css/guard_responsive.css',
                 'resources/js/app.js',
                 'resources/js/bootstrap.js',
+                'resources/js/auto_refresh.js',
                 'resources/js/philippinesLocations.js',
             ],
             refresh: true,

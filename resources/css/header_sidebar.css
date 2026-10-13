@@ -142,6 +142,10 @@ body {
     border-radius: 10px;
     line-height: 1;
 }
+/* A count of zero is hidden rather than omitted from the markup, so that the
+   auto-refresh always has a badge to swap — a number appearing is exactly as
+   much news as a number going up. */
+.pending-badge.is-empty { display: none; }
 .sidebar ul li a {
     display: flex;
     align-items: center;

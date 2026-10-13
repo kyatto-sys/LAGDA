@@ -18,7 +18,7 @@
          without it the <i> renders as nothing and the dropdown looks like
          it has no way to open. --}}
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    @vite(['resources/css/student_dashboard.css', 'resources/js/app.js'])
+    @vite(['resources/css/student_dashboard.css', 'resources/js/app.js', 'resources/js/auto_refresh.js'])
 </head>
 <body>
 
@@ -177,7 +177,7 @@
             </div>
 
             <!-- Entry Logs Table (CENTRALIZED: same entry_records table as admin) -->
-            <div class="logs-section">
+            <div class="logs-section" id="student-entry-logs" data-refresh>
                 <div class="logs-header">RECENT ENTRY LOGS</div>
                 <table class="logs-table">
                     <thead>

@@ -9,7 +9,7 @@
     <title>LAGDA - Manage Records</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     @vite(['resources/css/header_sidebar.css'])
-    @vite(['resources/css/admin_main.css'])
+    @vite(['resources/css/admin_main.css', 'resources/js/auto_refresh.js'])
     @vite(['resources/css/guard_responsive.css'])
 </head>
 <body>
@@ -98,7 +98,7 @@
                     </div>
                 </form>
 
-                <div class="table-section">
+                <div class="table-section" id="guard-records-table" data-refresh>
                     <div class="table-scroll">
                     <table class="data-table">
                         <thead>

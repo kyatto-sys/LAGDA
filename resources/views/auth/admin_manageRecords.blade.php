@@ -9,7 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LAGDA - Manage Records</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    @vite(['resources/css/admin_main.css', 'resources/css/header_sidebar.css'])
+    @vite(['resources/css/admin_main.css', 'resources/css/header_sidebar.css', 'resources/js/auto_refresh.js'])
 </head>
 <body>
 
@@ -99,7 +99,7 @@
         </form>
 
        {{-- Table --}}
-<div class="table-section">
+<div class="table-section" id="records-table" data-refresh>
     <div class="table-scroll">
     <table class="data-table">
         <thead>
