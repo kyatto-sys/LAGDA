@@ -227,8 +227,10 @@ class ScanQrController extends Controller
             return $this->deny($request, 'Access denied: Vehicle sticker expired on ' . $vehicle->valid_until->format('F j, Y') . '. Please renew.');
         }
 
-        // --- FLAG LOGIC: multiple entries in one day (shared rule) ---
-        $flagReason = EntryFlag::forNewEntry($user->sr_code, today());
+        // --- FLAG LOGIC: possible rapid re-entry (shared rule) ---
+        // The full timestamp, because the rule is about how close together two
+        // scans are. Passing a date here could not tell 8:00 from 8:05.
+        $flagReason = EntryFlag::forNewEntry($user->sr_code, now());
 
         // sticker_validity is ENUM ['Valid','Invalid','Expired'] in MySQL —
         // make sure the value is one of those.
@@ -533,8 +535,8 @@ class ScanQrController extends Controller
             ]);
         }
 
-        // --- FLAG LOGIC: multiple entries in one day (shared rule, like the guard flow) ---
-        $flagReason = EntryFlag::forNewEntry($user->sr_code, today());
+        // --- FLAG LOGIC: possible rapid re-entry (shared rule, like the guard flow) ---
+        $flagReason = EntryFlag::forNewEntry($user->sr_code, now());
 
         // sticker_validity ENUM guard (MySQL 1265 fix).
         $stickerValidity = $vehicle->valid_until

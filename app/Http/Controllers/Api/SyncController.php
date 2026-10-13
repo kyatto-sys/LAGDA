@@ -180,10 +180,13 @@ class SyncController extends Controller
                     ? $entry['sticker_validity']
                     : 'Valid';
 
-                // --- FLAG LOGIC (server-side): 2nd+ entry of this student
-                // on the entry's date is flagged — same shared rule as
-                // guard/kiosk/YOLO paths. The Pi never sends a meaningful
-                // flag_reason, so the server always computes it.
+                // --- FLAG LOGIC (server-side): a scan within 15 minutes of this
+                // student's previous one is flagged as a possible rapid
+                // re-entry — the same shared rule as the guard/kiosk/YOLO
+                // paths. The Pi never sends a meaningful flag_reason, so the
+                // server always computes it. $scannedAt is the entry's own
+                // timestamp, which is what the rule is measured against: a
+                // batch uploaded at once still holds the gaps it scanned at.
                 $flagReason = EntryFlag::forNewEntry($user->sr_code, $scannedAt);
 
                 // Record in entry_records — the PERMANENT log of entries.

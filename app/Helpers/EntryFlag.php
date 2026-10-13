@@ -7,48 +7,120 @@ use App\Models\EntryRecord;
 use Carbon\Carbon;
 
 /**
- * EntryFlag — the shared "multiple entries in one day" rule.
+ * EntryFlag — the shared "possible rapid re-entry" rule.
  *
- * Used by ALL FOUR entry paths (guard panel scan, Pi online verify,
- * YOLO compliant pass, offline sync upload) so repeated entries are
- * flagged no matter where the scan happened:
- *   - 1st entry of a student on a date  -> Normal (null)
- *   - 2nd+ entry on the same date       -> 'Multiple Entries' (latest only;
- *                                          older flags of that date are cleared)
+ * Used by ALL entry paths (guard panel scan, Pi online verify, YOLO compliant
+ * pass, offline sync upload) so a rapid re-entry is flagged no matter which
+ * gate the pair of scans came through:
+ *   - first entry of a student on a date      -> Normal (null)
+ *   - another entry 15 minutes or less later  -> 'Possible Rapid Re-entry'
+ *   - anything further out than that           -> Normal (null)
  *
- * DENIED scans, violations, and guests never reach this helper, so they
- * are never flagged — same as before.
+ * This replaced an older rule that flagged every second entry of a student on
+ * a date. It flagged the ordinary far more often than the extraordinary: a
+ * student who went out to lunch and came back had two entries, and so did one
+ * who believed they had already been scanned. Those flags said a great deal
+ * that turned out not to be true, which is the worst thing a flag can do — an
+ * admin learns to skim past them and then misses the one that matters.
+ *
+ * The short gap is what makes it worth a look. A vehicle cannot leave a gate,
+ * drive away and come back inside a quarter of an hour, so two scans that
+ * close together mean either the vehicle never left, or the first scan should
+ * not have been recorded at all.
+ *
+ * DENIED scans, violations and guests never reach this helper, so they are
+ * never flagged — same as before.
  */
 class EntryFlag
 {
-    public const MULTIPLE_ENTRIES = 'Multiple Entries';
+    public const RAPID_RE_ENTRY = 'Possible Rapid Re-entry';
+
+    /**
+     * How close together two scans have to be to be worth a look.
+     *
+     * Not a setting to tune in a hurry: it is the line between "this vehicle
+     * could not have driven away and come back" and "it easily could", so it
+     * is a deliberate number rather than a round one.
+     */
+    public const WINDOW_MINUTES = 15;
 
     /**
      * Compute the flag for a NEW entry being recorded.
      *
+     * Called BEFORE the entry is written, so the entry being judged is not in
+     * the table yet.
+     *
      * @param string $srCode the student's SR code
-     * @param Carbon $date   the entry's date (entry_date / scanned_at)
-     * @return string|null   'Multiple Entries' or null (Normal)
+     * @param Carbon $at     when this entry happened. The full timestamp, not
+     *                       just the date — the whole rule is about the gap
+     *                       between two moments, and a date cannot say it.
      */
-    public static function forNewEntry(string $srCode, Carbon $date): ?string
+    public static function forNewEntry(string $srCode, Carbon $at): ?string
     {
-        $alreadyEntered = EntryRecord::where('sr_code', $srCode)
-            ->whereDate('entry_date', $date)
-            ->exists();
+        $previous = self::previousScanAt($srCode, $at);
 
-        if (! $alreadyEntered) {
+        if (! $previous) {
             return null;
         }
 
-        // Clear old flags so only the latest entry of the day is flagged.
-        EntryRecord::where('sr_code', $srCode)
-            ->whereDate('entry_date', $date)
-            ->update(['flag_reason' => null]);
+        // "15 minutes or less" is inclusive, and the boundary is where most of
+        // the decisions fall: a vehicle 16 minutes away has cleared the car
+        // park and the gate approach and turned around. So the comparison is
+        // exact rather than rounded in either direction.
+        //
+        // The absolute flag is not decoration. In Carbon 3 diffInMinutes is
+        // SIGNED, so measuring from the new scan back to the earlier one gives
+        // a NEGATIVE number — and a negative number always compares as less
+        // than the window. Ask for the gap the wrong way round and every
+        // re-entry on earth gets flagged, including the student back from
+        // lunch who is six hours away. It passes every test that only checks
+        // that something IS flagged, and fails silently on all the ones that
+        // check that something is NOT.
+        $gap = $at->diffInMinutes($previous, true);
 
-        EntryLog::where('sr_code', $srCode)
-            ->whereDate('scanned_at', $date)
-            ->update(['flag_reason' => null, 'is_flagged' => false]);
+        return $gap <= self::WINDOW_MINUTES ? self::RAPID_RE_ENTRY : null;
+    }
 
-        return self::MULTIPLE_ENTRIES;
+    /**
+     * The most recent scan of this student that happened BEFORE $at.
+     *
+     * Both logs are searched, because a re-entry worth flagging does not care
+     * which gate the two scans came through. Ten minutes between a scan at the
+     * guard's browser and a scan at the kiosk is the entire evidence; looking
+     * at one log would find nothing and wave it through.
+     *
+     * @return Carbon|null null when this is the student's first scan
+     */
+    private static function previousScanAt(string $srCode, Carbon $at): ?Carbon
+    {
+        $fromLog = EntryLog::where('sr_code', $srCode)
+            ->where('scanned_at', '<=', $at)
+            ->max('scanned_at');
+
+        // entry_records keeps the date and the time in separate columns, so the
+        // gap cannot be asked for in SQL without assumptions that break on
+        // SQLite and again at midnight. A student has a handful of rows a day,
+        // so they are read and the gap worked out here — once, in one place,
+        // rather than in four entry paths that would each get it slightly
+        // wrong.
+        // Inclusive on both sides. entry_records keeps the time only to the second,
+        // so a guard tapping the scanner twice in one go leaves two rows with an
+        // identical timestamp; treating that as "no previous scan" would let
+        // the shortest re-entry of all through untouched.
+        $fromRecord = EntryRecord::where('sr_code', $srCode)
+            ->whereDate('entry_date', $at->toDateString())
+            ->get(['entry_date', 'entry_time'])
+            ->map(fn (EntryRecord $record) => Carbon::parse(
+                $record->entry_date->toDateString() . ' ' . $record->entry_time
+            ))
+            ->filter(fn (Carbon $when) => $when->lessThanOrEqualTo($at))
+            ->sortByDesc(fn (Carbon $when) => $when->getTimestamp())
+            ->first();
+
+        return collect([$fromLog, $fromRecord])
+            ->filter()
+            ->map(fn ($when) => Carbon::parse($when))
+            ->sortByDesc(fn (Carbon $when) => $when->getTimestamp())
+            ->first();
     }
 }

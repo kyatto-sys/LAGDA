@@ -8,6 +8,7 @@
 // ============================================================
 
 use App\Models\User;
+use App\Helpers\EntryFlag;
 use App\Models\Vehicle;
 use App\Models\EntryLog;
 use App\Models\EntryRecord;
@@ -219,6 +220,6 @@ test('sync entries flags the second offline entry on the same day', function () 
     expect(EntryRecord::where('sr_code', $user->sr_code)->count())->toBe(2);
 
     $latest = EntryRecord::where('sr_code', $user->sr_code)->latest('id')->first();
-    expect($latest->flag_reason)->toBe('Multiple Entries');
+    expect($latest->flag_reason)->toBe(EntryFlag::RAPID_RE_ENTRY);
     expect(EntryLog::where('sr_code', $user->sr_code)->where('is_flagged', true)->count())->toBe(1);
 });

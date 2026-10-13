@@ -9,6 +9,7 @@
 // ============================================================
 
 use App\Models\Admin;
+use App\Helpers\EntryFlag;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Models\RegistrationRequest;
@@ -238,7 +239,7 @@ test('admin can export records as CSV', function () {
 test('admin can unflag an entry', function () {
     $log = EntryLog::create([
         'sr_code' => '23-55555', 'full_name' => 'Flag Person',
-        'is_flagged' => true, 'flag_reason' => 'Multiple Entries',
+        'is_flagged' => true, 'flag_reason' => EntryFlag::RAPID_RE_ENTRY,
         'scanned_at' => now(), 'source' => 'qr',
     ]);
     $this->patch(route('admin.flagged_entries.unflag', $log->id))->assertSessionHas('success');

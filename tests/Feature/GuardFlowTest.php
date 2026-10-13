@@ -167,7 +167,7 @@ test('guard scanner XHR denied scan returns DENIED JSON', function () {
         ->assertOk()
         ->assertJsonPath('status', 'DENIED');
 });
-test('guard scan flags multiple entries', function () {
+test('guard scan flags a rapid re-entry', function () {
     $user = User::factory()->create(['sr_code' => '23-72727', 'name' => 'Liza Soberano']);
     $vehicle = Vehicle::factory()->create([
         'user_id' => $user->id,
