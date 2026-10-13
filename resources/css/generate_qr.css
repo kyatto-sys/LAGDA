@@ -249,11 +249,12 @@ body {
    student's name in caps, then the code), so printing it, downloading it
    and "Save image as" on it all produce the same document. */
 .qr-card {
-    /* The card is NOT shown on the page — the panel above carries the code
-       and the page stays as compact as the reference. It only appears when
-       printing or downloading, which is where the seal, the university line
-       and the student's name belong. */
-    display: none;
+    /* The card the Print and Download buttons hand back, shown here at
+       sticker size. The column it sits in is flexible and stretches across
+       the page, and the card is portrait (420x600), so the width is fixed
+       rather than following the column — otherwise one small sticker
+       becomes taller than the screen. */
+    display: block;
     width: 280px;
     max-width: 100%;
     background: #fff;
