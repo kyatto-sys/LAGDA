@@ -199,8 +199,15 @@ test('storeViolation logs violation and captures frame', function () {
 
     $response->assertOk()->assertJson(['status' => 'violation_logged']);
 
-    expect(EntryLog::where('source', 'yolo')->first())->not->toBeNull();
-    expect(CapturedFrame::count())->toBe(1);
+    $log = EntryLog::where('source', 'yolo')->first();
+    expect($log)->not->toBeNull();
+    expect($log->is_flagged)->toBeTrue();
+    expect($log->flag_reason)->toBe('Gate Bypass (No QR Scan)');
+
+    $frame = CapturedFrame::first();
+    expect($frame)->not->toBeNull();
+    expect($frame->isFlagged())->toBeTrue();
+    expect($frame->flagged_by)->toBe('YOLO Gate Camera (Bypass)');
 });
 
 
@@ -336,6 +343,46 @@ test('storeLog resolves the vehicle when plate is UNKNOWN and student has one ve
     expect($trace)->not->toBeNull();
     expect($trace->vehicle_type)->toBe('Car');
     expect($trace->vehicle_type)->not->toBe('Unknown');
+});
+
+test('storeLog resolves vehicle from recent scan when student has multiple vehicles', function () {
+    $user = User::factory()->create(['sr_code' => '23-77799', 'department' => 'CICS']);
+    $car = Vehicle::factory()->create([
+        'user_id' => $user->id,
+        'sticker_number' => 'S26-801',
+        'vehicle_type' => 'Car',
+        'valid_until' => now()->addMonth(),
+    ]);
+    $motorcycle = Vehicle::factory()->create([
+        'user_id' => $user->id,
+        'sticker_number' => 'S26-802',
+        'vehicle_type' => 'Motorcycle',
+        'valid_until' => now()->addMonth(),
+    ]);
+
+    // Student just scanned the motorcycle sticker at the gate
+    EntryLog::create([
+        'sr_code'        => $user->sr_code,
+        'full_name'      => $user->name,
+        'department'     => $user->department,
+        'vehicle_type'   => 'Motorcycle',
+        'sticker_number' => 'S26-802',
+        'scanned_at'     => now(),
+        'source'         => 'api',
+    ]);
+
+    $response = $this->postJson('/api/student/vehicle-log?token=' . $this->token, [
+        'plate_number' => 'UNKNOWN',
+        'timestamp' => now()->format('Y-m-d\TH:i:sP'),
+        'student_id' => $user->sr_code,
+    ]);
+
+    $response->assertOk()->assertJson(['status' => 'ok']);
+
+    $trace = EntryLog::where('sr_code', $user->sr_code)->where('source', 'yolo')->first();
+    expect($trace)->not->toBeNull();
+    expect($trace->vehicle_type)->toBe('Motorcycle');
+    expect($trace->sticker_number)->toBe('S26-802');
 });
 
 test('recentScan finds a guest scan for student_id GUEST', function () {

@@ -95,3 +95,24 @@ test('guard scanning an unknown QR returns error', function () {
     $response->assertSessionHas('error');
     $this->assertDatabaseCount('entry_records', 0);
 });
+
+test('guard scanning on coding day is denied', function () {
+    // Determine sticker ending matching today's coding day
+    $today = now()->format('l');
+    $codingMap = [
+        'Monday'    => 'S26-009',
+        'Tuesday'   => 'S26-007',
+        'Wednesday' => 'S26-005',
+        'Thursday'  => 'S26-003',
+        'Friday'    => 'S26-001',
+    ];
+    $sticker = $codingMap[$today] ?? 'S26-007';
+
+    $this->vehicle->update(['sticker_number' => $sticker]);
+    $qr = Crypt::encryptString($this->user->sr_code . '|' . $sticker);
+
+    $response = $this->post('/guard/scan-qr', ['qr_code' => $qr]);
+
+    $response->assertSessionHas('error');
+    $this->assertDatabaseCount('entry_records', 0);
+});

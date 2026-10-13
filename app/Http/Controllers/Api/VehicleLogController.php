@@ -157,13 +157,26 @@ class VehicleLogController extends Controller
         }
 
         // The YOLO gate has no license-plate recognition, so plate_number
-        // is always "UNKNOWN" and $vehicle is null here. If the identified
-        // student owns exactly ONE vehicle, use it — so vehicle_type,
-        // sticker number, and validity resolve correctly instead of
-        // 'Unknown'. (With 2+ vehicles the correct one can't be
-        // determined, so it stays 'Unknown'.)
-        if (!$vehicle && $user && $user->vehicles->count() === 1) {
-            $vehicle = $user->vehicles->first();
+        // is always "UNKNOWN" and $vehicle is null here.
+        // Resolve the vehicle: if the student owns 1 vehicle, use it.
+        // If the student owns 2+ vehicles, match the vehicle using the sticker number
+        // they just scanned at the gate.
+        if (!$vehicle && $user) {
+            if ($user->vehicles->count() === 1) {
+                $vehicle = $user->vehicles->first();
+            } else {
+                $recentScan = EntryLog::where('sr_code', $user->sr_code)
+                    ->whereIn('source', ['qr', 'api'])
+                    ->whereNotNull('sticker_number')
+                    ->latest('scanned_at')
+                    ->first();
+
+                if ($recentScan) {
+                    $vehicle = $user->vehicles()
+                        ->where('sticker_number', $recentScan->sticker_number)
+                        ->first();
+                }
+            }
         }
 
         // OFFLINE-FIRST: if this exact event was already recorded (a replay
@@ -284,6 +297,8 @@ class VehicleLogController extends Controller
             'department'     => $user?->department ?? 'N/A',
             'vehicle_type'   => $vehicle?->vehicle_type ?? 'Unknown',
             'sticker_number' => $vehicle?->sticker_number,
+            'flag_reason'    => 'Gate Bypass (No QR Scan)',
+            'is_flagged'     => true,
             'scanned_at'     => $violationTime,
             'source'         => 'yolo',
             'client_id'      => $request->client_id,
@@ -292,12 +307,14 @@ class VehicleLogController extends Controller
         // Save the evidence image in public storage (storage/app/public/violations/).
         $path = $request->file('evidence')->store('violations', 'public');
 
-        // Also record in the captured_frames table (the table of captured images).
+        // Also record in the captured_frames table with a frame warning.
         CapturedFrame::create([
             'camera_name'   => 'YOLO Gate Camera',
             'image_path'    => $path,
             'captured_date' => $violationTime->toDateString(),
             'captured_time' => $violationTime->format('H:i:s'),
+            'flagged_at'    => $violationTime,
+            'flagged_by'    => 'YOLO Gate Camera (Bypass)',
         ]);
 
         Log::warning('YOLO logged violation', [
