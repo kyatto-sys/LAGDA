@@ -110,6 +110,22 @@ test('a student cannot raise a warning on a frame', function () {
     expect($frame->refresh()->flagged_at)->toBeNull();
 });
 
+test('the guard page carries every identifier its warning button needs', function () {
+    $html = $this->actingAs(makeGuard(), 'guard')->get(route('guard.frames'))->assertOk()->getContent();
+
+    // The button's handler reads each of these. Any one of them missing is
+    // a ReferenceError at tap time — which surfaces only as "Could not save
+    // the warning", with nothing said about the real cause. That is exactly
+    // what happened once already: the endpoint URL was dropped while the
+    // handler was being moved between scopes, and no other test noticed
+    // because the page still rendered and the route still worked.
+    expect($html)->toContain('const flagUrl =');
+    expect($html)->toContain('window.toggleFrameFlag');
+    expect($html)->toContain('window.renderModalFlag');
+    expect($html)->toContain('id="modalFlagBtn"');
+    expect($html)->toContain('id="modalFlagLabel"');
+});
+
 test("the guard's full-size view carries the warning button", function () {
     $this->actingAs(makeGuard(), 'guard')
         ->get(route('guard.frames'))

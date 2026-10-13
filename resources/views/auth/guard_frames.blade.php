@@ -224,10 +224,18 @@
         <a href="{{ route('guard.records') }}"><i class="fa-solid fa-folder"></i><span>Manage Records</span></a>
         <a href="{{ route('guard.scan_qr') }}"><i class="fa-solid fa-qrcode"></i><span>Scan QR Code</span></a>
         <a href="{{ route('guard.frames') }}" class="active"><i class="fa-solid fa-eye"></i><span>Captured Frames</span></a>
+        <a href="{{ route('guard.password') }}"><i class="fa-solid fa-key"></i><span>Account</span></a>
     </nav>
 
     <div class="modal-overlay" id="imgModal">
         <div class="img-modal-box">
+            {{-- Closing is a glance and a tap, so the control is an X in the
+                 corner of the popup rather than a labelled button parked
+                 underneath the photo — the corner is where a thumb already
+                 goes for it. --}}
+            <button type="button" class="img-modal-close" onclick="closeImgModal()" aria-label="Close">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
             <h3 id="imgModalTitle">Captured Frame</h3>
             <div class="img-modal-nav-wrapper">
                 <button type="button" class="img-nav-arrow img-nav-left" onclick="prevFrame()"><i class="fa-solid fa-chevron-left"></i></button>
@@ -247,7 +255,6 @@
                 </div>
                 <button type="button" class="img-nav-arrow img-nav-right" onclick="nextFrame()"><i class="fa-solid fa-chevron-right"></i></button>
             </div>
-            <button class="btn-close-img" onclick="closeImgModal()">Close</button>
         </div>
     </div>
 
@@ -411,6 +418,11 @@
         // ---- Auto-reload / Live update for Guard ----
         (function(){
             const pollUrl = "{{ route('guard.frames.poll') }}";
+            // The warning endpoint takes the frame id in the path, so this is
+            // that URL carrying a placeholder the handler swaps out per tap.
+            // Lives here because toggleFrameFlag() below does, and a missing
+            // one is a ReferenceError the moment a guard taps the button.
+            const flagUrl = @json(route('guard.frames.flag', '__FRAME__'));
             let livePendingFrames = null;
             let livePendingTotal = null;
             let liveUpdateTimer = null;

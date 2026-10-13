@@ -223,6 +223,12 @@
 
     <div class="modal-overlay" id="imgModal">
         <div class="img-modal-box">
+            {{-- An X in the corner rather than a labelled Close button
+                 underneath the photo — the same control the guard panel
+                 uses, so both panels close a picture the same way. --}}
+            <button type="button" class="img-modal-close" onclick="closeImgModal()" aria-label="Close">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
             <h3 id="imgModalTitle">Captured Frame</h3>
             <div class="img-modal-nav-wrapper">
                 <button type="button" class="img-nav-arrow img-nav-left" onclick="prevFrame()"><i class="fa-solid fa-chevron-left"></i></button>
@@ -232,9 +238,10 @@
                 </div>
                 <button type="button" class="img-nav-arrow img-nav-right" onclick="nextFrame()"><i class="fa-solid fa-chevron-right"></i></button>
             </div>
+            {{-- Only the destructive action is left down here — closing the
+                 photo is the X in the corner now. --}}
             <div class="modal-actions">
                 <button type="button" class="btn-danger" onclick="openDeleteModal(currentImgFrameId)">Delete</button>
-                <button class="btn-close-img" onclick="closeImgModal()">Close</button>
             </div>
         </div>
     </div>

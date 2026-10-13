@@ -993,6 +993,9 @@
 
 /* Image modal (captured frames) */
 .img-modal-box {
+    /* The close X is pinned to this box's corner, so it has to be the
+       containing element rather than the overlay behind it. */
+    position: relative;
     background: #111;
     border-radius: 12px;
     padding: 20px;
@@ -1028,23 +1031,34 @@
 }
 .img-modal-placeholder i { color: #222; }
 /* The rule above would pin the warning button's own icon dark grey, which
-   turns invisible once the button goes red. Let it take the button's colour
-   instead — that is what makes it white when a warning is on. */
+   turns invisible once the button lights up. Let it take the button's
+   colour instead — that is what makes it white when a warning is on. */
 .img-modal-placeholder .frame-flag-btn i { color: inherit; }
-.btn-close-img {
-    background: #333;
-    color: #fff;
-    border: none;
-    border-radius: 6px;
-    padding: 8px 28px;
-    font-size: 13px;
-    font-weight: 600;
+
+/* Closing a photo is a glance and a tap, so the control is an X in the
+   corner of the popup rather than a labelled button parked underneath the
+   picture — the corner is where a thumb already goes for it. Light on the
+   near-black box, and it only brightens on hover. */
+.img-modal-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 5;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.10);
+    color: #ddd;
+    font-size: 15px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
-    font-family: inherit;
-    align-self: flex-end;
-    transition: background 0.15s;
+    transition: background 0.15s ease, color 0.15s ease;
 }
-.btn-close-img:hover { background: #555; }
+.img-modal-close:hover { background: rgba(255,255,255,0.24); color: #fff; }
 
 /* Image modal arrow navigation — smoother, more visible */
 .img-modal-nav-wrapper {
@@ -1450,7 +1464,13 @@
    have to go looking for. */
 
 /* The mark itself. Top right of the picture, opposite where the admin's
-   selection check sits, so the two never collide. */
+   selection check sits, so the two never collide.
+
+   ORANGE, not the site's maroon: maroon is what this panel uses for ordinary
+   chrome — the frame numbers, the selection ring — so a warning in it would
+   read as one more ordinary thing. Orange is the one colour on the page that
+   means "stop and look", and it stays legible both over a dark photo and
+   over the white tile around it. */
 .frame-flag {
     position: absolute;
     top: 8px;
@@ -1464,7 +1484,7 @@
     justify-content: center;
     font-size: 14px;
     line-height: 1;
-    background: #8B0000;
+    background: #ea580c;
     color: #fff;
     box-shadow: 0 2px 8px rgba(0,0,0,0.25);
     cursor: help;
@@ -1492,10 +1512,10 @@
     box-shadow: 0 2px 10px rgba(0,0,0,0.25);
     transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
-.frame-flag-btn:hover { transform: translateY(-1px); color: #8B0000; }
+.frame-flag-btn:hover { transform: translateY(-1px); color: #ea580c; }
 .frame-flag-btn.is-on {
-    background: #8B0000;
-    border-color: #8B0000;
+    background: #ea580c;
+    border-color: #ea580c;
     color: #fff;
 }
 /* Set while the request is in flight: the button is disarmed then, so this

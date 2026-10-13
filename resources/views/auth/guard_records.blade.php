@@ -161,6 +161,7 @@
         <a href="{{ route('guard.records') }}" class="active"><i class="fa-solid fa-folder"></i><span>Manage Records</span></a>
         <a href="{{ route('guard.scan_qr') }}"><i class="fa-solid fa-qrcode"></i><span>Scan QR Code</span></a>
         <a href="{{ route('guard.frames') }}"><i class="fa-solid fa-eye"></i><span>Captured Frames</span></a>
+        <a href="{{ route('guard.password') }}"><i class="fa-solid fa-key"></i><span>Account</span></a>
     </nav>
 
     <script>
