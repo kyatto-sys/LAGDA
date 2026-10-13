@@ -169,15 +169,20 @@
 
             <div class="info-box">
                 <div class="info-box-title">Last Entry</div>
+                {{-- The two lines carry ids because the vehicle selector
+                     switches vehicles WITHOUT a reload: the box has to be
+                     rewritten in place, and a vehicle with no entry of its
+                     own says so rather than borrowing another's. --}}
                 @if($lastEntry ?? null)
-                    <div class="last-entry-day">
+                    <div class="last-entry-day" id="lastEntryDay">
                         {{ \Carbon\Carbon::parse($lastEntry->scanned_at)->isToday() ? 'Today' : \Carbon\Carbon::parse($lastEntry->scanned_at)->format('F d, Y') }}
                     </div>
-                    <div class="last-entry-time text-red">
+                    <div class="last-entry-time text-red" id="lastEntryTime">
                         {{ \Carbon\Carbon::parse($lastEntry->scanned_at)->format('F d, Y | h:i:s A') }}
                     </div>
                 @else
-                    <div class="last-entry-day">No entries yet.</div>
+                    <div class="last-entry-day" id="lastEntryDay">No entries yet.</div>
+                    <div class="last-entry-time text-red" id="lastEntryTime" style="display:none"></div>
                 @endif
             </div>
 
@@ -187,7 +192,12 @@
 
 <script>
     @php
-        $vehiclesJson = $vehicles->map(function ($v) {
+        // Each vehicle carries its OWN last entry, so switching vehicles can
+        // rewrite the Last Entry box without a reload.
+        $vehiclesJson = $vehicles->map(function ($v) use ($lastEntries) {
+            $le = $lastEntries[$v->sticker_number] ?? null;
+            $at = $le ? \Carbon\Carbon::parse($le->scanned_at) : null;
+
             return [
                 'sticker' => $v->sticker_number ?? '—',
                 'plate' => $v->plate_number ?? '—',
@@ -197,6 +207,10 @@
                 'valid' => $v->valid_until ? $v->valid_until->format('F d, Y') : '—',
                 'qr' => $v->qr_code ? 'data:image/svg+xml;base64,' . base64_encode($v->qr_code) : '',
                 'downloadUrl' => route('vehicle.qr.png', $v),
+                'lastEntry' => $at ? [
+                    'day' => $at->isToday() ? 'Today' : $at->format('F d, Y'),
+                    'time' => $at->format('F d, Y | h:i:s A'),
+                ] : null,
             ];
         });
     @endphp
@@ -239,6 +253,19 @@
         document.getElementById('infoStatusText').className = v.effective_status === 'approved' ? 'text-green' : 'text-red';
         document.getElementById('infoValidUntil').textContent = v.valid;
         document.getElementById('srCodeBoxSticker').textContent = v.sticker;
+
+        // THE LAST ENTRY FOLLOWS THE VEHICLE. A vehicle with no entry of its
+        // own says so, rather than keeping the previous vehicle's log — which
+        // is what happened before, when the box was filled once on load.
+        var le = v.lastEntry;
+        var leDay = document.getElementById('lastEntryDay');
+        var leTime = document.getElementById('lastEntryTime');
+        if (leDay) leDay.textContent = le ? le.day : 'No entries yet.';
+        if (leTime) {
+            leTime.textContent = le ? le.time : '';
+            leTime.style.display = le ? '' : 'none';
+        }
+
         var digits = v.sticker.replace(/[^0-9]/g, '');
         if (digits === '') {
             document.getElementById('codingDayDisplay').textContent = 'None';

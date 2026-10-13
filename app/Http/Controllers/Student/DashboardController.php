@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
 use App\Models\EntryRecord;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Endroid\QrCode\Builder\Builder;
@@ -30,11 +31,49 @@ class DashboardController extends Controller
         // same vehicle type, same validity). entry_logs stays only for the
         // live/online lookups the gate systems use.
         $entryLogs = EntryRecord::where('sr_code', $user->sr_code)->latest()->paginate(5);
-        $lastEntry = $entryLogs->first();
+
+        // LAST ENTRY FOLLOWS THE VEHICLE ON SCREEN. The dashboard's selector
+        // switches vehicles without reloading, so the Last Entry box must
+        // describe the vehicle on screen — not whichever of the student's
+        // vehicles entered the gate last. One entry per sticker, taken from
+        // the same entry_records table the Recent Entry Logs above read.
+        $lastEntries = $this->lastEntryBySticker($user, $vehicles);
+        $lastEntry = $vehicle ? ($lastEntries[$vehicle->sticker_number] ?? null) : null;
 
         $this->ensureProfileQr($user, $vehicle);
 
-        return view('auth.student_dashboard', compact('vehicle', 'vehicles', 'entryLogs', 'lastEntry'));
+        return view('auth.student_dashboard', compact('vehicle', 'vehicles', 'entryLogs', 'lastEntry', 'lastEntries'));
+    }
+
+    /**
+     * The most recent EntryRecord FOR EACH of the student's vehicles, keyed
+     * by sticker number.
+     *
+     * The dashboard opens on vehicle 1, but its selector switches vehicles
+     * without a reload, so every vehicle's last entry has to be ready. The
+     * dashboard reads entry_records (sticker_no), which is the same table
+     * the admin Manage Records page reads, so the two never disagree.
+     *
+     * @return array<string, EntryRecord>
+     */
+    private function lastEntryBySticker(User $user, $vehicles): array
+    {
+        // The vehicle carries sticker_number; entry_records names the same
+        // value sticker_no — so the vehicles are plucked by their own column
+        // and matched against the record's.
+        $stickers = $vehicles->pluck('sticker_number')->filter()->values();
+
+        if ($stickers->isEmpty()) {
+            return [];
+        }
+
+        return EntryRecord::where('sr_code', $user->sr_code)
+            ->whereIn('sticker_no', $stickers)
+            ->latest()
+            ->get()
+            ->unique('sticker_no')
+            ->keyBy('sticker_no')
+            ->all();
     }
 
     // HELPER: if the student has no profile_qr_code yet, generate one.

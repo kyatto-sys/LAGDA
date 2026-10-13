@@ -252,14 +252,15 @@
             <div class="info-box">
                 <div class="info-box-title">Last Entry</div>
                 @if($lastEntry ?? null)
-                    <div class="last-entry-day">
+                    <div class="last-entry-day" id="lastEntryDay">
                         {{ $lastEntry->entry_date->isToday() ? 'Today' : $lastEntry->entry_date->format('F d, Y') }}
                     </div>
-                    <div class="last-entry-time text-red">
+                    <div class="last-entry-time text-red" id="lastEntryTime">
                         {{ $lastEntry->entry_date->format('F d, Y') }} | {{ \Carbon\Carbon::parse($lastEntry->entry_time)->format('h:i:s A') }}
                     </div>
                 @else
-                    <div class="last-entry-day">No entries yet.</div>
+                    <div class="last-entry-day" id="lastEntryDay">No entries yet.</div>
+                    <div class="last-entry-time text-red" id="lastEntryTime" style="display:none"></div>
                 @endif
             </div>
 
@@ -267,7 +268,13 @@
     </div>
 
      @php
-        $dashVehiclesJson = $vehicles->map(function ($v) {
+        // Each vehicle carries its OWN last entry, so switching vehicles can
+        // rewrite the Last Entry box without a reload. The dashboard reads
+        // entry_records, where the date and the time are separate columns.
+        $dashVehiclesJson = $vehicles->map(function ($v) use ($lastEntries) {
+            $le = $lastEntries[$v->sticker_number] ?? null;
+            $day = $le ? $le->entry_date : null;
+
             return [
                 'sticker' => $v->sticker_number ?? '—',
                 'plate' => $v->plate_number ?? '—',
@@ -276,6 +283,10 @@
                 'effective_status' => $v->effective_status,
                 'valid' => $v->valid_until ? $v->valid_until->format('F d, Y') : '—',
                 'qr' => $v->qr_code ? 'data:image/svg+xml;base64,' . base64_encode($v->qr_code) : '',
+                'lastEntry' => $day ? [
+                    'day' => $day->isToday() ? 'Today' : $day->format('F d, Y'),
+                    'time' => $day->format('F d, Y') . ' | ' . \Carbon\Carbon::parse($le->entry_time)->format('h:i:s A'),
+                ] : null,
             ];
         });
     @endphp
@@ -316,6 +327,20 @@
                 badge.className = 'status-badge registered';
             }
             document.querySelector('.sr-code-box .sr-code').textContent = v.sticker;
+
+            // THE LAST ENTRY FOLLOWS THE VEHICLE. A vehicle with no entry of
+            // its own says so, rather than keeping the previous vehicle's
+            // log — which is what happened before, when the box was filled
+            // once on load.
+            var le = v.lastEntry;
+            var leDay = document.getElementById('lastEntryDay');
+            var leTime = document.getElementById('lastEntryTime');
+            if (leDay) leDay.textContent = le ? le.day : 'No entries yet.';
+            if (leTime) {
+                leTime.textContent = le ? le.time : '';
+                leTime.style.display = le ? '' : 'none';
+            }
+
             var codingDayEl = document.querySelector('.sr-code-box .coding-day');
             if (codingDayEl) {
                 var digits = v.sticker.replace(/[^0-9]/g, '');

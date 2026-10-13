@@ -27,9 +27,17 @@ class VehicleController extends Controller
         $user = auth()->user();
         $vehicles = $user->vehicles()->oldest()->get();
         $vehicle = $vehicles->first();
-        $lastEntry = EntryLog::where('sr_code', $user->sr_code)->latest()->first();
 
-        return view('auth.my_vehicle', compact('vehicle', 'vehicles', 'lastEntry'));
+        // LAST ENTRY FOLLOWS THE VEHICLE ON SCREEN. The selector switches
+        // between the student's vehicles without reloading, so every
+        // vehicle's last entry has to be ready for the page. Reading only
+        // by sr_code — as this used to — meant choosing vehicle 2 kept
+        // showing whichever of the student's vehicles entered last, which
+        // was almost always vehicle 1.
+        $lastEntries = $this->lastEntryBySticker($user, $vehicles);
+        $lastEntry = $vehicle ? ($lastEntries[$vehicle->sticker_number] ?? null) : null;
+
+        return view('auth.my_vehicle', compact('vehicle', 'vehicles', 'lastEntry', 'lastEntries'));
     }
 
     // ACTION: show the vehicle's QR code page.
@@ -41,9 +49,10 @@ class VehicleController extends Controller
         $this->ensureVehicleQrCodes($user, $vehicles);
 
         $vehicle = $vehicles->first();
-        $lastEntry = EntryLog::where('sr_code', $user->sr_code)->latest()->first();
+        $lastEntries = $this->lastEntryBySticker($user, $vehicles);
+        $lastEntry = $vehicle ? ($lastEntries[$vehicle->sticker_number] ?? null) : null;
 
-        return view('auth.generate_qr', compact('vehicle', 'vehicles', 'lastEntry'));
+        return view('auth.generate_qr', compact('vehicle', 'vehicles', 'lastEntry', 'lastEntries'));
     }
 
     // ACTION: show the renewal form page.
@@ -55,9 +64,41 @@ class VehicleController extends Controller
         $this->ensureVehicleQrCodes($user, $vehicles);
 
         $vehicle = $vehicles->first();
-        $lastEntry = EntryLog::where('sr_code', $user->sr_code)->latest()->first();
+        $lastEntries = $this->lastEntryBySticker($user, $vehicles);
+        $lastEntry = $vehicle ? ($lastEntries[$vehicle->sticker_number] ?? null) : null;
 
-        return view('auth.renewal', compact('vehicle', 'vehicles', 'lastEntry'));
+        return view('auth.renewal', compact('vehicle', 'vehicles', 'lastEntry', 'lastEntries'));
+    }
+
+    /**
+     * The most recent EntryLog FOR EACH of the student's vehicles, keyed by
+     * sticker number.
+     *
+     * The pages open on vehicle 1, but their selectors switch vehicles
+     * without a reload, and the Last Entry box has to describe the vehicle
+     * being shown — not whichever of the student's vehicles entered the gate
+     * last. One query with a sticker filter covers every vehicle, and
+     * keeping the newest row per sticker (the rows are already ordered by
+     * scanned_at, so the first sighting of a sticker wins) avoids a query
+     * per vehicle.
+     *
+     * @return array<string, EntryLog>
+     */
+    private function lastEntryBySticker(User $user, $vehicles): array
+    {
+        $stickers = $vehicles->pluck('sticker_number')->filter()->values();
+
+        if ($stickers->isEmpty()) {
+            return [];
+        }
+
+        return EntryLog::where('sr_code', $user->sr_code)
+            ->whereIn('sticker_number', $stickers)
+            ->orderByDesc('scanned_at')
+            ->get()
+            ->unique('sticker_number')
+            ->keyBy('sticker_number')
+            ->all();
     }
 
     // HELPER: regenerate the QR only when the vehicle's sticker number
