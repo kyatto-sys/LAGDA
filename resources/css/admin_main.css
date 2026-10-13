@@ -111,12 +111,19 @@
 
 /* The row number. Kept narrow and quiet: it is there so an admin can point at
    "the third one" across a meeting, not to be read. Tabular figures stop the
-   column shifting sideways as the numbers go 9 -> 10. */
-.data-table .row-num,
-.data-table th:first-child {
+   column shifting sideways as the numbers go 9 -> 10.
+
+   Scoped to .flagged-table, and only the flagged page's tables carry that
+   class. The obvious spelling — .data-table th:first-child — was wrong: this
+   file is loaded on every admin page, and it silently crushed the first
+   column of all eight tables in the panel, which on Manage Records and Manage
+   Accounts is the SR Code, not a number. A rule that sizes a column belongs
+   with the table it was written for. */
+.flagged-table .row-num,
+.flagged-table th:first-child {
     width: 44px;
 }
-.data-table .row-num {
+.flagged-table .row-num {
     color: #8a8a8a;
     font-size: 12px;
     font-variant-numeric: tabular-nums;
@@ -160,13 +167,19 @@
 /* The count rides inside its own tab rather than in a heading above the table.
    Three headings above three tables would say the same thing three times, and
    the one that matters is the count — an admin opens this page to find out
-   whether there is anything to see, and that is answered without scrolling. */
-.type-toggle .toggle-btn {
+   whether there is anything to see, and that is answered without scrolling.
+
+   Scoped to .flag-tabs-form for the same reason the row number is: this file
+   is loaded on every admin page, and .type-toggle is also the Student|Guest
+   switch on Manage Records and the Guard's records page. Those buttons are
+   plain text and must not inherit an icon-and-count layout written for a
+   different control. */
+.flag-tabs-form .toggle-btn {
     display: inline-flex;
     align-items: center;
     gap: 7px;
 }
-.type-toggle .toggle-btn i { font-size: 12px; }
+.flag-tabs-form .toggle-btn i { font-size: 12px; }
 .tab-count {
     display: inline-flex;
     align-items: center;
@@ -183,7 +196,7 @@
 }
 /* On the active tab the count inverts with the button, or it would sit as dark
    red on dark red and read as empty. */
-.type-toggle .toggle-btn.active .tab-count {
+.flag-tabs-form .toggle-btn.active .tab-count {
     background: rgba(255, 255, 255, 0.24);
     color: #fff;
 }
@@ -1950,6 +1963,27 @@
         height: 34px;
         font-size: 12px;
         font-weight: 600;
+    }
+
+    /* The flagged page's tab bar is full width on a phone, so the Export
+       button drops onto its own line. It goes full width rather than hanging
+       off one end: it is the only control on that line, and a half-width
+       button against the left margin reads as an accident. */
+    .flag-tabs-form {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+    .flag-tabs-form .btn-export {
+        align-self: stretch;
+        justify-content: center;
+    }
+    /* The desktop padding is 18px a side, which is two thirds of a phone's
+       width spent on nothing. The label is nowrap, so it needs the room more
+       than the padding does. */
+    .flag-tabs-form .toggle-btn {
+        padding: 0 10px;
+        gap: 5px;
     }
 
     .data-row {

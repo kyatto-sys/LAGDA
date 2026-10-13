@@ -149,7 +149,7 @@
                      to search for. --}}
             <div class="table-section">
                 <div class="table-scroll">
-                <table class="data-table">
+                <table class="data-table flagged-table">
                     <thead>
                         <tr>
                             <th>#</th>
@@ -241,7 +241,7 @@
             @if($view === 'frames')
             <div class="table-section">
                 <div class="table-scroll">
-                <table class="data-table frame-warning-table">
+                <table class="data-table flagged-table frame-warning-table">
                     <thead>
                         <tr>
                             <th>#</th>
