@@ -14,6 +14,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LAGDA - Student Dashboard</title>
     <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
+    {{-- Font Awesome draws the small arrow in the vehicle selector —
+         without it the <i> renders as nothing and the dropdown looks like
+         it has no way to open. --}}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     @vite(['resources/css/student_dashboard.css', 'resources/js/app.js'])
 </head>
 <body>
