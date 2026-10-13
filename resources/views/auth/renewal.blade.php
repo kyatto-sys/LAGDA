@@ -205,7 +205,7 @@
                     </span>
                 </div>
                 <div class="info-row">
-                    Valid Until: <span class="text-red">{{ optional(optional($vehicle)->valid_until)->format('F d, Y') ?? '—' }}</span>
+                    Valid Until: {{ optional(optional($vehicle)->valid_until)->format('F d, Y') ?? '—' }}
                 </div>
             </div>
 
