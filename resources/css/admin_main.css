@@ -1466,29 +1466,35 @@
 /* The mark itself. Top right of the picture, opposite where the admin's
    selection check sits, so the two never collide.
 
-   YELLOW, not the site's maroon: maroon is what this panel uses for ordinary
-   chrome — the frame numbers, the selection ring — so a warning in it would
-   read as one more ordinary thing. Yellow is the colour of every warning sign
-   ever printed, and the dark icon on it is the pairing those signs use too, so
-   it stays legible both over a dark photo and over the white tile around it. */
+   DEEP YELLOW, the colour of every warning sign ever printed. Maroon would not
+   do: it is what this panel uses for ordinary chrome — the frame numbers, the
+   selection ring — so a warning in it reads as one more ordinary thing.
+
+   Deep rather than bright, because a bright mark is a pale dot that a sunlit
+   sky swallows whole; a saturated one holds its own against any photo. The
+   icon goes white to match, since a dark icon has nowhere left to go once the
+   yellow behind it is this deep. */
 .frame-flag {
     position: absolute;
-    top: 8px;
-    right: 8px;
+    top: 7px;
+    right: 7px;
     z-index: 3;
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1;
-    background: #facc15;
-    color: #1a1a1a;
-    /* The dark hairline keeps the mark findable against a pale sky or a
-       white vehicle — without it the yellow edge dissolves into the photo. */
-    box-shadow: 0 0 0 1.5px rgba(0,0,0,0.35), 0 2px 8px rgba(0,0,0,0.25);
+    background: #ca8a04;
+    color: #fff;
+    /* White ring, then the shadow around it: the ring is what stops the mark
+       bleeding into a bright plate or a pale sky behind it. */
+    box-shadow:
+        0 0 0 2px rgba(255,255,255,0.9),
+        0 0 0 3.5px rgba(0,0,0,0.35),
+        0 2px 8px rgba(0,0,0,0.3);
     cursor: help;
 }
 
@@ -1514,11 +1520,11 @@
     box-shadow: 0 2px 10px rgba(0,0,0,0.25);
     transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
-.frame-flag-btn:hover { transform: translateY(-1px); color: #a16207; }
+.frame-flag-btn:hover { transform: translateY(-1px); color: #ca8a04; }
 .frame-flag-btn.is-on {
-    background: #facc15;
-    border-color: #ca8a04;
-    color: #1a1a1a;
+    background: #ca8a04;
+    border-color: #a16207;
+    color: #fff;
 }
 /* Set while the request is in flight: the button is disarmed then, so this
    is also the signal that a tap is being saved rather than dropped. */

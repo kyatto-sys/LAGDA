@@ -221,3 +221,36 @@ test("an unflagged frame is not marked in the admin grid either", function () {
 
     expect(substr_count($html, 'class="frame-flag"'))->toBe(0);
 });
+
+test('the warning mark is deep yellow, not a pale one a photo swallows', function () {
+    $css = file_get_contents(resource_path('css/admin_main.css'));
+
+    // Pull out the mark's own rule: a hover or on-state colour elsewhere in
+    // the file must not be able to stand in for it.
+    preg_match('/\.frame-flag \{[^}]*\}/', $css, $m);
+    $mark = $m[0] ?? '';
+
+    expect($mark)->not->toBe('');
+
+    // Deep yellow. A bright one is a pale dot that a sunlit sky swallows whole.
+    expect($mark)->toContain('background: #ca8a04');
+    expect($mark)->not->toContain('#facc15');
+
+    // White icon, because once the yellow is this deep there is no contrast
+    // left for a dark one.
+    expect($mark)->toContain('color: #fff');
+
+    // And a white ring, which is what separates the mark from the picture.
+    expect($mark)->toMatch('/box-shadow:.*255,\s*255,\s*255/s');
+});
+
+test('the guard warning button lights up in the same deep yellow', function () {
+    $css = file_get_contents(resource_path('css/admin_main.css'));
+
+    preg_match('/\.frame-flag-btn\.is-on \{[^}]*\}/', $css, $m);
+    $on = $m[0] ?? '';
+
+    expect($on)->toContain('background: #ca8a04');
+    expect($on)->toContain('color: #fff');
+});
+
