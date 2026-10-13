@@ -38,8 +38,9 @@
         <div class="header-left">
             <div class="logo"><img src="{{ asset('images/logo.png') }}" alt="BatStateU"></div>
             <div class="header-text">
-                <h1>Batangas State University</h1>
+                <h1>Batangas State University - JPLPC Malvar</h1>
                 <div class="univ-tag">The National Engineering University</div>
+                <p>Logging Automation for Gate-entry Data Acquisition System | Guard Panel</p>
             </div>
         </div>
         <div class="header-right">
@@ -55,7 +56,7 @@
         <div class="header-left">
             <div class="logo"><img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo"></div>
             <div class="header-text">
-                <h1>Batangas State University</h1>
+                <h1>Batangas State University - JPLPC Malvar</h1>
                 <div class="univ-tag">The National Engineering University</div>
                 <p>Logging Automation for Gate-entry Data Acquisition System | Guard Panel</p>
             </div>

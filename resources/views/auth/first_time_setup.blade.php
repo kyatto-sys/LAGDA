@@ -21,7 +21,7 @@
                 <img src="{{ asset('images/logo.png') }}" alt="BatStateU Logo">
             </div>
             <div class="header-text">
-                <h1>Batangas State University</h1>
+                <h1>Batangas State University - JPLPC Malvar</h1>
                 <div class="univ-tag">The National Engineering University</div>
                 <p>Logging Automation for Gate-entry Acquisition System | User Panel</p>
             </div>
