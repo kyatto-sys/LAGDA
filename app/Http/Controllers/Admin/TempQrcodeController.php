@@ -92,7 +92,7 @@ class TempQrcodeController extends Controller
         }
     }
 
-    // ACTION: reactivate a deactivated slot (back to OCCUPIED).
+    // ACTION: reactivate a deactivated slot (back to EMPTY and available for assignment).
     public function reactivate($id)
     {
         try {
@@ -102,9 +102,9 @@ class TempQrcodeController extends Controller
                 return back()->with('error', 'Only deactivated slots can be reactivated.');
             }
 
-            $slot->update(['status' => 'OCCUPIED']);
+            $slot->update(['status' => 'EMPTY', 'guest_name' => null]);
 
-            return back()->with('success', $slot->slot_code . ' has been reactivated.');
+            return back()->with('success', $slot->slot_code . ' has been reactivated and is ready for use.');
         } catch (\Throwable $e) {
             Log::error('Guest QR reactivation failed for slot ' . $slot->slot_code . ': ' . $e->getMessage());
             return back()->with('error', 'Failed to reactivate slot.');
