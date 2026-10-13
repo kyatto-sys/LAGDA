@@ -4,18 +4,33 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use App\Models\EntryLog;
 use App\Models\CapturedFrame;
+use App\Models\DeniedEntry;
 use App\Models\EntryRecord;
 use Illuminate\Support\Facades\Storage;
 
 // FLAGGED ENTRIES CONTROLLER (Admin)
-// The page for "problematic" entries — e.g. expired sticker,
-// invalid, or a detected anomaly. This subquery is used so only one
-// flagged entry per student per day is shown (the latest one).
+//
+// Everything here is something that wants a second look. Two lists:
+//
+//   1. Entry Flags — students, in one table. A rapid re-entry and a student
+//      turned away at the gate are the same columns: same person, same day,
+//      same question of "why did this happen", and one reason string saying
+//      which. Splitting them across two tables meant an admin scanning for a
+//      repeated student had to read both and know neither was complete.
+//
+//   2. Frame Warnings — photographs. A guard pointing at a picture is not a
+//      row of data and cannot be made into one: it has no SR code, no name,
+//      no department.
+//
+// Refused scans live in their own table (denied_entries) and never enter
+// entry_logs — see that migration, because it is not tidiness: recentScan()
+// answers the YOLO camera out of entry_logs, and a refused scan found there
+// would tell the camera the vehicle had legitimately passed.
 class FlaggedEntriesController extends Controller
 {
-    // Main page: list of flagged entries with search/date filter.
     public function index(Request $request)
     {
         // Dates that have not happened yet have no data and must not be
@@ -25,7 +40,22 @@ class FlaggedEntriesController extends Controller
             ? $request->date
             : null;
 
-        $flagged = EntryLog::where('is_flagged', true)
+        // Two tabs, not three. An unknown value falls back to the entry flags
+        // rather than erroring, so an old bookmark or a typo still opens.
+        $view = $request->view === 'frames' ? 'frames' : 'entries';
+
+        // ---- One list of students, from two tables ----
+        //
+        // The two sources are merged by hand because a UNION cannot paginate
+        // itself in Laravel and two paginators cannot become one ordered list.
+        // Only the id and the timestamp come out of each query first: that is
+        // all the ordering needs, and it keeps the merge cheap on a list that
+        // runs to a row per student per day. The full rows for the six on
+        // screen are fetched afterwards, by id.
+        $entryKeys = EntryLog::where('is_flagged', true)
+            // One flagged entry per student per day — the latest. Two flags for
+            // one student on one day is one thing that happened twice, not two
+            // things, and showing it twice teaches an admin to skim.
             ->whereRaw('id IN (
                 SELECT MAX(id) FROM entry_logs
                 WHERE is_flagged = 1
@@ -35,61 +65,98 @@ class FlaggedEntriesController extends Controller
                 $q->where('full_name', 'like', "%{$request->search}%")
                   ->orWhere('sr_code', 'like', "%{$request->search}%");
             })
-            ->when($selectedDate, function ($q) use ($selectedDate) {
-                $q->whereDate('scanned_at', $selectedDate);
-            })
-            ->latest('scanned_at')
-            ->paginate(6)
-            ->withQueryString();
+            ->when($selectedDate, fn ($q) => $q->whereDate('scanned_at', $selectedDate))
+            ->get(['id', 'scanned_at'])
+            ->map(fn ($row) => ['kind' => 'entry', 'id' => $row->id, 'at' => $row->scanned_at]);
 
-        // The OTHER kind of warning, kept in a table of its own rather than
-        // mixed into the rows above.
-        //
-        // They are not two views of one thing. An entry flag is a judgement
-        // about a row of data the system wrote; a frame warning is a guard
-        // pointing at a photograph and saying "look at this one". Forcing
-        // them into one table would mean inventing empty cells for whichever
-        // fields the other kind does not have — a frame has no SR code, an
-        // entry has no picture — and a table full of blanks is a table nobody
-        // reads.
+        $deniedKeys = DeniedEntry::outstanding()
+            ->when($request->search, function ($q) use ($request) {
+                // The same box. A refused scan is about a student too, so
+                // searching this table is what an admin means by it.
+                $q->where('full_name', 'like', "%{$request->search}%")
+                  ->orWhere('sr_code', 'like', "%{$request->search}%");
+            })
+            ->when($selectedDate, fn ($q) => $q->whereDate('denied_at', $selectedDate))
+            ->get(['id', 'denied_at'])
+            ->map(fn ($row) => ['kind' => 'denied', 'id' => $row->id, 'at' => $row->denied_at]);
+
+        $merged = collect($entryKeys)
+            ->concat($deniedKeys)
+            ->sortByDesc('at')
+            ->values();
+
+        $perPage = 6;
+        $page = max(1, (int) $request->input('page', 1));
+        $window = $merged->forPage($page, $perPage)->values();
+
+        // Full rows for this page only.
+        $entryRows = EntryLog::whereIn('id', $window->where('kind', 'entry')->pluck('id'))
+            ->get()->keyBy('id');
+        $deniedRows = DeniedEntry::whereIn('id', $window->where('kind', 'denied')->pluck('id'))
+            ->get()->keyBy('id');
+
+        $flagged = new LengthAwarePaginator(
+            $window->map(function (array $key) use ($entryRows, $deniedRows) {
+                $row = $key['kind'] === 'entry'
+                    ? $entryRows->get($key['id'])
+                    : $deniedRows->get($key['id']);
+
+                return (object) [
+                    'kind'         => $key['kind'],
+                    'id'           => $key['id'],
+                    'sr_code'      => $row->sr_code,
+                    'full_name'    => $row->full_name,
+                    'department'   => $row->department,
+                    'vehicle_type' => $row->vehicle_type,
+                    'when'         => $row->scanned_at ?? $row->denied_at,
+                    'flag_reason'  => $row->flag_reason,
+                ];
+            })->values(),
+            $merged->count(),
+            $perPage,
+            $page,
+            ['path' => request()->url(), 'query' => request()->query()]
+        );
+
+        // ---- Photographs ----
         $frameWarnings = CapturedFrame::whereNotNull('flagged_at')
             // Filtered by when the frame was taken, which is what the date
             // filter means everywhere else on this page: the day of the event.
-            // Filtering on flagged_at instead would let the same date show a
-            // frame captured in September under a September heading, which
-            // reads as a mistake.
-            ->when($selectedDate, function ($q) use ($selectedDate) {
-                $q->whereDate('captured_date', $selectedDate);
-            })
+            // Filtering on flagged_at instead would let a frame captured in
+            // September appear under a September heading with an October
+            // warning date, which reads as a mistake.
+            ->when($selectedDate, fn ($q) => $q->whereDate('captured_date', $selectedDate))
             ->orderByDesc('flagged_at')
-            ->get(['id', 'image_path', 'captured_date', 'captured_time', 'camera_name', 'flagged_at', 'flagged_by']);
+            ->get(['id', 'image_path', 'captured_date', 'captured_time', 'flagged_at', 'flagged_by']);
 
         // A warning on a photo that has since been deleted cannot be reviewed,
-        // and the rows are already out of chronological order by when they were
-        // flagged, so the one this date could pull forward is unknown until the
-        // page is built. Paginating before the file check would mean a page of
-        // six that shows two, which looks broken rather than filtered.
+        // so it is dropped rather than linked to a broken image.
         $frameWarnings = $frameWarnings->filter(
             fn (CapturedFrame $frame) => $frame->image_path && Storage::disk('public')->exists($frame->image_path)
         )->values();
 
-        $warnedFrameTotal = CapturedFrame::whereNotNull('flagged_at')->count();
-
         return view('auth.admin_flagged', compact(
             'flagged',
             'selectedDate',
+            'view',
             'frameWarnings',
-            'warnedFrameTotal',
         ));
     }
 
-    // ACTION: unflag an entry (removes it from the flagged list and clears the flag in entry_records).
+/**
+     * ACTION: unflag a flagged entry.
+     *
+     * Clears the flag in entry_logs AND in the matching entry_records row, so
+     * Manage Records and the CSV export reflect the unflagged status and not
+     * just this page. Two log tables holding one fact about one scan is the
+     * group's existing shape; unflagging only one of them would leave the
+     * export still saying the entry was flagged.
+     */
     public function unflag($id)
     {
         $entry = EntryLog::findOrFail($id);
         $entry->update(['is_flagged' => false, 'flag_reason' => null]);
 
-        // Keep entry_records in sync with entry_logs so Manage Records and CSV export reflect the unflagged status.
         if ($entry->sr_code && $entry->scanned_at) {
             $date = $entry->scanned_at->toDateString();
             $time = $entry->scanned_at->format('H:i:s');
@@ -111,5 +178,37 @@ class FlaggedEntriesController extends Controller
         }
 
         return back()->with('success', 'Entry unflagged.');
+    }
+
+    /**
+     * ACTION: clear a guard's warning on a captured frame.
+     *
+     * The warning is cleared, not hidden, so the frame goes back to being an
+     * ordinary frame in every view. A frame with no warning on it and a frame
+     * whose warning was dismissed are the same thing to the guard standing at
+     * the wall, and a cleared warning left in place would come back on the next
+     * capture refresh.
+     */
+    public function clearFrameWarning($id)
+    {
+        $frame = CapturedFrame::findOrFail($id);
+        $frame->update(['flagged_at' => null, 'flagged_by' => null]);
+
+        return back()->with('success', 'Frame warning cleared.');
+    }
+
+    /**
+     * ACTION: clear a refused entry.
+     *
+     * Marked, not deleted. A refusal is the record of somebody being turned
+     * away at the gate and is not the admin's to erase — it stops being shown
+     * and stops counting, which is all unflag ever meant.
+     */
+    public function clearDenied($id)
+    {
+        $row = DeniedEntry::findOrFail($id);
+        $row->update(['cleared_at' => now()]);
+
+        return back()->with('success', 'Denied entry cleared.');
     }
 }

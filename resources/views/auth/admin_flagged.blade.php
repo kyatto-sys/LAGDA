@@ -1,5 +1,5 @@
 {{--
-    ADMIN PAGE: List of FLAGGED entries (issues with entry — expired sticker, invalid, etc.) with search/date filter and unflag button.
+    ADMIN PAGE: List of FLAGGED entries (issues with entry â€” expired sticker, invalid, etc.) with search/date filter and unflag button.
 --}}
 <!DOCTYPE html>
 <html lang="en">
@@ -51,16 +51,7 @@
 
             <h2 class="page-title">Flagged Entries</h2>
 
-            {{-- Two kinds of warning reach this page, and they are kept apart on
-                 purpose. An entry flag is a judgement about a row of data; a
-                 frame warning is a guard pointing at a photograph. They have no
-                 fields in common, so they are two tables rather than one table
-                 with half its cells blank. --}}
-            <p class="page-subtitle">
-                Two kinds of warning land here — a student who went back in
-                through the gate too soon, and a photograph a guard wants an
-                admin to look at. They are listed separately.
-            </p>
+            
 
             @if(session('success'))
                 <div class="alert-success">{{ session('success') }}</div>
@@ -94,21 +85,50 @@
                     </div>
             </form>
 
-            {{-- Table 1: entry flags (a rapid re-entry and anything the log itself
-                     raises). The search box belongs to this table alone — it
-                     looks for a name or an SR code, and a photograph has
-                     neither. The date filter applies to both tables. --}}
-            <h3 class="section-heading">
-                <i class="fa-solid fa-flag"></i>
-                Entry Flags
-                <span class="section-count">{{ $flagged->total() }}</span>
-            </h3>
+            {{-- The three lists, one at a time.
 
+                 A tab bar rather than three tables stacked down the page: these
+                 share nothing but a heading, and an admin opening this page to
+                 answer "did anything happen today" should not scroll past two
+                 other kinds of warning to reach the answer.
+
+                 Plain submit buttons inside the filter form, so switching tab
+                 keeps the date and the search, the tab is a real URL that can
+                 be sent to a colleague, and the whole thing works with no
+                 JavaScript at all. --}}
+            <form method="GET" action="{{ route('admin.flagged_entries') }}" class="flag-tabs-form">
+                @if(request('search'))
+                    <input type="hidden" name="search" value="{{ request('search') }}">
+                @endif
+                @if($selectedDate)
+                    <input type="hidden" name="date" value="{{ $selectedDate }}">
+                @endif
+
+                <div class="type-toggle">
+                    <button type="submit" name="view" value="entries"
+                        class="toggle-btn {{ $view === 'entries' ? 'active' : '' }}">
+                        <i class="fa-solid fa-flag"></i> Entry Flags
+                        <span class="tab-count">{{ $flagged->total() }}</span>
+                    </button>
+                    <button type="submit" name="view" value="frames"
+                        class="toggle-btn {{ $view === 'frames' ? 'active' : '' }}">
+                        <i class="fa-solid fa-camera"></i> Frame Warnings
+                        <span class="tab-count">{{ count($frameWarnings) }}</span>
+                    </button>
+                </div>
+            </form>
+
+            @if($view === 'entries')
+            {{-- Table 1: entry flags â€” a possible rapid re-entry, and anything
+                     else the entry log itself raises. The search box belongs to
+                     this table and to the denied list; a photograph has no name
+                     to search for. --}}
             <div class="table-section">
                 <div class="table-scroll">
                 <table class="data-table">
                     <thead>
                         <tr>
+                            <th>#</th>
                             <th>SR Code</th>
                             <th>Full Name</th>
                             <th>Dept.</th>
@@ -120,25 +140,43 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse($flagged as $entry)
+                        {{-- One list of students. A rapid re-entry and a student
+                                 turned away at the gate are the same columns and
+                                 the same question â€” who, and why â€” so they are
+                                 one table, ordered together, with the reason
+                                 string saying which it was. An admin chasing a
+                                 repeated student reads one list and it is the
+                                 whole of it. --}}
+                        @forelse($flagged as $row)
                         <tr>
-                            <td>{{ $entry->sr_code }}</td>
-                            <td>{{ $entry->full_name }}</td>
-                            <td>{{ $entry->department }}</td>
-                            <td>{{ $entry->vehicle_type }}</td>
-                            <td>{{ $entry->scanned_at->format('M d, Y') }}</td>
-                            <td>{{ $entry->scanned_at->format('h:i:s A') }}</td>
-                            <td>{{ $entry->flag_reason }}</td>
+                            {{-- Numbered across the whole result set, not per
+                                 page: page two must start at 7, or an admin
+                                 paging through a list cannot say which row
+                                 they are on without counting. --}}
+                            <td class="row-num">{{ $flagged->firstItem() + $loop->index }}</td>
+                            <td>{{ $row->sr_code }}</td>
+                            <td>{{ $row->full_name }}</td>
+                            <td>{{ $row->department ?: 'â€”' }}</td>
+                            <td>{{ $row->vehicle_type ?: 'â€”' }}</td>
+                            <td>{{ $row->when->format('M d, Y') }}</td>
+                            <td>{{ $row->when->format('h:i:s A') }}</td>
+                            <td><span class="denied-reason">{{ $row->flag_reason }}</span></td>
+                            {{-- One Unflag on every row. What it clears differs â€”
+                                 the flag, or the refusal â€” so the button is
+                                 pointed at whichever endpoint owns this row
+                                 rather than at one path for both. --}}
                             <td class="actions">
                                 <button type="button" class="btn-edit" title="Unflag"
-                                    onclick="openUnflagModal({{ $entry->id }}, '{{ addslashes($entry->full_name) }}')">
+                                    onclick="openUnflagModal('{{ $row->kind === 'denied'
+                                        ? route('admin.flagged_entries.clear_denied', $row->id)
+                                        : route('admin.flagged_entries.unflag', $row->id) }}', '{{ addslashes($row->full_name) }}')">
                                     <i class="fa-solid fa-flag"></i>
                                 </button>
                             </td>
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="8" class="empty-cell">No flagged entries found.</td>
+                            <td class="empty-cell" colspan="9">Nothing flagged yet.</td>
                         </tr>
                         @endforelse
                     </tbody>
@@ -148,7 +186,7 @@
                 {{-- Pagination --}}
                 <div class="pagination-row">
                     <span class="showing-text">
-                        Showing {{ $flagged->firstItem() }}–{{ $flagged->lastItem() }} of {{ $flagged->total() }} results
+                        Showing {{ $flagged->firstItem() }}â€“{{ $flagged->lastItem() }} of {{ $flagged->total() }} results
                     </span>
                     <div class="pagination">
                         @if($flagged->onFirstPage())
@@ -167,27 +205,20 @@
                     </div>
                 </div>
             </div>
+            @endif
 
             {{-- Table 2: the warnings a guard raised on captured photographs.
-
-                     No unflag button here, and that is deliberate. Clearing an
-                     entry flag is a note-taking act — "I have seen this row".
-                     Clearing a frame warning would be undoing a guard's
-                     judgement about a photograph, which is the one thing the
-                     guard panel is for and the one thing the admin does not do.
-                     The guard takes it back from their own page. --}}
-            <h3 class="section-heading">
-                <i class="fa-solid fa-camera"></i>
-                Frame Warnings
-                <span class="section-count">{{ count($frameWarnings) }}</span>
-            </h3>
-
+                     A guard pointing at a picture is not a row of data and
+                     cannot be made into one: no SR code, no name, no
+                     department. It gets its own tab rather than a table of
+                     mostly-empty cells. --}}
+            @if($view === 'frames')
             <div class="table-section">
                 <div class="table-scroll">
                 <table class="data-table frame-warning-table">
                     <thead>
                         <tr>
-                            <th>Photo</th>
+                            <th>#</th>
                             <th>Date</th>
                             <th>Time</th>
                             <th>Warning</th>
@@ -197,30 +228,39 @@
                     <tbody>
                         @forelse($frameWarnings as $frame)
                         <tr>
-                            {{-- The photograph leads, because it is the whole of
-                                 what a guard is pointing at. Thumbnail is
-                                 linked too: on a phone that is the thing you
-                                 actually tap. --}}
-                            <td class="fw-photo">
-                                <a href="{{ route('admin.captured_frames', request()->only('date')) }}"
-                                   title="Open Captured Frames">
-                                    <img src="{{ asset('storage/' . $frame->image_path) }}"
-                                         alt="Captured frame" loading="lazy">
-                                </a>
-                            </td>
-                            <td>{{ $frame->captured_date?->format('M d, Y') ?? '—' }}</td>
-                            <td>{{ $frame->captured_time ? \Carbon\Carbon::parse($frame->captured_time)->format('h:i:s A') : '—' }}</td>
-                            {{-- A photograph has no reason string of its own:
-                                 the warning IS the reason, so the column says
-                                 who raised it and when. --}}
+                            <td class="row-num">{{ $loop->iteration }}</td>
+                            <td>{{ $frame->captured_date?->format('M d, Y') ?? 'â€”' }}</td>
+                            <td>{{ $frame->captured_time ? \Carbon\Carbon::parse($frame->captured_time)->format('h:i:s A') : 'â€”' }}</td>
+                            {{-- A photograph carries no reason string of its
+                                 own, so what it IS gets said here in words: a
+                                 vehicle went past a gate that should have
+                                 stopped it. Nothing else. Which guard raised it
+                                 is the guard panel's business — this is an
+                                 admin's reading list, and a name against a
+                                 row tells them nothing they can act on. --}}
                             <td>
-                                <span class="fw-by">{{ $frame->flagged_by ?: 'Guard' }}</span>
-                                <span class="fw-when">raised {{ $frame->flagged_at->format('M d, Y h:i A') }}</span>
+                                <span class="fw-by">Gate Bypass</span>
                             </td>
                             <td class="actions">
-                                <a class="btn-edit"
-                                   href="{{ route('admin.captured_frames', request()->only('date')) }}"
-                                   title="View this photo"><i class="fa-solid fa-eye"></i></a>
+                                {{-- The photo opens here rather than on the Captured Frames page. An admin
+                                     reading a list of warnings is looking at the
+                                     one photo in front of them, not browsing a
+                                     gallery, and being thrown onto another page
+                                     loses their place in the list.
+                                     The photo goes on data-attributes and is read
+                                     off the button, so a URL with a quote in it
+                                     can never break the javascript. --}}
+                                <button type="button" class="btn-view-photo"
+                                    data-src="{{ asset('storage/' . $frame->image_path) }}"
+                                    data-meta="raised {{ $frame->flagged_at->format('M d, Y h:i A') }}"
+                                    onclick="openWarnPhoto(this)"
+                                    title="View this photo">
+                                    <i class="fa-solid fa-eye"></i> View Photo
+                                </button>
+                                <button type="button" class="btn-edit" title="Unflag"
+                                    onclick="openUnflagModal('{{ route('admin.flagged_entries.clear_frame', $frame->id) }}', 'this frame warning')">
+                                    <i class="fa-solid fa-flag"></i>
+                                </button>
                             </td>
                         </tr>
                         @empty
@@ -236,14 +276,36 @@
                 </table>
                 </div>
             </div>
+            @endif
 
+        </div>
+    </div>
+
+    {{-- The warning's photograph, full size.
+
+                     Same shape as the popup on the Captured Frames page on
+                     purpose: an X in the corner, the backdrop closes it, Escape
+                     closes it. Once there are two photo viewers in this system
+                     they have to behave the same way or an admin learns both.
+                     Reuses .img-modal-box and .img-modal-close, so the X is
+                     the identical control rather than a lookalike. --}}
+    <div class="modal-overlay" id="warnPhotoModal">
+        <div class="img-modal-box">
+            <button type="button" class="img-modal-close" onclick="closeWarnPhoto()" aria-label="Close">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h3>Gate Bypass</h3>
+            <div class="img-modal-placeholder">
+                <img id="warnPhotoSrc" src="" alt="Captured frame" style="max-width:100%;max-height:68vh;">
+            </div>
+            <p class="warn-photo-meta" id="warnPhotoMeta"></p>
         </div>
     </div>
 
     {{-- Unflag Confirmation Modal --}}
     <div class="modal-overlay" id="unflagModal">
         <div class="modal-box">
-            <h3>Unflag Entry</h3>
+            <h3>Unflag</h3>
             <p>Are you sure you want to unflag <strong id="unflagName"></strong>?</p>
             <div class="modal-actions">
                 <button type="button" class="btn-cancel" onclick="closeUnflagModal()">Cancel</button>
@@ -289,27 +351,54 @@
             });
         });
 
-        var currentUnflagId = null;
+        var currentUnflagUrl = null;
 
-        function openUnflagModal(id, name) {
-            currentUnflagId = id;
+        // Takes the URL to POST to rather than an id, because the three tabs
+        // clear three different things and each has its own endpoint. Building
+        // the path here would put three different shapes of route in one
+        // javascript string.
+        function openUnflagModal(url, name) {
+            currentUnflagUrl = url;
             document.getElementById('unflagName').textContent = name;
             document.getElementById('unflagModal').classList.add('active');
         }
 
         function closeUnflagModal() {
             document.getElementById('unflagModal').classList.remove('active');
-            currentUnflagId = null;
+            currentUnflagUrl = null;
         }
 
         function submitUnflag() {
             var form = document.getElementById('unflagForm');
-            form.action = '{{ url("admin/flagged") }}/' + currentUnflagId + '/unflag';
+            form.action = currentUnflagUrl;
             form.submit();
         }
 
         document.getElementById('unflagModal').addEventListener('click', function(e) {
             if (e.target === this) closeUnflagModal();
+        });
+
+        // ---- The warning's photograph ----
+        function openWarnPhoto(btn) {
+            var img = document.getElementById('warnPhotoSrc');
+            img.src = btn.dataset.src;
+            document.getElementById('warnPhotoMeta').textContent = btn.dataset.meta || '';
+            document.getElementById('warnPhotoModal').classList.add('active');
+        }
+
+        function closeWarnPhoto() {
+            document.getElementById('warnPhotoModal').classList.remove('active');
+            // Cleared so a half-loaded photo is not still sitting in the page
+            // behind the next one that opens.
+            document.getElementById('warnPhotoSrc').src = '';
+        }
+
+        document.getElementById('warnPhotoModal').addEventListener('click', function(e) {
+            if (e.target === this) closeWarnPhoto();
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeWarnPhoto();
         });
     </script>
 

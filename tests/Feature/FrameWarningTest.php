@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 // ============================================================
 // TEST: FRAME WARNINGS â€” the guard raising a warning on a captured

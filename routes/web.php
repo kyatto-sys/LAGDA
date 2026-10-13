@@ -87,6 +87,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('/flagged', [FlaggedEntriesController::class, 'index'])->name('flagged_entries');
         Route::patch('/flagged/{id}/unflag', [FlaggedEntriesController::class, 'unflag'])->name('flagged_entries.unflag');
+        Route::patch('/flagged/frame/{id}/clear', [FlaggedEntriesController::class, 'clearFrameWarning'])->name('flagged_entries.clear_frame');
+        Route::patch('/flagged/denied/{id}/clear', [FlaggedEntriesController::class, 'clearDenied'])->name('flagged_entries.clear_denied');
 
         Route::get('/qr', [TempQrcodeController::class, 'index'])->name('temp_qrcode');
         Route::get('/qr/svg/{slotCode}', [TempQrcodeController::class, 'qrSvg'])->name('temp_qrcode.svg');

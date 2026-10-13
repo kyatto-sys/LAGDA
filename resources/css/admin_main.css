@@ -109,74 +109,94 @@
 }
 .page-title-row .page-title { margin-bottom: 0; }
 
-/* ---- Flagged entries: the two tables ----
-   Two kinds of warning reach this page and are listed apart. Each needs its
-   own heading, because "Flagged Entries" above a wall of rows tells an admin
-   nothing about which table they are looking at. */
-.page-subtitle {
-    font-size: 13px;
-    line-height: 1.55;
-    color: #6b6b6b;
-    margin-bottom: 18px;
-    max-width: 76ch;
+/* The row number. Kept narrow and quiet: it is there so an admin can point at
+   "the third one" across a meeting, not to be read. Tabular figures stop the
+   column shifting sideways as the numbers go 9 -> 10. */
+.data-table .row-num,
+.data-table th:first-child {
+    width: 44px;
 }
-.section-heading {
-    display: flex;
+.data-table .row-num {
+    color: #8a8a8a;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+}
+
+/* "View Photo" beside the unflag. A word as well as the eye, because a photo
+   and an unflag are both small grey buttons otherwise and an admin should not
+   have to tell them apart to click the right one. */
+.btn-view-photo {
+    display: inline-flex;
     align-items: center;
-    gap: 9px;
-    font-size: 15px;
-    font-weight: 700;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: #fff;
+    border: 1px solid #d4d4d4;
     color: #333;
-    margin: 26px 0 10px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.15s ease, border-color 0.15s ease;
 }
-.section-heading i { color: #8B0000; font-size: 13px; }
-/* The count sits on the heading rather than in the table's empty state, so it
-   is readable before scrolling to the bottom of a long list to find out how
-   many rows there are. */
-.section-count {
+.btn-view-photo:hover { background: #f5f5f5; border-color: #8B0000; color: #8B0000; }
+
+/* ---- Flagged entries: the three tabs ---- */
+.flag-tabs-form { margin-bottom: 4px; }
+/* The count rides inside its own tab rather than in a heading above the table.
+   Three headings above three tables would say the same thing three times, and
+   the one that matters is the count — an admin opens this page to find out
+   whether there is anything to see, and that is answered without scrolling. */
+.type-toggle .toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+.type-toggle .toggle-btn i { font-size: 12px; }
+.tab-count {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 22px;
-    height: 20px;
-    padding: 0 7px;
-    border-radius: 10px;
-    background: #8B0000;
-    color: #fff;
+    min-width: 20px;
+    height: 18px;
+    padding: 0 6px;
+    border-radius: 9px;
+    background: rgba(139, 0, 0, 0.10);
+    color: #8B0000;
     font-size: 11px;
     font-weight: 700;
+    line-height: 1;
+}
+/* On the active tab the count inverts with the button, or it would sit as dark
+   red on dark red and read as empty. */
+.type-toggle .toggle-btn.active .tab-count {
+    background: rgba(255, 255, 255, 0.24);
+    color: #fff;
 }
 
-/* The frame-warning thumbnail. Wide rather than square, matching what the
-   gate camera actually produces, and cropped rather than squashed so a tall
-   frame loses its edges instead of its proportions — a squashed photo is hard
-   to recognise a vehicle from, and recognising the vehicle is the point. */
-.frame-warning-table .fw-photo { width: 132px; }
-.frame-warning-table .fw-photo a { display: inline-block; line-height: 0; }
-.frame-warning-table .fw-photo img {
-    width: 120px;
-    height: 74px;
-    object-fit: cover;
-    border-radius: 6px;
-    border: 1px solid #e5e7eb;
-    display: block;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+/* Which gate turned a student away. Two colours so the two are told apart at a
+   glance when a student insists they were let in — the booth and the kiosk are
+   different conversations. */
+.denied-reason {
+    font-weight: 600;
+    color: #8B0000;
 }
-.frame-warning-table .fw-photo a:hover img {
-    transform: translateY(-1px);
-    box-shadow: 0 3px 10px rgba(0,0,0,0.18);
-}
-/* Who raised it, then when — the two halves of "a guard pointed at this". */
+
+/* A frame has no photo column any more — it opens from View Photo instead —
+   so what is left is what the warning is. */
 .frame-warning-table .fw-by {
     display: block;
     font-weight: 600;
     color: #333;
 }
-.frame-warning-table .fw-when {
-    display: block;
+/* The same line under the photo in the popup. */
+.warn-photo-meta {
+    margin: 0;
     font-size: 12px;
-    color: #777;
-    margin-top: 1px;
+    color: #9a9a9a;
+    align-self: flex-start;
 }
 
 /* Filters */
