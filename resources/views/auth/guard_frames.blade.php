@@ -139,8 +139,23 @@
                             <tbody>
                                 @forelse($frames as $frame)
                                 @if($frameExists[$frame->id] ?? false)
-                                <tr onclick="openImgModal({{ $frame->id }}, '{{ $frame->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $frame->image_path) }}')">
-                                    <td>#{{ $framePositions[$frame->id] ?? '' }}</td>
+                                <tr class="{{ $frame->isFlagged() ? 'is-flagged' : '' }}" onclick="openImgModal({{ $frame->id }}, '{{ $frame->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $frame->image_path) }}')">
+                                    <td>
+                                        <span class="frame-num">#{{ $framePositions[$frame->id] ?? '' }}</span>
+                                        {{-- The same warning the tile carries, repeated here
+                                             because a phone is shown this table and no tiles.
+                                             Without it the warning a guard raised would be
+                                             invisible on the device most likely to be holding
+                                             it. Read-only: it reports a warning, it does not
+                                             raise or clear one. --}}
+                                        @if($frame->isFlagged())
+                                        <span class="frame-flag-inline"
+                                              title="Warning raised by {{ e($frame->flagged_by) }} on {{ $frame->flagged_at->format('F d, Y h:i:s A') }}"
+                                              aria-label="Warning raised on this frame">
+                                            <i class="fa-solid fa-triangle-exclamation"></i>
+                                        </span>
+                                        @endif
+                                    </td>
                                     <td>{{ $frame->captured_date?->format('F d, Y') ?? '—' }}</td>
                                     <td>{{ $frame->captured_time ? \Carbon\Carbon::parse($frame->captured_time)->format('h:i:s A') : '—' }}</td>
                                     <td>{{ $frame->camera_name ?? 'Gate Camera' }}</td>
@@ -457,6 +472,19 @@
                 });
             }
 
+            // The warning for the mobile table. A phone is shown the table and
+            // not the tiles, so this is the only place a warning can appear
+            // there — and the poller rebuilds every row from scratch, so the
+            // mark has to be reproduced here too or a warning raised after
+            // the page loaded would show on a desktop and stay invisible on
+            // the device most likely to be holding it.
+            function warnMark(f){
+                if (!f || !f.flagged) return '';
+                return '<span class="frame-flag-inline" title="Warning raised by '
+                    + esc(f.flagged_by || '') + ' on ' + esc(f.flagged_at || '')
+                    + '" aria-label="Warning raised on this frame"><i class="fa-solid fa-triangle-exclamation"></i></span>';
+            }
+
             // Draws the warning button as the photo currently open needs it:
             // red and reading "Remove warning" once one is on, pale and
             // reading "Raise warning" when it is not. The button lives in the
@@ -579,8 +607,12 @@
                     if(!frames.length) tbody.innerHTML='<tr><td colspan="5" class="empty-cell">No frames found.</td></tr>';
                     else frames.forEach(function(f){
                         const tr=document.createElement('tr');
+                        // The row's tint follows the warning, for the same reason the
+                        // mark does: a rebuilt row that forgot it would drop the warning
+                        // off a phone — the very device most likely to be holding it.
+                        if (f.flagged) tr.className='is-flagged';
                         tr.setAttribute('onclick',"openImgModal("+f.id+", '"+esc(f.date).replace(/'/g,"\\'")+"', '"+esc(f.url).replace(/'/g,"\\'")+"')");
-                        tr.innerHTML='<td>#'+f.position+'</td>'+
+                        tr.innerHTML='<td><span class="frame-num">#'+f.position+'</span>'+warnMark(f)+'</td>'+
                             '<td>'+esc(f.date)+'</td>'+
                             '<td>'+esc(f.time)+'</td>'+
                             '<td>'+esc(f.camera)+'</td>'+

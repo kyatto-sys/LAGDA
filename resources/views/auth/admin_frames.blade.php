@@ -129,9 +129,25 @@
                             <tbody>
                                 @forelse($frames as $frame)
                                 @if($frame->image_path && \Storage::disk('public')->exists($frame->image_path))
-                                <tr onclick="openImgModal({{ $frame->id }}, '{{ $frame->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $frame->image_path) }}')">
+                                <tr class="{{ $frame->isFlagged() ? 'is-flagged' : '' }}" onclick="openImgModal({{ $frame->id }}, '{{ $frame->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $frame->image_path) }}')">
                                     <td class="col-check" onclick="event.stopPropagation()"><input type="checkbox" class="frame-checkbox" value="{{ $frame->id }}" aria-label="Select frame {{ $frame->id }}"></td>
-                                    <td>#{{ $framePositions[$frame->id] ?? '' }}</td>
+                                    <td>
+                                        <span class="frame-num">#{{ $framePositions[$frame->id] ?? '' }}</span>
+                                        {{-- A phone is shown this table, not the tiles, so the
+                                             warning mark laid over the picture has nowhere to
+                                             appear and the warning would simply be invisible.
+                                             This is that same warning, beside the frame number
+                                             where the eye already lands. READ-ONLY, exactly as
+                                             the tile's mark is: the guard raises it, the admin
+                                             sees who raised it and when. --}}
+                                        @if($frame->isFlagged())
+                                        <span class="frame-flag-inline"
+                                              title="Warning raised by {{ e($frame->flagged_by) }} on {{ $frame->flagged_at->format('F d, Y h:i:s A') }}"
+                                              aria-label="Warning raised on this frame">
+                                            <i class="fa-solid fa-triangle-exclamation"></i>
+                                        </span>
+                                        @endif
+                                    </td>
                                     <td>{{ $frame->captured_date?->format('F d, Y') ?? '—' }}</td>
                                     <td>{{ $frame->captured_time ? \Carbon\Carbon::parse($frame->captured_time)->format('h:i:s A') : '—' }}</td>
                                     <td>{{ $frame->camera_name ?? 'Gate Camera' }}</td>
@@ -614,6 +630,19 @@
                 });
             }
 
+            // The warning for the mobile table. A phone is shown the table and
+            // not the tiles, so this is the only place a warning can appear
+            // there — and this poller rebuilds every row from scratch, which
+            // means the mark has to be reproduced here as well, or a warning
+            // raised after the page loaded would show on a desktop and stay
+            // invisible on a phone.
+            function warnMark(f){
+                if (!f || !f.flagged) return '';
+                return '<span class="frame-flag-inline" title="Warning raised by '
+                    + esc(f.flagged_by || '') + ' on ' + esc(f.flagged_at || '')
+                    + '" aria-label="Warning raised on this frame"><i class="fa-solid fa-triangle-exclamation"></i></span>';
+            }
+
             function softUpdateFrames(frames){
                 const tbody = document.querySelector('.frame-mobile-table tbody');
                 const gallery = document.querySelector('.frame-gallery');
@@ -627,9 +656,13 @@
                     } else {
                         frames.forEach(function(f){
                             const tr = document.createElement('tr');
+                            // The row's tint follows the warning, for the same reason the
+                            // mark does: a rebuilt row that forgot it would drop the
+                            // warning off a phone while leaving it on a desktop.
+                            if (f.flagged) tr.className = 'is-flagged';
                             tr.setAttribute('onclick', "openImgModal(" + f.id + ", '" + esc(f.date).replace(/'/g, "\\'") + "', '" + esc(f.url).replace(/'/g, "\\'") + "')");
                             tr.innerHTML = '<td class="col-check" onclick="event.stopPropagation()"><input type="checkbox" class="frame-checkbox" value="' + f.id + '" aria-label="Select frame ' + f.id + '"></td>' +
-                                '<td>#' + f.position + '</td>' +
+                                '<td><span class="frame-num">#' + f.position + '</span>' + warnMark(f) + '</td>' +
                                 '<td>' + esc(f.date) + '</td>' +
                                 '<td>' + esc(f.time) + '</td>' +
                                 '<td>' + esc(f.camera) + '</td>' +

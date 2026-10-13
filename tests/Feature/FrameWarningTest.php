@@ -254,3 +254,105 @@ test('the guard warning button lights up in the same deep yellow', function () {
     expect($on)->toContain('color: #fff');
 });
 
+
+// The MOBILE TABLE's markup, with the poller's <script> lifted out for the
+// same reason renderedTiles does.
+//
+// A phone is shown this table instead of the gallery, so a warning that
+// appears only on the tiles is a warning nobody on a phone can see.
+function renderedMobileTable(string $html): string
+{
+    $html = preg_replace('#<script\b[^>]*>.*?</script>#is', '', $html);
+
+    return preg_match('#<table class="data-table frame-mobile-table">.*?</table>#s', $html, $m)
+        ? $m[0]
+        : '';
+}
+
+test('a warning is visible in the admin mobile table, which is what a phone gets', function () {
+    makeFrame(['flagged_at' => now(), 'flagged_by' => 'Juan Dela Cruz']);
+
+    $table = renderedMobileTable(
+        $this->actingAs(makeAdmin(), 'admin')
+            ->get(route('admin.captured_frames'))->assertOk()->getContent()
+    );
+
+    expect($table)->not->toBe('');
+    expect($table)->toContain('frame-flag-inline');
+    expect($table)->toContain('fa-triangle-exclamation');
+    expect($table)->toContain('Juan Dela Cruz');
+
+    // Tinted as well as marked: a 20px dot is small enough to slip past while
+    // scanning a long list, so the row has to look different as well.
+    expect($table)->toContain('is-flagged');
+});
+
+test('a warning is visible in the guard mobile table too', function () {
+    makeFrame(['flagged_at' => now(), 'flagged_by' => 'Juan Dela Cruz']);
+
+    $table = renderedMobileTable(
+        $this->actingAs(makeGuard(), 'guard')
+            ->get(route('guard.frames'))->assertOk()->getContent()
+    );
+
+    expect($table)->not->toBe('');
+    expect($table)->toContain('frame-flag-inline');
+    expect($table)->toContain('fa-triangle-exclamation');
+    expect($table)->toContain('is-flagged');
+});
+
+test('an unflagged frame is left unmarked in the mobile table', function () {
+    makeFrame();
+
+    $adminTable = renderedMobileTable(
+        $this->actingAs(makeAdmin(), 'admin')
+            ->get(route('admin.captured_frames'))->assertOk()->getContent()
+    );
+    $guardTable = renderedMobileTable(
+        $this->actingAs(makeGuard(), 'guard')
+            ->get(route('guard.frames'))->assertOk()->getContent()
+    );
+
+    expect($adminTable)->not->toContain('frame-flag-inline');
+    expect($adminTable)->not->toContain('is-flagged');
+    expect($guardTable)->not->toContain('frame-flag-inline');
+    expect($guardTable)->not->toContain('is-flagged');
+});
+
+test('the poller rebuilds the warning back into the mobile table', function () {
+    makeFrame();
+
+    $pages = [
+        $this->actingAs(makeAdmin(), 'admin')
+            ->get(route('admin.captured_frames'))->assertOk()->getContent(),
+        $this->actingAs(makeGuard(), 'guard')
+            ->get(route('guard.frames'))->assertOk()->getContent(),
+    ];
+
+    foreach ($pages as $html) {
+        // A row the poller rebuilds replaces the server's markup wholesale, so
+        // a mark that lived only in the server-rendered table would vanish the
+        // first time the list refreshed — on a phone, permanently and silently.
+        expect($html)->toContain('function warnMark(f)');
+        expect($html)->toContain('warnMark(f)');
+        expect($html)->toContain('if (f.flagged) tr.className');
+    }
+});
+
+test('the poll payload carries the warning the mobile table needs', function () {
+    $frame = makeFrame(['flagged_at' => now(), 'flagged_by' => 'Juan Dela Cruz']);
+
+    $admin = $this->actingAs(makeAdmin(), 'admin')
+        ->getJson(route('admin.captured_frames.poll', ['full' => 1]))
+        ->assertOk()->json('frames.0');
+
+    expect($admin['flagged'])->toBeTrue()
+        ->and($admin['flagged_by'])->toBe('Juan Dela Cruz')
+        ->and($admin['flagged_at'])->not->toBeNull();
+
+    $guard = $this->actingAs(makeGuard(), 'guard')
+        ->getJson(route('guard.frames.poll', ['full' => 1]))
+        ->assertOk()->json('frames.0');
+
+    expect($guard['flagged'])->toBeTrue();
+});

@@ -195,8 +195,10 @@ class CapturedFramesController extends Controller
         return response()->json($payload);
     }
 
-    // Delete a single captured frame (and its image file) after the admin
-    // confirms via the verification popup on the frames page.
+    // Delete a single captured frame (and its image file). The frames page no
+    // longer offers this from the picture itself — it is reached by selecting
+    // the frame and using the toolbar, or via bulkDestroy — but the endpoint
+    // stays, since deleting one frame is a thing an admin may want to script.
     public function destroy(CapturedFrame $frame)
     {
         if ($frame->image_path) {

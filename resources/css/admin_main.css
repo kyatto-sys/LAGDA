@@ -1498,6 +1498,31 @@
     cursor: help;
 }
 
+/* The same warning, in the mobile table. A phone is shown that table rather
+   than the tiles, so the mark laid over the picture has nowhere to appear and
+   the warning would be invisible on a phone — which is most of the time a
+   guard is holding one. It sits beside the frame number rather than in a
+   column of its own, because a column of its own would shove the columns the
+   admin actually reads sideways. */
+.frame-flag-inline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    margin-left: 6px;
+    border-radius: 50%;
+    background: #ca8a04;
+    color: #fff;
+    font-size: 10px;
+    line-height: 1;
+    vertical-align: middle;
+    /* The white ring the tile's mark wears as well, so the two read as one
+       thing rather than as two different warnings. */
+    box-shadow: 0 0 0 1.5px rgba(255,255,255,0.9), 0 1px 3px rgba(0,0,0,0.3);
+    cursor: help;
+}
+
 /* The GUARD's control, laid over the photo it is about. A pill rather than
    a circle because it carries words: the guard should not have to guess what
    a bare icon is about to do to somebody's record. */
@@ -1870,6 +1895,13 @@
     .frame-mobile-table { display: table; width: 100%; min-width: 420px; }
     .frame-mobile-table tbody tr { cursor: pointer; }
     .frame-mobile-table tbody tr:nth-child(even) { background: #faf8f8; }
+    /* A flagged row is tinted as well as marked. The mark alone is 20px, small
+       enough to slip past while scanning a list of thirty frames — the tint is
+       what makes the flagged ones findable at a glance. A selected row still
+       wins over this: that rule is !important and has to, or ticking a frame
+       would look identical to flagging one. */
+    .frame-mobile-table tbody tr.is-flagged { background: #fffbeb; }
+    .frame-mobile-table tbody tr:nth-child(even).is-flagged { background: #fef9c3; }
     .frame-mobile-table tbody tr:active { background: #f0e0e0; }
     .frame-mobile-table .empty-cell { text-align: center; color: #888; padding: 20px 10px; }
     .view-photo-link {
