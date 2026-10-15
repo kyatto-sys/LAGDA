@@ -295,10 +295,18 @@ body {
     margin-top: 22px;
     padding-top: 16px;
     border-top: 1px solid #eee;
+    container-type: inline-size;
 }
 
+/* The tagline is ONE line at every width — desktop AND phone. The font
+   scales with the card itself (cqw) instead of wrapping, capped at the 12px
+   it has always been: ~11px on a laptop, smaller on a narrow phone. nowrap
+   is the guarantee; the vw line is the fallback for browsers so old they
+   have no container queries. */
 .card-footer .tagline {
-    font-size: 12px;
+    font-size: min(12px, 2.8vw);
+    font-size: min(12px, 3.2cqw);
+    white-space: nowrap;
     font-style: italic;
     color: #8B0000;
     font-weight: 600;
