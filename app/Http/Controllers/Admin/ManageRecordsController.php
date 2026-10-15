@@ -49,7 +49,8 @@ class ManageRecordsController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('sr_code', 'like', "%$search%")
                   ->orWhere('full_name', 'like', "%$search%")
-                  ->orWhere('dept', 'like', "%$search%");
+                  ->orWhere('dept', 'like', "%$search%")
+                  ->orWhere('plate_number', 'like', "%$search%");
             });
         }
         if ($selectedDate) {
@@ -111,7 +112,8 @@ class ManageRecordsController extends Controller
                 $query->where(function ($q) use ($search) {
                     $q->where('sr_code', 'like', "%$search%")
                       ->orWhere('full_name', 'like', "%$search%")
-                      ->orWhere('dept', 'like', "%$search%");
+                      ->orWhere('dept', 'like', "%$search%")
+                      ->orWhere('plate_number', 'like', "%$search%");
                 });
             }
 
@@ -136,13 +138,13 @@ class ManageRecordsController extends Controller
             $callback = function () use ($records) {
                 $handle = fopen('php://output', 'w');
                 fputcsv($handle, [
-                    'SR Code', 'Full Name', 'Dept', 'Vehicle Type',
+                    'SR Code', 'Full Name', 'Dept', 'Plate Number',
                     'Entry Date', 'Entry Time',
                     'Sticker No.', 'Sticker Validity', 'Status',
                 ]);
                 foreach ($records as $r) {
                     fputcsv($handle, [
-                        $r->sr_code, $r->full_name, $r->dept, $r->vehicle_type,
+                        $r->sr_code, $r->full_name, $r->dept, $r->plate_number ?? '—',
                         $r->entry_date->format('F d, Y'), $r->entry_time,
                         $r->sticker_no, $r->sticker_validity,
                         $r->flag_reason ?: 'Normal',

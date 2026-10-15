@@ -249,6 +249,13 @@ class SyncController extends Controller
                 // batch uploaded at once still holds the gaps it scanned at.
                 $flagReason = EntryFlag::forNewEntry($user->sr_code, $scannedAt);
 
+                // The kiosk reports the sticker, not the plate. Look the
+                // vehicle up so the plate can be snapshotted into the record
+                // (the Manage Records list shows plate number, not type).
+                $vehicle = Vehicle::where('user_id', $user->id)
+                    ->where('sticker_number', $entry['sticker_no'] ?? '')
+                    ->first();
+
                 // Record in entry_records — the PERMANENT log of entries.
                 EntryRecord::create([
                     'sr_code'          => $user->sr_code,
@@ -259,6 +266,7 @@ class SyncController extends Controller
 // cost it one field, not the entry.
                     'dept'             => ($entry['department'] ?? null) ?: $user->department,
                     'vehicle_type'     => $entry['vehicle_type'] ?? 'Unknown',
+                    'plate_number'     => $vehicle?->plate_number ?? ($entry['plate_number'] ?? null),
                     'entry_date'       => $scannedAt->toDateString(),
                     'entry_time'       => $scannedAt->format('H:i:s'),
                     'sticker_no'       => $entry['sticker_no'] ?? 'N/A',

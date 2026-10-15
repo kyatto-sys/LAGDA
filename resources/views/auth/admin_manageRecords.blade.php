@@ -113,7 +113,7 @@
                     <th>SR Code</th>
                     <th>Full Name</th>
                     <th>Dept.</th>
-                    <th>Vehicle Type</th>
+                    <th>Plate Number</th>
                     <th>Entry Date</th>
                     <th>Entry Time</th>
                     <th>Sticker No. & Validity</th>
@@ -134,7 +134,7 @@
                     <td>{{ $record->sr_code }}</td>
                     <td>{{ $record->full_name }}</td>
                     <td>{{ $record->dept }}</td>
-                    <td>{{ $record->vehicle_type }}</td>
+                    <td>{{ $record->plate_number ?? '—' }}</td>
                     <td>{{ $record->entry_date->format('F d, Y') }}</td>
                     <td>{{ \Carbon\Carbon::parse($record->entry_time)->format('h:i:s A') }}</td>
                     <td>{{ $record->sticker_no }} — {{ $record->sticker_validity }}</td>

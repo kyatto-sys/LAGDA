@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 class EntryRecord extends Model
 {
     protected $fillable = [
-        'sr_code', 'full_name', 'dept', 'vehicle_type',
+        'sr_code', 'full_name', 'dept', 'vehicle_type', 'plate_number',
         'entry_date', 'entry_time',
         'sticker_no', 'sticker_validity', 'flag_reason',
     ];
