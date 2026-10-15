@@ -224,6 +224,40 @@ test('admin can manage entry records', function () {
     expect(EntryRecord::find($record->id))->toBeNull();
 });
 
+test('manage records list shows plate number instead of vehicle type', function () {
+    EntryRecord::create([
+        'sr_code' => '23-55555', 'full_name' => 'Plate Person',
+        'dept' => 'CICS', 'vehicle_type' => 'Car',
+        'plate_number' => 'ABC-123',
+        'entry_date' => today(), 'entry_time' => '09:00:00',
+        'sticker_no' => 'S26-006', 'sticker_validity' => 'Valid',
+    ]);
+
+    $this->get(route('admin.manage_records'))
+        ->assertOk()
+        ->assertSee('Plate Number')
+        ->assertSee('ABC-123')
+        ->assertDontSee('Vehicle Type');
+});
+
+test('manage records search matches plate number', function () {
+    EntryRecord::create([
+        'sr_code' => '23-66666', 'full_name' => 'Search Person',
+        'dept' => 'CICS', 'vehicle_type' => 'Motorcycle',
+        'plate_number' => 'XYZ-987',
+        'entry_date' => today(), 'entry_time' => '09:00:00',
+        'sticker_no' => 'S26-007', 'sticker_validity' => 'Valid',
+    ]);
+
+    $this->get(route('admin.manage_records', ['search' => 'XYZ-987']))
+        ->assertOk()
+        ->assertSee('Search Person');
+
+    $this->get(route('admin.manage_records', ['search' => 'NOPE-000']))
+        ->assertOk()
+        ->assertSee('No records found.');
+});
+
 test('admin can export records as CSV', function () {
     EntryRecord::create([
         'sr_code' => '23-44444', 'full_name' => 'Exp Person',
@@ -642,6 +676,36 @@ test('admin can print and download a pending application from the verify page', 
 
     $this->get(route('admin.verify_detail.print', $additional))->assertStatus(200);
     $this->get(route('admin.verify_detail.download', $additional))
+        ->assertStatus(200)
+        ->assertHeaderContains('Content-Disposition', 'attachment');
+});
+
+// A FIRST-TIME applicant has no account yet — user_id is null until the
+// admin approves and the User row is created. The verify page must still
+// print and download their application like any other.
+test('verify print and download work for a first-time application with no account yet', function () {
+    $pending = RegistrationRequest::create([
+        'user_id' => null,
+        'type'      => 'registration',
+        'status'    => 'pending',
+        'form_data' => [
+            'sr_code' => '23-11911', 'first_name' => 'First', 'last_name' => 'Timer',
+            'own_vehicle' => 'on',
+            'plate_number' => 'FRST-01', 'vehicle_model' => 'Toyota Vios', 'vehicle_color' => 'Blue',
+        ],
+    ]);
+
+    $print = $this->get(route('admin.verify_detail.print', $pending));
+    $print->assertStatus(200);
+    $print->assertHeaderContains('Content-Type', 'application/pdf');
+    expect(str_starts_with($print->getContent(), '%PDF'))->toBeTrue();
+
+    // The vehicle lands in the VEHICLE 1 column of the top copy.
+    $cells = pdfCells($print->getContent());
+    expect($cells['v1'])->toBeTrue();
+    expect($cells['copy2'])->toBeFalse();
+
+    $this->get(route('admin.verify_detail.download', $pending))
         ->assertStatus(200)
         ->assertHeaderContains('Content-Disposition', 'attachment');
 });

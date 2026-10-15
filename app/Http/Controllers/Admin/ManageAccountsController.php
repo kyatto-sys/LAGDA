@@ -122,11 +122,11 @@ class ManageAccountsController extends Controller
             return redirect()->back()->with('error', 'Could not build the registration form.');
         }
 
-        $this->audit($action, "{$verb} registration form of {$user->name} ({$user->sr_code})", 'user', $user->id);
+        $this->audit($action, "{$verb} registration form of {$user->name} ({$user->sr_code})", $user->id ? 'user' : 'registration_request', $user->id ?? ($detail['req']->id ?? null));
 
         return response($pdf, 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => $disposition . '; filename="' . ($user->sr_code ?? 'user-' . $user->id) . '-vehicle-registration-form.pdf"',
+            'Content-Disposition' => $disposition . '; filename="' . ($user->sr_code ?: 'request-' . ($detail['req']->id ?? 0)) . '-vehicle-registration-form.pdf"',
         ]);
     }
 
@@ -139,17 +139,33 @@ class ManageAccountsController extends Controller
     {
         $user = $registration->user;
 
+        // A FIRST-TIME application has no User row yet — the account is
+        // created only when the admin approves it (see approve()). So a
+        // transient User built from the submitted form stands in: enough for
+        // the PDF, the audit line and the filename, and the buttons on the
+        // verify page keep working exactly like Manage Accounts' own print.
         if (!$user) {
-            return null;
+            $fd = $registration->form_data ?? [];
+            $user = new User();
+            $user->name = trim(implode(' ', array_filter([
+                $fd['first_name'] ?? '', $fd['middle_name'] ?? '', $fd['last_name'] ?? '',
+            ]))) ?: 'Applicant';
+            $user->sr_code = $fd['sr_code'] ?? null;
         }
 
-        $vehicles = Vehicle::where('user_id', $user->id)->oldest()->get();
+        // Without an account id there is nothing on file yet: a first-time
+        // applicant owns no vehicles and has no approved registration.
+        $vehicles = $user->id
+            ? Vehicle::where('user_id', $user->id)->oldest()->get()
+            : collect();
 
-        $originalReq = RegistrationRequest::where('user_id', $user->id)
-            ->where('status', 'approved')
-            ->where('type', 'registration')
-            ->latest()
-            ->first();
+        $originalReq = $user->id
+            ? RegistrationRequest::where('user_id', $user->id)
+                ->where('status', 'approved')
+                ->where('type', 'registration')
+                ->latest()
+                ->first()
+            : null;
 
         return [
             'user'         => $user,
