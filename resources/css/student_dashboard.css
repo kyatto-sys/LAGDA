@@ -220,11 +220,12 @@ body {
     color: #8B0000;
 }
 .vs-option.vs-active {
-    background: #8B0000;
-    color: #fff;
+    background: #f5e8e8;
+    color: #8B0000;
 }
 .vs-option.vs-active:hover {
-    background: #a00000;
+    background: #f5e8e8;
+    color: #8B0000;
 }
 .qr-code-box {
     width: 80px; height: 80px;
@@ -311,13 +312,15 @@ body {
 
 /* Entry Logs */
 .logs-section { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+/* neutral surface; maroon accent title */
 .logs-header {
-    background: #8B0000;
-    color: white;
+    background: #f6f4f4;
+    color: #8B0000;
     font-size: 13px;
     font-weight: bold;
     padding: 10px 16px;
     letter-spacing: 0.5px;
+    border-bottom: 2px solid #8B0000;
 }
 .logs-table { width: 100%; border-collapse: collapse; }
 /* Ten log rows at a time — the rest scroll under a header that stays put,
@@ -326,12 +329,13 @@ body {
     overflow: auto;
     max-height: calc(31px * 10 + 32px);   /* ten rows, plus the header */
 }
-.logs-table thead tr { background: #c0392b; }
+.logs-table thead tr { background: #f6f4f4; }
 .logs-table thead th {
     position: sticky; top: 0; z-index: 2;
-    background: #c0392b;
-    color: white; font-size: 12px;
+    background: #f6f4f4;
+    color: #333; font-size: 12px;
     padding: 8px 12px; text-align: left;
+    border-bottom: 2px solid #8B0000;
 }
 .logs-table tbody tr:nth-child(even) { background: #fafafa; }
 .logs-table tbody tr:nth-child(odd)  { background: #fff; }
@@ -351,14 +355,16 @@ body {
 }
 
 /* Right Column */
+/* neutral surface; maroon accent text */
 .sr-code-box {
-    background: #8B0000;
+    background: #f7f6f5;
+    border: 1.5px solid #8B0000;
     border-radius: 10px;
     padding: 16px;
     text-align: center;
 }
-.sr-code { font-size: 32px; font-weight: bold; color: white; letter-spacing: 1px; }
-.coding-day { font-size: 15px; color: white; font-weight: 600; margin-top: 6px; }
+.sr-code { font-size: 32px; font-weight: bold; color: #8B0000; letter-spacing: 1px; }
+.coding-day { font-size: 15px; color: #333; font-weight: 600; margin-top: 6px; }
 
 .info-box {
     background: white;

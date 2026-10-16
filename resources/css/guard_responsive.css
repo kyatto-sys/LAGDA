@@ -22,7 +22,8 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 .type-toggle { display: flex; border-radius: 8px; overflow: hidden; border: 1.5px solid #8B0000; }
 .type-toggle .toggle-btn { padding: 0 18px; height: 36px; font-size: 13px; font-weight: 600; border: none; cursor: pointer; background: #fff; color: #8B0000; transition: background 0.2s, color 0.2s; }
-.type-toggle .toggle-btn.active { background: #8B0000; color: #fff; }
+/* Neutralized: active toggle → tint surface with maroon text. */
+.type-toggle .toggle-btn.active { background: #f5e8e8; color: #8B0000; }
 
 
 /* =============================================
@@ -133,8 +134,9 @@
   }
   .guard-nav a i { font-size: 16px; color: #8B0000; width: 20px; text-align: center; }
   .guard-nav a span { font-size: 11px; }
-  .guard-nav a.active { color: #fff; background: #8B0000; }
-  .guard-nav a.active i { color: #fff; }
+  /* Neutralized: active nav item → tint surface with maroon text/icon. */
+  .guard-nav a.active { color: #8B0000; background: #f5e8e8; }
+  .guard-nav a.active i { color: #8B0000; }
   .guard-nav a:active { background: #e8d0d0; }
   .guard-nav a:hover { background: #f0e0e0; }
 
@@ -182,7 +184,8 @@
   /* Pill toggle */
   .pill-toggle form { display: flex; background: #e5e5e5; border-radius: 50px; padding: 3px; gap: 0; }
   .pill-toggle .pill-btn { padding: 6px 16px; border: none; border-radius: 50px; font-size: 11px; font-weight: 600; cursor: pointer; background: transparent; color: #666; transition: all 0.2s; }
-  .pill-toggle .pill-btn.active { background: #8B0000; color: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
+  /* Neutralized: active pill → tint surface with maroon text. */
+  .pill-toggle .pill-btn.active { background: #f5e8e8; color: #8B0000; box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
 
   /* Date input */
   .date-input-wrap form { display: flex; width: 100%; }
@@ -193,27 +196,31 @@
   .search-bar { display: flex; align-items: center; gap: 0; background: #fff; border: 1.5px solid #ddd; border-radius: 50px; overflow: hidden; padding: 3px 3px 3px 16px; margin-bottom: 16px; }
   .search-bar input { flex: 1; border: none; outline: none; font-size: 12px; color: #333; background: transparent; min-width: 0; }
   .search-bar input::placeholder { color: #bbb; }
-  .search-bar button { width: 36px; height: 36px; border-radius: 50%; background: #8B0000; color: #fff; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; transition: background 0.15s; }
-  .search-bar button:hover { background: #8b1313; }
+  /* Neutralized: solid maroon button → outlined maroon accent. */
+  .search-bar button { width: 36px; height: 36px; border-radius: 50%; background: #fff; color: #8B0000; border: 1.5px solid #8B0000; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; transition: background 0.15s, color 0.15s; }
+  .search-bar button:hover { background: #8B0000; color: #fff; }
   .data-card { background: var(--card); border-radius: var(--radius-sm); box-shadow: var(--shadow); overflow: hidden; }
   .data-card .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .data-table { width: 100%; border-collapse: collapse; font-size: 11px; }
-  .data-table thead { background: var(--primary); color: #fff; }
+  /* Neutralized: table header → neutral surface with maroon bottom border. */
+  .data-table thead { background: #f6f4f4; color: #333; border-bottom: 2px solid #8B0000; }
   .data-table thead th { padding: 8px 6px; text-align: left; font-weight: 600; font-size: 10px; white-space: nowrap; }
   .data-table tbody td { padding: 8px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; }
   .data-table tbody tr:last-child td { border-bottom: none; }
   .data-table tbody tr:nth-child(even) { background: #faf8f8; }
-  .table-footer { background: #8B0000; color: #fff; font-size: 10px; padding: 7px 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px; }
-  .table-footer .showing-text { font-size: 10px; color: #fff; }
+  /* Neutralized: solid maroon footer bar → neutral surface with maroon accent text. */
+  .table-footer { background: #f6f4f4; color: #333; font-size: 10px; padding: 7px 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px; border-top: 2px solid #8B0000; }
+  .table-footer .showing-text { font-size: 10px; color: #333; }
   .table-footer .pagination { display: flex; gap: 3px; align-items: center; }
-  .table-footer .pagination .page-btn { font-size: 10px; color: #fff; text-decoration: none; padding: 2px 6px; border: 1px solid rgba(255,255,255,0.5); border-radius: 50px; background: transparent; cursor: pointer; }
-  .table-footer .pagination .page-btn:hover { background: rgba(255,255,255,0.2); }
+  .table-footer .pagination .page-btn { font-size: 10px; color: #8B0000; text-decoration: none; padding: 2px 6px; border: 1px solid #8B0000; border-radius: 50px; background: transparent; cursor: pointer; }
+  .table-footer .pagination .page-btn:hover { background: #f5e8e8; }
   .table-footer .pagination .page-btn.disabled { opacity: 0.5; cursor: default; pointer-events: none; }
-  .table-footer .pagination .page-num { font-size: 10px; color: #fff; text-decoration: none; padding: 2px 5px; border-radius: 4px; transition: background 0.2s; }
-  .table-footer .pagination .page-num:hover { background: rgba(255,255,255,0.2); }
-  .table-footer .pagination .page-num.active { background: #fff; color: #8B0000; font-weight: 700; border-radius: 50%; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; padding: 0; font-size: 9px; }
-  .table-footer .pagination .page-ellipsis { color: #fff; font-size: 10px; padding: 0 2px; }
-  .type-toggle .toggle-btn.active, .type-toggle button.active { background: #8B0000; color: #fff; }
+  .table-footer .pagination .page-num { font-size: 10px; color: #333; text-decoration: none; padding: 2px 5px; border-radius: 4px; transition: background 0.2s; }
+  .table-footer .pagination .page-num:hover { background: #f5e8e8; }
+  .table-footer .pagination .page-num.active { background: #f5e8e8; color: #8B0000; font-weight: 700; border-radius: 50%; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; padding: 0; font-size: 9px; }
+  .table-footer .pagination .page-ellipsis { color: #333; font-size: 10px; padding: 0 2px; }
+  /* Neutralized: active toggle → tint surface with maroon text. */
+  .type-toggle .toggle-btn.active, .type-toggle button.active { background: #f5e8e8; color: #8B0000; }
 
   /* ── Frames: table layout on mobile ── */
   .frame-gallery { display: none; }
@@ -235,7 +242,9 @@
   .modal-box { background: var(--card); border-radius: var(--radius); max-width: 340px; width: 100%; padding: 20px; text-align: center; }
   .modal-box h3 { color: var(--primary); margin: 0 0 12px; font-size: 14px; }
   .modal-placeholder { height: 140px; background: #eee; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); color: #ccc; font-size: 40px; margin-bottom: 12px; }
-  .modal-close { padding: 6px 20px; border-radius: 6px; background: var(--primary); color: #fff; border: none; font-size: 12px; font-weight: 600; cursor: pointer; }
+  /* Neutralized: solid maroon button → outlined maroon accent. */
+  .modal-close { padding: 6px 20px; border-radius: 6px; background: #fff; color: #8B0000; border: 1.5px solid #8B0000; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .modal-close:hover { background: #8B0000; color: #fff; }
 }
 
 /* =============================================
@@ -338,12 +347,13 @@
     transition: border-color 0.2s, box-shadow 0.2s;
 }
 .manual-input:focus { border-color: #8B0000; box-shadow: 0 0 0 3px rgba(139,0,0,0.08); }
+/* Neutralized: solid maroon button → outlined maroon accent. */
 .manual-submit {
-    padding: 14px 28px; background: #8B0000; color: #fff; border: none; border-radius: 10px;
+    padding: 14px 28px; background: #fff; color: #8B0000; border: 1.5px solid #8B0000; border-radius: 10px;
     font-size: 15px; font-weight: 700; cursor: pointer; white-space: nowrap;
-    transition: background 0.2s, transform 0.1s;
+    transition: background 0.2s, color 0.2s, transform 0.1s;
 }
-.manual-submit:hover { background: #6e0000; }
+.manual-submit:hover { background: #8B0000; color: #fff; }
 .manual-submit:active { transform: scale(0.97); }
 
 @media (max-width: 767px) {

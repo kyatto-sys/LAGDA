@@ -563,9 +563,9 @@
 }
 .custom-select-opt:hover { background: #fdecea; color: #8B0000; }
 .custom-select-opt .fa-check { font-size: 11px; opacity: 0; }
-.custom-select-opt.is-active { background: #2563eb; color: #fff; font-weight: 600; }
+.custom-select-opt.is-active { background: #f5e8e8; color: #8B0000; font-weight: 600; }
+.custom-select-opt.is-active:hover { background: #ecd5d5; color: #8B0000; }
 .custom-select-opt.is-active .fa-check { opacity: 1; }
-.custom-select-opt.is-active:hover { background: #760000; color: #fff; }
 
 .search-wrapper {
     display: flex;
@@ -705,23 +705,25 @@
     background: #f7f0ef;
 }
 .custom-select-option.selected {
-    background: #8B0000;
-    color: #fff;
+    /* Selected option reads as maroon type on a light maroon wash, not a
+       solid maroon slab — matches the new neutral-surface language. */
+    background: #f5e8e8;
+    color: #8B0000;
     font-weight: 600;
 }
 .custom-select-option.selected:hover {
-    background: #6e0000;
+    background: #ecd5d5;
 }
 
 .btn-search {
-    background: #8B0000; color: white;
-    border: none; padding: 0 18px;
+    background: white; color: #8B0000;
+    border: 1.5px solid #8B0000; padding: 0 18px;
     height: 36px; border-radius: 8px;
     font-size: 13px; font-weight: 600;
     cursor: pointer; white-space: nowrap;
-    transition: background 0.2s;
+    transition: background 0.2s, color 0.2s;
 }
-.btn-search:hover { background: #a00000; }
+.btn-search:hover { background: #8B0000; color: white; }
 
 /* One glyph instead of the word. The label was taking the width the results
    needed, and the magnifier is what everyone reads anyway — with the box
@@ -734,6 +736,17 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    /* Small end-cap on the joined search field: it stays a solid maroon
+       accent while the text buttons around it go outline, so the box keeps
+       the "maroon cap" the joined design relies on. */
+    background: #8B0000;
+    color: #fff;
+    border: 1.5px solid #8B0000;
+    transition: background 0.2s, color 0.2s;
+}
+.btn-search--icon:hover {
+    background: #6e0000;
+    color: #fff;
 }
 .list-toolbar .btn-search--icon { width: 30px; padding: 0; }
 
@@ -776,8 +789,10 @@
     transition: background 0.2s, color 0.2s;
 }
 .toggle-btn.active {
-    background: #8B0000;
-    color: white;
+    /* The picked side of the toggle, without the solid slab: a maroon wash
+       under maroon type, inside the same maroon outline both sides share. */
+    background: #f5e8e8;
+    color: #8B0000;
 }
 
 /* Alert */
@@ -812,17 +827,17 @@
 .btn-delete { background: #f8d7da; color: #a94442; }
 .btn-delete:hover { background: #f5c6cb; }
 .btn-deactivate {
-    background: #8B0000;
-    color: #fff;
-    border: none;
+    background: #fff;
+    color: #8B0000;
+    border: 1.5px solid #8B0000;
     padding: 5px 14px;
     border-radius: 4px;
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.2s;
+    transition: background 0.2s, color 0.2s;
 }
-.btn-deactivate:hover { background: #6e0000; }
+.btn-deactivate:hover { background: #8B0000; color: #fff; }
 .btn-activate { background: #d4edda; color: #155724; border: none; padding: 6px 10px; border-radius: 4px; font-size: 13px; cursor: pointer; }
 .btn-activate:hover { background: #c3e6cb; }
 
@@ -921,11 +936,15 @@
     border-collapse: collapse;
     background: white;
 }
-.data-table thead tr { background: #8B0000; }
+/* Neutral header bar with a maroon rule under it: the column names carry the
+   table now, not a solid maroon slab — same weight as every other admin page
+   without the red block the eye has to cross first. */
+.data-table thead tr { background: #f6f4f4; }
 .data-table thead th {
-    background: #8B0000;
-    color: white; font-size: 13px;
+    background: #f6f4f4;
+    color: #333; font-size: 13px;
     padding: 12px 20px; text-align: center; font-weight: bold;
+    border-bottom: 2px solid #8B0000;
 }
 .data-table tbody tr:nth-child(even) { background: #fafafa; }
 .data-table tbody tr:nth-child(odd)  { background: #fff; }
@@ -1178,12 +1197,13 @@
 }
 .btn-approve:hover { background: #218838; }
 .btn-reject {
-    background: #8B0000; color: white;
-    border: none; padding: 7px 14px;
+    background: #fff; color: #8B0000;
+    border: 1.5px solid #8B0000; padding: 7px 14px;
     border-radius: 6px; font-size: 12px;
     font-weight: bold; cursor: pointer;
+    transition: background 0.2s, color 0.2s;
 }
-.btn-reject:hover { background: #6e0000; }
+.btn-reject:hover { background: #8B0000; color: #fff; }
 
 /* Duplicate plate indicator */
 .duplicate-badge {
@@ -1285,15 +1305,16 @@
     margin-top: 18px;
     width: 100%;
     padding: 11px;
-    background: #8B0000;
-    color: white;
-    border: none;
+    background: #fff;
+    color: #8B0000;
+    border: 1.5px solid #8B0000;
     border-radius: 8px;
     font-size: 13px;
     font-weight: bold;
     cursor: pointer;
+    transition: background 0.2s, color 0.2s;
 }
-.modal-close-btn:hover { background: #6e0000; }
+.modal-close-btn:hover { background: #8B0000; color: #fff; }
 
 /* Image modal (captured frames) */
 .img-modal-box {
@@ -1919,16 +1940,16 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: #8B0000;
-    color: #fff;
-    border: none;
+    background: #fff;
+    color: #8B0000;
+    border: 1.5px solid #8B0000;
     border-radius: 6px;
     padding: 6px 10px;
     font-size: 12px;
     cursor: pointer;
-    transition: background 0.15s;
+    transition: background 0.15s, color 0.15s;
 }
-.btn-delete-frame:hover { background: #a30000; }
+.btn-delete-frame:hover { background: #8B0000; color: #fff; }
 
 .btn-delete-overlay {
     position: absolute;
@@ -1970,15 +1991,16 @@
 }
 .btn-cancel:hover { background: #e0e0e0; }
 .btn-danger {
-    background: #8B0000;
-    color: #fff;
-    border: none;
+    background: #fff;
+    color: #8B0000;
+    border: 1.5px solid #8B0000;
     border-radius: 6px;
     padding: 8px 16px;
     font-size: 13px;
     cursor: pointer;
+    transition: background 0.2s, color 0.2s;
 }
-.btn-danger:hover { background: #a30000; }
+.btn-danger:hover { background: #8B0000; color: #fff; }
 
 
 .panel-header {
@@ -2044,15 +2066,18 @@
 }
 .sticker-save {
     padding: 8px 14px;
-    background: #8B0000;
-    color: #fff;
-    border: none;
+    background: #fff;
+    color: #8B0000;
+    border: 1.5px solid #8B0000;
     border-radius: 6px;
     cursor: pointer;
     font-size: 14px;
+    font-weight: 600;
+    transition: background 0.2s, color 0.2s;
 }
 .sticker-save:hover {
-    background: #a32234;
+    background: #8B0000;
+    color: #fff;
 }
 
 /* Compact single-line tables — keep headers/cells from wrapping */
@@ -2144,14 +2169,15 @@
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.4px;
-    color: #fff;
-    background: linear-gradient(#8B0000, #740000);
+    color: #555;
+    background: #f3f2f1;
+    border-bottom: 1px solid #e6e3dd;
     padding: 5px 2px;
     border-radius: 5px;
     white-space: nowrap;
 }
 /* Saturday and Sunday, a shade deeper than the week. */
-.calendar-dow.is-weekend { background: linear-gradient(#5c0000, #4a0000); }
+.calendar-dow.is-weekend { background: #e9e7e4; color: #444; }
 .calendar-blank {
     min-height: 0;
 }
@@ -2511,8 +2537,8 @@
 }
 .btn-cancel { background: #e5e7eb; color: #374151; }
 .btn-cancel:hover { background: #d1d5db; }
-.btn-confirm-unflag { background: #8B0000; color: #fff; }
-.btn-confirm-unflag:hover { background: #6e0000; }
+.btn-confirm-unflag { background: #fff; color: #8B0000; border: 1.5px solid #8B0000; transition: background 0.2s, color 0.2s; }
+.btn-confirm-unflag:hover { background: #8B0000; color: #fff; }
 
 /* Scan QR page */
 .scan-box {
@@ -2553,11 +2579,11 @@
 }
 .manual-input:focus { border-color: #8B0000; box-shadow: 0 0 0 3px rgba(139,0,0,0.08); }
 .manual-submit {
-    padding: 14px 28px; background: #8B0000; color: #fff; border: none; border-radius: 10px;
+    padding: 14px 28px; background: #fff; color: #8B0000; border: 1.5px solid #8B0000; border-radius: 10px;
     font-size: 15px; font-weight: 700; cursor: pointer; white-space: nowrap;
-    transition: background 0.2s, transform 0.1s;
+    transition: background 0.2s, color 0.2s, transform 0.1s;
 }
-.manual-submit:hover { background: #6e0000; }
+.manual-submit:hover { background: #8B0000; color: #fff; }
 .manual-submit:active { transform: scale(0.97); }
 
 @media (max-width: 767px) {

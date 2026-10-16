@@ -118,9 +118,9 @@ body {
     text-align: center;
     flex-shrink: 0;
 }
-.sidebar ul li a:hover { background: #f5e8e8; }
+.sidebar ul li a:hover { background: #f7f4f4; }
 .sidebar ul li.active a {
-    background: #f5e8e8;
+    background: #faf6f6;
     font-weight: bold;
     color: #8B0000;
     border-left: 4px solid #8B0000;

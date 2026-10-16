@@ -167,11 +167,12 @@ body {
     color: #8B0000;
 }
 .vs-option.vs-active {
-    background: #8B0000;
-    color: #fff;
+    background: #f5e8e8;
+    color: #8B0000;
 }
 .vs-option.vs-active:hover {
-    background: #a00000;
+    background: #f5e8e8;
+    color: #8B0000;
 }
 
 .qr-code-box {
@@ -311,14 +312,16 @@ body {
 .btn-print:hover { background: #888; }
 
 /* ── Right Sidebar ── */
+/* neutral surface; maroon accent text */
 .sr-code-box {
-    background: #8B0000;
+    background: #f7f6f5;
+    border: 1.5px solid #8B0000;
     border-radius: 10px;
     padding: 16px;
     text-align: center;
 }
-.sr-code { font-size: 32px; font-weight: bold; color: white; letter-spacing: 1px; }
-.coding-day { font-size: 15px; color: white; font-weight: 600; margin-top: 6px; }
+.sr-code { font-size: 32px; font-weight: bold; color: #8B0000; letter-spacing: 1px; }
+.coding-day { font-size: 15px; color: #333; font-weight: 600; margin-top: 6px; }
 
 .info-box {
     background: white;

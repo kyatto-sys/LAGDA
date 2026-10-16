@@ -58,10 +58,11 @@ body {
     margin-top: 1px;
 }
 
+/* neutral chip; maroon accent text */
 .header-badge {
     margin-left: auto;
-    background: #8B0000;
-    color: #fff;
+    background: #f5e8e8;
+    color: #8B0000;
     font-size: 11px;
     font-weight: 700;
     padding: 5px 14px;
@@ -252,22 +253,24 @@ body {
 }
 
 /* Button */
+/* neutralized button: white surface, maroon accent */
 .btn-signin {
     width: 100%;
     padding: 12px;
-    background: #8B0000;
-    color: white;
-    border: none;
+    background: #fff;
+    color: #8B0000;
+    border: 1.5px solid #8B0000;
     border-radius: 8px;
     font-size: 15px;
     font-weight: bold;
     cursor: pointer;
     margin-top: 4px;
-    transition: background 0.2s;
+    transition: background 0.2s, color 0.2s;
 }
 
 .btn-signin:hover {
-    background: #a00000;
+    background: #8B0000;
+    color: #fff;
 }
 
 /* Links */

@@ -76,9 +76,11 @@ body {
     align-items: center;
     gap: 10px;
 }
+/* neutralized button: white surface, maroon accent */
 .file-btn {
-    background: #8B0000;
-    color: #fff;
+    background: #fff;
+    color: #8B0000;
+    border: 1.5px solid #8B0000;
     padding: 8px 16px;
     border-radius: 50px;
     font-size: 12px;
@@ -116,16 +118,18 @@ body {
     transition: color 0.2s;
 }
 
+/* neutralized button: white surface, maroon accent */
 .btn-submit {
     width: 100%;
     padding: 13px;
-    background: #8B0000;
-    color: white;
-    border: none;
+    background: #fff;
+    color: #8B0000;
+    border: 1.5px solid #8B0000;
     border-radius: 50px;
     font-size: 15px;
     font-weight: bold;
     cursor: pointer;
     margin-top: 10px;
+    transition: background 0.2s, color 0.2s;
 }
-.btn-submit:hover { background: #a00000; }
+.btn-submit:hover { background: #8B0000; color: #fff; }

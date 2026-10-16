@@ -10,10 +10,12 @@
     margin-bottom: 16px;
 }
 
-/* Top section: form + qr side by side */
+/* Top section: form + qr side by side, filling the panel — the two cards
+   share the full width instead of hugging 300px each and leaving dead
+   margins on both sides. */
 .top-section {
     display: flex;
-    justify-content: center;
+    justify-content: stretch;
     gap: 14px;
     margin-bottom: 16px;
     align-items: stretch;
@@ -28,7 +30,7 @@
 
 .guest-form-card {
     flex: 1;
-    max-width: 300px;
+    min-width: 0;
     display: flex;
     flex-direction: column;
 }
@@ -41,9 +43,17 @@
 
 .qr-preview-card {
     flex: 1;
-    max-width: 300px;
+    min-width: 0;
     display: flex;
     flex-direction: column;
+}
+
+/* On a phone the two cards stack rather than sit side by side in half a
+   thumb's width each. */
+@media (max-width: 640px) {
+    .top-section {
+        flex-direction: column;
+    }
 }
 
 .card-label {
@@ -81,15 +91,15 @@
 .btn-assign {
     display: block;
     width: 100%;
-    background: #8B0000;
-    color: #fff;
-    border: none;
+    background: #fff;
+    color: #8B0000;
+    border: 1.5px solid #8B0000;
     padding: 14px;
     border-radius: 50px;
     font-size: 11px;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.2s;
+    transition: background 0.2s, color 0.2s;
     margin-top: 6px;
 }
 
@@ -100,12 +110,15 @@
 
 .btn-assign.is-assigned {
     background: #2a7a2a;
+    border-color: #2a7a2a;
+    color: #fff;
     opacity: 1;
     cursor: not-allowed;
 }
 
 .btn-assign:hover {
-    background: #6e0000;
+    background: #8B0000;
+    color: #fff;
 }
 
 .assigned-msg {
@@ -191,19 +204,20 @@
 }
 
 .btn-print {
-    background: #8B0000;
-    color: #fff;
-    border: none;
+    background: #fff;
+    color: #8B0000;
+    border: 1.5px solid #8B0000;
     padding: 5px 20px;
     border-radius: 50px;
     font-size: 11px;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.2s;
+    transition: background 0.2s, color 0.2s;
 }
 
 .btn-print:hover {
-    background: #6e0000;
+    background: #8B0000;
+    color: #fff;
 }
 
 /* Table */
@@ -229,8 +243,8 @@
 }
 
 .qr-table thead tr {
-    background: #8B0000;
-    color: #fff;
+    background: #f6f4f4;
+    color: #333;
 }
 
 .qr-table thead th {
@@ -239,7 +253,8 @@
     position: sticky;
     top: 0;
     z-index: 1;
-    background: #8B0000;
+    background: #f6f4f4;
+    border-bottom: 2px solid #8B0000;
     height: 34px;
     padding: 8px 10px;
     font-weight: 600;
@@ -300,19 +315,20 @@
 }
 
 .btn-delete {
-    background: #8B0000;
-    color: #fff;
-    border: none;
+    background: #fff;
+    color: #8B0000;
+    border: 1.5px solid #8B0000;
     padding: 4px 10px;
     border-radius: 4px;
     font-size: 10px;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.2s;
+    transition: background 0.2s, color 0.2s;
 }
 
 .btn-delete:hover {
-    background: #6e0000;
+    background: #8B0000;
+    color: #fff;
 }
 
 .action-btns {
@@ -461,11 +477,13 @@
     background: #dee2e6;
 }
 .modal-btn-confirm {
-    background: #8B0000;
-    color: #fff;
+    background: #fff;
+    color: #8B0000;
+    border: 1.5px solid #8B0000;
 }
 .modal-btn-confirm:hover {
-    background: #6e0000;
+    background: #8B0000;
+    color: #fff;
 }
 
 /* ── Print All Button ── */
@@ -477,17 +495,19 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    background: #8B0000;
-    color: #fff;
+    background: #fff;
+    color: #8B0000;
+    border: 1.5px solid #8B0000;
     text-decoration: none;
-    transition: background 0.2s;
+    transition: background 0.2s, color 0.2s;
     height: 36px;
     border-radius: 8px;
     font-size: 13px;
     padding: 0 18px;
 }
 .btn-print-all:hover {
-    background: #6e0000;
+    background: #8B0000;
+    color: #fff;
 }
 
 .empty-row {

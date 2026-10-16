@@ -6,7 +6,8 @@
     background: #fff; color: #8B0000; font-size: 13px; font-weight: 700;
     cursor: pointer; transition: all 0.15s;
 }
-.vehicle-tab.active { background: #8B0000; color: #fff; }
+/* Neutralized: active tab → tint surface with maroon text. */
+.vehicle-tab.active { background: #f5e8e8; color: #8B0000; }
 .vehicle-tab:hover:not(.active) { background: #f5e8e8; }
 
 /* Override vehicleRegistration.css for admin panel context */
@@ -63,10 +64,11 @@ body::before { display: none !important; }
 .detail-delete-form {
     margin-left: auto;
 }
+/* Neutralized: solid maroon button → outlined maroon accent. */
 .btn-delete-account {
-    background: #8B0000;
-    color: #fff;
-    border: none;
+    background: #fff;
+    color: #8B0000;
+    border: 1.5px solid #8B0000;
     padding: 6px 16px;
     border-radius: 6px;
     font-size: 12px;
@@ -75,9 +77,9 @@ body::before { display: none !important; }
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    transition: background 0.2s;
+    transition: background 0.2s, color 0.2s;
 }
-.btn-delete-account:hover { background: #a50000; }
+.btn-delete-account:hover { background: #8B0000; color: #fff; }
 
 .form-wrapper {
     background: #fff;
@@ -186,9 +188,13 @@ input[readonly] {
     max-width: 180px !important;
 }
 .btn-approve:hover { background: #218838 !important; }
+/* Neutralized: solid maroon reject button → outlined maroon accent. */
 .btn-reject {
-    background: #8B0000 !important;
+    background: #fff !important;
+    color: #8B0000 !important;
+    border: 1.5px solid #8B0000 !important;
 }
+.btn-reject:hover { background: #8B0000 !important; color: #fff !important; }
 
 /* Duplicate plate warning */
 .plate-duplicate-warning {

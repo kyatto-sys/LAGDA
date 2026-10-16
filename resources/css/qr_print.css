@@ -26,19 +26,20 @@ body { font-family: Arial, sans-serif; padding: 20px; }
     margin-top: 0;
 }
 
+/* Neutralized: solid maroon button → outlined maroon accent, hover fills maroon. */
 .btn-print {
     display: inline-block;
     margin: 20px auto 0;
     padding: 10px 24px;
-    background: #8B0000;
-    color: #fff;
-    border: none;
+    background: #fff;
+    color: #8B0000;
+    border: 1.5px solid #8B0000;
     border-radius: 6px;
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
 }
-.btn-print:hover { background: #6e0000; }
+.btn-print:hover { background: #8B0000; color: #fff; }
 .print-actions { text-align: center; }
 
 @media print {
