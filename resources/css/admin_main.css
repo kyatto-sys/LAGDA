@@ -939,9 +939,9 @@
 /* Neutral header bar with a maroon rule under it: the column names carry the
    table now, not a solid maroon slab — same weight as every other admin page
    without the red block the eye has to cross first. */
-.data-table thead tr { background: #f6f4f4; }
+.data-table thead tr { background: #e5e0da; }
 .data-table thead th {
-    background: #f6f4f4;
+    background: #e5e0da;
     color: #333; font-size: 13px;
     padding: 12px 20px; text-align: center; font-weight: bold;
     border-bottom: 2px solid #8B0000;
@@ -2208,7 +2208,7 @@
     left: 6px;
     font-size: 9.5px;
     font-weight: 700;
-    color: #a3a3a3;
+    color: #7a7a7a;
     line-height: 1;
     font-variant-numeric: tabular-nums;
 }
@@ -2224,10 +2224,10 @@
 /* Quiet day: present, but it does not ask to be read. Thirty-one maroon
    zeros used to shout over the two or three days that had vehicles. */
 .calendar-day.heat-0 { background: #f7f7f8; border-color: #ececec; }
-.calendar-day.heat-0 .calendar-day-num { color: #c0c0c2; }
+.calendar-day.heat-0 .calendar-day-num { color: #9a9a9c; }
 .calendar-day.heat-0 .calendar-day-count {
-    background: #ececee;
-    color: #a9a9ad;
+    background: #e4e4e6;
+    color: #6b6b6f;
     font-weight: 600;
 }
 

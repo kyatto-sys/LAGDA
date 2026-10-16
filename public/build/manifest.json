@@ -16,7 +16,7 @@
     "src": "resources/assets/logo.png"
   },
   "resources/css/admin_main.css": {
-    "file": "assets/admin_main-D-023h6H.css",
+    "file": "assets/admin_main-C9R3REJI.css",
     "name": "admin_main",
     "names": [
       "admin_main.css"
@@ -64,7 +64,7 @@
     ]
   },
   "resources/css/guard_responsive.css": {
-    "file": "assets/guard_responsive-BJ1AEEdU.css",
+    "file": "assets/guard_responsive-B70ScA7R.css",
     "name": "guard_responsive",
     "names": [
       "guard_responsive.css"
@@ -127,7 +127,7 @@
     ]
   },
   "resources/css/student_dashboard.css": {
-    "file": "assets/student_dashboard-Dz6eZJjE.css",
+    "file": "assets/student_dashboard-Dcfo7GRO.css",
     "name": "student_dashboard",
     "names": [
       "student_dashboard.css"
@@ -139,7 +139,7 @@
     ]
   },
   "resources/css/temp_qrcode.css": {
-    "file": "assets/temp_qrcode-tKjeo72J.css",
+    "file": "assets/temp_qrcode-B2JazXVG.css",
     "name": "temp_qrcode",
     "names": [
       "temp_qrcode.css"
