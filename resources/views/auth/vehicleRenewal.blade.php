@@ -108,7 +108,7 @@
                         <div class="float-field"><input type="text" name="guardian_postal_code" placeholder=" " value="{{ old('guardian_postal_code') }}" inputmode="numeric" pattern="\d{4}" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)"><label>Postal Code <span class="ast">*</span></label></div>
                     </div>
 
-                    <div class="note-row" id="guardianNoteRow">
+                    <div class="note-row">
                         <p class="note-text">
                             Note: If the vehicle is not registered under the applicant's name,
                             an <strong>authorization letter</strong> and a <strong>valid ID with signature</strong>
@@ -122,7 +122,7 @@
 
                 <h2 class="section-title">Vehicle Information</h2>
                 <div class="row row-2">
-                    <div class="float-field" id="plateNumberField"><input type="text" name="plate_number" placeholder=" " value="{{ $vehicle->plate_number ?? old('plate_number') }}" oninput="this.value=this.value.toUpperCase()"><label>Plate Number <span class="ast">*</span></label></div
+                    <div class="float-field"><input type="text" name="plate_number" placeholder=" " value="{{ $vehicle->plate_number ?? old('plate_number') }}" oninput="this.value=this.value.toUpperCase()"><label>Plate Number <span class="ast">*</span></label></div>
                     <div class="float-field"><input type="text" name="vehicle_color" placeholder=" " value="{{ old('vehicle_color') }}" data-titlecase><label>Vehicle Color <span class="ast">*</span></label></div>
                 </div>
 
@@ -138,7 +138,7 @@
                     </select><label>Vehicle Type <span class="ast">*</span></label></div>
                 </div>
 
-                <div class="note-row" id="vehicleNoteRow">
+                <div class="note-row">
                     <p class="note-text">
                         Ensure that all required documents are uploaded before submission,
                         including the <strong>Official Receipt</strong> (OR), <strong>Certificate of Registration</strong> (CR),
@@ -496,59 +496,23 @@
             }
         }
 
+        // An E-Bike has no plate number to type and no OR/CR to show, so the
+        // form does not REQUIRE them for it — but every field stays where it
+        // is, visible and editable, for every vehicle type.
         function isEBike() {
             const vt = document.querySelector('[name="vehicle_type"]');
             return !!(vt && vt.value === 'E-Bike');
         }
 
-        function syncVisibility() {
-            const eb = isEBike();
-            const plateInput = document.querySelector('[name="plate_number"]');
-            if (plateInput) {
-                if (eb) {
-                    if (plateInput.value !== 'N/A') plateInput.value = 'N/A';
-                    plateInput.readOnly = true;
-                    plateInput.classList.add('ebike-na');
-                } else {
-                    if (plateInput.value === 'N/A') plateInput.value = '{{ $vehicle->plate_number ?? old('plate_number') }}';
-                    plateInput.readOnly = false;
-                    plateInput.classList.remove('ebike-na');
-                }
-            }
-
-            const guardianInputs = guardianSection ? guardianSection.querySelectorAll('input:not([type="checkbox"]), select, textarea') : [];
-            guardianInputs.forEach((el) => {
-                if (eb) {
-                    if (el.value !== 'N/A') el.value = 'N/A';
-                    el.readOnly = true;
-                    el.classList.add('ebike-na');
-                } else {
-                    if (el.value === 'N/A') el.value = '';
-                    el.readOnly = false;
-                    el.classList.remove('ebike-na');
-                }
-            });
-
-            if (!eb && ownVehicleCheck.checked) {
-                guardianSection.style.display = 'none';
-            } else {
-                guardianSection.style.display = 'block';
-            }
-
-            const gBtn = document.getElementById('guardianUploadBtn');
-            if (gBtn) { gBtn.disabled = eb; gBtn.style.opacity = eb ? '0.5' : ''; gBtn.style.pointerEvents = eb ? 'none' : ''; }
-            const vBtn = document.getElementById('vehicleUploadBtn');
-            if (vBtn) { vBtn.disabled = eb; vBtn.style.opacity = eb ? '0.5' : ''; vBtn.style.pointerEvents = eb ? 'none' : ''; }
-        }
-
         function syncGuardianVisibility() {
-            syncVisibility();
+            guardianSection.style.display = ownVehicleCheck.checked ? 'none' : 'block';
         }
 
-        ownVehicleCheck.addEventListener('change', syncVisibility);
+        ownVehicleCheck.addEventListener('change', syncGuardianVisibility);
+        // Changing the vehicle type changes what the form still needs.
         const vehicleTypeSelect = document.querySelector('[name="vehicle_type"]');
-        if (vehicleTypeSelect) vehicleTypeSelect.addEventListener('change', () => { syncVisibility(); validateForm(); });
-        syncVisibility();
+        if (vehicleTypeSelect) vehicleTypeSelect.addEventListener('change', validateForm);
+        syncGuardianVisibility();
 
         const form = document.getElementById('vehicleRegistrationForm');
         const submitBtn = document.getElementById('submitBtn');
