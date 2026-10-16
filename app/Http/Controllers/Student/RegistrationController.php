@@ -38,7 +38,7 @@ class RegistrationController extends Controller
             'guardian_address_province' => 'nullable|string|max:255',
             'guardian_address_city'     => 'nullable|string|max:255',
             'guardian_postal_code' => 'nullable|string|max:4',
-            'plate_number'    => 'required|string|max:50',
+            'plate_number'    => 'nullable|required_unless:vehicle_type,E-Bike|string|max:50',
             'vehicle_color'   => 'required|string|max:50',
             'vehicle_model'   => 'required|string|max:255',
             'vehicle_type'    => 'required|string|max:50',
@@ -68,6 +68,7 @@ class RegistrationController extends Controller
             'guardian_address_city', 'guardian_postal_code',
             'plate_number', 'vehicle_color', 'vehicle_model', 'vehicle_type',
         ]);
+        $formData['plate_number'] = $request->input('plate_number');
 
         // The submitted files (OR, CR, license, etc.) are stored on the
         // public disk, and their paths are saved in the `documents` array.
@@ -143,7 +144,7 @@ class RegistrationController extends Controller
         }
 
         $validated = $request->validate([
-            'plate_number'  => 'required|string|max:50',
+            'plate_number'  => 'nullable|required_unless:vehicle_type,E-Bike|string|max:50',
             'vehicle_color' => 'required|string|max:50',
             'vehicle_model' => 'required|string|max:255',
             'vehicle_type'  => 'required|string|max:50',
@@ -154,9 +155,9 @@ class RegistrationController extends Controller
             'guardian_address_province'   => 'nullable|string|max:100',
             'guardian_address_city'       => 'nullable|string|max:100',
             'guardian_postal_code'        => 'nullable|string|max:4',
-            'vehicle_official_receipt'       => 'required|file|mimes:pdf|max:10240',
-            'vehicle_certificate_registration' => 'required|file|mimes:pdf|max:10240',
-            'vehicle_drivers_license'        => 'required|file|mimes:jpg,jpeg,png,pdf|max:10240',
+            'vehicle_official_receipt'       => 'nullable|required_unless:vehicle_type,E-Bike|file|mimes:pdf|max:10240',
+            'vehicle_certificate_registration' => 'nullable|required_unless:vehicle_type,E-Bike|file|mimes:pdf|max:10240',
+            'vehicle_drivers_license'        => 'nullable|required_unless:vehicle_type,E-Bike|file|mimes:jpg,jpeg,png,pdf|max:10240',
             'guardian_authorization_letter'  => 'nullable|file|mimes:pdf|max:10240',
             'guardian_valid_id'              => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:10240',
             'certify'                        => 'accepted',
@@ -181,7 +182,7 @@ class RegistrationController extends Controller
             'full_address_city'    => $origData['full_address_city'] ?? null,
             'postal_code'          => $origData['postal_code'] ?? null,
             'own_vehicle'          => $request->own_vehicle,
-            'plate_number'         => $validated['plate_number'],
+            'plate_number'         => $validated['plate_number'] ?? $request->input('plate_number'),
             'vehicle_color'        => $validated['vehicle_color'],
             'vehicle_model'        => $validated['vehicle_model'],
             'vehicle_type'         => $validated['vehicle_type'],
@@ -265,7 +266,7 @@ class RegistrationController extends Controller
             'guardian_address_city'    => 'nullable|string|max:255',
             'guardian_postal_code'     => 'nullable|string|max:4',
             'vehicle_type'   => 'required|string',
-            'plate_number'   => 'required|string',
+            'plate_number'   => 'nullable|required_unless:vehicle_type,E-Bike|string',
             'vehicle_color'  => 'required|string',
             'vehicle_model'  => 'required|string',
             'guardian_authorization_letter'    => 'nullable|file|mimes:pdf|max:10240',

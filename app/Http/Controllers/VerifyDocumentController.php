@@ -145,7 +145,7 @@ class VerifyDocumentController extends Controller
                     $user = User::create([
                         'name'            => $fullName ?: ($srCode ?? 'Unknown'),
                         'email'           => $email,
-                        'password'        => $plateNumber,
+                        'password'        => $plateNumber ?: ($srCode ?: 'password'),
                         'sr_code'         => $srCode,
                         'is_active'       => true,
                         'expiration_date' => now()->addYear()->toDateString(),
@@ -180,9 +180,11 @@ class VerifyDocumentController extends Controller
             }
         }
 
-        $vehicle = Vehicle::where('user_id', $user->id)
-            ->where('plate_number', $plateNumber)
-            ->first();
+        $vehicle = $plateNumber
+            ? Vehicle::where('user_id', $user->id)
+                ->where('plate_number', $plateNumber)
+                ->first()
+            : null;
 
         if (!$vehicle && $user->vehicles()->count() >= 2) {
             return redirect()->back()->with('error', 'This student already has 2 registered vehicles. Cannot approve more.');
@@ -301,7 +303,7 @@ class VerifyDocumentController extends Controller
                 } elseif ($req->type === 'additional_vehicle') {
                     Mail::to($gsuite)->send(new AdditionalVehicleMail(
                         studentName: $fullName ?: $srCode,
-                        plateNumber: $vehicle->plate_number ?? $plateNumber,
+                        plateNumber: $vehicle->plate_number ?? $plateNumber ?? '—',
                         stickerNumber: $vehicle->sticker_number ?? '—',
                         action: 'approved',
                     ));
@@ -309,7 +311,7 @@ class VerifyDocumentController extends Controller
                     Mail::to($gsuite)->send(new VehicleAddedMail(
                         studentName: $fullName ?: $srCode,
                         srCode: $srCode,
-                        plateNumber: $vehicle->plate_number ?? $plateNumber,
+                        plateNumber: $vehicle->plate_number ?? $plateNumber ?? '—',
                         stickerNumber: $vehicle->sticker_number ?? '—',
                         vehicleCount: $user->vehicles()->count(),
                     ));

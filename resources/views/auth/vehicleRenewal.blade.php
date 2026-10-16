@@ -108,7 +108,7 @@
                         <div class="float-field"><input type="text" name="guardian_postal_code" placeholder=" " value="{{ old('guardian_postal_code') }}" inputmode="numeric" pattern="\d{4}" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)"><label>Postal Code <span class="ast">*</span></label></div>
                     </div>
 
-                    <div class="note-row">
+                    <div class="note-row" id="guardianNoteRow">
                         <p class="note-text">
                             Note: If the vehicle is not registered under the applicant's name,
                             an <strong>authorization letter</strong> and a <strong>valid ID with signature</strong>
@@ -122,7 +122,7 @@
 
                 <h2 class="section-title">Vehicle Information</h2>
                 <div class="row row-2">
-                    <div class="float-field"><input type="text" name="plate_number" placeholder=" " value="{{ $vehicle->plate_number ?? old('plate_number') }}" oninput="this.value=this.value.toUpperCase()"><label>Plate Number <span class="ast">*</span></label></div>
+                    <div class="float-field" id="plateNumberField"><input type="text" name="plate_number" placeholder=" " value="{{ $vehicle->plate_number ?? old('plate_number') }}" oninput="this.value=this.value.toUpperCase()"><label>Plate Number <span class="ast">*</span></label></div
                     <div class="float-field"><input type="text" name="vehicle_color" placeholder=" " value="{{ old('vehicle_color') }}" data-titlecase><label>Vehicle Color <span class="ast">*</span></label></div>
                 </div>
 
@@ -133,11 +133,12 @@
                         <option value="Car">Car</option>
                         <option value="Motorcycle">Motorcycle</option>
                         <option value="Tricycle">Tricycle</option>
+                        <option value="E-Bike">E-Bike</option>
                         <option value="Others">Others</option>
                     </select><label>Vehicle Type <span class="ast">*</span></label></div>
                 </div>
 
-                <div class="note-row">
+                <div class="note-row" id="vehicleNoteRow">
                     <p class="note-text">
                         Ensure that all required documents are uploaded before submission,
                         including the <strong>Official Receipt</strong> (OR), <strong>Certificate of Registration</strong> (CR),
@@ -313,13 +314,15 @@
         const uploadModals = document.querySelectorAll('.upload-modal');
 
         function getMissingFields() {
-            const required = [
-                { name: 'plate_number', label: 'Plate Number' },
+            const eb = isEBike();
+            const required = [];
+            if (!eb) required.push({ name: 'plate_number', label: 'Plate Number' });
+            required.push(
                 { name: 'vehicle_color', label: 'Vehicle Color' },
                 { name: 'vehicle_model', label: 'Vehicle Model' },
                 { name: 'vehicle_type', label: 'Vehicle Type' },
-            ];
-            if (guardianSection.style.display !== 'none') {
+            );
+            if (!eb && guardianSection.style.display !== 'none') {
                 required.push(
                     { name: 'guardian_name', label: 'Guardian Full Name' },
                     { name: 'guardian_contact', label: 'Guardian Contact Number' },
@@ -336,12 +339,15 @@
                     missing.push(f);
                 }
             }
-            const requiredFileLabels = [
-                { name: 'vehicle_official_receipt', label: 'Official Receipt (OR)' },
-                { name: 'vehicle_certificate_registration', label: 'Certificate of Registration (CR)' },
-                { name: 'vehicle_drivers_license', label: "Driver's License" },
-            ];
-            if (guardianSection.style.display !== 'none') {
+            const requiredFileLabels = [];
+            if (!isEBike()) {
+                requiredFileLabels.push(
+                    { name: 'vehicle_official_receipt', label: 'Official Receipt (OR)' },
+                    { name: 'vehicle_certificate_registration', label: 'Certificate of Registration (CR)' },
+                    { name: 'vehicle_drivers_license', label: "Driver's License" },
+                );
+            }
+            if (!isEBike() && guardianSection.style.display !== 'none') {
                 requiredFileLabels.push(
                     { name: 'guardian_authorization_letter', label: 'Authorization Letter' },
                     { name: 'guardian_valid_id', label: 'Guardian Valid ID' },
@@ -490,21 +496,51 @@
             }
         }
 
-        function syncGuardianVisibility() {
-            guardianSection.style.display = ownVehicleCheck.checked ? 'none' : 'block';
+        function isEBike() {
+            const vt = document.querySelector('[name="vehicle_type"]');
+            return !!(vt && vt.value === 'E-Bike');
         }
 
-        ownVehicleCheck.addEventListener('change', syncGuardianVisibility);
-        syncGuardianVisibility();
+        function syncVisibility() {
+            const eb = isEBike();
+            const plateField = document.getElementById('plateNumberField');
+            if (plateField) plateField.style.display = eb ? 'none' : '';
+            const plateInput = document.querySelector('[name="plate_number"]');
+            if (plateInput) plateInput.disabled = eb;
+
+            guardianSection.style.display = (ownVehicleCheck.checked || eb) ? 'none' : 'block';
+
+            const gNote = document.getElementById('guardianNoteRow');
+            if (gNote) gNote.style.display = eb ? 'none' : '';
+            const vNote = document.getElementById('vehicleNoteRow');
+            if (vNote) vNote.style.display = eb ? 'none' : '';
+
+            ['guardianRequirementsModal', 'vehicleRequirementsModal'].forEach((mid) => {
+                const m = document.getElementById(mid);
+                if (m) m.style.display = eb ? 'none' : '';
+            });
+        }
+
+        function syncGuardianVisibility() {
+            syncVisibility();
+        }
+
+        ownVehicleCheck.addEventListener('change', syncVisibility);
+        const vehicleTypeSelect = document.querySelector('[name="vehicle_type"]');
+        if (vehicleTypeSelect) vehicleTypeSelect.addEventListener('change', () => { syncVisibility(); validateForm(); });
+        syncVisibility();
 
         const form = document.getElementById('vehicleRegistrationForm');
         const submitBtn = document.getElementById('submitBtn');
         form.addEventListener('keydown', function(e) { if (e.key === 'Enter') e.preventDefault(); });
 
         function validateForm() {
-            const required = ['plate_number', 'vehicle_color', 'vehicle_model', 'vehicle_type'];
+            const eb = isEBike();
+            const required = [];
+            if (!eb) required.push('plate_number');
+            required.push('vehicle_color', 'vehicle_model', 'vehicle_type');
 
-            if (guardianSection.style.display !== 'none') {
+            if (!eb && guardianSection.style.display !== 'none') {
                 required.push('guardian_name', 'guardian_contact', 'guardian_address_street',
                     'guardian_address_city', 'guardian_address_province', 'guardian_postal_code');
             }
@@ -519,8 +555,9 @@
                 if (val !== '') filled++;
             }
 
-            const requiredFiles = ['vehicle_official_receipt','vehicle_certificate_registration','vehicle_drivers_license'];
-            if (guardianSection.style.display !== 'none') {
+            const requiredFiles = [];
+            if (!isEBike()) requiredFiles.push('vehicle_official_receipt','vehicle_certificate_registration','vehicle_drivers_license');
+            if (!isEBike() && guardianSection.style.display !== 'none') {
                 requiredFiles.push('guardian_authorization_letter','guardian_valid_id');
             }
             total += requiredFiles.length;
@@ -564,14 +601,15 @@
         function updateSteps() {
             const guardianNames = ['guardian_name','guardian_contact','guardian_address_street',
                 'guardian_address_city','guardian_address_province','guardian_postal_code'];
-            const vehicle = ['plate_number','vehicle_color','vehicle_model','vehicle_type'];
-            const docs = ['vehicle_official_receipt','vehicle_certificate_registration','vehicle_drivers_license'];
-            const guardianVisible = guardianSection.style.display !== 'none';
+            const eb = isEBike();
+            const vehicle = eb ? ['vehicle_color','vehicle_model','vehicle_type'] : ['plate_number','vehicle_color','vehicle_model','vehicle_type'];
+            const docs = eb ? [] : ['vehicle_official_receipt','vehicle_certificate_registration','vehicle_drivers_license'];
+            const guardianVisible = !eb && guardianSection.style.display !== 'none';
             const states = {
                 personal: true,
                 guardian: !guardianVisible || guardianNames.every(fieldFilled),
                 vehicle: vehicle.every(fieldFilled),
-                documents: docs.every(fileFilled),
+                documents: docs.length === 0 ? true : docs.every(fileFilled),
             };
             if (guardianVisible) {
                 states.documents = states.documents

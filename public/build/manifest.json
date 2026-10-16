@@ -82,7 +82,7 @@
     "isEntry": true
   },
   "resources/css/login.css": {
-    "file": "assets/login-BzcTiJSo.css",
+    "file": "assets/login-C1jARcsG.css",
     "name": "login",
     "names": [
       "login.css"
@@ -184,7 +184,7 @@
     ]
   },
   "resources/js/auto_refresh.js": {
-    "file": "assets/auto_refresh-Bmf3qUbo.js",
+    "file": "assets/auto_refresh-B8RGp3ny.js",
     "name": "auto_refresh",
     "src": "resources/js/auto_refresh.js",
     "isEntry": true
