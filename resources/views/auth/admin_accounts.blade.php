@@ -61,7 +61,7 @@
             </form>
 
             <div class="table-section" id="accounts-table" data-refresh>
-                <div class="table-scroll">
+                <div class="table-scroll table-scroll--accounts">
                 <table class="data-table">
                     <thead>
                         <tr>
@@ -107,29 +107,6 @@
                     </tbody>
                 </table>
                 </div>
-
-                @if(method_exists($users, 'firstItem'))
-                <div class="pagination-row">
-                    <span class="showing-text">
-                        Showing {{ $users->firstItem() }}–{{ $users->lastItem() }} of {{ $users->total() }} results
-                    </span>
-                    <div class="pagination">
-                        @if($users->onFirstPage())
-                            <span class="page-btn disabled"><i class="fa-solid fa-chevron-left"></i></span>
-                        @else
-                            <a href="{{ $users->previousPageUrl() }}" class="page-btn"><i class="fa-solid fa-chevron-left"></i></a>
-                        @endif
-
-                        <span class="page-num active">{{ $users->currentPage() }}</span>
-
-                        @if($users->hasMorePages())
-                            <a href="{{ $users->nextPageUrl() }}" class="page-btn"><i class="fa-solid fa-chevron-right"></i></a>
-                        @else
-                            <span class="page-btn disabled"><i class="fa-solid fa-chevron-right"></i></span>
-                        @endif
-                    </div>
-                </div>
-                @endif
             </div>
 
         </div>

@@ -30,7 +30,7 @@ class DashboardController extends Controller
         // Logs can never drift from what the admin sees (same sticker,
         // same vehicle type, same validity). entry_logs stays only for the
         // live/online lookups the gate systems use.
-        $entryLogs = EntryRecord::where('sr_code', $user->sr_code)->latest()->paginate(5);
+        $entryLogs = EntryRecord::where('sr_code', $user->sr_code)->latest()->get();
 
         // LAST ENTRY FOLLOWS THE VEHICLE ON SCREEN. The dashboard's selector
         // switches vehicles without reloading, so the Last Entry box must

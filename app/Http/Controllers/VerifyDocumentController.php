@@ -53,7 +53,7 @@ class VerifyDocumentController extends Controller
             });
         }
 
-        $requests = $query->latest()->paginate(10);
+        $requests = $query->latest()->get();
 
         $existingPlates = Vehicle::whereNotNull('plate_number')
             ->pluck('plate_number')

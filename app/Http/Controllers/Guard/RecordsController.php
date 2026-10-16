@@ -27,8 +27,7 @@ class RecordsController extends Controller
                 ->orderByDesc('entry_date')
                 ->orderByDesc('entry_time')
                 ->orderByDesc('id')
-                ->paginate(10)
-                ->withQueryString();
+                ->get();
             return view('auth.guard_records', compact('records', 'userType'));
         }
 
@@ -53,8 +52,7 @@ class RecordsController extends Controller
             ->orderByDesc('entry_date')
             ->orderByDesc('entry_time')
             ->orderByDesc('id')
-            ->paginate(10)
-            ->withQueryString();
+            ->get();
         return view('auth.guard_records', compact('records', 'userType'));
     }
 }

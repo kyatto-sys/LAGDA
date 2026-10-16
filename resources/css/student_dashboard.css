@@ -320,8 +320,16 @@ body {
     letter-spacing: 0.5px;
 }
 .logs-table { width: 100%; border-collapse: collapse; }
+/* Ten log rows at a time — the rest scroll under a header that stays put,
+   the same window every other table in the app is read through. */
+.logs-scroll {
+    overflow: auto;
+    max-height: calc(31px * 10 + 32px);   /* ten rows, plus the header */
+}
 .logs-table thead tr { background: #c0392b; }
 .logs-table thead th {
+    position: sticky; top: 0; z-index: 2;
+    background: #c0392b;
     color: white; font-size: 12px;
     padding: 8px 12px; text-align: left;
 }
@@ -332,29 +340,7 @@ body {
 .no-logs { text-align: center; color: #999; padding: 20px !important; }
 @media (orientation: landscape) and (max-height: 520px) {
     .logs-table thead th, .logs-table tbody td { font-size: 10px; padding: 4px 6px; white-space: nowrap; }
-    .pagination-row { padding: 4px 8px; }
 }
-
-.pagination-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 16px;
-    border-top: 1px solid #eee;
-}
-.pagination-row .showing-text { font-size: 12px; color: #666; }
-.pagination-row .pagination { display: flex; align-items: center; gap: 8px; }
-.pagination-row .page-btn {
-    font-size: 12px;
-    color: #fff;
-    text-decoration: none;
-    padding: 4px 12px;
-    border-radius: 50px;
-    background: #8B0000;
-}
-.pagination-row .page-btn:hover { background: #a00000; }
-.pagination-row .page-btn.disabled { background: #ccc; cursor: not-allowed; pointer-events: none; }
-.pagination-row .page-current { font-size: 12px; color: #444; }
 
 /* Right Column */
 .sr-code-box {
@@ -446,10 +432,6 @@ body {
         font-size: 11px;
     }
     .logs-section { overflow-x: auto; }
-    .pagination-row { padding: 6px 12px; gap: 8px; flex-wrap: nowrap; }
-    .pagination-row .showing-text { font-size: 10px; white-space: nowrap; }
-    .pagination-row .page-btn { font-size: 10px; padding: 3px 10px; white-space: nowrap; }
-    .pagination-row .page-current { font-size: 10px; white-space: nowrap; }
 
     .info-box { padding: 10px 12px; }
 }

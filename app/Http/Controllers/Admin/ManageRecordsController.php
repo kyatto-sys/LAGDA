@@ -36,7 +36,7 @@ class ManageRecordsController extends Controller
                 $query->whereDate('entry_date', $selectedDate);
             }
 
-            $records = $query->orderByDesc('entry_date')->orderByDesc('entry_time')->paginate(10)->withQueryString();
+            $records = $query->orderByDesc('entry_date')->orderByDesc('entry_time')->get();
             return view('auth.admin_manageRecords', compact('records', 'userType', 'selectedDate'));
         }
 
@@ -57,7 +57,7 @@ class ManageRecordsController extends Controller
             $query->whereDate('entry_date', $selectedDate);
         }
 
-            $records = $query->orderByDesc('entry_date')->orderByDesc('entry_time')->paginate(10)->withQueryString();
+            $records = $query->orderByDesc('entry_date')->orderByDesc('entry_time')->get();
         return view('auth.admin_manageRecords', compact('records', 'userType', 'selectedDate'));
     }
 

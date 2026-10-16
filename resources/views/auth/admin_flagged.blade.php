@@ -118,7 +118,7 @@
                     <button type="submit" name="view" value="entries"
                         class="toggle-btn {{ $view === 'entries' ? 'active' : '' }}">
                         <i class="fa-solid fa-flag"></i> Entry Flags
-                        <span class="tab-count">{{ $flagged->total() }}</span>
+                        <span class="tab-count">{{ $flagged->count() }}</span>
                     </button>
                     <button type="submit" name="view" value="frames"
                         class="toggle-btn {{ $view === 'frames' ? 'active' : '' }}">
@@ -148,7 +148,7 @@
                      this table and to the denied list; a photograph has no name
                      to search for. --}}
             <div class="table-section" id="flagged-entries-table" data-refresh>
-                <div class="table-scroll">
+                <div class="table-scroll table-scroll--flagged">
                 <table class="data-table flagged-table">
                     <thead>
                         <tr>
@@ -174,11 +174,10 @@
                                  whole of it. --}}
                         @forelse($flagged as $row)
                         <tr>
-                            {{-- Numbered across the whole result set, not per
-                                 page: page two must start at 7, or an admin
-                                 paging through a list cannot say which row
-                                 they are on without counting. --}}
-                            <td class="row-num">{{ $flagged->firstItem() + $loop->index }}</td>
+                            {{-- Numbered down the whole list, so a row can be
+                                 named out loud — "row 40" — without counting
+                                 from the top to find out it is 40. --}}
+                            <td class="row-num">{{ $loop->iteration }}</td>
                             <td>{{ $row->sr_code }}</td>
                             <td>{{ $row->full_name }}</td>
                             <td>{{ $row->department ?: '—' }}</td>
@@ -207,28 +206,6 @@
                         @endforelse
                     </tbody>
                 </table>
-                </div>
-
-                {{-- Pagination --}}
-                <div class="pagination-row">
-                    <span class="showing-text">
-                        Showing {{ $flagged->firstItem() }}—“{{ $flagged->lastItem() }} of {{ $flagged->total() }} results
-                    </span>
-                    <div class="pagination">
-                        @if($flagged->onFirstPage())
-                            <span class="page-btn disabled"><i class="fa-solid fa-chevron-left"></i></span>
-                        @else
-                            <a href="{{ $flagged->previousPageUrl() }}" class="page-btn"><i class="fa-solid fa-chevron-left"></i></a>
-                        @endif
-
-                        <span class="page-num active">{{ $flagged->currentPage() }}</span>
-
-                        @if($flagged->hasMorePages())
-                            <a href="{{ $flagged->nextPageUrl() }}" class="page-btn"><i class="fa-solid fa-chevron-right"></i></a>
-                        @else
-                            <span class="page-btn disabled"><i class="fa-solid fa-chevron-right"></i></span>
-                        @endif
-                    </div>
                 </div>
             </div>
             @endif

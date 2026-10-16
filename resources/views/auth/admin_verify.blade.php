@@ -106,7 +106,7 @@
 
             <!-- Table -->
             <div class="table-section" id="verify-table" data-refresh>
-                <div class="table-scroll">
+                <div class="table-scroll table-scroll--verify">
                 <table class="data-table">
                     <thead>
                         <tr>
@@ -182,30 +182,6 @@
                     </tbody>
                 </table>
                 </div>
-
-                <!-- Pagination -->
-                @if(method_exists($requests, 'firstItem'))
-                <div class="pagination-row">
-                    <span class="showing-text">
-                        Showing {{ $requests->firstItem() }}–{{ $requests->lastItem() }} of {{ $requests->total() }} results
-                    </span>
-                    <div class="pagination">
-                        @if($requests->onFirstPage())
-                            <span class="page-btn disabled"><i class="fa-solid fa-chevron-left"></i></span>
-                        @else
-                            <a href="{{ $requests->previousPageUrl() }}" class="page-btn"><i class="fa-solid fa-chevron-left"></i></a>
-                        @endif
-
-                        <span class="page-num active">{{ $requests->currentPage() }}</span>
-
-                        @if($requests->hasMorePages())
-                            <a href="{{ $requests->nextPageUrl() }}" class="page-btn"><i class="fa-solid fa-chevron-right"></i></a>
-                        @else
-                            <span class="page-btn disabled"><i class="fa-solid fa-chevron-right"></i></span>
-                        @endif
-                    </div>
-                </div>
-                @endif
         </div>
         </div>
 

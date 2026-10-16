@@ -179,6 +179,7 @@
             <!-- Entry Logs Table (CENTRALIZED: same entry_records table as admin) -->
             <div class="logs-section" id="student-entry-logs" data-refresh>
                 <div class="logs-header">RECENT ENTRY LOGS</div>
+                <div class="table-scroll logs-scroll">
                 <table class="logs-table">
                     <thead>
                         <tr>
@@ -203,24 +204,6 @@
                         @endforelse
                     </tbody>
                 </table>
-
-                <div class="pagination-row">
-                    <span class="showing-text">
-                        Showing {{ $entryLogs->firstItem() ?? 0 }}–{{ $entryLogs->lastItem() ?? 0 }} of {{ $entryLogs->total() }}
-                    </span>
-                    <div class="pagination">
-                        @if($entryLogs->onFirstPage())
-                            <span class="page-btn disabled">&lt; Prev</span>
-                        @else
-                            <a href="{{ $entryLogs->previousPageUrl() }}" class="page-btn">&lt; Prev</a>
-                        @endif
-                        <span class="page-current">{{ $entryLogs->currentPage() }} / {{ $entryLogs->lastPage() }}</span>
-                        @if($entryLogs->hasMorePages())
-                            <a href="{{ $entryLogs->nextPageUrl() }}" class="page-btn">Next &gt;</a>
-                        @else
-                            <span class="page-btn disabled">Next &gt;</span>
-                        @endif
-                    </div>
                 </div>
             </div>
 

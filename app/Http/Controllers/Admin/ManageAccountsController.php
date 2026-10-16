@@ -40,8 +40,7 @@ class ManageAccountsController extends Controller
             })
             ->with(['vehicles' => fn ($q) => $q->oldest()])
             ->latest()
-            ->paginate(10)
-            ->withQueryString();
+            ->get();
 
         return view('auth.admin_accounts', compact('users'));
     }

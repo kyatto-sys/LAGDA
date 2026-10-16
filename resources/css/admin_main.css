@@ -777,8 +777,28 @@
     border-radius: 10px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.08);
 }
+/* The window a table is read through. Pagination is gone from every list in
+   the app — an admin comparing today with yesterday should not have to page
+   between them — so a long list is one long list, and this is what keeps it
+   from becoming a long page: ten rows at a time, the rest scrolling under a
+   header that stays where it is.
+   --row-h is that table's own row height, because a row of buttons is not
+   the same height as a row of text; 40px suits the plain data-table. */
 .table-scroll {
-    overflow-x: auto;
+    --row-h: 40px;
+    overflow: auto;
+    max-height: calc(var(--row-h) * 10 + 42px);   /* ten rows, plus the header */
+}
+.table-scroll--verify   { --row-h: 64px; }   /* Approve / Reject, stacked */
+.table-scroll--accounts { --row-h: 46px; }   /* a button, taller than a cell */
+.table-scroll--flagged  { --row-h: 46px; }   /* reason chips can wrap */
+/* Sticky only works on the cells, and a sticky cell does not paint the
+   background it inherits from its row — so it carries its own. */
+.table-scroll .data-table thead th,
+.table-scroll .logs-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
 }
 .data-table {
     width: 100%;
@@ -787,6 +807,7 @@
 }
 .data-table thead tr { background: #8B0000; }
 .data-table thead th {
+    background: #8B0000;
     color: white; font-size: 13px;
     padding: 12px 20px; text-align: center; font-weight: bold;
 }
@@ -892,61 +913,6 @@
 .dot.car        { background: #e67e22; }
 .dot.tricycle   { background: #2563eb; }
 .dot.ebike      { background: #16a34a; }
-
-/* Table footer / Pagination (QR-page style, shared) */
-.pagination-row {
-    display: flex;
-    align-items: center;
-    padding: 10px 12px;
-    gap: 12px;
-}
-.pagination-row .showing-text {
-    font-size: 10px;
-    color: #666;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    min-width: 0;
-}
-.pagination-row .pagination {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    margin-left: auto;
-}
-.pagination-row .page-btn {
-    font-size: 12px;
-    color: #555;
-    text-decoration: none;
-    padding: 4px 10px;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    background: #fff;
-    cursor: pointer;
-}
-.pagination-row .page-btn:hover {
-    background: #f5f5f5;
-}
-.pagination-row .page-btn.disabled {
-    opacity: 0.4;
-    cursor: default;
-    pointer-events: none;
-}
-.pagination-row .page-num {
-    font-size: 12px;
-    color: #333;
-    text-decoration: none;
-    padding: 4px 10px;
-    border-radius: 4px;
-}
-.pagination-row .page-num:hover {
-    background: #f0f0f0;
-}
-.pagination-row .page-num.active {
-    background: #8B0000;
-    color: #fff;
-    font-weight: 700;
-}
 
 /* ── Breadcrumb ── */
 .breadcrumb {
@@ -2015,8 +1981,6 @@
     .search-wrapper input, .custom-select-btn, .btn-search, .btn-export, .toggle-btn { height: 28px; font-size: 11px; }
     .btn-search, .btn-export { padding: 0 10px; }
     .type-toggle .toggle-btn { height: 28px; font-size: 11px; padding: 0 10px; }
-    .pagination-row { padding: 6px 8px; }
-    .page-btn, .page-num { padding: 2px 6px; font-size: 10px; }
 }
 
 /* Flag reason distinction (complementary to maroon) */
@@ -2182,7 +2146,19 @@
 .calendar-scale {
     display: inline-flex;
     align-items: center;
+    gap: 10px;
+}
+/* A key, not just a swatch: the number beside each colour is the whole
+   point of the scale — without it the reader has to guess where one band
+   ends. */
+.calendar-scale .scale-key {
+    display: inline-flex;
+    align-items: center;
     gap: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #666;
+    font-variant-numeric: tabular-nums;
 }
 .calendar-scale i {
     display: inline-block;
@@ -2195,11 +2171,10 @@
 .calendar-scale .scale-1 { background: #f9d9d5; }
 .calendar-scale .scale-2 { background: #e89a91; }
 .calendar-scale .scale-3 { background: #8b1d2c; }
-.calendar-scale em {
+.calendar-scale .scale-caption {
     font-style: normal;
     font-size: 10px;
-    color: #9a9a9a;
-    margin-left: 3px;
+    color: #b3b3b3;
 }
 
 /* ── Responsive ── */
@@ -2352,19 +2327,6 @@
         padding: 6px 8px;
         font-size: 10px;
         white-space: nowrap;
-    }
-
-    .pagination-row {
-        gap: 8px;
-    }
-    .pagination-row .pagination {
-        flex-wrap: wrap;
-        justify-content: center;
-    }
-    .pagination-row .page-btn,
-    .pagination-row .page-num {
-        padding: 3px 7px;
-        font-size: 11px;
     }
 
     .detail-grid {

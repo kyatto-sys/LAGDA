@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Pagination\LengthAwarePaginator;
 use App\Models\EntryLog;
 use App\Models\CapturedFrame;
 use App\Models\DeniedEntry;
@@ -46,12 +45,13 @@ class FlaggedEntriesController extends Controller
 
         // ---- One list of students, from two tables ----
         //
-        // The two sources are merged by hand because a UNION cannot paginate
-        // itself in Laravel and two paginators cannot become one ordered list.
-        // Only the id and the timestamp come out of each query first: that is
-        // all the ordering needs, and it keeps the merge cheap on a list that
-        // runs to a row per student per day. The full rows for the six on
-        // screen are fetched afterwards, by id.
+        // The two sources are merged by hand rather than by a UNION because
+        // they are two tables with the same shape of row, and an admin
+        // chasing a repeated student should read one list and have all of it
+        // — not one list and then another. Only the id and the timestamp come
+        // out of each query first: that is all the ordering needs, and it
+        // keeps the merge cheap on a list that runs to a row per student per
+        // day. The full rows are fetched afterwards, by id.
         $entryKeys = EntryLog::where('is_flagged', true)
             // Every flagged entry is its own row. This used to collapse them
             // to one per student per day, on the theory that two flags for one
@@ -84,44 +84,38 @@ class FlaggedEntriesController extends Controller
             ->sortByDesc('at')
             ->values();
 
-        $perPage = 6;
-        $page = max(1, (int) $request->input('page', 1));
-        $window = $merged->forPage($page, $perPage)->values();
-
-        // Full rows for this page only.
-        $entryRows = EntryLog::whereIn('id', $window->where('kind', 'entry')->pluck('id'))
+        // Full rows for the list — the whole of it, which the page scrolls
+        // rather than pages through. Still two queries by id rather than one
+        // join, for the same reason as the keys above: the merge cannot be
+        // pushed into SQL, so the least worth dragging across is the ids that
+        // already survived it.
+        $entryRows = EntryLog::whereIn('id', $merged->where('kind', 'entry')->pluck('id'))
             ->get()->keyBy('id');
-        $deniedRows = DeniedEntry::whereIn('id', $window->where('kind', 'denied')->pluck('id'))
+        $deniedRows = DeniedEntry::whereIn('id', $merged->where('kind', 'denied')->pluck('id'))
             ->get()->keyBy('id');
 
-        $flagged = new LengthAwarePaginator(
-            $window->map(function (array $key) use ($entryRows, $deniedRows) {
-                $row = $key['kind'] === 'entry'
-                    ? $entryRows->get($key['id'])
-                    : $deniedRows->get($key['id']);
+        $flagged = $merged->map(function (array $key) use ($entryRows, $deniedRows) {
+            $row = $key['kind'] === 'entry'
+                ? $entryRows->get($key['id'])
+                : $deniedRows->get($key['id']);
 
-                return (object) [
-                    'kind'         => $key['kind'],
-                    'id'           => $key['id'],
-                    'sr_code'      => $row->sr_code,
-                    'full_name'    => $row->full_name,
-                    'department'   => $row->department,
-                    'vehicle_type' => $row->vehicle_type,
-                    // The two logs spell it differently — sticker_number on the
-                    // online log, sticker_no on the permanent one — because they
-                    // were written by different people at different times. The
-                    // admin is looking at one list, so the page shows one column
-                    // and the difference stops at this line.
-                    'sticker'      => $row->sticker_number ?? $row->sticker_no,
-                    'when'         => $row->scanned_at ?? $row->denied_at,
-                    'flag_reason'  => $row->flag_reason,
-                ];
-            })->values(),
-            $merged->count(),
-            $perPage,
-            $page,
-            ['path' => request()->url(), 'query' => request()->query()]
-        );
+            return (object) [
+                'kind'         => $key['kind'],
+                'id'           => $key['id'],
+                'sr_code'      => $row->sr_code,
+                'full_name'    => $row->full_name,
+                'department'   => $row->department,
+                'vehicle_type' => $row->vehicle_type,
+                // The two logs spell it differently — sticker_number on the
+                // online log, sticker_no on the permanent one — because they
+                // were written by different people at different times. The
+                // admin is looking at one list, so the page shows one column
+                // and the difference stops at this line.
+                'sticker'      => $row->sticker_number ?? $row->sticker_no,
+                'when'         => $row->scanned_at ?? $row->denied_at,
+                'flag_reason'  => $row->flag_reason,
+            ];
+        })->values();
 
         // ---- Photographs ----
         $frameWarnings = CapturedFrame::whereNotNull('flagged_at')
