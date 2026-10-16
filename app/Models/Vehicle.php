@@ -22,6 +22,7 @@ class Vehicle extends Model
 
     protected $casts = [
         'valid_until' => 'date',
+        'sticker_reminder_sent_at' => 'datetime',
     ];
 
     public function user(): BelongsTo

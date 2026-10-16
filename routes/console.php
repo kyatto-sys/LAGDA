@@ -15,6 +15,6 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-// Schedule: delete captured frames older than 30 days (daily at midnight)
-// This keeps storage usage low on Hostinger Premium (20 GB limit).
-Schedule::command('cleanup:frames', ['--days' => 30])->daily();
+// Schedule: daily sticker-expiry reminders (8am) — 15-day countdown, one mail
+// per student, until the sticker is renewed.
+Schedule::command('sticker:remind')->dailyAt('08:00');
