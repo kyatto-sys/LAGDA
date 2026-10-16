@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LAGDA - Temporary QR Code</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    @vite(['resources/css/admin_main.css'])
+    @vite(['resources/css/admin_main.css', 'resources/js/live_search.js'])
     @vite(['resources/css/header_sidebar.css'])
     @vite(['resources/css/temp_qrcode.css'])
 </head>
@@ -135,12 +135,12 @@
             </div>
 
             <!-- Search Bar -->
-            <form method="GET" action="{{ route('admin.temp_qrcode') }}" class="filters-row">
+            <form method="GET" action="{{ route('admin.temp_qrcode') }}" class="filters-row list-toolbar">
                 <div class="filters-left">
                     <div class="search-wrapper">
                         <input type="text" name="search" placeholder="Search" value="{{ request('search') }}" class="live-search-input">
                     </div>
-                    <button type="submit" class="btn-search">Search</button>
+                    <button type="submit" class="btn-search btn-search--icon" title="Search" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
                 </div>
 
                 <div class="filters-right">
@@ -254,14 +254,6 @@
         updateDateTime();
         setInterval(updateDateTime, 1000);
 
-        document.querySelectorAll('.live-search-input').forEach(function(input) {
-            var timer;
-            input.addEventListener('input', function() {
-                clearTimeout(timer);
-                var form = input.closest('form');
-                timer = setTimeout(function() { form.submit(); }, 500);
-            });
-        });
 
         function printQR() {
             const qrImg = document.getElementById('previewQrImg');

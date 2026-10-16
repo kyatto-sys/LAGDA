@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Helpers\EntryFlag;
 use App\Http\Controllers\Controller;
 use App\Models\CapturedFrame;
 use App\Models\EntryLog;
@@ -297,7 +298,7 @@ class VehicleLogController extends Controller
             'department'     => $user?->department ?? 'N/A',
             'vehicle_type'   => $vehicle?->vehicle_type ?? 'Unknown',
             'sticker_number' => $vehicle?->sticker_number,
-            'flag_reason'    => 'Gate Bypass (No QR Scan)',
+            'flag_reason'    => EntryFlag::GATE_BYPASS,
             'is_flagged'     => true,
             'scanned_at'     => $violationTime,
             'source'         => 'yolo',

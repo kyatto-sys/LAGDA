@@ -18,7 +18,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LAGDA - Flagged Entries</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    @vite(['resources/css/admin_main.css', 'resources/css/header_sidebar.css', 'resources/js/auto_refresh.js'])
+    @vite(['resources/css/admin_main.css', 'resources/css/header_sidebar.css', 'resources/js/auto_refresh.js', 'resources/js/live_search.js'])
 </head>
 <body>
 
@@ -72,13 +72,18 @@
             {{-- Everything that controls the list, on one line: search, date,
                  the two tabs and the export. Three stacked rows of full-height
                  controls used to fill the screen before the table showed. --}}
-            <div class="flag-toolbar">
+            <div class="list-toolbar">
             <form method="GET" action="{{ route('admin.flagged_entries') }}" class="filters-row">
+                {{-- Keeps the tab across a search typed here: the box lives in
+                     this form, the tab is chosen by the other one, and a live
+                     search that bounced the reader back to the first tab would
+                     be filtering and losing their place at once. --}}
+                <input type="hidden" name="view" value="{{ $view }}">
                 <div class="filters-left">
                         <div class="search-wrapper">
                             <input type="text" name="search" placeholder="Search" value="{{ request('search') }}" class="live-search-input">
                         </div>
-                        <button type="submit" class="btn-search">Search</button>
+                        <button type="submit" class="btn-search btn-search--icon" title="Search" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
                     </div>
 
                     <div class="filters-right">
@@ -177,7 +182,12 @@
                                  one table, ordered together, with the reason
                                  string saying which it was. An admin chasing a
                                  repeated student reads one list and it is the
-                                 whole of it. --}}
+                                 whole of it.
+
+                                 Not so a gate bypass, which is a different
+                                 question again — no scan at all — and has its
+                                 own photograph on the other tab rather than a
+                                 row here. --}}
                         @forelse($flagged as $row)
                         <tr>
                             {{-- Numbered down the whole list, so a row can be
@@ -248,7 +258,11 @@
                                  admin's reading list, and a name against a
                                  row tells them nothing they can act on. --}}
                             <td>
-                                <span class="fw-by">Gate Bypass</span>
+                                {{-- The reason wears the same class it wears on
+                                 an entry flag, so a gate bypass is one
+                                 colour wherever the page says it — this tab
+                                 included. --}}
+                                <span class="fw-by flag-gate-bypass-no-qr-scan">Gate Bypass</span>
                             </td>
                             <td class="actions">
                                 {{-- The photo opens here rather than on the Captured Frames page. An admin
@@ -338,14 +352,6 @@
         updateDateTime();
         setInterval(updateDateTime, 1000);
 
-        document.querySelectorAll('.live-search-input').forEach(function(input) {
-            var timer;
-            input.addEventListener('input', function() {
-                clearTimeout(timer);
-                var form = input.closest('form');
-                timer = setTimeout(function() { form.submit(); }, 500);
-            });
-        });
 
         var currentUnflagUrl = null;
 

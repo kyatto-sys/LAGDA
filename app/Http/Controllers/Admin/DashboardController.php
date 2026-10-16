@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\EntryFlag;
 use App\Http\Controllers\Controller;
 use App\Models\EntryRecord;
 use App\Models\DeniedEntry;
+use App\Models\EntryLog;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -64,13 +66,37 @@ class DashboardController extends Controller
         $peakDay   = $peak->day;
         $peakCount = (int) $peak->total;
 
-        // Denied-scan breakdown for the month (complementary analytics).
-        $deniedReasonCounts = DeniedEntry::whereYear('denied_at', $year)
-            ->whereMonth('denied_at', $month)
-            ->selectRaw('flag_reason, COUNT(*) as count')
-            ->groupBy('flag_reason')
-            ->pluck('count', 'flag_reason');
-        $deniedTotal = (int) $deniedReasonCounts->sum();
+        // Flagged-entry breakdown for the month — the Flagged Entries page's
+        // question asked of one month: how many entries were flagged, and why.
+        //
+        // Two sources, for the reason the page merges two sources: a rapid
+        // re-entry and a student turned away at the gate are both rows of that
+        // list and both carry a reason string, so a count reading one table
+        // would be half the answer. Gate bypasses are left out with the tab
+        // that leaves them out — one story about what a flag is, wherever it
+        // is counted. Frame warnings are photographs, not entries, and break
+        // down into nothing, so they are not here.
+        $flaggedReasonCounts = collect();
+        foreach ([
+            EntryLog::where('is_flagged', true)
+                ->where(fn ($q) => $q->whereNull('flag_reason')
+                    ->orWhere('flag_reason', '!=', EntryFlag::GATE_BYPASS))
+                ->whereYear('scanned_at', $year)
+                ->whereMonth('scanned_at', $month),
+            DeniedEntry::whereYear('denied_at', $year)
+                ->whereMonth('denied_at', $month),
+        ] as $source) {
+            foreach ($source->selectRaw('flag_reason, COUNT(*) as count')
+                ->groupBy('flag_reason')
+                ->pluck('count', 'flag_reason') as $reason => $count) {
+                // A flag whose reason was cleared still happened; it says so
+                // as "Not recorded" rather than as a blank legend line.
+                $key = ($reason === null || $reason === '') ? 'Not recorded' : $reason;
+                $flaggedReasonCounts[$key] = ($flaggedReasonCounts[$key] ?? 0) + $count;
+            }
+        }
+        $flaggedReasonCounts = $flaggedReasonCounts->sortDesc();
+        $flaggedTotal = (int) $flaggedReasonCounts->sum();
 
         // Keep the full month as a collection for the calendar view.
         $firstDayOfWeek = (int) Carbon::createFromDate($year, $month, 1)->dayOfWeek;
@@ -128,7 +154,7 @@ class DashboardController extends Controller
             'dailyLogs', 'totalVehicles', 'daysInMonth', 'averageDaily',
             'month', 'year', 'monthName',
             'motorcyclePct', 'carPct', 'tricyclePct', 'eBikePct',
-            'dailyChartCounts', 'deniedReasonCounts', 'deniedTotal',
+            'dailyChartCounts', 'flaggedReasonCounts', 'flaggedTotal',
             'firstDayOfWeek', 'peakDay', 'peakCount', 'activeDays'
         ));
     }

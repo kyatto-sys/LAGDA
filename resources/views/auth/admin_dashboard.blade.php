@@ -59,7 +59,7 @@
             <h2 class="page-title">Monthly Vehicle Summary</h2>
 
             <!-- Filters -->
-            <form method="GET" action="{{ route('admin.dashboard') }}" class="filters-row dashboard-filters" id="dashboard-filter-form">
+            <form method="GET" action="{{ route('admin.dashboard') }}" class="filters-row dashboard-filters list-toolbar" id="dashboard-filter-form">
                 <div class="filter-group">
                     <label>Select Month:</label>
                     <div class="custom-select" id="month-custom-select">
@@ -124,9 +124,9 @@
                     <div class="stat-label">Average Daily Vehicles<br>({{ $monthName ?? 'April' }} {{ $year ?? '2026' }})</div>
                     <div class="stat-value">{{ $averageDaily ?? 0 }}<span class="stat-unit"> vehicles/day</span></div>
                 </div>
-                <div class="stat-card stat-card--denied">
-                    <div class="stat-label">Denied Scans This Month<br>({{ $monthName ?? 'April' }} {{ $year ?? '2026' }})</div>
-                    <div class="stat-value">{{ number_format($deniedTotal ?? 0) }}</div>
+                <div class="stat-card stat-card--flagged">
+                    <div class="stat-label">Flagged Entries This Month<br>({{ $monthName ?? 'April' }} {{ $year ?? '2026' }})</div>
+                    <div class="stat-value">{{ number_format($flaggedTotal ?? 0) }}</div>
                 </div>
             </div>
 
@@ -191,7 +191,7 @@
 
             </div>
 
-            <!-- Daily Trend + Denied Scans -->
+            <!-- Daily Trend + Flagged Entries -->
             <div class="dash-grid">
                 <section class="dash-card">
                     <div class="dash-card-head">
@@ -210,22 +210,26 @@
 
                 <section class="dash-card">
                     <div class="dash-card-head">
-                        <div class="chart-title">Denied Scans</div>
-                        <span class="card-chip" id="denied-chip" data-refresh>{{ number_format($deniedTotal ?? 0) }} refused</span>
+                        <div class="chart-title">Flagged Entries</div>
+                        <span class="card-chip" id="flagged-chip" data-refresh>{{ number_format($flaggedTotal ?? 0) }} flagged</span>
                     </div>
                     <div class="chart-box">
-                        <canvas id="deniedReasonsChart"></canvas>
+                        <canvas id="flaggedReasonsChart"></canvas>
                     </div>
-                    <div class="chart-legend" id="denied-legend" data-refresh>
-                        @php $deniedColors = ['#dc2626', '#e67e22', '#7c3aed', '#0f766e', '#2563eb']; $di = 0; @endphp
-                        @forelse($deniedReasonCounts as $reason => $count)
+                    {{-- The same shape the denied card had, now counting what
+                         the Flagged Entries page holds for this month:
+                         re-entries and refusals by their reason, gate
+                         bypasses left out with the tab that leaves them out. --}}
+                    <div class="chart-legend" id="flagged-legend" data-refresh>
+                        @php $flagColors = ['#dc2626', '#e67e22', '#7c3aed', '#0f766e', '#2563eb']; $di = 0; @endphp
+                        @forelse($flaggedReasonCounts as $reason => $count)
                             <div class="legend-item">
-                                <span class="dot" style="background: {{ $deniedColors[$di % count($deniedColors)] }};"></span>
+                                <span class="dot" style="background: {{ $flagColors[$di % count($flagColors)] }};"></span>
                                 {{ $reason }} <strong>{{ $count }}</strong>
                             </div>
                             @php $di++; @endphp
                         @empty
-                            <div class="legend-item">No denied scans this month.</div>
+                            <div class="legend-item">No flagged entries this month.</div>
                         @endforelse
                     </div>
                 </section>
@@ -393,18 +397,18 @@
             }
         } catch (e) {}
 
-        // Denied scans chart
+        // Flagged entries chart
         try {
-            const deniedCtx = contextOf('deniedReasonsChart');
-            const deniedLabels = {{ \Illuminate\Support\Js::from(($deniedReasonCounts ?? collect())->keys()->values()) }};
-            const deniedData = {{ \Illuminate\Support\Js::from(($deniedReasonCounts ?? collect())->values()->values()) }};
-            if (deniedCtx && deniedData.length) {
-                new Chart(deniedCtx, {
+            const flaggedCtx = contextOf('flaggedReasonsChart');
+            const flaggedLabels = {{ \Illuminate\Support\Js::from(($flaggedReasonCounts ?? collect())->keys()->values()) }};
+            const flaggedData = {{ \Illuminate\Support\Js::from(($flaggedReasonCounts ?? collect())->values()->values()) }};
+            if (flaggedCtx && flaggedData.length) {
+                new Chart(flaggedCtx, {
                     type: 'doughnut',
                     data: {
-                        labels: deniedLabels,
+                        labels: flaggedLabels,
                         datasets: [{
-                            data: deniedData,
+                            data: flaggedData,
                             backgroundColor: ['#dc2626', '#e67e22', '#7c3aed', '#0f766e', '#2563eb'],
                             borderWidth: 1,
                             borderColor: '#fff'
@@ -420,14 +424,14 @@
                         cutout: '58%'
                     }
                 });
-            } else if (deniedCtx) {
-                // Nothing was refused this month. An empty doughnut reads as a
+            } else if (flaggedCtx) {
+                // Nothing was flagged this month. An empty doughnut reads as a
                 // broken chart, so the box says what it means instead.
-                const box = deniedCtx.canvas.parentElement;
+                const box = flaggedCtx.canvas.parentElement;
                 if (box) {
                     box.insertAdjacentHTML('beforeend',
-                        '<div class="chart-empty">No denied scans<br>this month</div>');
-                    deniedCtx.canvas.style.display = 'none';
+                        '<div class="chart-empty">No flagged entries<br>this month</div>');
+                    flaggedCtx.canvas.style.display = 'none';
                 }
             }
         } catch (e) {}

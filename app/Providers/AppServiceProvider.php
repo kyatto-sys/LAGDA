@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Helpers\EntryFlag;
 use App\Models\CapturedFrame;
 use App\Models\DeniedEntry;
 use App\Models\EntryLog;
@@ -57,7 +58,14 @@ class AppServiceProvider extends ServiceProvider
             // every file's existence on every admin page load, to keep a
             // sidebar number exact, is not a trade worth making.
             $view->with('flaggedCount',
-                EntryLog::where('is_flagged', true)->count()
+                // Gate bypasses are left out with the tab that would show
+                // them: the badge is counted off what the page behind it
+                // holds, and a badge counting rows the tabs no longer include
+                // would be the mismatch this badge exists to avoid.
+                EntryLog::where('is_flagged', true)
+                    ->where(fn ($q) => $q->whereNull('flag_reason')
+                        ->orWhere('flag_reason', '!=', EntryFlag::GATE_BYPASS))
+                    ->count()
                 + DeniedEntry::outstanding()->count()
                 + CapturedFrame::whereNotNull('flagged_at')->count()
             );

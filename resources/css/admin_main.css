@@ -195,65 +195,82 @@
     color: #fff;
 }
 
-/* The page's whole control bar — search, date, the two tabs and the export —
-   on ONE line, and a size smaller than the same controls elsewhere. Flagged
-   Entries is opened to answer one question ("did anything happen today"), and
-   three stacked rows of 36px controls was most of a laptop screen before a
-   single row of the table showed.
+/* The control bar every list page opens with — search, filter, the tabs or
+   the toggle, and the export — on ONE line, and a size smaller than the same
+   controls elsewhere. Each of these pages is opened to answer one question,
+   and three stacked rows of 36px controls was most of a laptop screen before
+   a single row of the table showed.
 
-   Scoped here rather than shrinking the shared controls: Manage Records and
-   the guard panel are read with their filters open and can afford the
-   height. */
-.flag-toolbar {
+   Two shapes, both styled below so the controls come out the same: on most
+   pages the bar IS the filter form (.filters-row.list-toolbar); on Flagged
+   it is a wrapper round two forms — the filters and the tab bar. One class,
+   one design, everywhere a table starts.
+
+   Scoped rather than shrinking the shared controls globally: the dashboard's
+   own header keeps its height, and only its filter row opts in. */
+.list-toolbar,
+.list-toolbar.filters-row {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
     margin-bottom: 14px;
+    min-height: 0;
 }
-/* The tabs and the export sit at the end of the bar instead of on a row of
-   their own. */
-.flag-toolbar .flag-tabs-form {
-    margin: 0 0 0 auto;
-    gap: 10px;
-}
-.flag-toolbar .filters-row {
+/* The wrapper carries the margin, so the form inside it on Flagged must not
+   take a line of its own. */
+.list-toolbar .filters-row {
     margin: 0;
     min-height: 0;
     width: auto;
     gap: 8px;
     flex-wrap: nowrap;
+    align-items: center;
 }
-.flag-toolbar .filters-left { gap: 6px; }
-/* The label sits BESIDE the date rather than above it — that is what turns
+.list-toolbar .filters-left { gap: 6px; }
+/* The label sits BESIDE its field rather than above it — that is what turns
    two stacked lines into one. */
-.flag-toolbar .filter-group {
+.list-toolbar .filter-group {
     flex-direction: row;
     align-items: center;
     gap: 6px;
 }
-.flag-toolbar .filter-group label {
+.list-toolbar .filter-group label {
     font-size: 11px;
     white-space: nowrap;
 }
-.flag-toolbar .filter-date-row { gap: 6px; }
-.flag-toolbar .filter-date-row .select-wrapper { flex: 0 1 auto; }
+.list-toolbar .filter-date-row { gap: 6px; }
+.list-toolbar .filter-date-row .select-wrapper { flex: 0 1 auto; }
 
 /* One height for the whole bar. */
-.flag-toolbar .search-wrapper,
-.flag-toolbar .select-wrapper,
-.flag-toolbar .filter-reset,
-.flag-toolbar .btn-search,
-.flag-toolbar .btn-export,
-.flag-toolbar .type-toggle .toggle-btn {
+.list-toolbar .search-wrapper,
+.list-toolbar .select-wrapper,
+.list-toolbar .filter-reset,
+.list-toolbar .btn-search,
+.list-toolbar .btn-export,
+.list-toolbar .custom-select-btn,
+.list-toolbar .custom-select,
+.list-toolbar .type-toggle .toggle-btn {
     height: 30px;
 }
-.flag-toolbar .search-wrapper input { width: 140px; font-size: 12px; }
-.flag-toolbar .select-wrapper input[type="date"] { font-size: 12px; }
-.flag-toolbar .btn-search { padding: 0 13px; font-size: 12px; }
-.flag-toolbar .btn-export { padding: 0 12px; font-size: 12px; gap: 5px; }
-.flag-toolbar .type-toggle .toggle-btn { padding: 0 12px; font-size: 12px; gap: 6px; }
-.flag-toolbar .tab-count { height: 16px; min-width: 18px; font-size: 10px; }
+.list-toolbar .search-wrapper input { width: 140px; font-size: 12px; }
+.list-toolbar .select-wrapper input[type="date"] { font-size: 12px; }
+.list-toolbar .btn-search { padding: 0 13px; font-size: 12px; }
+.list-toolbar .btn-export { padding: 0 12px; font-size: 12px; gap: 5px; }
+.list-toolbar .custom-select-btn { padding: 0 12px; font-size: 12px; }
+.list-toolbar .custom-select-value { font-size: 12px; }
+.list-toolbar .type-toggle .toggle-btn { padding: 0 12px; font-size: 12px; gap: 6px; }
+.list-toolbar .tab-count { height: 16px; min-width: 18px; font-size: 10px; }
+
+/* The export closes the bar wherever the page puts it in the markup — on
+   Manage Records it is a plain last child, and gets pushed to the far edge
+   the way Flagged pushes its tab bar. */
+.list-toolbar > .btn-export { margin-left: auto; }
+/* Flagged's tabs sit at the end of the bar instead of on a row of their own. */
+.list-toolbar .flag-tabs-form {
+    margin: 0 0 0 auto;
+    gap: 10px;
+}
 
 /* Which gate turned a student away. Two colours so the two are told apart at a
    glance when a student insists they were let in — the booth and the kiosk are
@@ -264,11 +281,14 @@
 }
 
 /* A frame has no photo column any more — it opens from View Photo instead —
-   so what is left is what the warning is. */
+   so what is left is what the warning is. The colour is deliberately NOT set
+   here: the span carries the same .flag-gate-bypass-no-qr-scan class the
+   reason carries on an entry flag, so a bypass is one colour on both tabs and
+   an admin learns one set of them. A colour on this rule would beat that
+   class on specificity and hand the page a second one to learn. */
 .frame-warning-table .fw-by {
     display: block;
     font-weight: 600;
-    color: #333;
 }
 /* The same line under the photo in the popup. */
 .warn-photo-meta {
@@ -675,6 +695,20 @@
 }
 .btn-search:hover { background: #a00000; }
 
+/* One glyph instead of the word. The label was taking the width the results
+   needed, and the magnifier is what everyone reads anyway — with the box
+   filtering as you type, the button is a fallback rather than an instruction.
+   Scoped by modifier, not onto .btn-search itself: edit_record reuses that
+   class for Update and Cancel, which are words and stay words. */
+.btn-search--icon {
+    width: 36px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.list-toolbar .btn-search--icon { width: 30px; padding: 0; }
+
 .btn-export {
     display: inline-flex;
     align-items: center;
@@ -783,7 +817,7 @@
 }
 .stat-card:nth-child(2) { border-top-color: #2563eb; }
 .stat-card:nth-child(3) { border-top-color: #0f766e; }
-.stat-card--denied,
+.stat-card--flagged,
 .stat-card:nth-child(4) { border-top-color: #e67e22; }
 .stat-label {
     font-size: 12px;

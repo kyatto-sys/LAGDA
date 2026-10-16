@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\EntryFlag;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\EntryLog;
@@ -19,6 +20,12 @@ use Illuminate\Support\Facades\Storage;
 //      same question of "why did this happen", and one reason string saying
 //      which. Splitting them across two tables meant an admin scanning for a
 //      repeated student had to read both and know neither was complete.
+//
+//      A gate bypass (the camera catching a vehicle past the gate with no QR
+//      scan) is deliberately NOT in this list: it answers a different
+//      question from this tab's, and sharing the tab, the count and the badge
+//      meant one heading was covering two events. Its photograph is on tab 2
+//      and its row stays in Manage Records with its reason.
 //
 //   2. Frame Warnings — photographs. A guard pointing at a picture is not a
 //      row of data and cannot be made into one: it has no SR code, no name,
@@ -53,6 +60,18 @@ class FlaggedEntriesController extends Controller
         // keeps the merge cheap on a list that runs to a row per student per
         // day. The full rows are fetched afterwards, by id.
         $entryKeys = EntryLog::where('is_flagged', true)
+            // A gate bypass — the camera catching a vehicle past the gate with
+            // no scan — used to ride along in this list. It is a different
+            // question from the one this tab asks ("why did this student enter
+            // twice"), and under one tab the count, the CSV and the badge were
+            // all answering a muddled one. The photograph it raised stays on
+            // Frame Warnings; the row stays in Manage Records with its reason.
+            //
+            // Null reasons are kept: "not the bypass" in SQL is unknown for
+            // NULL rather than true, and a filter that silently drops flagged
+            // rows whose reason was cleared is worse than no filter.
+            ->where(fn ($q) => $q->whereNull('flag_reason')
+                ->orWhere('flag_reason', '!=', EntryFlag::GATE_BYPASS))
             // Every flagged entry is its own row. This used to collapse them
             // to one per student per day, on the theory that two flags for one
             // student on one day was one thing happening twice — but it was two
@@ -163,6 +182,10 @@ class FlaggedEntriesController extends Controller
                 : null;
 
             $entryKeys = EntryLog::where('is_flagged', true)
+                // Left out exactly as the page leaves it out — the file and
+                // the list are the same report in two shapes. See index().
+                ->where(fn ($q) => $q->whereNull('flag_reason')
+                    ->orWhere('flag_reason', '!=', EntryFlag::GATE_BYPASS))
                 ->when($request->search, function ($q) use ($request) {
                     $q->where('full_name', 'like', "%{$request->search}%")
                       ->orWhere('sr_code', 'like', "%{$request->search}%");

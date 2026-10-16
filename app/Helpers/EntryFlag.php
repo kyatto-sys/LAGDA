@@ -38,6 +38,20 @@ class EntryFlag
     public const MULTIPLE_ENTRY = self::RAPID_RE_ENTRY;
 
     /**
+     * A vehicle went past the gate with no QR scan at all — the camera's own
+     * verdict, written straight into entry_logs as a flag.
+     *
+     * It has a name here because it is not this helper's rule, and no longer
+     * rides along in the Entry Flags tab: that tab answers "why did this
+     * student enter twice", and a bypass answers "did anyone get in without
+     * scanning". Under one tab, one count and one badge, an admin counting
+     * flags for the day was counting two different events under one heading.
+     * The photograph the same bypass raised stays on Frame Warnings, and the
+     * row stays in Manage Records with its reason.
+     */
+    public const GATE_BYPASS = 'Gate Bypass (No QR Scan)';
+
+    /**
      * How close together two scans have to be to be worth a look.
      *
      * Not a setting to tune in a hurry: it is the line between "this vehicle

@@ -5,7 +5,11 @@
 // than by a pixel width of their own (a fixed canvas is what used to push the
 // page sideways on a narrow screen).
 
+use App\Helpers\DeniedScan;
+use App\Helpers\EntryFlag;
+use App\Models\DeniedEntry;
 use App\Models\EntryRecord;
+use App\Models\EntryLog;
 use Illuminate\Support\Facades\Hash;
 
 beforeEach(function () {
@@ -58,13 +62,13 @@ test('the summary is arranged as tiles and two aligned card rows', function () {
 
     $html = $this->get(route('admin.dashboard'))->assertOk()->getContent();
 
-    // Four stat tiles: totals, days, daily average, denied scans. Counted by
-    // their exact class so the wrapper ("stat-cards") is not one of them.
+    // Four stat tiles: totals, days, daily average, flagged entries. Counted
+    // by their exact class so the wrapper ("stat-cards") is not one of them.
     $tiles = substr_count($html, 'class="stat-card"')
-        + substr_count($html, 'class="stat-card stat-card--denied"');
+        + substr_count($html, 'class="stat-card stat-card--flagged"');
     expect($tiles)->toBe(4);
 
-    // Two grid rows: calendar + vehicle mix, then trend + denied scans.
+    // Two grid rows: calendar + vehicle mix, then trend + flagged entries.
     expect(substr_count($html, 'class="dash-grid"'))->toBe(2);
 
     // Nothing of the old un-padded structure is left behind.
@@ -87,7 +91,38 @@ test('the charts fill their box and the busiest day is named', function () {
 
     // The legends refresh on their own without touching the canvases.
     expect($html)->toContain('id="vehicle-mix-legend"')
-        ->and($html)->toContain('id="denied-legend"');
+        ->and($html)->toContain('id="flagged-legend"');
+});
+
+test('the fourth tile counts flagged entries, in both tables that hold them', function () {
+    // Two re-entries and a refusal: all three are rows of the Flagged Entries
+    // page, so all three are this tile's number.
+    foreach ([60, 30] as $minutesAgo) {
+        EntryLog::create([
+            'sr_code' => '23-95001', 'full_name' => 'Came Back Twice',
+            'is_flagged' => true, 'flag_reason' => EntryFlag::RAPID_RE_ENTRY,
+            'scanned_at' => now()->subMinutes($minutesAgo), 'source' => 'qr',
+        ]);
+    }
+    DeniedEntry::create([
+        'sr_code' => '23-95002', 'full_name' => 'Turned Away',
+        'flag_reason' => DeniedScan::EXPIRED_STICKER, 'denied_at' => now(),
+    ]);
+    // A gate bypass is not the page's question, so it is not the tile's
+    // either — the same rule as the tab, the badge and the CSV.
+    EntryLog::create([
+        'sr_code' => '23-95003', 'full_name' => 'Never Scanned',
+        'is_flagged' => true, 'flag_reason' => EntryFlag::GATE_BYPASS,
+        'scanned_at' => now()->subMinutes(10), 'source' => 'yolo',
+    ]);
+
+    $html = $this->get(route('admin.dashboard'))->assertOk()->getContent();
+
+    expect($html)->toContain('Flagged Entries This Month')
+        ->and($html)->toContain('3 flagged')
+        ->and($html)->toContain('Multiple Entry')
+        ->and($html)->toContain('Expired sticker')
+        ->and($html)->not->toContain('refused');
 });
 
 test('the calendar grades each day by a fixed count, not by the month around it', function () {
@@ -134,7 +169,7 @@ test('a month with nothing in it says so instead of drawing empty charts', funct
     $html = $this->get(route('admin.dashboard'))->assertOk()->getContent();
 
     expect($html)->toContain('No entries recorded this month.');
-    expect($html)->toContain('No denied scans this month.');
+    expect($html)->toContain('No flagged entries this month.');
     // Both charts carry the code that replaces an empty one with a message,
     // rather than leaving a blank circle where a chart should be.
     expect($html)->toContain('chart-empty');
