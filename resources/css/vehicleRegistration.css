@@ -57,7 +57,7 @@ body::before {
     color: #999;
     margin-bottom: 6px;
 }
-.breadcrumb a { color: #8B0000; text-decoration: none; font-weight: 600; }
+.breadcrumb a { color: #4b5563; text-decoration: none; font-weight: 600; }
 .breadcrumb a:hover { text-decoration: underline; }
 .breadcrumb-sep { color: #999; font-size: 14px; }
 .breadcrumb-current { color: #555; font-weight: 600; }
@@ -70,7 +70,7 @@ body::before {
 }
 .btn-back {
     font-size: 24px;
-    color: #8B0000;
+    color: #3f3f46;
     text-decoration: none;
     line-height: 1;
     width: 44px;
@@ -120,7 +120,7 @@ body::before {
     color: #b00;
 }
 .section-title {
-    color: #8b1d2c;
+    color: #1f2937;
     font-size: 18px;
     font-weight: 700;
     margin: 22px 0 12px;
@@ -175,7 +175,7 @@ body::before {
 
 .incomplete-list {
     margin: 0 0 12px 18px;
-    color: #6f5d5d;
+    color: #6b7280;
 }
 
 
@@ -186,9 +186,13 @@ select {
     width: 100%;
     min-width: 0;
     padding: 12px 14px;
-    border: 1.5px solid #8b1d2c;
+    border: 1.5px solid #d4d4d8;
     border-radius: 4px;
     font-size: 15px;
+    /* A dropdown and a text field do not come out of the browser at the same
+       height, so a row of three shows a step in the boxes. Pinned instead. */
+    height: 46px;
+    box-sizing: border-box;
     color: #333;
     background: #fff;
     outline: none;
@@ -199,10 +203,20 @@ input[type="email"]::placeholder {
     color: #888;
 }
 
+/* Every field in a float-field is pinned to the same height, so a row of
+   them lines up no matter what the wrapper around it ends up measuring —
+   an error line under one of them used to leave its box short. */
+.float-field > input[type="text"],
+.float-field > input[type="email"],
+.float-field > select {
+    flex: 0 0 46px;
+    height: 46px;
+}
+
 select {
     appearance: none;
     -webkit-appearance: none;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='8' viewBox='0 0 14 8'><path d='M1 1l6 6 6-6' stroke='%238b1d2c' stroke-width='2' fill='none'/></svg>");
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='8' viewBox='0 0 14 8'><path d='M1 1l6 6 6-6' stroke='%236b7280' stroke-width='2' fill='none'/></svg>");
     background-repeat: no-repeat;
     background-position: right 14px center;
     color: #888;
@@ -216,7 +230,7 @@ select:valid { color: #333; }
     margin: 18px 0 8px;
     cursor: pointer;
     font-size: 15px;
-    color: #8b1d2c;
+    color: #3f3f46;
     font-weight: 600;
 }
 
@@ -229,7 +243,9 @@ select:valid { color: #333; }
 
 .float-field { position: relative; display: flex; flex-direction: column; min-width: 0; }
 .float-field > label {
-    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    /* Half of the pinned 46px field — not half of the wrapper, which grows
+       when an error line lands underneath. */
+    position: absolute; left: 12px; top: 23px; transform: translateY(-50%);
     font-size: 15px; color: #888; pointer-events: none; margin: 0;
     transition: top .15s ease, font-size .15s ease, color .15s ease;
     max-width: calc(100% - 24px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -239,13 +255,13 @@ select:valid { color: #333; }
 .float-field input:not(:placeholder-shown) + label,
 .float-field select:focus + label,
 .float-field select:valid + label {
-    top: 0; font-size: 10.5px; font-weight: 700; color: #8b1d2c;
+    top: 0; font-size: 10.5px; font-weight: 700; color: #6b7280;
     text-transform: uppercase; letter-spacing: .4px;
     background: #fff; padding: 0 5px;
 }
 /* Dropdowns always show their option text, so their labels stay floated. */
 .float-field select + label {
-    top: 0; font-size: 10.5px; font-weight: 700; color: #8b1d2c;
+    top: 0; font-size: 10.5px; font-weight: 700; color: #6b7280;
     text-transform: uppercase; letter-spacing: .4px;
     background: #fff; padding: 0 5px;
 }
@@ -289,7 +305,7 @@ select:valid { color: #333; }
     gap: 6px;
     font-size: 12px;
     font-weight: 600;
-    color: #9a8a8a;
+    color: #9ca3af;
     position: relative;
     text-align: center;
 }
@@ -300,16 +316,16 @@ select:valid { color: #333; }
     left: -50%;
     width: 100%;
     height: 2px;
-    background: #e3d5d5;
+    background: #e5e7eb;
 }
 .form-steps li:first-child::before { display: none; }
 .form-steps .step-num {
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    border: 2px solid #e3d5d5;
+    border: 2px solid #e5e7eb;
     background: #fff;
-    color: #9a8a8a;
+    color: #9ca3af;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -353,7 +369,7 @@ select:valid { color: #333; }
 
 .note-text {
     font-size: 13.5px;
-    color: #8b1d2c;
+    color: #4b5563;
     line-height: 1.5;
 }
 
@@ -378,13 +394,13 @@ select:valid { color: #333; }
 body.is-ebike .ebike-hint { display: flex; }
 .ebike-hint i {
     margin-top: 2px;
-    color: #8b1d2c;
+    color: #8b6b1f;
 }
 .ebike-hint p {
     margin: 0;
     font-size: 13px;
     line-height: 1.5;
-    color: #8b1d2c;
+    color: #4b5563;
 }
 
 /* The note beside each upload button changes its tune. */
@@ -395,17 +411,29 @@ body.is-ebike .note-ebike { display: inline; }
 /* And the asterisk on the plate field is a promise no longer made. */
 body.is-ebike .plate-field > label .ast { display: none; }
 
+/* The plate reads as filled-in rather than as something being withheld. */
+body.is-ebike .plate-field input[readonly] {
+    background: #f4f4f5;
+    color: #6b7280;
+}
+
+/* A postal code the city has already chosen for you. */
+.float-field input[readonly].is-auto {
+    background: #f4f4f5;
+    color: #6b7280;
+}
+
 .upload-btn {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 10px;
     border: none;
-    background: #f0e3c4;
-    border: 1px solid #d8c79a;
+    background: #f4f4f5;
+    border: 1px solid #d4d4d8;
     border-radius: 6px;
     padding: 14px 18px;
-    color: #8b1d2c;
+    color: #3f3f46;
     font-weight: 700;
     font-size: 14px;
     cursor: pointer;
@@ -414,7 +442,7 @@ body.is-ebike .plate-field > label .ast { display: none; }
 }
 
 .upload-btn:hover {
-    background: #e9d9ab;
+    background: #e9e9ec;
 }
 
 .upload-btn--done {
@@ -425,6 +453,16 @@ body.is-ebike .plate-field > label .ast { display: none; }
 
 .upload-btn--done:hover {
     background: #dcedc8;
+}
+
+/* An E-Bike has nothing to hand over, so its button says so by going grey
+   and refusing the click — the requirement it stands for is gone. */
+.upload-btn--na,
+.upload-btn--na:hover {
+    background: #ececee;
+    border-color: #d4d4d8;
+    color: #9ca3af;
+    cursor: not-allowed;
 }
 
 .upload-icon {
@@ -500,9 +538,9 @@ body.is-ebike .plate-field > label .ast { display: none; }
 }
 
 .missing-field-btn:hover {
-    background: #f5e6e9;
-    border-color: #8b1d2c;
-    color: #8b1d2c;
+    background: #f4f4f5;
+    border-color: #a1a1aa;
+    color: #1f2937;
 }
 
 .upload-modal {
@@ -584,7 +622,7 @@ body.is-ebike .plate-field > label .ast { display: none; }
 }
 
 .upload-modal__header h3 {
-    color: #8b1d2c;
+    color: #1f2937;
     font-size: 24px;
     font-weight: 800;
 }
@@ -592,14 +630,14 @@ body.is-ebike .plate-field > label .ast { display: none; }
 .upload-modal__close {
     border: none;
     background: transparent;
-    color: #8b1d2c;
+    color: #6b7280;
     font-size: 34px;
     line-height: 1;
     cursor: pointer;
 }
 
 .upload-modal__description {
-    color: #6f5d5d;
+    color: #6b7280;
     margin-bottom: 18px;
     font-size: 14px;
 }
@@ -609,7 +647,7 @@ body.is-ebike .plate-field > label .ast { display: none; }
     align-items: center;
     gap: 18px;
     padding: 16px 0;
-    border-top: 1px solid #ead8d8;
+    border-top: 1px solid #e5e7eb;
 }
 
 .upload-item > div:first-child {
@@ -618,13 +656,13 @@ body.is-ebike .plate-field > label .ast { display: none; }
 }
 
 .upload-item strong {
-    color: #8b1d2c;
+    color: #1f2937;
     display: block;
     margin-bottom: 4px;
 }
 
 .upload-item p {
-    color: #6f5d5d;
+    color: #6b7280;
     font-size: 13px;
 }
 
@@ -768,7 +806,7 @@ body.is-ebike .plate-field > label .ast { display: none; }
 }
 
 .privacy-btn-decline:hover {
-    background: #f5e6e9;
+    background: #f4f4f5;
 }
 
 @media (max-width: 700px) {
@@ -828,7 +866,7 @@ body.is-ebike .plate-field > label .ast { display: none; }
 
 .doc-section {
     background: #f9f9f9;
-    border: 1px solid #e0d0d0;
+    border: 1px solid #e5e7eb;
     border-radius: 8px;
     padding: 16px 20px;
     margin: 0 0 20px;
@@ -836,7 +874,7 @@ body.is-ebike .plate-field > label .ast { display: none; }
 .doc-section-header {
     font-size: 16px;
     font-weight: 700;
-    color: #8b1d2c;
+    color: #1f2937;
     margin-bottom: 4px;
 }
 .btn-submit-additional {

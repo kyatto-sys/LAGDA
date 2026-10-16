@@ -92,7 +92,11 @@ function buildLocationSelects() {
             const group = provinceSelect.closest('.address-group');
             if (group) {
                 const postalField = group.querySelector('input[name="postal_code"], input[name="guardian_postal_code"]');
-                if (postalField) postalField.value = '';
+                if (postalField) {
+                    postalField.value = '';
+                    postalField.readOnly = false;
+                    postalField.classList.remove('is-auto');
+                }
             }
         });
 
@@ -105,7 +109,12 @@ function buildLocationSelects() {
                     const postalField = group.querySelector('input[name="postal_code"], input[name="guardian_postal_code"]');
                     if (postalField && !postalField.dataset.manualEdit) {
                         const code = fillPostalCode(citySelect.value, provinceSelect.value);
-                        if (code) postalField.value = code;
+                        // The code belongs to the city, so it is written in and
+                        // locked: there is nothing here for the applicant to
+                        // type. A city the list has no code for stays open.
+                        postalField.value = code || '';
+                        postalField.readOnly = !!code;
+                        postalField.classList.toggle('is-auto', !!code);
                     }
                 }
             });

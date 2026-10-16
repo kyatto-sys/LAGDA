@@ -115,7 +115,6 @@
                             Note: If the vehicle is not registered under the applicant's name,
                             an <strong>authorization letter</strong> and a <strong>valid ID with signature</strong>
                             of the guardian are required for consent verification.
-                            <span class="note-ebike">Not required for an <strong>E-Bike</strong>.</span>
                         </p>
                         <button type="button" class="upload-btn js-open-upload-modal" data-modal-target="guardianRequirementsModal" id="guardianUploadBtn">
                             <span class="upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></span> Upload Requirements
@@ -146,10 +145,11 @@
                 <div class="ebike-hint">
                     <i class="fa-solid fa-circle-info"></i>
                     <p>
-                        <strong>E-Bike chosen.</strong> The <strong>Plate Number</strong> and the
-                        <strong>Vehicle Requirements</strong> — Official Receipt, Certificate of Registration
-                        and Driver's License — are <strong>not required</strong>. Leave them blank and submit;
-                        the Guardian Requirements are not required either.
+                        <strong>E-Bike chosen.</strong> The <strong>Plate Number</strong> is filled in
+                        automatically as <strong>N/A</strong>, and the <strong>Vehicle Requirements</strong> —
+                        Official Receipt, Certificate of Registration and Driver's License — are
+                        <strong>not required</strong>, so their upload button is switched off. Everything
+                        else, including the <strong>Guardian Information</strong>, is filled up as usual.
                     </p>
                 </div>
 
@@ -349,7 +349,7 @@
                 { name: 'vehicle_model', label: 'Vehicle Model' },
                 { name: 'vehicle_type', label: 'Vehicle Type' },
             );
-            if (!eb && guardianSection.style.display !== 'none') {
+            if (guardianSection.style.display !== 'none') {
                 required.push(
                     { name: 'guardian_name', label: 'Guardian Full Name' },
                     { name: 'guardian_contact', label: 'Guardian Contact Number' },
@@ -374,7 +374,7 @@
                     { name: 'vehicle_drivers_license', label: "Driver's License" },
                 );
             }
-            if (!isEBike() && guardianSection.style.display !== 'none') {
+            if (guardianSection.style.display !== 'none') {
                 requiredFileLabels.push(
                     { name: 'guardian_authorization_letter', label: 'Authorization Letter' },
                     { name: 'guardian_valid_id', label: 'Guardian Valid ID' },
@@ -626,10 +626,34 @@
             guardianSection.style.display = ownVehicleCheck.checked ? 'none' : 'block';
         }
 
-        // The form says what it stops asking for once E-Bike is chosen. One
-        // class on <body>; everything else follows from the stylesheet.
+        // What E-Bike changes on this form: the plate number fills itself in
+        // as N/A and locks, and the vehicle-requirements button goes grey —
+        // an e-bike has no OR, CR or driver's license to upload. Guardian
+        // information is entered exactly as it is for any other type.
         function syncEBikeHints() {
-            document.body.classList.toggle('is-ebike', isEBike());
+            const eb = isEBike();
+            document.body.classList.toggle('is-ebike', eb);
+
+            const plateInput = document.querySelector('[name="plate_number"]');
+            if (plateInput) {
+                if (eb) {
+                    // Whatever was typed is kept aside, then the field is
+                    // filled with N/A and locked — there is no plate on an
+                    // e-bike to copy off a document.
+                    if (!plateInput.readOnly) plateInput.dataset.originalPlate = plateInput.value;
+                    plateInput.value = 'N/A';
+                    plateInput.readOnly = true;
+                } else if (plateInput.readOnly) {
+                    plateInput.value = plateInput.dataset.originalPlate || '';
+                    plateInput.readOnly = false;
+                }
+            }
+
+            const vBtn = document.getElementById('vehicleUploadBtn');
+            if (vBtn) {
+                vBtn.disabled = eb;
+                vBtn.classList.toggle('upload-btn--na', eb);
+            }
         }
 
         ownVehicleCheck.addEventListener('change', syncGuardianVisibility);
@@ -678,7 +702,7 @@
             if (!eb) required.push('plate_number');
             required.push('vehicle_color','vehicle_model','vehicle_type');
 
-            if (!eb && guardianSection.style.display !== 'none'){
+            if (guardianSection.style.display !== 'none'){
                 required.push('guardian_name','guardian_contact','guardian_address_street',
                     'guardian_address_city','guardian_address_province','guardian_postal_code');
             }
@@ -697,7 +721,7 @@
             if (!isEBike()) {
                 requiredFiles.push('vehicle_official_receipt','vehicle_certificate_registration','vehicle_drivers_license');
             }
-            if (!isEBike() && guardianSection.style.display !== 'none'){
+            if (guardianSection.style.display !== 'none'){
                 requiredFiles.push('guardian_authorization_letter','guardian_valid_id');
             }
             total += requiredFiles.length;
@@ -746,7 +770,7 @@
             const eb = isEBike();
             const vehicle = eb ? ['vehicle_color','vehicle_model','vehicle_type'] : ['plate_number','vehicle_color','vehicle_model','vehicle_type'];
             const docs = eb ? [] : ['vehicle_official_receipt','vehicle_certificate_registration','vehicle_drivers_license'];
-            const guardianVisible = !eb && guardianSection.style.display !== 'none';
+            const guardianVisible = guardianSection.style.display !== 'none';
             const states = {
                 personal: personal.every(fieldFilled),
                 guardian: !guardianVisible || guardianNames.every(fieldFilled),
