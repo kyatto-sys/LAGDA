@@ -1875,6 +1875,20 @@
     white-space: nowrap;
 }
 
+/* Compact layouts for short/landscape screens */
+@media (orientation: landscape) and (max-height: 520px) {
+    .main-content { padding: 12px 24px; }
+    .page-title { font-size: 16px; margin-bottom: 2px; }
+    .records-panel, .accounts-panel { padding: 12px 16px; }
+    .data-table thead th, .data-table tbody td, .logs-table thead th, .logs-table tbody td { font-size: 10px; padding: 4px 6px; }
+    .filters, .filters-row { gap: 6px; margin-bottom: 8px; }
+    .search-wrapper input, .custom-select-btn, .btn-search, .btn-export, .toggle-btn { height: 28px; font-size: 11px; }
+    .btn-search, .btn-export { padding: 0 10px; }
+    .type-toggle .toggle-btn { height: 28px; font-size: 11px; padding: 0 10px; }
+    .pagination-row { padding: 6px 8px; }
+    .page-btn, .page-num { padding: 2px 6px; font-size: 10px; }
+}
+
 /* ── Responsive ── */
 @media (max-width: 768px) {
     .main { padding: 20px 16px; }

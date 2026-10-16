@@ -330,6 +330,10 @@ body {
 .logs-table tbody td { font-size: 11px; color: #333; padding: 8px 12px; white-space: nowrap; }
 .logs-table thead th { white-space: nowrap; }
 .no-logs { text-align: center; color: #999; padding: 20px !important; }
+@media (orientation: landscape) and (max-height: 520px) {
+    .logs-table thead th, .logs-table tbody td { font-size: 10px; padding: 4px 6px; white-space: nowrap; }
+    .pagination-row { padding: 4px 8px; }
+}
 
 .pagination-row {
     display: flex;
