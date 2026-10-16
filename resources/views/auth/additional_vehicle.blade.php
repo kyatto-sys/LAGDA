@@ -99,7 +99,7 @@
                         >
                             <option value="" disabled selected hidden>Select City *</option>
                         </select><label>City <span class="ast">*</span></label></div>
-                        <div class="float-field"><input type="text" name="guardian_postal_code" placeholder=" " value="{{ old('guardian_postal_code') }}" inputmode="numeric" pattern="\d{4}" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)"><label>Postal Code <span class="ast">*</span></label></div>
+                        <div class="float-field"><input type="text" name="guardian_postal_code" readonly placeholder="Automatic" value="{{ old('guardian_postal_code') }}" inputmode="numeric" pattern="\d{4}" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)"><label>Postal Code <span class="ast">*</span></label></div>
                     </div>
 
                     <div class="note-row">
@@ -168,7 +168,7 @@
 
                 <div class="submit-bar">
                     <p class="form-progress" id="formProgress" onclick="openMissingFieldsModal()" role="button" tabindex="0"></p>
-                    <button type="submit" class="btn-submit" id="submitBtn" disabled title="Please complete all required fields">Submit</button>
+                    <button type="submit" class="btn-submit is-locked" id="submitBtn" aria-disabled="true" title="Please complete all required fields">Submit</button>
                 </div>
             </form>
         </div>
@@ -557,16 +557,25 @@
         const submitBtn = document.getElementById('submitBtn');
         form.addEventListener('keydown', function(e) { if (e.key === 'Enter') e.preventDefault(); });
 
-        function validateForm() {
-            const eb = isEBike();
-            const required = [];
-            if (!eb) required.push('plate_number');
-            required.push('vehicle_color', 'vehicle_model', 'vehicle_type');
+        // Nothing here is called "required" just because the student clicked
+        // past it: a field only turns red when Submit is pressed and the form
+        // is still short of something — until then the progress line carries
+        // the message. Format mistakes still speak up on their own.
+        let showErrors = false;
 
+        function requiredFieldNames() {
+            const list = [];
+            if (!isEBike()) list.push('plate_number');
+            list.push('vehicle_color', 'vehicle_model', 'vehicle_type');
             if (guardianSection.style.display !== 'none') {
-                required.push('guardian_name', 'guardian_contact', 'guardian_address_street',
+                list.push('guardian_name', 'guardian_contact', 'guardian_address_street',
                     'guardian_address_city', 'guardian_address_province', 'guardian_postal_code');
             }
+            return list;
+        }
+
+        function validateForm() {
+            const required = requiredFieldNames();
 
             let filled = 0;
             let total = required.length;
@@ -597,12 +606,14 @@
 
             const progressEl = document.getElementById('formProgress');
             if (filled < total) {
-                submitBtn.disabled = true;
+                submitBtn.classList.add('is-locked');
+                submitBtn.setAttribute('aria-disabled', 'true');
                 submitBtn.title = 'Please complete all required fields';
                 progressEl.textContent = filled + '/' + total + ' fields completed';
                 progressEl.classList.add('form-progress--incomplete');
             } else {
-                submitBtn.disabled = false;
+                submitBtn.classList.remove('is-locked');
+                submitBtn.removeAttribute('aria-disabled');
                 submitBtn.title = '';
                 progressEl.textContent = '';
                 progressEl.classList.remove('form-progress--incomplete');
@@ -665,7 +676,8 @@
             const val = (el.value || '').toString().trim();
             let msg = '';
             if (val === '') {
-                msg = 'This field is required';
+                // Not a mistake yet — only a Submit press says so.
+                msg = showErrors ? 'This field is required' : '';
             } else if (!el.checkValidity()) {
                 msg = 'Invalid format';
             }
@@ -679,13 +691,38 @@
             wrap.classList.toggle('invalid', msg !== '');
         }
 
+        // Pressing Submit on a form still short of something sends nothing
+        // anywhere: it marks every field still missing and takes the student
+        // to the first of them.
+        submitBtn.addEventListener('click', function (e) {
+            if (!submitBtn.classList.contains('is-locked')) return;
+            e.preventDefault();
+            showErrors = true;
+            let firstEmpty = null;
+            for (const name of requiredFieldNames()) {
+                const el = form.querySelector('[name="' + name + '"]');
+                if (!el) continue;
+                validateField(el);
+                // A locked field (the postal code, waiting on a city) cannot be
+                // typed into, so the jump lands on something the student can
+                // actually act on.
+                if (!firstEmpty && !el.readOnly && (el.value || '').toString().trim() === '') firstEmpty = el;
+            }
+            if (firstEmpty) {
+                firstEmpty.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                firstEmpty.focus({ preventScroll: true });
+            }
+        });
+
         form.querySelectorAll('.float-field input, .float-field select').forEach((el) => {
             el.addEventListener('blur', () => validateField(el));
             el.addEventListener('input', () => {
-                if (el.closest('.float-field').classList.contains('invalid')) validateField(el);
+                const wrap = el.closest('.float-field');
+                if (showErrors || wrap.classList.contains('invalid')) validateField(el);
             });
             el.addEventListener('change', () => {
-                if (el.closest('.float-field').classList.contains('invalid')) validateField(el);
+                const wrap = el.closest('.float-field');
+                if (showErrors || wrap.classList.contains('invalid')) validateField(el);
             });
         });
 

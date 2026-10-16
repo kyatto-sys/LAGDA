@@ -80,6 +80,49 @@ function buildLocationSelects() {
 
         populateCities(selectedProvince, selectedCity);
 
+        // The postal code belongs to the city, so the field is written into
+        // and locked — there is nothing here for the applicant to type. The
+        // one exception is a city the list has no code for: that field is
+        // handed back to the applicant, and its placeholder says so.
+        function paintPostal(postalField, hasCity, code) {
+            if (code) {
+                postalField.value = code;
+                postalField.readOnly = true;
+                postalField.classList.add('is-auto');
+                postalField.placeholder = ' ';
+                postalField.title = 'Filled in automatically from the city';
+            } else if (hasCity) {
+                postalField.value = '';
+                postalField.readOnly = false;
+                postalField.classList.remove('is-auto');
+                postalField.placeholder = 'No code on file — you may type it';
+                postalField.title = 'This city has no postal code in the list yet';
+            } else {
+                postalField.value = '';
+                postalField.readOnly = true;
+                postalField.classList.remove('is-auto');
+                postalField.placeholder = 'Automatic — pick the city first';
+                postalField.title = 'Filled in automatically once the city is chosen';
+            }
+        }
+
+        function postalFieldFor(scopeEl) {
+            const group = scopeEl.closest('.address-group');
+            return group ? group.querySelector('input[name="postal_code"], input[name="guardian_postal_code"]') : null;
+        }
+
+        // A form that comes back with the student's own choices (a renewal,
+        // or a re-render after a server error) gets its code back from the
+        // city already chosen; with no city yet the field waits, locked.
+        const postalAtStart = postalFieldFor(provinceSelect);
+        if (postalAtStart) {
+            if (selectedCity) {
+                paintPostal(postalAtStart, true, fillPostalCode(selectedCity, selectedProvince));
+            } else if (!postalAtStart.value.trim()) {
+                paintPostal(postalAtStart, false, '');
+            }
+        }
+
         provinceSelect.addEventListener('change', () => {
             const provinceKey = provinceSelect.value;
             provinceSelect.dataset.selectedValue = provinceKey;
@@ -88,34 +131,18 @@ function buildLocationSelects() {
                 citySelect.dataset.selectedValue = '';
                 populateCities(provinceKey, '');
             }
-            // Clear postal code when province changes
-            const group = provinceSelect.closest('.address-group');
-            if (group) {
-                const postalField = group.querySelector('input[name="postal_code"], input[name="guardian_postal_code"]');
-                if (postalField) {
-                    postalField.value = '';
-                    postalField.readOnly = false;
-                    postalField.classList.remove('is-auto');
-                }
-            }
+            // The city is gone, so its code goes with it — and the field
+            // closes again until a city is picked.
+            const postalField = postalFieldFor(provinceSelect);
+            if (postalField) paintPostal(postalField, false, '');
         });
 
         if (citySelect) {
             citySelect.addEventListener('change', () => {
                 citySelect.dataset.selectedValue = citySelect.value;
-                // Auto-fill postal code — find the matching postal field for this address group
-                const group = citySelect.closest('.address-group');
-                if (group) {
-                    const postalField = group.querySelector('input[name="postal_code"], input[name="guardian_postal_code"]');
-                    if (postalField && !postalField.dataset.manualEdit) {
-                        const code = fillPostalCode(citySelect.value, provinceSelect.value);
-                        // The code belongs to the city, so it is written in and
-                        // locked: there is nothing here for the applicant to
-                        // type. A city the list has no code for stays open.
-                        postalField.value = code || '';
-                        postalField.readOnly = !!code;
-                        postalField.classList.toggle('is-auto', !!code);
-                    }
+                const postalField = postalFieldFor(citySelect);
+                if (postalField) {
+                    paintPostal(postalField, !!citySelect.value, fillPostalCode(citySelect.value, provinceSelect.value));
                 }
             });
         }
