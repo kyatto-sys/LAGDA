@@ -94,18 +94,21 @@
     padding: 24px 28px;
 }
 
-/* Page title */
+/* Page title — 16px of air below it, the same breathing room the dashboard's
+   "Monthly Vehicle Summary" gets from .dashboard-head's 18px (and the same 16px
+   the QR page already had). The old 5px crowded the title against whatever came
+   next, so every page but the dashboard looked like an afterthought. */
 .page-title {
     font-size: 22px;
     font-weight: 700;
     color: #8B0000;
-    margin-bottom: 5px;
+    margin-bottom: 16px;
 }
 .page-title-row {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin-bottom: 5px;
+    margin-bottom: 16px;
 }
 .page-title-row .page-title { margin-bottom: 0; }
 
@@ -227,7 +230,18 @@
     flex-wrap: nowrap;
     align-items: center;
 }
-.list-toolbar .filters-left { gap: 6px; }
+/* The search box and its magnifier are ONE control: no gap between them, the
+   wrapper gives up its right edge, and the button takes the right corners —
+   so the pair reads as a single field with a maroon end cap rather than two
+   controls that happen to sit near each other. */
+.list-toolbar .filters-left { gap: 0; }
+.list-toolbar .filters-left .search-wrapper {
+    border-radius: 8px 0 0 8px;
+    border-right: 0;
+}
+.list-toolbar .filters-left .btn-search--icon {
+    border-radius: 0 8px 8px 0;
+}
 /* The label sits BESIDE its field rather than above it — that is what turns
    two stacked lines into one. */
 .list-toolbar .filter-group {
@@ -248,6 +262,7 @@
 .list-toolbar .filter-reset,
 .list-toolbar .btn-search,
 .list-toolbar .btn-export,
+.list-toolbar .btn-print-all,
 .list-toolbar .custom-select-btn,
 .list-toolbar .custom-select,
 .list-toolbar .type-toggle .toggle-btn {
@@ -257,6 +272,9 @@
 .list-toolbar .select-wrapper input[type="date"] { font-size: 12px; }
 .list-toolbar .btn-search { padding: 0 13px; font-size: 12px; }
 .list-toolbar .btn-export { padding: 0 12px; font-size: 12px; gap: 5px; }
+/* Print All QR Codes sits in QR's bar, but it was 36px against the bar's
+   30px — the one control that did not line up with its own row. */
+.list-toolbar .btn-print-all { padding: 0 12px; font-size: 12px; gap: 5px; }
 .list-toolbar .custom-select-btn { padding: 0 12px; font-size: 12px; }
 .list-toolbar .custom-select-value { font-size: 12px; }
 .list-toolbar .type-toggle .toggle-btn { padding: 0 12px; font-size: 12px; gap: 6px; }
@@ -270,6 +288,16 @@
 .list-toolbar .flag-tabs-form {
     margin: 0 0 0 auto;
     gap: 10px;
+}
+
+/* From a normal laptop up the whole bar is ONE line: search, date, type
+   toggle and export come to about 730px, and the panel holds more than that
+   from 1200px on — so a wrap there would be an accident rather than a
+   courtesy. Below the breakpoint it still wraps, into two tidy rows. */
+@media (min-width: 1200px) {
+    .list-toolbar.filters-row {
+        flex-wrap: nowrap;
+    }
 }
 
 /* Which gate turned a student away. Two colours so the two are told apart at a
@@ -2330,6 +2358,13 @@
         padding: 0 14px;
         font-size: 12px;
     }
+    /* The magnifier gets the same 34px box as the input it is welded to, but
+       none of that text-button padding: the generic rule above would squeeze
+       a glyph inside a fixed-width icon button down to nothing. */
+    .list-toolbar .filters-left .btn-search--icon {
+        width: 34px;
+        padding: 0;
+    }
 
     .filters-right {
         display: flex;
@@ -2556,4 +2591,38 @@
     .scan-box { flex: 1 1 50%; min-width: 200px; min-height: 150px; }
     .scan-hint-bar { flex: 1 1 100%; padding: 4px 14px; font-size: 11px; }
     .manual-input-wrap { flex: 1 1 100%; padding: 8px 14px; }
+}
+
+/* -- One shape for every button inside a table --------------------------
+   Twenty-eight pixels tall, 12px type, six-pixel corners, icon and label
+   on a five-pixel gap - the same everywhere, so an Actions column reads as
+   one column of controls instead of a row of accidents: Edit was 13px on a
+   4px corner, Approve was 7px of padding, Deactivate sat at 5px, and on QR
+   a Return beside an Activate was 10px type against 12px. Only metrics
+   live here; each button keeps its own colour and hover from its own rule
+   above, and this file's table buttons all live in tables (form CTAs like
+   btn-save / btn-assign / btn-signin are a different component and stay).
+   Placed last on purpose: equal specificity to the rules above, so source
+   order wins without !important. */
+.btn-edit,
+.btn-delete,
+.btn-deactivate,
+.btn-activate,
+.btn-approve,
+.btn-reject,
+.btn-view-photo,
+.btn-view-files {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
 }

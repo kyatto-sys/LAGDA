@@ -79,6 +79,7 @@
                         @endif
                     </div>
                 </div>
+            </div>
 
             {{-- Student / Guest toggle --}}
             <div class="type-toggle">

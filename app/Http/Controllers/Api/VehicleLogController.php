@@ -308,14 +308,17 @@ class VehicleLogController extends Controller
         // Save the evidence image in public storage (storage/app/public/violations/).
         $path = $request->file('evidence')->store('violations', 'public');
 
-        // Also record in the captured_frames table with a frame warning.
+        // File the frame as EVIDENCE only — captured, but NOT flagged.
+        // A warning on a photo is a judgement, and the machine does not get
+        // to make it: it lands in the Frame Warnings badge the instant the
+        // gate fires, before anyone has looked at it. The guard raises (and
+        // lowers) the warning from the Captured Frames page — that toggle is
+        // the only thing that sets flagged_at.
         CapturedFrame::create([
             'camera_name'   => 'YOLO Gate Camera',
             'image_path'    => $path,
             'captured_date' => $violationTime->toDateString(),
             'captured_time' => $violationTime->format('H:i:s'),
-            'flagged_at'    => $violationTime,
-            'flagged_by'    => 'YOLO Gate Camera (Bypass)',
         ]);
 
         Log::warning('YOLO logged violation', [

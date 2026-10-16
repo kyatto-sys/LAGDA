@@ -523,3 +523,32 @@
 }
 
 
+
+
+/* -- The same 28px shape every other admin table uses -------------------
+   Delete, Deactivate, Return, Activate and the empty-slot Assign sat at
+   10px type on 3-4px corners: three sizes in one Actions column, and half
+   the size of the buttons on every other admin page (this sheet loads
+   LAST on the QR page, so its rules are the ones that win there - the
+   numbers are restated from admin_main.css's table-button block, not
+   re-invented). Colours, borders and hovers stay with each button's own
+   rule above: the amber and blue chips keep their outline. */
+.btn-delete,
+.btn-deactivate,
+.btn-return,
+.btn-activate,
+.btn-select,
+.btn-print {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+}

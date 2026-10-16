@@ -187,7 +187,7 @@ test('storeLog returns 404 for unknown plate', function () {
     ])->assertStatus(404);
 });
 
-test('storeViolation logs violation and captures frame', function () {
+test('storeViolation logs violation and files the frame without flagging it', function () {
     $user = User::factory()->create(['sr_code' => '23-89898']);
     $vehicle = Vehicle::factory()->create(['user_id' => $user->id]);
 
@@ -204,10 +204,24 @@ test('storeViolation logs violation and captures frame', function () {
     expect($log->is_flagged)->toBeTrue();
     expect($log->flag_reason)->toBe('Gate Bypass (No QR Scan)');
 
+    // The photo is filed as EVIDENCE — captured, kept, browsable — but a
+    // warning is a judgement about it, and the camera does not get to make
+    // that: flagged_at stays null until a guard clicks the toggle.
     $frame = CapturedFrame::first();
     expect($frame)->not->toBeNull();
-    expect($frame->isFlagged())->toBeTrue();
-    expect($frame->flagged_by)->toBe('YOLO Gate Camera (Bypass)');
+    expect($frame->flagged_at)->toBeNull();
+    expect($frame->flagged_by)->toBeNull();
+
+    // ...and the guard's click is the only thing that raises it.
+    $guard = \App\Models\Guard::factory()->create(['name' => 'Gate Guard']);
+    $this->actingAs($guard, 'guard')
+        ->post(route('guard.frames.flag', $frame))
+        ->assertOk()
+        ->assertJson(['flagged' => true]);
+
+    $frame->refresh();
+    expect($frame->flagged_at)->not->toBeNull()
+        ->and($frame->flagged_by)->toBe('Gate Guard');
 });
 
 
