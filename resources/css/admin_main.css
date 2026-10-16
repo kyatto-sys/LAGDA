@@ -1866,6 +1866,15 @@
     background: #a32234;
 }
 
+/* Compact single-line tables — keep headers/cells from wrapping */
+.data-table thead th,
+.data-table tbody td,
+.logs-table thead th,
+.logs-table tbody td {
+    font-size: 11px;
+    white-space: nowrap;
+}
+
 /* ── Responsive ── */
 @media (max-width: 768px) {
     .main { padding: 20px 16px; }

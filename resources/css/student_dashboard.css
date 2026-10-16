@@ -327,7 +327,8 @@ body {
 }
 .logs-table tbody tr:nth-child(even) { background: #fafafa; }
 .logs-table tbody tr:nth-child(odd)  { background: #fff; }
-.logs-table tbody td { font-size: 12px; color: #333; padding: 8px 12px; }
+.logs-table tbody td { font-size: 11px; color: #333; padding: 8px 12px; white-space: nowrap; }
+.logs-table thead th { white-space: nowrap; }
 .no-logs { text-align: center; color: #999; padding: 20px !important; }
 
 .pagination-row {
