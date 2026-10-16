@@ -110,6 +110,7 @@
                 <table class="data-table">
                     <thead>
                         <tr>
+                            <th class="row-num">#</th>
                             <th>SR Code</th>
                             <th>Full Name</th>
                             <th>Plate #</th>
@@ -128,6 +129,7 @@
                             $isDuplicate = $plate !== '—' && $existingPlates->has($plate);
                         @endphp
                         <tr class="clickable-row {{ $isDuplicate ? 'row-duplicate-plate' : '' }}" data-href="{{ route('admin.verify_detail', $req->id) }}">
+                            <td class="row-num">{{ $loop->iteration }}</td>
                             <td>{{ $sr }}</td>
                             <td>{{ $nm }}</td>
                             <td>
@@ -176,7 +178,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="7" class="empty-cell">No pending requests.</td>
+                            <td colspan="8" class="empty-cell">No pending requests.</td>
                         </tr>
                         @endforelse
                     </tbody>

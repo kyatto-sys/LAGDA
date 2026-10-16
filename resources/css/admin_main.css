@@ -109,25 +109,19 @@
 }
 .page-title-row .page-title { margin-bottom: 0; }
 
-/* The row number. Kept narrow and quiet: it is there so an admin can point at
-   "the third one" across a meeting, not to be read. Tabular figures stop the
-   column shifting sideways as the numbers go 9 -> 10.
-
-   Scoped to .flagged-table, and only the flagged page's tables carry that
-   class. The obvious spelling — .data-table th:first-child — was wrong: this
-   file is loaded on every admin page, and it silently crushed the first
-   column of all eight tables in the panel, which on Manage Records and Manage
-   Accounts is the SR Code, not a number. A rule that sizes a column belongs
-   with the table it was written for. */
-.flagged-table .row-num,
-.flagged-table th:first-child {
+/* The row number — the first column of every list, so a row can be pointed
+   at across a room ("the third one down") and named in a message ("row 40").
+   It is keyed to the cell's own class rather than to :first-child: this file
+   is loaded on every admin page, and a rule that styles whichever column
+   happens to come first will one day restyle the SR Code column instead —
+   which is exactly what it did when this rule was first written. Narrow and
+   quiet, in tabular figures so 9 -> 10 does not shift the column sideways. */
+.data-table td.row-num {
     width: 44px;
-}
-.flagged-table .row-num {
     color: #8a8a8a;
     font-size: 12px;
-    font-variant-numeric: tabular-nums;
     font-weight: 600;
+    font-variant-numeric: tabular-nums;
 }
 
 /* "View Photo" beside the unflag. A word as well as the eye, because a photo

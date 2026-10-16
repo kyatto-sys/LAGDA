@@ -103,6 +103,7 @@
                     <table class="data-table">
                         <thead>
                             <tr>
+                                <th class="row-num">#</th>
                                 @if($userType === 'guest')
                                     <th>Full Name</th><th>QR Code</th><th>Entry Date</th><th>Time</th>
                                 @else
@@ -113,6 +114,7 @@
                         <tbody>
                             @forelse($records as $record)
                             <tr>
+                                <td class="row-num">{{ $loop->iteration }}</td>
                                 @if($userType === 'guest')
                                     <td>{{ $record->full_name }}</td>
                                     <td class="qr-cell">{{ $record->qr_code }}</td>
@@ -129,7 +131,7 @@
                                 @endif
                             </tr>
                              @empty
-                             <tr><td colspan="{{ $userType === 'guest' ? 4 : 7 }}" class="empty-cell">No records found.</td></tr>
+                             <tr><td colspan="{{ $userType === 'guest' ? 5 : 8 }}" class="empty-cell">No records found.</td></tr>
                              @endforelse
                          </tbody>
                      </table>

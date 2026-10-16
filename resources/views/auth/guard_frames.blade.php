@@ -129,6 +129,7 @@
                         <table class="data-table frame-mobile-table">
                             <thead>
                                 <tr>
+                                    <th class="row-num">#</th>
                                     <th>Frame</th>
                                     <th>Date</th>
                                     <th>Time</th>
@@ -137,9 +138,15 @@
                                 </tr>
                             </thead>
                             <tbody>
+                                {{-- Counted by hand rather than with $loop, because a
+                                     frame whose photo is gone renders no row at all and
+                                     $loop would leave the gaps (1, 2, 4) in the numbering. --}}
+                                @php $rowNo = 0; @endphp
                                 @forelse($frames as $frame)
                                 @if($frameExists[$frame->id] ?? false)
+                                @php $rowNo++; @endphp
                                 <tr data-frame-id="{{ $frame->id }}" onclick="openImgModal({{ $frame->id }}, '{{ $frame->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $frame->image_path) }}')">
+                                    <td class="row-num">{{ $rowNo }}</td>
                                     <td>
                                         <span class="frame-num">#{{ $framePositions[$frame->id] ?? '' }}</span>
                                         {{-- The same warning the tile carries, repeated here

@@ -337,6 +337,14 @@ body {
 .logs-table tbody tr:nth-child(odd)  { background: #fff; }
 .logs-table tbody td { font-size: 11px; color: #333; padding: 8px 12px; white-space: nowrap; }
 .logs-table thead th { white-space: nowrap; }
+/* The row number: the first column, as on every table in the admin panel. */
+.logs-table td.row-num {
+    width: 44px;
+    color: #8a8a8a;
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
 .no-logs { text-align: center; color: #999; padding: 20px !important; }
 @media (orientation: landscape) and (max-height: 520px) {
     .logs-table thead th, .logs-table tbody td { font-size: 10px; padding: 4px 6px; white-space: nowrap; }

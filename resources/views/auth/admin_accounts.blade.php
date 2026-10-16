@@ -65,6 +65,7 @@
                 <table class="data-table">
                     <thead>
                         <tr>
+                            <th class="row-num">#</th>
                             <th>Name</th>
                             <th>G-Suite Account</th>
                             <th>Sticker No.</th>
@@ -80,6 +81,7 @@
                             $firstVehicle = $user->vehicles->first();
                         @endphp
                         <tr class="clickable-row" data-url="{{ route('admin.manage_accounts.show', $user) }}">
+                            <td class="row-num">{{ $loop->iteration }}</td>
                             <td>{{ $user->name ?? '—' }}</td>
                             <td>{{ $user->email ?? '—' }}</td>
                             <td>{{ $stickers ?: '—' }}</td>
@@ -101,7 +103,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="6" class="empty-cell">No accounts found.</td>
+                            <td colspan="7" class="empty-cell">No accounts found.</td>
                         </tr>
                         @endforelse
                     </tbody>

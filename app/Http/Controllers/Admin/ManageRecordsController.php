@@ -138,12 +138,16 @@ class ManageRecordsController extends Controller
             $callback = function () use ($records) {
                 $handle = fopen('php://output', 'w');
                 fputcsv($handle, [
-                    'SR Code', 'Full Name', 'Dept', 'Plate Number',
+                    '#', 'SR Code', 'Full Name', 'Dept', 'Plate Number',
                     'Entry Date', 'Entry Time',
                     'Sticker No.', 'Sticker Validity', 'Status',
                 ]);
-                foreach ($records as $r) {
+
+                // 1, 2, 3 — the same numbering the page shows, so a row can be
+                // named across the two without either side counting.
+                foreach ($records as $index => $r) {
                     fputcsv($handle, [
+                        $index + 1,
                         $r->sr_code, $r->full_name, $r->dept, $r->plate_number ?? '—',
                         $r->entry_date->format('F d, Y'), $r->entry_time,
                         $r->sticker_no, $r->sticker_validity,

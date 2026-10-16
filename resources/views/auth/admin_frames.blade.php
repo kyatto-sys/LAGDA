@@ -118,6 +118,7 @@
                         <table class="data-table frame-mobile-table">
                             <thead>
                                 <tr>
+                                    <th class="row-num">#</th>
                                     <th class="col-check"><input type="checkbox" id="selectAllTable" class="frame-checkbox-all" aria-label="Select all"></th>
                                     <th>Frame</th>
                                     <th>Date</th>
@@ -127,9 +128,15 @@
                                 </tr>
                             </thead>
                             <tbody>
+                                {{-- Counted by hand rather than with $loop, because a
+                                     frame whose photo is gone renders no row at all and
+                                     $loop would leave the gaps (1, 2, 4) in the numbering. --}}
+                                @php $rowNo = 0; @endphp
                                 @forelse($frames as $frame)
                                 @if($frame->image_path && \Storage::disk('public')->exists($frame->image_path))
+                                @php $rowNo++; @endphp
                                 <tr data-frame-id="{{ $frame->id }}" onclick="openImgModal({{ $frame->id }}, '{{ $frame->captured_date?->format('F d, Y') ?? '—' }}', '{{ asset('storage/' . $frame->image_path) }}')">
+                                    <td class="row-num">{{ $rowNo }}</td>
                                     <td class="col-check" onclick="event.stopPropagation()"><input type="checkbox" class="frame-checkbox" value="{{ $frame->id }}" aria-label="Select frame {{ $frame->id }}"></td>
                                     <td>
                                         <span class="frame-num">#{{ $framePositions[$frame->id] ?? '' }}</span>

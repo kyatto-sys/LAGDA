@@ -183,6 +183,7 @@
                 <table class="logs-table">
                     <thead>
                         <tr>
+                            <th class="row-num">#</th>
                             <th>Date</th>
                             <th>Time</th>
                             <th>Vehicle</th>
@@ -192,6 +193,7 @@
                     <tbody>
                         @forelse($entryLogs as $log)
                         <tr>
+                            <td class="row-num">{{ $loop->iteration }}</td>
                             <td>{{ $log->entry_date->format('F d, Y') }}</td>
                             <td>{{ \Carbon\Carbon::parse($log->entry_time)->format('h:i:s A') }}</td>
                             <td>{{ $log->vehicle_type ?? '—' }}</td>
@@ -199,7 +201,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="4" class="no-logs">No entry logs yet.</td>
+                            <td colspan="5" class="no-logs">No entry logs yet.</td>
                         </tr>
                         @endforelse
                     </tbody>

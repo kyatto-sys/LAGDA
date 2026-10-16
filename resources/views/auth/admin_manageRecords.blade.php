@@ -104,6 +104,7 @@
     <table class="data-table">
         <thead>
             <tr>
+                <th class="row-num">#</th>
                 @if($userType === 'guest')
                     <th>Full Name</th>
                     <th>QR Code</th>
@@ -125,6 +126,9 @@
         <tbody>
             @forelse($records as $record)
             <tr>
+                {{-- Numbered down the whole list, so a row can be named out
+                     loud without counting from the top to find its number. --}}
+                <td class="row-num">{{ $loop->iteration }}</td>
                 @if($userType === 'guest')
                     <td>{{ $record->full_name }}</td>
                     <td>{{ $record->qr_code }}</td>
@@ -161,7 +165,7 @@
             </tr>
             @empty
             <tr>
-                <td colspan="{{ $userType === 'guest' ? 4 : 9 }}" class="empty-cell">
+                <td colspan="{{ $userType === 'guest' ? 5 : 10 }}" class="empty-cell">
                     No records found.
                 </td>
             </tr>
