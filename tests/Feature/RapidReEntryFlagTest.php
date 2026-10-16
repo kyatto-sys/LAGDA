@@ -1,7 +1,7 @@
 <?php
 
 // ============================================================
-// TEST: POSSIBLE RAPID RE-ENTRY.
+// TEST: Multiple Entry.
 //
 // The rule: a student who scans again 15 minutes or less after their previous
 // scan is flagged. Two scans further apart than that are ordinary — a student
@@ -60,7 +60,7 @@ test('a second scan 15 minutes or less later is flagged', function (int $minutes
     priorScan('23-11111', $this->at->copy()->subMinutes($minutesAgo));
 
     expect(EntryFlag::forNewEntry('23-11111', $this->at))
-        ->toBe('Possible Rapid Re-entry');
+        ->toBe('Multiple Entry');
 })->with([
     'same instant'   => 0,
     'one minute'     => 1,
@@ -105,17 +105,17 @@ test('three scans close together flag each one that followed a close scan', func
     // entry path is what writes it down, so the test has to as well before the
     // next scan can be judged against it.
     expect(EntryFlag::forNewEntry('23-11111', $this->at->copy()->subMinutes(15)))
-        ->toBe('Possible Rapid Re-entry');
+        ->toBe('Multiple Entry');
     priorScan('23-11111', $this->at->copy()->subMinutes(15));
 
     // 14:00 is 15 minutes after 13:45 -> flagged again, not measured against
     // the 13:30 one it happens to be further from.
     expect(EntryFlag::forNewEntry('23-11111', $this->at))
-        ->toBe('Possible Rapid Re-entry');
+        ->toBe('Multiple Entry');
 
     // And the rule never retouches an earlier flag: the 13:45 entry that was
     // itself a re-entry keeps saying so, because it was one.
-    expect(EntryRecord::where('sr_code', '23-11111')->where('flag_reason', 'Possible Rapid Re-entry')->count())
+    expect(EntryRecord::where('sr_code', '23-11111')->where('flag_reason', 'Multiple Entry')->count())
         ->toBe(0);
 });
 
@@ -140,7 +140,7 @@ test('a re-entry is caught even when the first scan came through another gate', 
     ]);
 
     expect(EntryFlag::forNewEntry('23-11111', $this->at))
-        ->toBe('Possible Rapid Re-entry');
+        ->toBe('Multiple Entry');
 });
 
 test('a re-entry is caught when the first scan is only in the offline log', function () {
@@ -159,7 +159,7 @@ test('a re-entry is caught when the first scan is only in the offline log', func
     ]);
 
     expect(EntryFlag::forNewEntry('23-11111', $this->at))
-        ->toBe('Possible Rapid Re-entry');
+        ->toBe('Multiple Entry');
 });
 
 test('two scans in the same second are still a re-entry', function () {
@@ -170,7 +170,7 @@ test('two scans in the same second are still a re-entry', function () {
     priorScan('23-11111', $this->at);
 
     expect(EntryFlag::forNewEntry('23-11111', $this->at))
-        ->toBe('Possible Rapid Re-entry');
+        ->toBe('Multiple Entry');
 });
 
 test('a guest entry is sent elsewhere before the rule is ever consulted', function () {
@@ -196,7 +196,7 @@ test('the old multiple-entries reason is gone for good', function () {
     // heavily as one caught going back in through the gate, and an admin who
     // had to sift those learned to skip the page.
     expect(defined(EntryFlag::class . '::MULTIPLE_ENTRIES'))->toBeFalse();
-    expect(EntryFlag::RAPID_RE_ENTRY)->toBe('Possible Rapid Re-entry');
+    expect(EntryFlag::RAPID_RE_ENTRY)->toBe('Multiple Entry');
 });
 
 test('no entry path still asks for a flag using a bare date', function () {

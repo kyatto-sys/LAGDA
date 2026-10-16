@@ -250,7 +250,7 @@ test('a refusal and a rapid re-entry share one ordered table', function () {
     // an admin chasing a repeated student reads it and it is the whole of it.
     EntryLog::create([
         'sr_code' => '23-40016', 'full_name' => 'Came Back Twice',
-        'is_flagged' => true, 'flag_reason' => 'Possible Rapid Re-entry',
+        'is_flagged' => true, 'flag_reason' => 'Multiple Entry',
         'scanned_at' => now()->subMinutes(30), 'source' => 'qr',
     ]);
     DeniedEntry::create([

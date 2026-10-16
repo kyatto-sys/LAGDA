@@ -33,7 +33,9 @@ use Carbon\Carbon;
  */
 class EntryFlag
 {
-    public const RAPID_RE_ENTRY = 'Possible Rapid Re-entry';
+    public const RAPID_RE_ENTRY = 'Multiple Entry';
+    // Alias kept for callers/tests that use the newer name.
+    public const MULTIPLE_ENTRY = self::RAPID_RE_ENTRY;
 
     /**
      * How close together two scans have to be to be worth a look.

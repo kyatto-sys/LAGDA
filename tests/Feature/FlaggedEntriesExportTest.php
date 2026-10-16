@@ -45,7 +45,7 @@ function exportCsv($test, array $query = []): array
 test('it downloads a csv of the flagged students', function () {
     EntryLog::create([
         'sr_code' => '23-50001', 'full_name' => 'Came Back',
-        'is_flagged' => true, 'flag_reason' => 'Possible Rapid Re-entry',
+        'is_flagged' => true, 'flag_reason' => 'Multiple Entry',
         'scanned_at' => now()->subMinutes(20), 'source' => 'qr',
         'sticker_number' => 'S26-501',
     ]);
@@ -59,7 +59,7 @@ test('it downloads a csv of the flagged students', function () {
     expect($rows)->toHaveCount(2);
     expect($rows[1][1])->toBe('23-50001');
     expect($rows[1][5])->toBe('S26-501');
-    expect($rows[1][8])->toBe('Possible Rapid Re-entry');
+    expect($rows[1][8])->toBe('Multiple Entry');
 });
 
 test('the sticker number is exported for a refusal too, under the same column', function () {
@@ -68,7 +68,7 @@ test('the sticker number is exported for a refusal too, under the same column', 
     // one column, not two that happen to mean the same thing.
     EntryLog::create([
         'sr_code' => '23-50020', 'full_name' => 'From The Log',
-        'is_flagged' => true, 'flag_reason' => 'Possible Rapid Re-entry',
+        'is_flagged' => true, 'flag_reason' => 'Multiple Entry',
         'scanned_at' => now(), 'source' => 'qr', 'sticker_number' => 'S26-520',
     ]);
     DeniedEntry::create([
@@ -89,7 +89,7 @@ test('a refusal is in the same file, numbered alongside the flags', function () 
     // comparing two exports to answer one question.
     EntryLog::create([
         'sr_code' => '23-50002', 'full_name' => 'Came Back',
-        'is_flagged' => true, 'flag_reason' => 'Possible Rapid Re-entry',
+        'is_flagged' => true, 'flag_reason' => 'Multiple Entry',
         'scanned_at' => now()->subMinutes(20), 'source' => 'qr',
     ]);
     DeniedEntry::create([

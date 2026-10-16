@@ -52,7 +52,7 @@ function reEntry(string $srCode, int $minutesAgo): EntryLog
         'sr_code' => $srCode,
         'full_name' => 'Repeat Student',
         'is_flagged' => true,
-        'flag_reason' => 'Possible Rapid Re-entry',
+        'flag_reason' => 'Multiple Entry',
         'scanned_at' => now()->subMinutes($minutesAgo),
         'source' => 'qr',
     ]);
