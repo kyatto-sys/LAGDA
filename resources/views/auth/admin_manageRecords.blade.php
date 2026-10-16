@@ -140,7 +140,7 @@
                     <td>{{ $record->sticker_no }} — {{ $record->sticker_validity }}</td>
                     <td>
                         @if($record->flag_reason)
-                            <span style="color:#b91c1c;font-weight:600;font-size:11px;">{{ $record->flag_reason }}</span>
+                            <span class="flag-chip flag-{{ \Illuminate\Support\Str::slug($record->flag_reason, '-') }}">{{ $record->flag_reason }}</span>
                         @else
                             <span style="color:#16a34a;font-size:11px;">Normal</span>
                         @endif

@@ -162,6 +162,7 @@
                         <div class="legend-item"><span class="dot motorcycle"></span> Motorcycle <strong>{{ $motorcyclePct ?? 0 }}%</strong></div>
                         <div class="legend-item"><span class="dot car"></span> Car <strong>{{ $carPct ?? 0 }}%</strong></div>
                         <div class="legend-item"><span class="dot tricycle"></span> Tricycle <strong>{{ $tricyclePct ?? 0 }}%</strong></div>
+                        <div class="legend-item"><span class="dot ebike"></span> E-Bike <strong>{{ $eBikePct ?? 0 }}%</strong></div>
                     </div>
                 </div>
 
@@ -248,10 +249,10 @@
         new Chart(ctx, {
             type: 'pie',
             data: {
-                labels: ['Motorcycle', 'Car', 'Tricycle'],
+                labels: ['Motorcycle', 'Car', 'Tricycle', 'E-Bike'],
                 datasets: [{
-                    data: [{{ $motorcyclePct ?? 0 }}, {{ $carPct ?? 0 }}, {{ $tricyclePct ?? 0 }}],
-                    backgroundColor: ['#8B0000', '#c0392b', '#d4a0a0'],
+                    data: [{{ $motorcyclePct ?? 0 }}, {{ $carPct ?? 0 }}, {{ $tricyclePct ?? 0 }}, {{ $eBikePct ?? 0 }}],
+                    backgroundColor: ['#8B0000', '#e67e22', '#2563eb', '#16a34a'],
                     borderWidth: 1,
                     borderColor: '#fff'
                 }]

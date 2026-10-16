@@ -186,7 +186,7 @@
                             <td>{{ $row->sticker ?: '—' }}</td>
                             <td>{{ $row->when->format('M d, Y') }}</td>
                             <td>{{ $row->when->format('h:i:s A') }}</td>
-                            <td><span class="denied-reason">{{ $row->flag_reason }}</span></td>
+                            <td><span class="denied-reason flag-{{ \Illuminate\Support\Str::slug($row->flag_reason, '-') }}">{{ $row->flag_reason }}</span></td>
                             {{-- One Unflag on every row. What it clears differs —”
                                  the flag, or the refusal —” so the button is
                                  pointed at whichever endpoint owns this row

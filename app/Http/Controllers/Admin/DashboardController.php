@@ -75,13 +75,14 @@ class DashboardController extends Controller
         $motorcyclePct = $totalVehicles > 0 ? round(($typeCounts['Motorcycle'] ?? 0) / $totalVehicles * 100) : 0;
         $carPct        = $totalVehicles > 0 ? round(($typeCounts['Car'] ?? 0) / $totalVehicles * 100) : 0;
         $tricyclePct   = $totalVehicles > 0 ? round(($typeCounts['Tricycle'] ?? 0) / $totalVehicles * 100) : 0;
+        $eBikePct      = $totalVehicles > 0 ? round(($typeCounts['E-Bike'] ?? 0) / $totalVehicles * 100) : 0;
 
         $monthName = Carbon::createFromDate($year, $month)->format('F');
 
         return view('auth.admin_dashboard', compact(
             'dailyLogs', 'totalVehicles', 'daysInMonth', 'averageDaily',
             'month', 'year', 'monthName',
-            'motorcyclePct', 'carPct', 'tricyclePct'
+            'motorcyclePct', 'carPct', 'tricyclePct', 'eBikePct'
         ));
     }
 }

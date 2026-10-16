@@ -783,8 +783,9 @@
     border-radius: 50%; flex-shrink: 0;
 }
 .dot.motorcycle { background: #8B0000; }
-.dot.car        { background: #c0392b; }
-.dot.tricycle   { background: #d4a0a0; }
+.dot.car        { background: #e67e22; }
+.dot.tricycle   { background: #2563eb; }
+.dot.ebike      { background: #16a34a; }
 
 /* Table footer / Pagination (QR-page style, shared) */
 .pagination-row {
@@ -1888,6 +1889,31 @@
     .pagination-row { padding: 6px 8px; }
     .page-btn, .page-num { padding: 2px 6px; font-size: 10px; }
 }
+
+/* Flag reason distinction (complementary to maroon) */
+.denied-reason,
+.flag-chip {
+    font-weight: 600;
+    font-size: 11px;
+    white-space: nowrap;
+}
+.flag-multiple-entry { color: #2563eb; }
+.flag-expired-account { color: #dc2626; }
+.flag-expired-sticker { color: #ea580c; }
+.flag-coding-day { color: #7c3aed; }
+.flag-gate-bypass-no-qr-scan { color: #0f766e; }
+.flag-chip {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #f3f4f6;
+}
+.flag-chip.flag-multiple-entry { background: #dbeafe; color: #1d4ed8; }
+.flag-chip.flag-expired-account { background: #fee2e2; color: #b91c1c; }
+.flag-chip.flag-expired-sticker { background: #ffedd5; color: #c2410c; }
+.flag-chip.flag-coding-day { background: #ede9fe; color: #6d28d9; }
+.flag-chip.flag-gate-bypass-no-qr-scan { background: #ccfbf1; color: #0f766e; }
+.dot.ebike { background: #16a34a; }
 
 /* ── Responsive ── */
 @media (max-width: 768px) {
