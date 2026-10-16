@@ -90,17 +90,38 @@ test('the charts fill their box and the busiest day is named', function () {
         ->and($html)->toContain('id="denied-legend"');
 });
 
-test('the calendar grades each day by how busy it was', function () {
-    seedSummaryMonth();
+test('the calendar grades each day by a fixed count, not by the month around it', function () {
+    // One day in each band, seeded at the edges: 9 is the last day of the
+    // light tier, 19 the last of the middle one, 20 the first of the deep
+    // one. Under the old share-of-the-busiest rule these three days graded
+    // 1 -> heat-1, 19 -> heat-3 and 20 -> heat-3, so the count on a cell
+    // could not be read without knowing the rest of the month first.
+    foreach ([5 => 9, 11 => 19, 17 => 20] as $day => $count) {
+        foreach (range(1, $count) as $i) {
+            EntryRecord::create([
+                'sr_code' => '23-9' . $day . str_pad((string) $i, 3, '0', STR_PAD_LEFT),
+                'full_name' => 'Calendar Student', 'dept' => 'CICS', 'vehicle_type' => 'Car',
+                'entry_date' => now()->startOfMonth()->addDays($day - 1)->toDateString(),
+                'entry_time' => '08:00:00',
+                'sticker_no' => 'S26-900', 'sticker_validity' => 'Valid',
+            ]);
+        }
+    }
 
     $html = $this->get(route('admin.dashboard'))->assertOk()->getContent();
 
-    // Two vehicles on the 5th is the month's busiest — the only cell in the
-    // top heat tier. The single one on the 11th sits a tier below it, and
-    // every other day stays in the quiet tier.
-    expect(substr_count($html, 'heat-3'))->toBe(1)
+    expect(substr_count($html, 'heat-1'))->toBe(1)
         ->and(substr_count($html, 'heat-2'))->toBe(1)
-        ->and(substr_count($html, 'heat-0'))->toBe(now()->daysInMonth - 2);
+        ->and(substr_count($html, 'heat-3'))->toBe(1)
+        ->and(substr_count($html, 'heat-0'))->toBe(now()->daysInMonth - 3);
+
+    // The legend states the bands beside their swatches — the numbers are
+    // the point of the scale, so the page cannot show the colours without
+    // saying what each one counts.
+    expect($html)->toContain('1–9')
+        ->and($html)->toContain('10–19')
+        ->and($html)->toContain('20+')
+        ->and($html)->toContain('entries per day');
 
     // Both weekend columns say so in their header...
     expect(substr_count($html, 'calendar-dow is-weekend'))->toBe(2);

@@ -155,9 +155,19 @@
                     </div>
                     <div class="calendar-foot">
                         <span class="calendar-foot-stat"><strong>{{ number_format($activeDays ?? 0) }}</strong> of {{ $daysInMonth ?? 30 }} days had entries</span>
+                        {{-- The scale, with the numbers written on it. A row
+                             of swatches alone only says "these colours, in
+                             this order"; it leaves the reader to work out
+                             where one band ends and the next begins, which
+                             is what the colours could not be read for. The
+                             bands are the ones DashboardController assigns
+                             and they are entry counts. --}}
                         <span class="calendar-scale">
-                            <i class="scale-0"></i><i class="scale-1"></i><i class="scale-2"></i><i class="scale-3"></i>
-                            <em>quiet → busiest</em>
+                            <span class="scale-key"><i class="scale-0"></i>0</span>
+                            <span class="scale-key"><i class="scale-1"></i>1–9</span>
+                            <span class="scale-key"><i class="scale-2"></i>10–19</span>
+                            <span class="scale-key"><i class="scale-3"></i>20+</span>
+                            <em class="scale-caption">entries per day</em>
                         </span>
                     </div>
                 </section>

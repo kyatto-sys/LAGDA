@@ -75,16 +75,30 @@ class DashboardController extends Controller
         // Keep the full month as a collection for the calendar view.
         $firstDayOfWeek = (int) Carbon::createFromDate($year, $month, 1)->dayOfWeek;
 
-        // Dress each day for the calendar: how busy it was (a four-step heat
-        // tier measured against the month's busiest day, so a quiet month and
-        // a busy one both read the same way), whether it falls on a weekend,
-        // and whether it is today. Worked out here so the view is left with
-        // plain markup and the tiers have exactly one definition.
+        // Dress each day for the calendar: how busy it was, whether it falls
+        // on a weekend, and whether it is today. Worked out here so the view
+        // is left with plain markup and the tiers have exactly one
+        // definition.
+        //
+        // The tiers count ENTRIES. They used to be shares of the month's
+        // busiest day, and that could not be read: a day with twelve entries
+        // came out pale when the peak was thirty and deep red when the peak
+        // was fifteen, so one number wore two colours depending on the rest
+        // of the month and nobody could say what a cell meant without doing
+        // the division first. Fixed bands are the same on every screen, and
+        // the legend under the calendar states them, so a colour is looked
+        // up rather than guessed at. The bands are gate traffic at this
+        // school — a handful of vehicles, a normal day, a heavy one — and
+        // are the only place they are written down.
         $activeDays = $dailyLogs->filter(fn ($log) => $log->total > 0)->count();
 
-        $dailyLogs = $dailyLogs->map(function ($log) use ($firstDayOfWeek, $peakCount, $year, $month) {
-            $share = $peakCount > 0 ? $log->total / $peakCount : 0;
-            $log->heat = $log->total <= 0 ? 0 : ($share > 0.66 ? 3 : ($share > 0.33 ? 2 : 1));
+        $dailyLogs = $dailyLogs->map(function ($log) use ($firstDayOfWeek, $year, $month) {
+            $log->heat = match (true) {
+                $log->total <= 0 => 0,
+                $log->total <= 9 => 1,
+                $log->total <= 19 => 2,
+                default => 3,
+            };
 
             $dow = ($firstDayOfWeek + $log->day - 1) % 7;
             $log->weekend = $dow === 0 || $dow === 6;
