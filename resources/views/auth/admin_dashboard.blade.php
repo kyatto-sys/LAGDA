@@ -129,18 +129,18 @@
                 <!-- Daily Log Calendar -->
                 <div class="table-section" id="dashboard-table" data-refresh>
                     <div class="chart-title">Daily Vehicle Calendar ({{ $monthName ?? 'April' }} {{ $year ?? '2026' }})</div>
-                    <div class="calendar-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;">
+                    <div class="calendar-grid">
                         @foreach(['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] as $dow)
-                            <div class="calendar-dow" style="text-align:center;font-weight:700;font-size:11px;color:#fff;background:#8B0000;padding:4px;border-radius:4px;">{{ $dow }}</div>
+                            <div class="calendar-dow">{{ $dow }}</div>
                         @endforeach
                         @for ($blank = 0; $blank < ($firstDayOfWeek ?? 0); $blank++)
                             <div class="calendar-blank"></div>
                         @endfor
                         @foreach($dailyLogs as $log)
-                            <div class="calendar-day" style="min-height:58px;border:1px solid #e6e3dd;border-radius:6px;padding:4px;text-align:center;background:#fff;">
-                                <div style="font-size:11px;font-weight:600;color:#555;">{{ $log->day }}</div>
-                                <div style="font-size:13px;font-weight:700;color:#8B0000;margin-top:4px;">{{ number_format($log->total) }}</div>
-                                <div style="font-size:9px;color:#888;">vehicles</div>
+                            <div class="calendar-day">
+                                <span class="calendar-day-num">{{ $log->day }}</span>
+                                <span class="calendar-day-count">{{ number_format($log->total) }}</span>
+                                <span class="calendar-day-label">veh</span>
                             </div>
                         @endforeach
                     </div>
