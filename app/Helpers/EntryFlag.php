@@ -13,7 +13,7 @@ use Carbon\Carbon;
  * pass, offline sync upload) so a rapid re-entry is flagged no matter which
  * gate the pair of scans came through:
  *   - first entry of a student on a date      -> Normal (null)
- *   - another entry 15 minutes or less later  -> 'Possible Rapid Re-entry'
+ *   - another entry 15 minutes or less later  -> 'Multiple Entry'
  *   - anything further out than that           -> Normal (null)
  *
  * This replaced an older rule that flagged every second entry of a student on
