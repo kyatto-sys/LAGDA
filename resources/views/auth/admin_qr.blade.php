@@ -198,6 +198,17 @@
                                             <button type="button" class="btn-activate" onclick="showModal('activate', '{{ $slot->slot_code }}', '{{ $slot->guest_name }}', this.closest('form'))">Activate</button>
                                         </form>
                                     </div>
+                                @else
+                                    {{-- EMPTY, so there is nothing to deactivate or return yet: the one
+                                         thing an empty slot is for is getting a guest. The click bubbles
+                                         up to the row handler, which selects the slot exactly as clicking
+                                         the row would, and then the caret lands in the guest-name box
+                                         above. The DELETE that used to sit here only cleared a slot that
+                                         was already clear — a button that did nothing, which is why it
+                                         was taken out. --}}
+                                    <div class="action-btns">
+                                        <button type="button" class="btn-select" onclick="document.getElementById('guestName').focus()">Assign</button>
+                                    </div>
                                 @endif
                             </td>
                         </tr>

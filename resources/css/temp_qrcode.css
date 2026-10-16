@@ -366,6 +366,27 @@
     background: #bfdbfe;
 }
 
+/* An empty slot's action. It has no guest to return and nothing that can be
+   deactivated yet, so what it offers is the one thing an empty slot is for:
+   a guest assigned to it. Outlined in the house maroon rather than filled,
+   so a column of them does not outshout the buttons that carry real weight
+   beside it. */
+.btn-select {
+    background: #fff;
+    color: #8B0000;
+    border: 1px solid #d9a8a8;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+}
+.btn-select:hover {
+    background: #fdecec;
+    border-color: #8B0000;
+}
+
 /* ── Modal ── */
 .modal-overlay {
     display: none;
