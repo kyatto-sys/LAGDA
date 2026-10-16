@@ -2125,16 +2125,19 @@
     font-weight: 600;
 }
 
-/* Busier: the ramp climbs from blush to the house maroon with the share of
-   the busiest day this day carried, so the scale holds whether the month is a
-   quiet one or a heavy one. */
-.calendar-day.heat-1 { background: #fdf6f5; border-color: #f4dedb; }
+/* Busier: the ramp climbs from blush to a deeper rose with the share of the
+   busiest day this day carried, so the scale holds whether the month is a
+   quiet one or a heavy one. The heat lives in the fill alone — no cell wears
+   a coloured border any more, because a maroon outline round the fullest days
+   sat beside a maroon outline round today and the two read the same: nobody
+   could tell a busy day from a selected one. */
+.calendar-day.heat-1 { background: #fdf6f5; }
 .calendar-day.heat-1 .calendar-day-count { background: #f9d9d5; color: #8b1d2c; }
 
-.calendar-day.heat-2 { background: #fbeae8; border-color: #efc3bd; }
+.calendar-day.heat-2 { background: #fbe9e6; }
 .calendar-day.heat-2 .calendar-day-count { background: #e89a91; color: #5c0f18; }
 
-.calendar-day.heat-3 { background: #fff; border-color: #8b1d2c; }
+.calendar-day.heat-3 { background: #f7d8d2; }
 .calendar-day.heat-3 .calendar-day-num { color: #8b1d2c; }
 .calendar-day.heat-3 .calendar-day-count {
     background: #8b1d2c;
@@ -2147,13 +2150,16 @@
 .calendar-day.is-weekend.heat-0 { background: #f4f0f0; border-color: #e9e2e2; }
 .calendar-day.is-weekend.heat-1 { background: #fbf1ef; }
 
-/* Today, ringed in the same maroon the rest of the theme wears. */
+/* Today: the only outline on the board, in gold — the house cream's deeper
+   cousin, which pairs with the red instead of joining it. The day keeps
+   whatever fill its own traffic earned underneath; the ring only says
+   "this is now". */
 .calendar-day.is-today {
-    border-color: #8b1d2c;
-    box-shadow: 0 0 0 2px rgba(139, 29, 44, 0.22);
-    background: #fdf3f2;
+    border-color: #d9a441;
+    box-shadow: 0 0 0 2px rgba(217, 164, 65, 0.40);
 }
-.calendar-day.is-today .calendar-day-num { color: #8b1d2c; }
+.calendar-day.is-today.heat-0 { background: #fffbf0; }
+.calendar-day.is-today .calendar-day-num { color: #8b1d2c; font-weight: 700; }
 
 /* What the month added up to, and how to read the colours. Pinned to the
    bottom of the card by its auto margin. */
