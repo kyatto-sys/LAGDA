@@ -195,6 +195,66 @@
     color: #fff;
 }
 
+/* The page's whole control bar — search, date, the two tabs and the export —
+   on ONE line, and a size smaller than the same controls elsewhere. Flagged
+   Entries is opened to answer one question ("did anything happen today"), and
+   three stacked rows of 36px controls was most of a laptop screen before a
+   single row of the table showed.
+
+   Scoped here rather than shrinking the shared controls: Manage Records and
+   the guard panel are read with their filters open and can afford the
+   height. */
+.flag-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+/* The tabs and the export sit at the end of the bar instead of on a row of
+   their own. */
+.flag-toolbar .flag-tabs-form {
+    margin: 0 0 0 auto;
+    gap: 10px;
+}
+.flag-toolbar .filters-row {
+    margin: 0;
+    min-height: 0;
+    width: auto;
+    gap: 8px;
+    flex-wrap: nowrap;
+}
+.flag-toolbar .filters-left { gap: 6px; }
+/* The label sits BESIDE the date rather than above it — that is what turns
+   two stacked lines into one. */
+.flag-toolbar .filter-group {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+}
+.flag-toolbar .filter-group label {
+    font-size: 11px;
+    white-space: nowrap;
+}
+.flag-toolbar .filter-date-row { gap: 6px; }
+.flag-toolbar .filter-date-row .select-wrapper { flex: 0 1 auto; }
+
+/* One height for the whole bar. */
+.flag-toolbar .search-wrapper,
+.flag-toolbar .select-wrapper,
+.flag-toolbar .filter-reset,
+.flag-toolbar .btn-search,
+.flag-toolbar .btn-export,
+.flag-toolbar .type-toggle .toggle-btn {
+    height: 30px;
+}
+.flag-toolbar .search-wrapper input { width: 140px; font-size: 12px; }
+.flag-toolbar .select-wrapper input[type="date"] { font-size: 12px; }
+.flag-toolbar .btn-search { padding: 0 13px; font-size: 12px; }
+.flag-toolbar .btn-export { padding: 0 12px; font-size: 12px; gap: 5px; }
+.flag-toolbar .type-toggle .toggle-btn { padding: 0 12px; font-size: 12px; gap: 6px; }
+.flag-toolbar .tab-count { height: 16px; min-width: 18px; font-size: 10px; }
+
 /* Which gate turned a student away. Two colours so the two are told apart at a
    glance when a student insists they were let in — the booth and the kiosk are
    different conversations. */

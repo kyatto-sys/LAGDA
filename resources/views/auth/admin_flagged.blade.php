@@ -57,7 +57,7 @@
 
         {{-- Main Content --}}
         <div class="main-content">
-            <div class="records-panel">
+            <div class="records-panel flag-page">
 
             <h2 class="page-title">Flagged Entries</h2>
 
@@ -68,6 +68,11 @@
             @endif
 
             {{-- Search & Filter --}}
+
+            {{-- Everything that controls the list, on one line: search, date,
+                 the two tabs and the export. Three stacked rows of full-height
+                 controls used to fill the screen before the table showed. --}}
+            <div class="flag-toolbar">
             <form method="GET" action="{{ route('admin.flagged_entries') }}" class="filters-row">
                 <div class="filters-left">
                         <div class="search-wrapper">
@@ -141,6 +146,7 @@
                 </a>
                 @endif
             </form>
+            </div>
 
             @if($view === 'entries')
             {{-- Table 1: entry flags —” a possible rapid re-entry, and anything
