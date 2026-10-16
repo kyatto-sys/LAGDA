@@ -2047,7 +2047,7 @@
 /* ── Dashboard calendar ────────────────────────────────────────────────────
    A whole month at a glance: the count rides in a pill whose colour steps up
    with how busy the day was against the month's busiest, the day number sits
-   quiet in its corner, weekends are tinted and today is ringed in blue. */
+   quiet in its corner, weekends are tinted and today is ringed in maroon. */
 .calendar-grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
@@ -2125,34 +2125,35 @@
     font-weight: 600;
 }
 
-/* Busier: teal steps up with the share of the busiest day this day carried,
-   so the scale holds whether the month is a quiet one or a heavy one. */
-.calendar-day.heat-1 { background: #f4fdfb; border-color: #d7f2ec; }
-.calendar-day.heat-1 .calendar-day-count { background: #ccfbf1; color: #0f766e; }
+/* Busier: the ramp climbs from blush to the house maroon with the share of
+   the busiest day this day carried, so the scale holds whether the month is a
+   quiet one or a heavy one. */
+.calendar-day.heat-1 { background: #fdf6f5; border-color: #f4dedb; }
+.calendar-day.heat-1 .calendar-day-count { background: #f9d9d5; color: #8b1d2c; }
 
-.calendar-day.heat-2 { background: #e9fdf9; border-color: #a7f3e0; }
-.calendar-day.heat-2 .calendar-day-count { background: #5eead4; color: #115e59; }
+.calendar-day.heat-2 { background: #fbeae8; border-color: #efc3bd; }
+.calendar-day.heat-2 .calendar-day-count { background: #e89a91; color: #5c0f18; }
 
-.calendar-day.heat-3 { background: #fff; border-color: #0f766e; }
-.calendar-day.heat-3 .calendar-day-num { color: #0f766e; }
+.calendar-day.heat-3 { background: #fff; border-color: #8b1d2c; }
+.calendar-day.heat-3 .calendar-day-num { color: #8b1d2c; }
 .calendar-day.heat-3 .calendar-day-count {
-    background: #0f766e;
+    background: #8b1d2c;
     color: #fff;
-    box-shadow: 0 1px 3px rgba(15,118,110,0.35);
+    box-shadow: 0 1px 3px rgba(139, 29, 44, 0.35);
 }
 
-/* The weekend columns, a cooler cell — a shade, not a second colour scheme,
+/* The weekend columns, a warmer cell — a shade, not a second colour scheme,
    so it never competes with the heat scale. */
-.calendar-day.is-weekend.heat-0 { background: #f1f2f4; border-color: #e6e7ea; }
-.calendar-day.is-weekend.heat-1 { background: #f2fbfa; }
+.calendar-day.is-weekend.heat-0 { background: #f4f0f0; border-color: #e9e2e2; }
+.calendar-day.is-weekend.heat-1 { background: #fbf1ef; }
 
-/* Today, ringed in the blue the rest of the theme uses for "current". */
+/* Today, ringed in the same maroon the rest of the theme wears. */
 .calendar-day.is-today {
-    border-color: #2563eb;
-    box-shadow: 0 0 0 2px rgba(37,99,235,0.22);
-    background: #eff6ff;
+    border-color: #8b1d2c;
+    box-shadow: 0 0 0 2px rgba(139, 29, 44, 0.22);
+    background: #fdf3f2;
 }
-.calendar-day.is-today .calendar-day-num { color: #2563eb; }
+.calendar-day.is-today .calendar-day-num { color: #8b1d2c; }
 
 /* What the month added up to, and how to read the colours. Pinned to the
    bottom of the card by its auto margin. */
@@ -2185,9 +2186,9 @@
     border: 1px solid rgba(0,0,0,0.06);
 }
 .calendar-scale .scale-0 { background: #ececee; }
-.calendar-scale .scale-1 { background: #ccfbf1; }
-.calendar-scale .scale-2 { background: #5eead4; }
-.calendar-scale .scale-3 { background: #0f766e; }
+.calendar-scale .scale-1 { background: #f9d9d5; }
+.calendar-scale .scale-2 { background: #e89a91; }
+.calendar-scale .scale-3 { background: #8b1d2c; }
 .calendar-scale em {
     font-style: normal;
     font-size: 10px;
