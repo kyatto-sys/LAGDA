@@ -361,6 +361,40 @@ select:valid { color: #333; }
     font-weight: 700;
 }
 
+/* ── E-Bike ────────────────────────────────────────────────────────────────
+   Nothing is hidden or locked when this vehicle type is chosen — the form
+   simply stops promising a few things, and says so. One class on <body>
+   switches all of it, so the markup stays the same for every type. */
+.ebike-hint {
+    display: none;
+    align-items: flex-start;
+    gap: 10px;
+    margin: -4px 0 14px;
+    padding: 11px 14px;
+    background: #fdf6e3;
+    border: 1px dashed #d8c79a;
+    border-radius: 8px;
+}
+body.is-ebike .ebike-hint { display: flex; }
+.ebike-hint i {
+    margin-top: 2px;
+    color: #8b1d2c;
+}
+.ebike-hint p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #8b1d2c;
+}
+
+/* The note beside each upload button changes its tune. */
+.note-ebike { display: none; }
+body.is-ebike .note-default { display: none; }
+body.is-ebike .note-ebike { display: inline; }
+
+/* And the asterisk on the plate field is a promise no longer made. */
+body.is-ebike .plate-field > label .ast { display: none; }
+
 .upload-btn {
     display: flex;
     align-items: center;

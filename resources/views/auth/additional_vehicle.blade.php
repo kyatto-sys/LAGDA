@@ -107,6 +107,7 @@
                             Note: If the vehicle is not registered under the applicant's name,
                             an <strong>authorization letter</strong> and a <strong>valid ID with signature</strong>
                             of the guardian are required for consent verification.
+                            <span class="note-ebike">Not required for an <strong>E-Bike</strong>.</span>
                         </p>
                         <button type="button" class="upload-btn js-open-upload-modal" data-modal-target="guardianRequirementsModal" id="guardianUploadBtn">
                             <span class="upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></span> Upload Requirements
@@ -116,7 +117,7 @@
 
                 <h2 class="section-title">Vehicle Information</h2>
                 <div class="row row-2">
-                    <div class="float-field"><input type="text" name="plate_number" placeholder=" " value="{{ old('plate_number') }}" oninput="this.value=this.value.toUpperCase()"><label>Plate Number <span class="ast">*</span></label></div>
+                    <div class="float-field plate-field"><input type="text" name="plate_number" placeholder=" " value="{{ old('plate_number') }}" oninput="this.value=this.value.toUpperCase()"><label>Plate Number <span class="ast">*</span></label></div>
                     <div class="float-field"><input type="text" name="vehicle_color" placeholder=" " value="{{ old('vehicle_color') }}" data-titlecase><label>Vehicle Color <span class="ast">*</span></label></div>
                 </div>
 
@@ -132,11 +133,24 @@
                     </select><label>Vehicle Type <span class="ast">*</span></label></div>
                 </div>
 
+                {{-- Says out loud what this form stops asking for once the
+                     applicant picks an E-Bike. Nothing is hidden or locked. --}}
+                <div class="ebike-hint">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <p>
+                        <strong>E-Bike chosen.</strong> The <strong>Plate Number</strong> and the
+                        <strong>Vehicle Requirements</strong> — Official Receipt, Certificate of Registration
+                        and Driver's License — are <strong>not required</strong>. Leave them blank and submit;
+                        the Guardian Requirements are not required either.
+                    </p>
+                </div>
+
                 <div class="note-row">
                     <p class="note-text">
-                        Ensure that all required documents are uploaded before submission,
+                        <span class="note-default">Ensure that all required documents are uploaded before submission,
                         including the <strong>Official Receipt</strong> (OR), <strong>Certificate of Registration</strong> (CR),
-                        and the applicant's <strong>Driver's License</strong>.
+                        and the applicant's <strong>Driver's License</strong>.</span>
+                        <span class="note-ebike">Nothing to upload here for an <strong>E-Bike</strong> — an e-bike has no OR, no CR and no driver's license to file.</span>
                     </p>
                     <button type="button" class="upload-btn js-open-upload-modal" data-modal-target="vehicleRequirementsModal" id="vehicleUploadBtn">
                         <span class="upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></span> Upload Requirements
@@ -502,11 +516,18 @@
             guardianSection.style.display = ownVehicleCheck.checked ? 'none' : 'block';
         }
 
+        // The form says what it stops asking for once E-Bike is chosen. One
+        // class on <body>; everything else follows from the stylesheet.
+        function syncEBikeHints() {
+            document.body.classList.toggle('is-ebike', isEBike());
+        }
+
         ownVehicleCheck.addEventListener('change', syncGuardianVisibility);
         // Changing the vehicle type changes what the form still needs.
         const vehicleTypeSelect = document.querySelector('[name="vehicle_type"]');
-        if (vehicleTypeSelect) vehicleTypeSelect.addEventListener('change', validateForm);
+        if (vehicleTypeSelect) vehicleTypeSelect.addEventListener('change', () => { syncEBikeHints(); validateForm(); });
         syncGuardianVisibility();
+        syncEBikeHints();
 
         const form = document.getElementById('additionalVehicleForm');
         const submitBtn = document.getElementById('submitBtn');
