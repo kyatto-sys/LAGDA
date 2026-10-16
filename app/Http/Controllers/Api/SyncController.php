@@ -79,6 +79,48 @@ class SyncController extends Controller
             ->get()
             ->map(fn ($slot) => $this->guestSlotPayload($slot));
 
+        // Granted scans from ANY gate — the guard's browser, the YOLO gate
+        // and this kiosk's own pushes — so the Pi can hear about a scan it
+        // never saw happen. That is the half of EntryFlag the kiosk cannot
+        // work out on its own: a student scanned at the booth and again at
+        // the gate ten minutes later is flagged on this site either way, but
+        // only the pulled copy lets the GATE say it out loud as the student
+        // arrives (Morse 'm' on the red channel).
+        //
+        // Incremental on `since` like everything above (created_at), so it
+        // rides along on a request the kiosk already makes every few seconds
+        // and costs a row or two. A full sync (no watermark = a fresh Pi) is
+        // capped at the last 24 hours: the kiosk only ever looks back
+        // 15 minutes, so shipping years of scans it will never read would be
+        // the opposite of the point.
+        $entriesSince = $request->filled('since')
+            ? $since
+            : now()->subHours(24);
+
+        // BOTH logs, because EntryFlag reads both and a gap does not care
+        // which table the two scans landed in. GUEST rows are left out: the
+        // kiosk never flags a guest (two guest scans close together mean the
+        // gate is working), so sending them would be noise.
+        $logEntries = EntryLog::where('created_at', '>=', $entriesSince)
+            ->where('sr_code', '!=', 'GUEST')
+            ->orderBy('created_at')
+            ->get(['sr_code', 'scanned_at'])
+            ->map(fn ($e) => [
+                'sr_code'    => $e->sr_code,
+                'scanned_at' => $e->scanned_at?->toDateTimeString(),
+            ]);
+
+        // entry_records keeps the date and the time in separate columns; the
+        // kiosk measures a gap, which needs both in one string.
+        $recordEntries = EntryRecord::where('created_at', '>=', $entriesSince)
+            ->where('sr_code', '!=', 'GUEST')
+            ->orderBy('created_at')
+            ->get(['sr_code', 'entry_date', 'entry_time'])
+            ->map(fn ($e) => [
+                'sr_code'    => $e->sr_code,
+                'scanned_at' => $e->entry_date?->toDateString() . ' ' . $e->entry_time,
+            ]);
+
         // The server time — used by the Pi as the new watermark for the
         // next pull (so the download is not repeated).
         $serverTime = now()->toIso8601String();
@@ -90,6 +132,7 @@ class SyncController extends Controller
             'vehicles'          => $vehicles,
             'deleted_vehicles'  => $deletedVehicles,
             'guest_slots'       => $guestSlots,
+            'entries'           => $logEntries->concat($recordEntries)->values(),
         ]);
     }
 

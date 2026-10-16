@@ -223,3 +223,68 @@ test('sync entries flags the second offline entry on the same day', function () 
     expect($latest->flag_reason)->toBe(EntryFlag::RAPID_RE_ENTRY);
     expect(EntryLog::where('sr_code', $user->sr_code)->where('is_flagged', true)->count())->toBe(1);
 });
+
+test('sync data hands the kiosk the scans it never saw happen', function () {
+    $user = User::factory()->create();
+
+    // A scan taken at the guard's browser (lands in entry_logs).
+    EntryLog::create([
+        'sr_code'    => $user->sr_code,
+        'full_name'  => $user->name,
+        'scanned_at' => now()->subMinutes(3),
+    ]);
+
+    // A manually recorded entry (entry_records keeps date and time apart).
+    EntryRecord::create([
+        'sr_code'     => $user->sr_code,
+        'full_name'   => $user->name,
+        'dept'        => 'CICS',
+        'sticker_no'  => 'S26-100',
+        'vehicle_type'=> 'Sedan',
+        'sticker_validity' => 'Valid',
+        'entry_date'  => now()->toDateString(),
+        'entry_time'  => now()->subMinutes(4)->format('H:i:s'),
+    ]);
+
+    // A guest scan: the kiosk never flags a guest, so it never needs one.
+    EntryLog::create(['sr_code' => 'GUEST', 'full_name' => 'Guest', 'scanned_at' => now()]);
+
+    $this->getJson('/api/sync/data?token=' . $this->token)
+        ->assertOk()
+        ->assertJsonCount(2, 'entries')
+        ->assertJsonPath('entries.0.sr_code', $user->sr_code)
+        ->assertJsonPath('entries.1.sr_code', $user->sr_code);
+});
+
+test('sync data hands over entries since the watermark, capped on a full sync', function () {
+    $user = User::factory()->create();
+
+    $fresh = EntryLog::create([
+        'sr_code'    => $user->sr_code,
+        'full_name'  => $user->name,
+        'scanned_at' => now(),
+    ]);
+    $stale = EntryLog::create([
+        'sr_code'    => $user->sr_code,
+        'full_name'  => $user->name,
+        'scanned_at' => now()->subDays(3),
+    ]);
+    // Backdate when the row was FILED, not when it was scanned: the pull is
+    // incremental on created_at, like every other collection above.
+    \Illuminate\Support\Facades\DB::table('entry_logs')
+        ->where('id', $stale->id)
+        ->update(['created_at' => now()->subDays(3)]);
+
+    $since = now()->subDay()->toIso8601String();
+    $this->getJson('/api/sync/data?since=' . urlencode($since) . '&token=' . $this->token)
+        ->assertOk()
+        ->assertJsonCount(1, 'entries')
+        ->assertJsonPath('entries.0.sr_code', $user->sr_code);
+
+    // A first sync has no watermark: capped at the last 24 hours, so a fresh
+    // Pi is not handed years of scans it will never read (it only ever looks
+    // back fifteen minutes).
+    $this->getJson('/api/sync/data?token=' . $this->token)
+        ->assertOk()
+        ->assertJsonCount(1, 'entries');
+});
