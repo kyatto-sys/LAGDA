@@ -225,6 +225,8 @@
         </div>
     </div>
 
+    @include('partials.admin_reset_filters')
+
     <script>
         // Custom select dropdowns
         document.querySelectorAll('.custom-select').forEach(function (select) {

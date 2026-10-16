@@ -136,6 +136,8 @@
     </div>
 </div>
 
+@include('partials.admin_reset_filters')
+
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         document.querySelectorAll('.clickable-row').forEach(function(row) {

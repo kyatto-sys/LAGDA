@@ -228,6 +228,8 @@
         </div>
     </div>
 
+    @include('partials.admin_reset_filters')
+
     <script>
         function updateDateTime() {
             const now = new Date();

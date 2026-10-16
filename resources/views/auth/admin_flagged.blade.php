@@ -344,22 +344,9 @@
         @csrf @method('PATCH')
     </form>
 
-    <script>
-        // A refreshed page comes back to the default view: any date filter (and
-        // the page number it created) is dropped from the URL, so reloading the
-        // page always shows every date again. Normal navigation keeps the filter.
-        (function () {
-            try {
-                var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-                if (!nav || nav.type !== 'reload') return;
-                var url = new URL(window.location.href);
-                if (!url.searchParams.has('date')) return;
-                url.searchParams.delete('date');
-                url.searchParams.delete('page');
-                window.location.replace(url.toString());
-            } catch (e) {}
-        })();
+    @include('partials.admin_reset_filters')
 
+    <script>
         function updateDateTime() {
             const now = new Date();
             document.getElementById('date').textContent = now.toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'numeric', day:'numeric' });
