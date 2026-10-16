@@ -90,6 +90,25 @@ test('the charts fill their box and the busiest day is named', function () {
         ->and($html)->toContain('id="denied-legend"');
 });
 
+test('the calendar grades each day by how busy it was', function () {
+    seedSummaryMonth();
+
+    $html = $this->get(route('admin.dashboard'))->assertOk()->getContent();
+
+    // Two vehicles on the 5th is the month's busiest — the only cell in the
+    // top heat tier. The single one on the 11th sits a tier below it, and
+    // every other day stays in the quiet tier.
+    expect(substr_count($html, 'heat-3'))->toBe(1)
+        ->and(substr_count($html, 'heat-2'))->toBe(1)
+        ->and(substr_count($html, 'heat-0'))->toBe(now()->daysInMonth - 2);
+
+    // Both weekend columns say so in their header...
+    expect(substr_count($html, 'calendar-dow is-weekend'))->toBe(2);
+
+    // ...and the footer counts how many days actually carried something.
+    expect($html)->toContain('days had entries');
+});
+
 test('a month with nothing in it says so instead of drawing empty charts', function () {
     $html = $this->get(route('admin.dashboard'))->assertOk()->getContent();
 

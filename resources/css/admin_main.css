@@ -813,30 +813,49 @@
     flex-direction: column;
     gap: 12px;
 }
+/* Title on the left, the month/count on the right: one line, no repeat of the
+   month inside the title itself. */
+.dash-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+}
 .dash-card .chart-title {
     font-size: 14px;
     font-weight: bold;
     color: #333;
-    text-align: center;
+    text-align: left;
 }
-/* The chart's own box. A fixed height in the layout instead of a pixel width
-   on the canvas: the canvas fills whatever width its column has, so a narrow
-   screen shrinks the chart rather than overflowing the page. */
+.card-chip {
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 600;
+    color: #555;
+    background: #f5f4f2;
+    border: 1px solid #e6e3dd;
+    border-radius: 999px;
+    padding: 3px 10px;
+    white-space: nowrap;
+}
+/* The chart's own box. It GROWS to fill whatever height the card beside it
+   ends up (so a row of two cards never leaves dead space under a chart), with
+   a floor so it is never a sliver — and the canvas fills the box rather than
+   carrying a pixel width of its own, which is what used to push the page
+   sideways on a narrow screen. */
 .chart-box {
     position: relative;
     width: 100%;
-    height: 230px;
+    flex: 1 1 auto;
+    min-height: 230px;
 }
-.chart-box--bar { height: 250px; }
+.chart-box--bar { min-height: 250px; }
 .chart-box canvas {
     display: block;
     max-width: 100%;
 }
-/* Legend and footnote hang off the bottom edge, so two cards of different
-   content lengths still read as one aligned row. */
-.dash-card .chart-legend { margin-top: auto; }
 .chart-note {
-    margin-top: auto;
     font-size: 12px;
     color: #555;
     border-top: 1px dashed #e3e0da;
@@ -1979,10 +1998,17 @@
     .dash-grid { gap: 10px; margin-bottom: 10px; }
     .dash-card { padding: 10px 12px; gap: 8px; }
     .dash-card .chart-title { font-size: 12px; }
+    .card-chip { font-size: 10px; padding: 2px 8px; }
+    /* A floor, not a fixed height: the box still grows to meet its card. */
     .chart-box,
-    .chart-box--bar { height: 150px; }
-    .calendar-day { min-height: 34px; }
-    .calendar-day-count { font-size: 11px; }
+    .chart-box--bar { min-height: 150px; }
+    .calendar-grid { gap: 3px; }
+    .calendar-dow { font-size: 9px; padding: 4px 1px; }
+    .calendar-day { min-height: 42px; padding: 13px 3px 5px; }
+    .calendar-day-num { top: 3px; left: 4px; font-size: 8.5px; }
+    .calendar-day-count { font-size: 11px; padding: 3px 7px; }
+    .calendar-foot { font-size: 10px; padding-top: 6px; }
+    .calendar-scale i { width: 11px; height: 11px; }
     .chart-note { font-size: 11px; padding-top: 6px; }
     .data-table thead th, .data-table tbody td, .logs-table thead th, .logs-table tbody td { font-size: 10px; padding: 4px 6px; }
     .filters, .filters-row { gap: 6px; margin-bottom: 8px; }
@@ -2018,82 +2044,156 @@
 .flag-chip.flag-gate-bypass-no-qr-scan { background: #ccfbf1; color: #0f766e; }
 .dot.ebike { background: #16a34a; }
 
-/* Dashboard calendar */
+/* ── Dashboard calendar ────────────────────────────────────────────────────
+   A whole month at a glance: the count rides in a pill whose colour steps up
+   with how busy the day was against the month's busiest, the day number sits
+   quiet in its corner, weekends are tinted and today is ringed in blue. */
 .calendar-grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
-    gap: 4px;
+    gap: 5px;
     width: 100%;
     box-sizing: border-box;
-    /* Centres the grid in its card when the card beside it is taller, so the
-       two cards of a row end at the same line instead of one hanging short. */
+    /* The card is often taller than the month is — the card beside it holds a
+       chart and a legend — so the grid centres in the room left over instead
+       of hanging short of the card's bottom edge. */
     margin-top: auto;
-    margin-bottom: auto;
 }
 .calendar-dow {
     text-align: center;
     font-size: 10px;
     font-weight: 700;
+    letter-spacing: 0.4px;
     color: #fff;
-    background: #8B0000;
-    padding: 4px 2px;
-    border-radius: 4px;
+    background: linear-gradient(#8B0000, #740000);
+    padding: 5px 2px;
+    border-radius: 5px;
     white-space: nowrap;
 }
+/* Saturday and Sunday, a shade deeper than the week. */
+.calendar-dow.is-weekend { background: linear-gradient(#5c0000, #4a0000); }
 .calendar-blank {
     min-height: 0;
 }
 .calendar-day {
-    min-height: 52px;
-    border: 1px solid #e6e3dd;
-    border-radius: 6px;
-    padding: 3px 2px;
-    text-align: center;
+    position: relative;
+    min-height: 56px;
+    border: 1px solid #eae7e2;
+    border-radius: 8px;
+    padding: 15px 4px 6px;
     background: #fff;
     display: flex;
     flex-direction: column;
+    align-items: center;
     justify-content: center;
-    gap: 1px;
     box-sizing: border-box;
     overflow: hidden;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
+.calendar-day:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.10);
+}
+/* The number takes the corner so the pill is free to sit centred, in tabular
+   figures so 9 -> 10 does not nudge the pill sideways. */
 .calendar-day-num {
-    font-size: 10px;
-    font-weight: 600;
-    color: #555;
+    position: absolute;
+    top: 4px;
+    left: 6px;
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #a3a3a3;
     line-height: 1;
+    font-variant-numeric: tabular-nums;
 }
 .calendar-day-count {
     font-size: 13px;
     font-weight: 700;
-    color: #8B0000;
     line-height: 1;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-variant-numeric: tabular-nums;
 }
-.calendar-day-label {
-    font-size: 8px;
-    color: #888;
-    line-height: 1;
+
+/* Quiet day: present, but it does not ask to be read. Thirty-one maroon
+   zeros used to shout over the two or three days that had vehicles. */
+.calendar-day.heat-0 { background: #f7f7f8; border-color: #ececec; }
+.calendar-day.heat-0 .calendar-day-num { color: #c0c0c2; }
+.calendar-day.heat-0 .calendar-day-count {
+    background: #ececee;
+    color: #a9a9ad;
+    font-weight: 600;
 }
-/* A day with nothing in it says so quietly. Thirty-one maroon zeros shouted
-   over the two or three days that actually had vehicles in them. */
-.calendar-day.is-empty {
-    background: #f6f6f7;
-    border-color: #ececec;
+
+/* Busier: teal steps up with the share of the busiest day this day carried,
+   so the scale holds whether the month is a quiet one or a heavy one. */
+.calendar-day.heat-1 { background: #f4fdfb; border-color: #d7f2ec; }
+.calendar-day.heat-1 .calendar-day-count { background: #ccfbf1; color: #0f766e; }
+
+.calendar-day.heat-2 { background: #e9fdf9; border-color: #a7f3e0; }
+.calendar-day.heat-2 .calendar-day-count { background: #5eead4; color: #115e59; }
+
+.calendar-day.heat-3 { background: #fff; border-color: #0f766e; }
+.calendar-day.heat-3 .calendar-day-num { color: #0f766e; }
+.calendar-day.heat-3 .calendar-day-count {
+    background: #0f766e;
+    color: #fff;
+    box-shadow: 0 1px 3px rgba(15,118,110,0.35);
 }
-.calendar-day.is-empty .calendar-day-count { color: #b6b6b6; }
-.calendar-day.is-empty .calendar-day-label { color: #aaa; }
-.calendar-day.has-entries {
-    background: #fffdf9;
-    border-color: #e2d9d2;
-}
-/* Today, in the blue the rest of the theme uses for "current", so it reads
-   as a marker rather than as another count. */
+
+/* The weekend columns, a cooler cell — a shade, not a second colour scheme,
+   so it never competes with the heat scale. */
+.calendar-day.is-weekend.heat-0 { background: #f1f2f4; border-color: #e6e7ea; }
+.calendar-day.is-weekend.heat-1 { background: #f2fbfa; }
+
+/* Today, ringed in the blue the rest of the theme uses for "current". */
 .calendar-day.is-today {
-    border: 2px solid #2563eb;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px rgba(37,99,235,0.22);
     background: #eff6ff;
-    padding: 2px 1px;
 }
-.calendar-day.is-today .calendar-day-num { color: #2563eb; font-weight: 700; }
+.calendar-day.is-today .calendar-day-num { color: #2563eb; }
+
+/* What the month added up to, and how to read the colours. Pinned to the
+   bottom of the card by its auto margin. */
+.calendar-foot {
+    margin-top: auto;
+    padding-top: 9px;
+    border-top: 1px dashed #e3e0da;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    color: #7a7a7a;
+}
+.calendar-foot-stat strong {
+    color: #1a1a1a;
+    font-size: 12px;
+}
+.calendar-scale {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.calendar-scale i {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    border-radius: 4px;
+    border: 1px solid rgba(0,0,0,0.06);
+}
+.calendar-scale .scale-0 { background: #ececee; }
+.calendar-scale .scale-1 { background: #ccfbf1; }
+.calendar-scale .scale-2 { background: #5eead4; }
+.calendar-scale .scale-3 { background: #0f766e; }
+.calendar-scale em {
+    font-style: normal;
+    font-size: 10px;
+    color: #9a9a9a;
+    margin-left: 3px;
+}
 
 /* ── Responsive ── */
 @media (max-width: 768px) {
@@ -2233,7 +2333,12 @@
     }
     .dash-card { padding: 12px; gap: 10px; }
     .chart-box,
-    .chart-box--bar { height: 200px; }
+    .chart-box--bar { min-height: 200px; }
+    .calendar-grid { gap: 4px; }
+    .calendar-day { min-height: 46px; padding: 14px 3px 5px; }
+    .calendar-day-num { top: 3px; left: 5px; font-size: 9px; }
+    .calendar-day-count { font-size: 11.5px; padding: 3px 8px; }
+    .calendar-foot { font-size: 10.5px; }
     .table-section { flex: 1; min-width: 0; }
     .data-table thead th,
     .data-table tbody td {

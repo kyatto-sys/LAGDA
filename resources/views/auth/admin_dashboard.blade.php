@@ -135,32 +135,39 @@
 
                 <!-- Daily Log Calendar -->
                 <section class="dash-card" id="dashboard-table" data-refresh>
-                    <div class="chart-title">Daily Vehicle Calendar ({{ $monthName ?? 'April' }} {{ $year ?? '2026' }})</div>
+                    <div class="dash-card-head">
+                        <div class="chart-title">Daily Vehicle Calendar</div>
+                        <span class="card-chip">{{ $monthName ?? 'April' }} {{ $year ?? '2026' }}</span>
+                    </div>
                     <div class="calendar-grid">
-                        @foreach(['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] as $dow)
-                            <div class="calendar-dow">{{ $dow }}</div>
+                        @foreach(['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] as $i => $dowName)
+                            <div class="calendar-dow{{ $i === 0 || $i === 6 ? ' is-weekend' : '' }}">{{ $dowName }}</div>
                         @endforeach
                         @for ($blank = 0; $blank < ($firstDayOfWeek ?? 0); $blank++)
                             <div class="calendar-blank"></div>
                         @endfor
                         @foreach($dailyLogs as $log)
-                            @php
-                                $isToday = (int) $year === (int) now()->year
-                                    && (int) $month === (int) now()->month
-                                    && (int) $log->day === (int) now()->day;
-                            @endphp
-                            <div class="calendar-day {{ $log->total > 0 ? 'has-entries' : 'is-empty' }}{{ $isToday ? ' is-today' : '' }}">
+                            <div class="calendar-day {{ $log->total > 0 ? 'has-entries' : 'is-empty' }} heat-{{ $log->heat }}{{ $log->weekend ? ' is-weekend' : '' }}{{ $log->isToday ? ' is-today' : '' }}">
                                 <span class="calendar-day-num">{{ $log->day }}</span>
                                 <span class="calendar-day-count">{{ number_format($log->total) }}</span>
-                                <span class="calendar-day-label">veh</span>
                             </div>
                         @endforeach
+                    </div>
+                    <div class="calendar-foot">
+                        <span class="calendar-foot-stat"><strong>{{ number_format($activeDays ?? 0) }}</strong> of {{ $daysInMonth ?? 30 }} days had entries</span>
+                        <span class="calendar-scale">
+                            <i class="scale-0"></i><i class="scale-1"></i><i class="scale-2"></i><i class="scale-3"></i>
+                            <em>quiet → busiest</em>
+                        </span>
                     </div>
                 </section>
 
                 <!-- Vehicle Mix -->
                 <section class="dash-card">
-                    <div class="chart-title">Entry Type of Vehicles</div>
+                    <div class="dash-card-head">
+                        <div class="chart-title">Entry Type of Vehicles</div>
+                        <span class="card-chip" id="vehicle-mix-chip" data-refresh>{{ number_format($totalVehicles ?? 0) }} vehicles</span>
+                    </div>
                     <div class="chart-box">
                         <canvas id="vehicleTypeChart"></canvas>
                     </div>
@@ -177,7 +184,10 @@
             <!-- Daily Trend + Denied Scans -->
             <div class="dash-grid">
                 <section class="dash-card">
-                    <div class="chart-title">Daily Entries ({{ $monthName ?? 'April' }} {{ $year ?? '2026' }})</div>
+                    <div class="dash-card-head">
+                        <div class="chart-title">Daily Entries</div>
+                        <span class="card-chip">{{ $monthName ?? 'April' }} {{ $year ?? '2026' }}</span>
+                    </div>
                     <div class="chart-box chart-box--bar">
                         <canvas id="dailyEntriesChart"></canvas>
                     </div>
@@ -189,7 +199,10 @@
                 </section>
 
                 <section class="dash-card">
-                    <div class="chart-title">Denied Scans</div>
+                    <div class="dash-card-head">
+                        <div class="chart-title">Denied Scans</div>
+                        <span class="card-chip" id="denied-chip" data-refresh>{{ number_format($deniedTotal ?? 0) }} refused</span>
+                    </div>
                     <div class="chart-box">
                         <canvas id="deniedReasonsChart"></canvas>
                     </div>

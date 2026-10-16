@@ -75,6 +75,27 @@ class DashboardController extends Controller
         // Keep the full month as a collection for the calendar view.
         $firstDayOfWeek = (int) Carbon::createFromDate($year, $month, 1)->dayOfWeek;
 
+        // Dress each day for the calendar: how busy it was (a four-step heat
+        // tier measured against the month's busiest day, so a quiet month and
+        // a busy one both read the same way), whether it falls on a weekend,
+        // and whether it is today. Worked out here so the view is left with
+        // plain markup and the tiers have exactly one definition.
+        $activeDays = $dailyLogs->filter(fn ($log) => $log->total > 0)->count();
+
+        $dailyLogs = $dailyLogs->map(function ($log) use ($firstDayOfWeek, $peakCount, $year, $month) {
+            $share = $peakCount > 0 ? $log->total / $peakCount : 0;
+            $log->heat = $log->total <= 0 ? 0 : ($share > 0.66 ? 3 : ($share > 0.33 ? 2 : 1));
+
+            $dow = ($firstDayOfWeek + $log->day - 1) % 7;
+            $log->weekend = $dow === 0 || $dow === 6;
+
+            $log->isToday = (int) $year === (int) now()->year
+                && (int) $month === (int) now()->month
+                && (int) $log->day === (int) now()->day;
+
+            return $log;
+        });
+
         // Vehicle type distribution for pie chart (students only)
         $typeCounts = EntryRecord::excludeGuests()->whereYear('entry_date', $year)
             ->whereMonth('entry_date', $month)
@@ -94,7 +115,7 @@ class DashboardController extends Controller
             'month', 'year', 'monthName',
             'motorcyclePct', 'carPct', 'tricyclePct', 'eBikePct',
             'dailyChartCounts', 'deniedReasonCounts', 'deniedTotal',
-            'firstDayOfWeek', 'peakDay', 'peakCount'
+            'firstDayOfWeek', 'peakDay', 'peakCount', 'activeDays'
         ));
     }
 }
