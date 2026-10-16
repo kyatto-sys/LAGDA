@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\EntryRecord;
+use App\Models\DeniedEntry;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -54,16 +55,19 @@ class DashboardController extends Controller
         $totalVehicles = $dailyLogs->sum('total');
         $averageDaily  = $daysInMonth > 0 ? round($totalVehicles / $daysInMonth, 1) : 0;
 
-        // Paginate daily logs (10 per page)
-        $perPage = 10;
-        $currentPage = $request->input('page', 1);
-        $dailyLogs = new LengthAwarePaginator(
-            $dailyLogs->forPage($currentPage, $perPage),
-            $dailyLogs->count(),
-            $perPage,
-            $currentPage,
-            ['path' => $request->url(), 'query' => $request->query()]
-        );
+        // Keep the full month's daily counts for the chart before paginating.
+        $dailyChartCounts = $dailyLogs->pluck('total')->values()->all();
+
+        // Denied-scan breakdown for the month (complementary analytics).
+        $deniedReasonCounts = DeniedEntry::whereYear('denied_at', $year)
+            ->whereMonth('denied_at', $month)
+            ->selectRaw('flag_reason, COUNT(*) as count')
+            ->groupBy('flag_reason')
+            ->pluck('count', 'flag_reason');
+        $deniedTotal = (int) $deniedReasonCounts->sum();
+
+        // Keep the full month as a collection for the calendar view.
+        $firstDayOfWeek = (int) Carbon::createFromDate($year, $month, 1)->dayOfWeek;
 
         // Vehicle type distribution for pie chart (students only)
         $typeCounts = EntryRecord::excludeGuests()->whereYear('entry_date', $year)
@@ -82,7 +86,9 @@ class DashboardController extends Controller
         return view('auth.admin_dashboard', compact(
             'dailyLogs', 'totalVehicles', 'daysInMonth', 'averageDaily',
             'month', 'year', 'monthName',
-            'motorcyclePct', 'carPct', 'tricyclePct', 'eBikePct'
+            'motorcyclePct', 'carPct', 'tricyclePct', 'eBikePct',
+            'dailyChartCounts', 'deniedReasonCounts', 'deniedTotal',
+            'firstDayOfWeek'
         ));
     }
 }

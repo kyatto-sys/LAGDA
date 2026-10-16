@@ -23,8 +23,7 @@ class TempQrcodeController extends Controller
                   ->orWhere('slot_code', 'like', "%{$request->search}%");
             })
             ->orderBy('slot_code')
-            ->paginate(6)
-            ->withQueryString();
+            ->get();
 
         return view('auth.admin_qr', compact('slots'));
     }

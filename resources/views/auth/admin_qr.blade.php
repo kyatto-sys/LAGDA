@@ -166,7 +166,7 @@
                     <tbody>
                         @forelse($slots as $slot)
                         <tr class="slot-row" data-slot-id="{{ $slot->id }}" data-slot-code="{{ $slot->slot_code }}" data-status="{{ $slot->status }}" data-guest-name="{{ $slot->guest_name ?? '' }}" data-qr-src="{{ $slot->qr_code ? 'data:image/svg+xml;base64,' . base64_encode($slot->qr_code) : '' }}">
-                            <td>{{ $loop->iteration + ($slots->currentPage() - 1) * $slots->perPage() }}</td>
+                            <td>{{ $loop->iteration }}</td>
                             <td>{{ $slot->guest_name ?? '' }}</td>
                             <td>{{ $slot->slot_code }}</td>
                             <td>
@@ -210,27 +210,6 @@
                 </table>
                 </div>
 
-                <!-- Pagination Footer -->
-                <div class="pagination-row">
-                    <span class="showing-text">
-                        Showing {{ $slots->firstItem() }}–{{ $slots->lastItem() }} of {{ $slots->total() }} results
-                    </span>
-                    <div class="pagination">
-                        @if($slots->onFirstPage())
-                            <span class="page-btn disabled"><i class="fa-solid fa-chevron-left"></i></span>
-                        @else
-                            <a href="{{ $slots->previousPageUrl() }}" class="page-btn"><i class="fa-solid fa-chevron-left"></i></a>
-                        @endif
-
-                        <span class="page-num active">{{ $slots->currentPage() }}</span>
-
-                        @if($slots->hasMorePages())
-                            <a href="{{ $slots->nextPageUrl() }}" class="page-btn"><i class="fa-solid fa-chevron-right"></i></a>
-                        @else
-                            <span class="page-btn disabled"><i class="fa-solid fa-chevron-right"></i></span>
-                        @endif
-                    </div>
-                </div>
                 </div>
 
             </div>

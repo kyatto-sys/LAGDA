@@ -126,31 +126,23 @@
             <!-- Table + Chart Row -->
             <div class="data-row">
 
-                <!-- Daily Log Table -->
+                <!-- Daily Log Calendar -->
                 <div class="table-section" id="dashboard-table" data-refresh>
-                    <div class="table-scroll">
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>Day</th>
-                                <th>Total Vehicles</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($dailyLogs->items() as $log)
-                            <tr>
-                                <td>{{ $log->day }}</td>
-                                <td>{{ number_format($log->total) }}</td>
-                            </tr>
-                            @empty
-                            <tr><td colspan="2" class="empty-cell">No records found for this month.</td></tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                    </div>
-
-                    <div class="pagination-row">
-                        {{ $dailyLogs->links('pagination::dashboard') }}
+                    <div class="chart-title">Daily Vehicle Calendar ({{ $monthName ?? 'April' }} {{ $year ?? '2026' }})</div>
+                    <div class="calendar-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;">
+                        @foreach(['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] as $dow)
+                            <div class="calendar-dow" style="text-align:center;font-weight:700;font-size:11px;color:#fff;background:#8B0000;padding:4px;border-radius:4px;">{{ $dow }}</div>
+                        @endforeach
+                        @for ($blank = 0; $blank < ($firstDayOfWeek ?? 0); $blank++)
+                            <div class="calendar-blank"></div>
+                        @endfor
+                        @foreach($dailyLogs as $log)
+                            <div class="calendar-day" style="min-height:58px;border:1px solid #e6e3dd;border-radius:6px;padding:4px;text-align:center;background:#fff;">
+                                <div style="font-size:11px;font-weight:600;color:#555;">{{ $log->day }}</div>
+                                <div style="font-size:13px;font-weight:700;color:#8B0000;margin-top:4px;">{{ number_format($log->total) }}</div>
+                                <div style="font-size:9px;color:#888;">vehicles</div>
+                            </div>
+                        @endforeach
                     </div>
                 </div>
 
@@ -166,6 +158,32 @@
                     </div>
                 </div>
 
+            </div>
+
+            <!-- Additional Analytics -->
+            <div class="data-row" style="margin-top:16px;">
+                <div class="table-section">
+                    <div class="chart-title">Daily Entries ({{ $monthName ?? 'April' }} {{ $year ?? '2026' }})</div>
+                    <canvas id="dailyEntriesChart" width="420" height="200"></canvas>
+                </div>
+
+                <div class="chart-section">
+                    <div class="chart-title">Denied Scans</div>
+                    <canvas id="deniedReasonsChart" width="220" height="220"></canvas>
+                    <div class="chart-legend">
+                        @php $deniedColors = ['#dc2626', '#e67e22', '#7c3aed', '#0f766e', '#2563eb']; $di = 0; @endphp
+                        @forelse($deniedReasonCounts as $reason => $count)
+                            <div class="legend-item">
+                                <span class="dot" style="background: {{ $deniedColors[$di % count($deniedColors)] }};"></span>
+                                {{ $reason }} <strong>{{ $count }}</strong>
+                            </div>
+                            @php $di++; @endphp
+                        @empty
+                            <div class="legend-item">No denied scans this month.</div>
+                        @endforelse
+                    </div>
+                    <div style="font-size:12px;font-weight:600;color:#333;margin-top:8px;">Total denied: {{ $deniedTotal }}</div>
+                </div>
             </div>
 
             </div>
@@ -264,6 +282,51 @@
                 responsive: false
             }
         });
+
+        // Daily entries chart
+        try {
+            const dailyCtx = document.getElementById('dailyEntriesChart').getContext('2d');
+            new Chart(dailyCtx, {
+                type: 'bar',
+                data: {
+                    labels: {{ \Illuminate\Support\Js::from(range(1, max(1, count($dailyChartCounts ?? [])))) }},
+                    datasets: [{
+                        label: 'Entries',
+                        data: {{ \Illuminate\Support\Js::from($dailyChartCounts ?? []) }},
+                        backgroundColor: '#0f766e',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        } catch (e) {}
+
+        // Denied scans chart
+        try {
+            const deniedCtx = document.getElementById('deniedReasonsChart').getContext('2d');
+            const deniedLabels = {{ \Illuminate\Support\Js::from(($deniedReasonCounts ?? collect())->keys()->values()) }};
+            const deniedData = {{ \Illuminate\Support\Js::from(($deniedReasonCounts ?? collect())->values()->values()) }};
+            new Chart(deniedCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: deniedLabels,
+                    datasets: [{
+                        data: deniedData,
+                        backgroundColor: ['#dc2626', '#e67e22', '#7c3aed', '#0f766e', '#2563eb'],
+                        borderWidth: 1,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: false,
+                    plugins: { legend: { display: false } }
+                }
+            });
+        } catch (e) {}
     </script>
 
 </body>
