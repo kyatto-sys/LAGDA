@@ -53,7 +53,9 @@
         <div class="main-content">
             <div class="records-panel">
 
-            <!-- Page Title -->
+            <!-- Title + month/year filters, on one line so the summary starts
+                 above the fold instead of spending a row on two dropdowns. -->
+            <div class="dashboard-head">
             <h2 class="page-title">Monthly Vehicle Summary</h2>
 
             <!-- Filters -->
@@ -106,6 +108,7 @@
                     </div>
                 </div>
             </form>
+            </div>
 
             <!-- Stat Cards -->
             <div class="stat-cards" id="dashboard-stats" data-refresh>
@@ -119,15 +122,19 @@
                 </div>
                 <div class="stat-card">
                     <div class="stat-label">Average Daily Vehicles<br>({{ $monthName ?? 'April' }} {{ $year ?? '2026' }})</div>
-                    <div class="stat-value">{{ $averageDaily ?? 0 }} vehicles/day</div>
+                    <div class="stat-value">{{ $averageDaily ?? 0 }}<span class="stat-unit"> vehicles/day</span></div>
+                </div>
+                <div class="stat-card stat-card--denied">
+                    <div class="stat-label">Denied Scans This Month<br>({{ $monthName ?? 'April' }} {{ $year ?? '2026' }})</div>
+                    <div class="stat-value">{{ number_format($deniedTotal ?? 0) }}</div>
                 </div>
             </div>
 
-            <!-- Table + Chart Row -->
-            <div class="data-row">
+            <!-- Calendar + Vehicle Mix -->
+            <div class="dash-grid">
 
                 <!-- Daily Log Calendar -->
-                <div class="table-section" id="dashboard-table" data-refresh>
+                <section class="dash-card" id="dashboard-table" data-refresh>
                     <div class="chart-title">Daily Vehicle Calendar ({{ $monthName ?? 'April' }} {{ $year ?? '2026' }})</div>
                     <div class="calendar-grid">
                         @foreach(['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] as $dow)
@@ -137,40 +144,56 @@
                             <div class="calendar-blank"></div>
                         @endfor
                         @foreach($dailyLogs as $log)
-                            <div class="calendar-day">
+                            @php
+                                $isToday = (int) $year === (int) now()->year
+                                    && (int) $month === (int) now()->month
+                                    && (int) $log->day === (int) now()->day;
+                            @endphp
+                            <div class="calendar-day {{ $log->total > 0 ? 'has-entries' : 'is-empty' }}{{ $isToday ? ' is-today' : '' }}">
                                 <span class="calendar-day-num">{{ $log->day }}</span>
                                 <span class="calendar-day-count">{{ number_format($log->total) }}</span>
                                 <span class="calendar-day-label">veh</span>
                             </div>
                         @endforeach
                     </div>
-                </div>
+                </section>
 
-                <!-- Pie Chart -->
-                <div class="chart-section">
+                <!-- Vehicle Mix -->
+                <section class="dash-card">
                     <div class="chart-title">Entry Type of Vehicles</div>
-                    <canvas id="vehicleTypeChart" width="220" height="220"></canvas>
-                    <div class="chart-legend">
+                    <div class="chart-box">
+                        <canvas id="vehicleTypeChart"></canvas>
+                    </div>
+                    <div class="chart-legend" id="vehicle-mix-legend" data-refresh>
                         <div class="legend-item"><span class="dot motorcycle"></span> Motorcycle <strong>{{ $motorcyclePct ?? 0 }}%</strong></div>
                         <div class="legend-item"><span class="dot car"></span> Car <strong>{{ $carPct ?? 0 }}%</strong></div>
                         <div class="legend-item"><span class="dot tricycle"></span> Tricycle <strong>{{ $tricyclePct ?? 0 }}%</strong></div>
                         <div class="legend-item"><span class="dot ebike"></span> E-Bike <strong>{{ $eBikePct ?? 0 }}%</strong></div>
                     </div>
-                </div>
+                </section>
 
             </div>
 
-            <!-- Additional Analytics -->
-            <div class="data-row" style="margin-top:16px;">
-                <div class="table-section">
+            <!-- Daily Trend + Denied Scans -->
+            <div class="dash-grid">
+                <section class="dash-card">
                     <div class="chart-title">Daily Entries ({{ $monthName ?? 'April' }} {{ $year ?? '2026' }})</div>
-                    <canvas id="dailyEntriesChart" width="420" height="200"></canvas>
-                </div>
+                    <div class="chart-box chart-box--bar">
+                        <canvas id="dailyEntriesChart"></canvas>
+                    </div>
+                    @if(($peakCount ?? 0) > 0)
+                        <div class="chart-note" id="daily-entries-note" data-refresh>Busiest day: <strong>{{ $peakDay }}</strong> — {{ number_format($peakCount) }} vehicles</div>
+                    @else
+                        <div class="chart-note" id="daily-entries-note" data-refresh>No entries recorded this month.</div>
+                    @endif
+                </section>
 
-                <div class="chart-section">
+                <section class="dash-card">
                     <div class="chart-title">Denied Scans</div>
-                    <canvas id="deniedReasonsChart" width="220" height="220"></canvas>
-                    <div class="chart-legend">
+                    <div class="chart-box">
+                        <canvas id="deniedReasonsChart"></canvas>
+                    </div>
+                    <div class="chart-legend" id="denied-legend" data-refresh>
                         @php $deniedColors = ['#dc2626', '#e67e22', '#7c3aed', '#0f766e', '#2563eb']; $di = 0; @endphp
                         @forelse($deniedReasonCounts as $reason => $count)
                             <div class="legend-item">
@@ -182,8 +205,7 @@
                             <div class="legend-item">No denied scans this month.</div>
                         @endforelse
                     </div>
-                    <div style="font-size:12px;font-weight:600;color:#333;margin-top:8px;">Total denied: {{ $deniedTotal }}</div>
-                </div>
+                </section>
             </div>
 
             </div>
@@ -262,70 +284,127 @@
         updateDateTime();
         setInterval(updateDateTime, 1000);
 
-        // Pie chart
-        const ctx = document.getElementById('vehicleTypeChart').getContext('2d');
-        new Chart(ctx, {
-            type: 'pie',
-            data: {
-                labels: ['Motorcycle', 'Car', 'Tricycle', 'E-Bike'],
-                datasets: [{
-                    data: [{{ $motorcyclePct ?? 0 }}, {{ $carPct ?? 0 }}, {{ $tricyclePct ?? 0 }}, {{ $eBikePct ?? 0 }}],
-                    backgroundColor: ['#8B0000', '#e67e22', '#2563eb', '#16a34a'],
-                    borderWidth: 1,
-                    borderColor: '#fff'
-                }]
-            },
-            options: {
-                plugins: {
-                    legend: { display: false }
-                },
-                responsive: false
+        // Every chart is RESPONSIVE: it fills the .chart-box it sits in, so a
+        // wide column gets a wide chart and a stacked phone column gets a
+        // narrower one, instead of the canvas keeping its pixel width and
+        // pushing the page sideways.
+        const CHART_TEXT = { color: '#666', font: { size: 10 } };
+
+        function contextOf(id) {
+            const el = document.getElementById(id);
+            return el ? el.getContext('2d') : null;
+        }
+
+        // Vehicle mix pie
+        try {
+            const ctx = contextOf('vehicleTypeChart');
+            const mixData = [{{ $motorcyclePct ?? 0 }}, {{ $carPct ?? 0 }}, {{ $tricyclePct ?? 0 }}, {{ $eBikePct ?? 0 }}];
+            if (ctx) {
+                if (mixData.every((v) => !v)) {
+                    const box = ctx.canvas.parentElement;
+                    if (box) {
+                        box.insertAdjacentHTML('beforeend',
+                            '<div class="chart-empty">No vehicles entered<br>this month</div>');
+                        ctx.canvas.style.display = 'none';
+                    }
+                } else {
+                    new Chart(ctx, {
+                        type: 'pie',
+                        data: {
+                            labels: ['Motorcycle', 'Car', 'Tricycle', 'E-Bike'],
+                            datasets: [{
+                                data: mixData,
+                                backgroundColor: ['#8B0000', '#e67e22', '#2563eb', '#16a34a'],
+                                borderWidth: 1,
+                                borderColor: '#fff'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: { enabled: true }
+                            }
+                        }
+                    });
+                }
             }
-        });
+        } catch (e) {}
 
         // Daily entries chart
         try {
-            const dailyCtx = document.getElementById('dailyEntriesChart').getContext('2d');
-            new Chart(dailyCtx, {
-                type: 'bar',
-                data: {
-                    labels: {{ \Illuminate\Support\Js::from(range(1, max(1, count($dailyChartCounts ?? [])))) }},
-                    datasets: [{
-                        label: 'Entries',
-                        data: {{ \Illuminate\Support\Js::from($dailyChartCounts ?? []) }},
-                        backgroundColor: '#0f766e',
-                        borderRadius: 4
-                    }]
-                },
-                options: {
-                    responsive: false,
-                    plugins: { legend: { display: false } },
-                    scales: { y: { beginAtZero: true } }
-                }
-            });
+            const dailyCtx = contextOf('dailyEntriesChart');
+            if (dailyCtx) {
+                new Chart(dailyCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: {{ \Illuminate\Support\Js::from(range(1, max(1, count($dailyChartCounts ?? [])))) }},
+                        datasets: [{
+                            label: 'Entries',
+                            data: {{ \Illuminate\Support\Js::from($dailyChartCounts ?? []) }},
+                            backgroundColor: '#0f766e',
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: Object.assign({ precision: 0 }, CHART_TEXT),
+                                grid: { color: '#eee' }
+                            },
+                            x: {
+                                ticks: Object.assign({ autoSkip: true, maxTicksLimit: 16, maxRotation: 0 }, CHART_TEXT),
+                                grid: { display: false }
+                            }
+                        }
+                    }
+                });
+            }
         } catch (e) {}
 
         // Denied scans chart
         try {
-            const deniedCtx = document.getElementById('deniedReasonsChart').getContext('2d');
+            const deniedCtx = contextOf('deniedReasonsChart');
             const deniedLabels = {{ \Illuminate\Support\Js::from(($deniedReasonCounts ?? collect())->keys()->values()) }};
             const deniedData = {{ \Illuminate\Support\Js::from(($deniedReasonCounts ?? collect())->values()->values()) }};
-            new Chart(deniedCtx, {
-                type: 'doughnut',
-                data: {
-                    labels: deniedLabels,
-                    datasets: [{
-                        data: deniedData,
-                        backgroundColor: ['#dc2626', '#e67e22', '#7c3aed', '#0f766e', '#2563eb'],
-                        borderWidth: 1,
-                        borderColor: '#fff'
-                    }]
-                },
-                options: {
-                    responsive: false,
-                    plugins: { legend: { display: false } }
+            if (deniedCtx && deniedData.length) {
+                new Chart(deniedCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: deniedLabels,
+                        datasets: [{
+                            data: deniedData,
+                            backgroundColor: ['#dc2626', '#e67e22', '#7c3aed', '#0f766e', '#2563eb'],
+                            borderWidth: 1,
+                            borderColor: '#fff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: { enabled: true }
+                        },
+                        cutout: '58%'
+                    }
+                });
+            } else if (deniedCtx) {
+                // Nothing was refused this month. An empty doughnut reads as a
+                // broken chart, so the box says what it means instead.
+                const box = deniedCtx.canvas.parentElement;
+                if (box) {
+                    box.insertAdjacentHTML('beforeend',
+                        '<div class="chart-empty">No denied scans<br>this month</div>');
+                    deniedCtx.canvas.style.display = 'none';
                 }
-            });
+            }
         } catch (e) {}
     </script>
 

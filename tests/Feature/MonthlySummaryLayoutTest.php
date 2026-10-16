@@ -1,0 +1,101 @@
+<?php
+
+// TEST: the monthly summary's LAYOUT — one calendar cell per day of the month,
+// four stat tiles, two aligned card rows, and charts sized by their box rather
+// than by a pixel width of their own (a fixed canvas is what used to push the
+// page sideways on a narrow screen).
+
+use App\Models\EntryRecord;
+use Illuminate\Support\Facades\Hash;
+
+beforeEach(function () {
+    $this->admin = \App\Models\Admin::create([
+        'name' => 'Layout Admin',
+        'email' => 'layout-admin@lagda.edu',
+        'password' => Hash::make('password'),
+    ]);
+    $this->actingAs($this->admin, 'admin');
+});
+
+/** Two entries on the 5th, one on the 11th — a month with something in it. */
+function seedSummaryMonth(): void
+{
+    foreach ([5, 5, 11] as $day) {
+        EntryRecord::create([
+            'sr_code' => '23-9' . $day . '00', 'full_name' => 'Calendar Student',
+            'dept' => 'CICS', 'vehicle_type' => 'Car',
+            'entry_date' => now()->startOfMonth()->addDays($day - 1)->toDateString(),
+            'entry_time' => '08:00:00',
+            'sticker_no' => 'S26-900', 'sticker_validity' => 'Valid',
+        ]);
+    }
+}
+
+test('every day of the month gets its own calendar cell', function () {
+    seedSummaryMonth();
+
+    $html = $this->get(route('admin.dashboard'))->assertOk()->getContent();
+
+    $days = now()->daysInMonth;
+    // One cell per day (the trailing space stops the day-number, count and
+    // label spans inside each cell from being counted as cells of their own),
+    // plus the seven weekday headers.
+    expect(substr_count($html, 'class="calendar-day '))->toBe($days);
+    expect(substr_count($html, 'class="calendar-dow'))->toBe(7);
+
+    // Two days hold vehicles; the rest say so quietly rather than shouting 0.
+    // (Counted with the cell's own class in front: the sidebar's badge also
+    // carries "is-empty" whenever there is nothing flagged.)
+    expect(substr_count($html, 'calendar-day has-entries'))->toBe(2);
+    expect(substr_count($html, 'calendar-day is-empty'))->toBe($days - 2);
+
+    // Today is marked, and only today.
+    expect(substr_count($html, ' is-today"'))->toBe(1);
+});
+
+test('the summary is arranged as tiles and two aligned card rows', function () {
+    seedSummaryMonth();
+
+    $html = $this->get(route('admin.dashboard'))->assertOk()->getContent();
+
+    // Four stat tiles: totals, days, daily average, denied scans. Counted by
+    // their exact class so the wrapper ("stat-cards") is not one of them.
+    $tiles = substr_count($html, 'class="stat-card"')
+        + substr_count($html, 'class="stat-card stat-card--denied"');
+    expect($tiles)->toBe(4);
+
+    // Two grid rows: calendar + vehicle mix, then trend + denied scans.
+    expect(substr_count($html, 'class="dash-grid"'))->toBe(2);
+
+    // Nothing of the old un-padded structure is left behind.
+    expect($html)->not->toContain('class="data-row"');
+    expect($html)->not->toContain('class="chart-section"');
+});
+
+test('the charts fill their box and the busiest day is named', function () {
+    seedSummaryMonth();
+
+    $html = $this->get(route('admin.dashboard'))->assertOk()->getContent();
+
+    expect($html)->toContain('maintainAspectRatio: false')
+        ->and($html)->toContain('responsive: true')
+        ->and(substr_count($html, 'class="chart-box'))->toBe(3);
+
+    // Two entries on the 5th beats the single one on the 11th.
+    expect($html)->toContain('Busiest day:');
+    expect($html)->toMatch('/Busiest day:\s*<strong>5<\/strong>/');
+
+    // The legends refresh on their own without touching the canvases.
+    expect($html)->toContain('id="vehicle-mix-legend"')
+        ->and($html)->toContain('id="denied-legend"');
+});
+
+test('a month with nothing in it says so instead of drawing empty charts', function () {
+    $html = $this->get(route('admin.dashboard'))->assertOk()->getContent();
+
+    expect($html)->toContain('No entries recorded this month.');
+    expect($html)->toContain('No denied scans this month.');
+    // Both charts carry the code that replaces an empty one with a message,
+    // rather than leaving a blank circle where a chart should be.
+    expect($html)->toContain('chart-empty');
+});

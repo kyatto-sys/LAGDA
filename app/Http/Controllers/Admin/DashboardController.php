@@ -58,6 +58,12 @@ class DashboardController extends Controller
         // Keep the full month's daily counts for the chart before paginating.
         $dailyChartCounts = $dailyLogs->pluck('total')->values()->all();
 
+        // The busiest day of the month — the one line a reader of the trend
+        // chart wants without having to eyeball thirty-one bars.
+        $peak = $dailyLogs->sortByDesc('total')->first();
+        $peakDay   = $peak->day;
+        $peakCount = (int) $peak->total;
+
         // Denied-scan breakdown for the month (complementary analytics).
         $deniedReasonCounts = DeniedEntry::whereYear('denied_at', $year)
             ->whereMonth('denied_at', $month)
@@ -88,7 +94,7 @@ class DashboardController extends Controller
             'month', 'year', 'monthName',
             'motorcyclePct', 'carPct', 'tricyclePct', 'eBikePct',
             'dailyChartCounts', 'deniedReasonCounts', 'deniedTotal',
-            'firstDayOfWeek'
+            'firstDayOfWeek', 'peakDay', 'peakCount'
         ));
     }
 }
