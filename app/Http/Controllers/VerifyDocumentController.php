@@ -70,6 +70,9 @@ class VerifyDocumentController extends Controller
 
         $data = $req->form_data ?? [];
         $plateNumber = $data['plate_number'] ?? null;
+        if ($plateNumber === 'N/A') {
+            $plateNumber = null;
+        }
 
         $duplicatePlate = null;
         if ($plateNumber) {
@@ -113,6 +116,9 @@ class VerifyDocumentController extends Controller
         $fullName = implode(' ', $nameParts);
         $srCode = $data['sr_code'] ?? ($req->user?->sr_code ?? null);
         $plateNumber = $data['plate_number'] ?? null;
+        if ($plateNumber === 'N/A') {
+            $plateNumber = null;
+        }
         $gsuite = $data['gsuite_account'] ?? null;
         $isNewUser = false;
         $isNewVehicle = false;

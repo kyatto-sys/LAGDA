@@ -606,22 +606,51 @@
 
         function syncVisibility() {
             const eb = isEBike();
-            const plateField = document.getElementById('plateNumberField');
-            if (plateField) plateField.style.display = eb ? 'none' : '';
-            const plateInput = form ? form.querySelector('[name="plate_number"]') : document.querySelector('[name="plate_number"]');
-            if (plateInput) plateInput.disabled = eb;
+            const plateInput = document.querySelector('[name="plate_number"]');
+            if (plateInput) {
+                if (eb) {
+                    if (!plateInput.value || plateInput.value === '' || plateInput.value !== 'N/A') {
+                        if (plateInput.value !== 'N/A') plateInput.value = 'N/A';
+                    }
+                    plateInput.readOnly = true;
+                    plateInput.classList.add('ebike-na');
+                } else {
+                    if (plateInput.value === 'N/A') plateInput.value = '';
+                    plateInput.readOnly = false;
+                    plateInput.classList.remove('ebike-na');
+                }
+            }
 
-            guardianSection.style.display = (ownVehicleCheck.checked || eb) ? 'none' : 'block';
+            const guardianInputs = guardianSection ? guardianSection.querySelectorAll('input:not([type="checkbox"]), select, textarea') : [];
+            guardianInputs.forEach((el) => {
+                if (eb) {
+                    if (!el.value || el.value === '' || el.value !== 'N/A') {
+                        if (el.value !== 'N/A') el.value = 'N/A';
+                    }
+                    el.readOnly = true;
+                    el.classList.add('ebike-na');
+                } else {
+                    if (el.value === 'N/A') el.value = '';
+                    el.readOnly = false;
+                    el.classList.remove('ebike-na');
+                }
+            });
+
+            if (!eb && ownVehicleCheck.checked) {
+                guardianSection.style.display = 'none';
+            } else {
+                guardianSection.style.display = 'block';
+            }
 
             const gNote = document.getElementById('guardianNoteRow');
-            if (gNote) gNote.style.display = eb ? 'none' : '';
+            if (gNote) gNote.style.display = '';
             const vNote = document.getElementById('vehicleNoteRow');
-            if (vNote) vNote.style.display = eb ? 'none' : '';
+            if (vNote) vNote.style.display = '';
 
-            ['guardianRequirementsModal', 'vehicleRequirementsModal'].forEach((mid) => {
-                const m = document.getElementById(mid);
-                if (m) m.style.display = eb ? 'none' : '';
-            });
+            const gBtn = document.getElementById('guardianUploadBtn');
+            if (gBtn) { gBtn.disabled = eb; gBtn.style.opacity = eb ? '0.5' : ''; gBtn.style.pointerEvents = eb ? 'none' : ''; }
+            const vBtn = document.getElementById('vehicleUploadBtn');
+            if (vBtn) { vBtn.disabled = eb; vBtn.style.opacity = eb ? '0.5' : ''; vBtn.style.pointerEvents = eb ? 'none' : ''; }
         }
 
         function syncGuardianVisibility() {

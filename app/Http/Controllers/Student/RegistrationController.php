@@ -70,6 +70,17 @@ class RegistrationController extends Controller
         ]);
         $formData['plate_number'] = $request->input('plate_number');
 
+        if ($request->input('vehicle_type') === 'E-Bike') {
+            if (!isset($formData['plate_number']) || $formData['plate_number'] === null || $formData['plate_number'] === '') {
+                $formData['plate_number'] = 'N/A';
+            }
+            foreach (['guardian_name','guardian_contact','guardian_address_street','guardian_address_province','guardian_address_city','guardian_postal_code'] as $gField) {
+                if (!isset($formData[$gField]) || $formData[$gField] === null || $formData[$gField] === '') {
+                    $formData[$gField] = 'N/A';
+                }
+            }
+        }
+
         // The submitted files (OR, CR, license, etc.) are stored on the
         // public disk, and their paths are saved in the `documents` array.
         $documents = [];
@@ -197,6 +208,17 @@ class RegistrationController extends Controller
             $formData['guardian_postal_code']       = $validated['guardian_postal_code'] ?? null;
         }
 
+        if ($validated['vehicle_type'] === 'E-Bike') {
+            if (empty($formData['plate_number'])) {
+                $formData['plate_number'] = 'N/A';
+            }
+            foreach (['guardian_name','guardian_contact','guardian_address_street','guardian_address_province','guardian_address_city','guardian_postal_code'] as $gField) {
+                if (!isset($formData[$gField]) || $formData[$gField] === null || $formData[$gField] === '') {
+                    $formData[$gField] = 'N/A';
+                }
+            }
+        }
+
         $documents = [];
 
         $docsDir = storage_path('app/public/registration_docs');
@@ -295,6 +317,17 @@ class RegistrationController extends Controller
             'vehicle_model'            => $request->vehicle_model,
             'vehicle_type'             => $request->vehicle_type,
         ];
+
+        if ($request->input('vehicle_type') === 'E-Bike') {
+            if (empty($formData['plate_number'])) {
+                $formData['plate_number'] = 'N/A';
+            }
+            foreach (['guardian_name','guardian_contact','guardian_address_street','guardian_address_province','guardian_address_city','guardian_postal_code'] as $gField) {
+                if (!isset($formData[$gField]) || $formData[$gField] === null || $formData[$gField] === '') {
+                    $formData[$gField] = 'N/A';
+                }
+            }
+        }
 
         $documents = [];
 
