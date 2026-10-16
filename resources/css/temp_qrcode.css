@@ -207,15 +207,18 @@
 }
 
 /* Table */
+/* Five rows and no more: the pane is cut to the header plus five rows, and
+   the sixth is what the scrollbar is for, so a hundred slots do not make the
+   page itself scroll. Only the pane scrolls — the frame just clips it to its
+   rounded corners — which is also what stopped two scrollbars from showing
+   side by side at the right edge. */
 .table-wrapper {
     border: 1.5px solid #ddd;
     border-radius: 8px;
     overflow: hidden;
-    max-height: 60vh;
-    overflow-y: auto;
 }
 .table-scroll {
-    max-height: 60vh;
+    max-height: calc(36px * 6);
     overflow-y: auto;
 }
 
@@ -231,6 +234,13 @@
 }
 
 .qr-table thead th {
+    /* Pinned while the rows scroll: five rows is a small window, and the
+       column names are what make it readable. */
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #8B0000;
+    height: 34px;
     padding: 8px 10px;
     font-weight: 600;
     text-align: center;
@@ -257,6 +267,9 @@
 }
 
 .qr-table tbody td {
+    /* One row, exactly, so the pane above can count five of them whatever
+       the row happens to hold — a badge, two buttons or nothing at all. */
+    height: 36px;
     padding: 7px 10px;
     text-align: center;
     color: #333;
