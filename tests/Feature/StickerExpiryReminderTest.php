@@ -136,6 +136,14 @@ it('links to the renewal form and renders the date as real markup', function () 
     // Bold date as markup the mail client can draw, never escaped brackets.
     expect($html)->toContain('<strong style="color: #8B0000;">October 22, 2026</strong>');
     expect($html)->not->toContain('&lt;strong&gt;');
+
+    // The mail says plainly that sign-in comes before the form.
+    expect($html)->toContain('You must be signed in to your student account');
+
+    // The header is the website's own header: the gray band's 3px maroon
+    // underline and the university tag line students see on every page.
+    expect($html)->toContain('border-bottom: 3px solid #8B0000');
+    expect($html)->toContain('The National Engineering University');
 });
 
 // THE RENEWAL FORM REQUIRES SIGN-IN. It reads the account's own vehicles,

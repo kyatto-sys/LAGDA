@@ -20,7 +20,8 @@ Your vehicles:
 An expired sticker is turned away at the scan, so it is worth renewing before {{ $lastDay ? 'tomorrow' : $expiresOn }} rather than after.
 Renewing is also what ends these reminders — nothing else needs to be done to stop them.
 
-Renew your sticker here (you will be asked to sign in first): {{ route('vehicle.renewal') }}
+Renew your sticker here: {{ route('vehicle.renewal') }}
+Note: you must be signed in to your student account (SR-Code / Email and password) to renew — the renewal form opens right after you sign in.
 
 Student: {{ $studentName }} ({{ $srCode }}). This reminder is sent once a day while your sticker is within 15 days of expiry — SR-Code / Email and your password are how you sign in to renew.
 

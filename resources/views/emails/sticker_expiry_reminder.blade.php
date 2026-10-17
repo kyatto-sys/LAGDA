@@ -7,8 +7,10 @@
     TABLE SHELL, INLINE STYLES: email clients (Gmail above all) drop <div>
     layout and most of what a <style> block declares, so the card is laid
     out with presentation tables and every style rides on the element it
-    belongs to. The colours are the panel's own — maroon band, neutral
-    surfaces — so the mail reads as this system's, not as a template.
+    belongs to. The header is the SITE's header transplanted — gray band,
+    3px maroon underline, circular logo, name, tag, system line — and the
+    type is Arial throughout, the font every LAGDA page runs on, so the
+    mail reads as this system's, not as a template.
 
     The renewal button points at the renewal form (/vehiclerenewal). A
     student must sign in first — the form reads their account's own
@@ -29,19 +31,34 @@
         <tr>
             <td align="center">
                 <table role="presentation" width="520" cellpadding="0" cellspacing="0"
-                       style="max-width: 520px; width: 100%; background: #ffffff; border: 1px solid #e6e3dd; border-radius: 14px; overflow: hidden;">
+                       style="max-width: 520px; width: 100%; background: #ffffff; border: 1px solid #e6e3dd; border-radius: 14px; overflow: hidden; font-family: Arial, sans-serif;">
 
-                    {{-- Header: the same maroon band the gate panels carry. --}}
+                    {{-- Header: the site's own header, transplanted — the
+                         same gray band, the same 3px maroon underline, the
+                         same circular logo, name, tag, and system line a
+                         student sees on every LAGDA page (and Arial, the
+                         font the whole site runs on). --}}
                     <tr>
-                        <td style="background: #8B0000; padding: 18px 24px;">
-                            <img src="{{ asset('images/logo.png') }}" width="42" height="42" alt="BatStateU"
-                                 style="border-radius: 50%; vertical-align: middle; border: 0; background: #fff;">
-                            <span style="color: #ffffff; font-size: 15px; font-weight: bold; vertical-align: middle; margin-left: 10px;">
-                                Batangas State University — JPLPC Malvar
-                            </span>
-                            <div style="color: #f0c9c9; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; margin: 6px 0 0 52px;">
-                                Logging Automation for Gate-entry Data Acquisition
-                            </div>
+                        <td style="background: #f5f5f5; border-bottom: 3px solid #8B0000; padding: 12px 22px;">
+                            <table role="presentation" cellpadding="0" cellspacing="0" style="font-family: Arial, sans-serif;">
+                                <tr>
+                                    <td style="vertical-align: middle; padding-right: 12px;">
+                                        <img src="{{ asset('images/logo.png') }}" width="46" height="46" alt="BatStateU"
+                                             style="border-radius: 50%; display: block; border: 0; background: #fff;">
+                                    </td>
+                                    <td style="vertical-align: middle;">
+                                        <div style="font-size: 16px; color: #2b2b2b; font-weight: bold; margin: 0; line-height: 1.2;">
+                                            Batangas State University - JPLPC Malvar
+                                        </div>
+                                        <div style="font-size: 10px; color: #8B0000; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; margin: 2px 0 0;">
+                                            The National Engineering University
+                                        </div>
+                                        <div style="font-size: 11px; color: #666; margin: 3px 0 0;">
+                                            Logging Automation for Gate-entry Data Acquisition System
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
                         </td>
                     </tr>
 
@@ -106,6 +123,15 @@
                                    style="display: inline-block; background: #8B0000; color: #ffffff; padding: 13px 30px; border-radius: 8px; text-decoration: none; font-size: 15px; font-weight: bold; letter-spacing: 0.3px;">
                                     Renew My Sticker
                                 </a>
+                            </p>
+
+                            {{-- Sign-in is the gate in front of the form —
+                                 say it plainly, so a tap from a signed-out
+                                 phone reads as a step, not as a dead end. --}}
+                            <p style="font-size: 12.5px; color: #666; margin: 12px 0 0;">
+                                <strong>Note:</strong> You must be signed in to your student account
+                                (SR-Code / Email and password) to renew — the renewal form opens
+                                right after you sign in.
                             </p>
                         </td>
                     </tr>
