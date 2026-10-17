@@ -265,6 +265,15 @@ select:valid { color: #333; }
     text-transform: uppercase; letter-spacing: .4px;
     background: #fff; padding: 0 5px;
 }
+/* A postal code is filled in for the applicant, so its box carries a hint
+   ("Automatic — pick the city first") instead of sitting blank. The label is
+   lifted out of the way from the start — resting it would print "Postal Code"
+   straight through that hint, which is the overlap this fixes. */
+.float-field.postal-field > label {
+    top: 0; font-size: 10.5px; font-weight: 700; color: #6b7280;
+    text-transform: uppercase; letter-spacing: .4px;
+    background: #fff; padding: 0 5px;
+}
 .address-group > .float-field { flex: 1 1 0; }
 
 /* ---- Professional polish: focus rings, inline errors, stepper, sticky bar ---- */

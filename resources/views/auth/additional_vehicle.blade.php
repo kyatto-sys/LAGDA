@@ -99,7 +99,7 @@
                         >
                             <option value="" disabled selected hidden>Select City *</option>
                         </select><label>City <span class="ast">*</span></label></div>
-                        <div class="float-field"><input type="text" name="guardian_postal_code" readonly placeholder="Automatic" value="{{ old('guardian_postal_code') }}" inputmode="numeric" pattern="\d{4}" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)"><label>Postal Code <span class="ast">*</span></label></div>
+                        <div class="float-field postal-field"><input type="text" name="guardian_postal_code" readonly placeholder="Automatic" value="{{ old('guardian_postal_code') }}" inputmode="numeric" pattern="\d{4}" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)"><label>Postal Code <span class="ast">*</span></label></div>
                     </div>
 
                     <div class="note-row">
