@@ -143,3 +143,72 @@ test('a vehicle with no entry of its own reports none', function () {
     expect(\Illuminate\Support\Str::contains($html, '"sticker":"S26-402","plate"'))->toBeTrue();
     expect($html)->toContain('"lastEntry":null');
 });
+
+// THE TWO SMALL FILTERS IN THE LOGS HEADER actually filter — the box matches
+// what a row shows, the chip picks exactly one day, and neither can reach
+// another student's logs. The header keeps its box through an in-place search,
+// so the controls live OUTSIDE the swapped region and are asserted on the
+// unfiltered page load.
+test('entry logs can be searched and filtered by date from the logs header', function () {
+    $user = User::factory()->create(['sr_code' => '23-55555', 'name' => 'Filter Tester']);
+    Vehicle::factory()->create(['user_id' => $user->id, 'sticker_number' => 'S26-501', 'vehicle_type' => 'Car']);
+
+    foreach ([['2026-10-10', 'Car'], ['2026-10-12', 'Car']] as [$day, $type]) {
+        EntryRecord::create([
+            'sr_code' => $user->sr_code,
+            'full_name' => $user->name,
+            'dept' => 'CICS',
+            'vehicle_type' => $type,
+            'entry_date' => $day,
+            'entry_time' => '08:00:00',
+            'sticker_no' => 'S26-501',
+            'sticker_validity' => 'October 03, 2027',
+        ]);
+    }
+
+    // ANOTHER student carrying the SAME sticker, so a filter that leaked past
+    // the sr_code scope would put this "Truck" row on the page.
+    User::factory()->create(['sr_code' => '23-44444', 'name' => 'Someone Else']);
+    EntryRecord::create([
+        'sr_code' => '23-44444',
+        'full_name' => 'Someone Else',
+        'dept' => 'CABE',
+        'vehicle_type' => 'Truck',
+        'entry_date' => '2026-10-13',
+        'entry_time' => '09:00:00',
+        'sticker_no' => 'S26-501',
+        'sticker_validity' => 'October 03, 2027',
+    ]);
+
+    $logs = fn (string $query = '') => \Illuminate\Support\Str::between(
+        $this->actingAs($user)->get('/dashboard' . $query)->assertOk()->getContent(),
+        '<table class="logs-table">',
+        '</table>'
+    );
+
+    // Unfiltered: both of this student's days, and the other student's row
+    // nowhere on the page.
+    $all = $logs();
+    expect($all)->toContain('October 10, 2026');
+    expect($all)->toContain('October 12, 2026');
+    expect($all)->not->toContain('Truck');
+
+    // Both controls live in the header — outside the table — on every load.
+    $page = $this->actingAs($user)->get('/dashboard')->assertOk()->getContent();
+    expect($page)->toContain('name="search"');
+    expect($page)->toContain('name="date"');
+
+    // The box narrows to matching rows only — still never past sr_code.
+    $found = $logs('?search=S26-501');
+    expect($found)->toContain('October 10, 2026');
+    expect($found)->toContain('October 12, 2026');
+    expect($found)->not->toContain('Truck');
+
+    // The chip picks exactly that one day.
+    $day = $logs('?date=2026-10-12');
+    expect($day)->toContain('October 12, 2026');
+    expect($day)->not->toContain('October 10, 2026');
+
+    // A nonsense date is ignored rather than crashing the dashboard.
+    expect($logs('?date=not-a-date'))->toContain('October 10, 2026');
+});

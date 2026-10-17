@@ -336,6 +336,90 @@ body {
     border-radius: 2px;
     background: #8B0000;
 }
+/* The small filters tucked beside the title: a welded search box + glyph
+   and a date chip, both 26px so the row stays light — this header is a
+   toolbar in miniature, not the full-size one the admin pages carry. */
+.logs-filters {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.logs-search { display: inline-flex; align-items: center; }
+.logs-search input[type="text"] {
+    height: 26px;
+    width: 130px;
+    border: 1.5px solid #d1d5db;
+    border-right: 0;
+    border-radius: 7px 0 0 7px;
+    padding: 0 8px;
+    font-size: 11px;
+    color: #333;
+    outline: none;
+}
+.logs-search input[type="text"]:focus { border-color: #8B0000; }
+.logs-search input[type="text"]::placeholder { color: #9ca3af; }
+.logs-search-btn {
+    height: 26px;
+    width: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    color: #8B0000;
+    border: 1.5px solid #8B0000;
+    border-radius: 0 7px 7px 0;
+    cursor: pointer;
+    font-size: 10px;
+    transition: background 0.15s, color 0.15s;
+}
+.logs-search-btn:hover { background: #8B0000; color: #fff; }
+/* The date chip wears the same two faces as the admin one: the native
+   input lies invisibly over the chip, so a tap opens the picker. */
+.logs-date {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 26px;
+    padding: 0 8px;
+    background: #fff;
+    border: 1.5px solid #d1d5db;
+    border-radius: 7px;
+    color: #8B0000;
+    font-size: 11px;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+.logs-date:hover {
+    border-color: #8B0000;
+    box-shadow: 0 0 0 3px rgba(139, 0, 0, 0.08);
+}
+.logs-date input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+/* The clear chip, only while a filter is on. */
+.logs-reset {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 22px;
+    width: 22px;
+    border: 1.5px solid #d1d5db;
+    border-radius: 999px;
+    color: #4b5563;
+    background: #fff;
+    font-size: 10px;
+    text-decoration: none;
+    transition: color 0.15s, border-color 0.15s;
+}
+.logs-reset:hover { color: #8B0000; border-color: #8B0000; }
 .logs-table { width: 100%; border-collapse: collapse; }
 /* Six log rows at a time — the rest scroll under a header that stays put,
    the same window every other table in the app is read through, sized down
@@ -495,7 +579,12 @@ body {
 
     .logs-table thead th,
     .logs-table tbody td { padding: 4px 6px; font-size: 10px; }
-    .logs-header { font-size: 11px; padding: 10px 10px 8px; }
+    .logs-header { font-size: 11px; padding: 10px 10px 8px; flex-wrap: wrap; row-gap: 8px; }
+    /* On a phone the controls drop onto their own line and the box grows
+       into whatever room is left, so nothing gets clipped. */
+    .logs-filters { width: 100%; margin-left: 0; }
+    .logs-search { flex: 1; min-width: 0; }
+    .logs-search input[type="text"] { width: 100%; min-width: 0; }
 
     .info-box { padding: 8px 10px; }
     .info-box-title { font-size: 12px; }

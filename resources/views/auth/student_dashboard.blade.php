@@ -18,7 +18,7 @@
          without it the <i> renders as nothing and the dropdown looks like
          it has no way to open. --}}
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    @vite(['resources/css/student_dashboard.css', 'resources/js/app.js', 'resources/js/auto_refresh.js'])
+    @vite(['resources/css/student_dashboard.css', 'resources/js/app.js', 'resources/js/auto_refresh.js', 'resources/js/live_search.js'])
 </head>
 <body>
 
@@ -177,9 +177,47 @@
             </div>
 
             <!-- Entry Logs Table (CENTRALIZED: same entry_records table as admin) -->
-            <div class="logs-section" id="student-entry-logs" data-refresh>
-                <div class="logs-header">RECENT ENTRY LOGS</div>
-                <div class="table-scroll logs-scroll">
+            {{-- data-refresh lives on the TABLE, not on this whole card: the
+                 filters below sit in the header, and a region swap that took
+                 the header too would destroy the box mid-typing. Same reason
+                 the admin pages keep their toolbar outside the region. --}}
+            <div class="logs-section">
+                <div class="logs-header">
+                    RECENT ENTRY LOGS
+                    <form method="GET" action="{{ route('dashboard') }}" class="logs-filters">
+                        <div class="logs-search">
+                            <input type="text" name="search" placeholder="Search" value="{{ request('search') }}" class="live-search-input">
+                            <button type="submit" class="logs-search-btn" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        </div>
+                        <div class="logs-date" title="Filter by date">
+                            <i class="fa-solid fa-calendar-days" aria-hidden="true"
+                               onclick="var i=this.parentElement.querySelector('input[type=date]'); if(i.showPicker){try{i.showPicker()}catch(e){i.click()}}else{i.click()}"></i>
+                            <input type="date" name="date" value="{{ request('date') }}"
+                                   max="{{ \Carbon\Carbon::today()->toDateString() }}"
+                                   onchange="this.form.submit()" aria-label="Filter by date">
+                        </div>
+                        {{-- Always in the markup: the header sits OUTSIDE the
+                             swapped region, so a chip rendered only "when the
+                             server saw a filter" could never appear after an
+                             in-place search. The two lines of script below
+                             show and hide it from the actual field values. --}}
+                        <a href="{{ route('dashboard') }}" class="logs-reset" title="Clear filters" style="display:none"><i class="fa-solid fa-xmark"></i></a>
+                    </form>
+                </div>
+                <script>
+                    (function () {
+                        var f = document.querySelector('.logs-filters');
+                        if (!f) return;
+                        var s = f.querySelector('input[name="search"]');
+                        var d = f.querySelector('input[name="date"]');
+                        var r = f.querySelector('.logs-reset');
+                        function sync() { r.style.display = (s.value || d.value) ? '' : 'none'; }
+                        s.addEventListener('input', sync);
+                        d.addEventListener('change', sync);
+                        sync();
+                    })();
+                </script>
+                <div class="table-scroll logs-scroll" id="student-entry-logs" data-refresh>
                 <table class="logs-table">
                     <thead>
                         <tr>

@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Log;
 class DashboardController extends Controller
 {
     // Main page: get the student's data and show it in student_dashboard.
-    public function index()
+    public function index(Request $request)
     {
         $user = auth()->user();
         $vehicles = $user->vehicles()->oldest()->get();
@@ -30,7 +30,27 @@ class DashboardController extends Controller
         // Logs can never drift from what the admin sees (same sticker,
         // same vehicle type, same validity). entry_logs stays only for the
         // live/online lookups the gate systems use.
-        $entryLogs = EntryRecord::where('sr_code', $user->sr_code)->latest()->get();
+        $logs = EntryRecord::where('sr_code', $user->sr_code);
+
+        // The small box in the logs header searches what the row shows —
+        // the same columns every other list in the app offers its reader.
+        if (is_string($search = $request->query('search')) && trim($search) !== '') {
+            $like = '%' . trim($search) . '%';
+            $logs->where(function ($q) use ($like) {
+                $q->where('entry_date', 'like', $like)
+                    ->orWhere('entry_time', 'like', $like)
+                    ->orWhere('vehicle_type', 'like', $like)
+                    ->orWhere('sticker_no', 'like', $like);
+            });
+        }
+
+        // One day, picked from the chip beside the box — same shape
+        // (yyyy-mm-dd) as every dated list in the app.
+        if (is_string($date = $request->query('date')) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+            $logs->whereDate('entry_date', $date);
+        }
+
+        $entryLogs = $logs->latest()->get();
 
         // LAST ENTRY FOLLOWS THE VEHICLE ON SCREEN. The dashboard's selector
         // switches vehicles without reloading, so the Last Entry box must

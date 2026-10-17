@@ -32,8 +32,10 @@ const INPUT_SELECTOR = '.live-search-input';
 /** A page searches in place only if its results are one of these — the same
  *  regions auto_refresh repaints. The sidebar badges alone do not count:
  *  swapping those and leaving the table stale would look like a search that
- *  silently did nothing. */
-const TABLE_SELECTOR = '[data-refresh].table-section, [data-refresh] .data-table';
+ *  silently did nothing. `.logs-table` is the student dashboard's entry log —
+ *  the one reader-facing list whose region wraps its table directly instead
+ *  of the admin `.data-table` / `.table-section` classes. */
+const TABLE_SELECTOR = '[data-refresh].table-section, [data-refresh] .data-table, [data-refresh] .logs-table';
 
 const REGION_SELECTOR = '[data-refresh]';
 
