@@ -32,6 +32,13 @@ Single test: `php artisan test --filter "test name"`
 - `npm run build` — Vite production build
 - `npm run dev` — Vite dev (already part of `composer run dev`)
 
+## Git conventions
+- **Always `git pull` before `git push`** — no exceptions, on every push.
+- Standard flow: `git pull` → verify/build → `git commit` → `git push`.
+- If the pull brings in new commits, re-verify your change is still intact before committing.
+- Never force push, and never amend or rebase other people's commits (shared repo with groupmates).
+- Only stage the files you actually changed — check `git status` before `git add`.
+
 ## Key routes (`routes/`)
 - `web.php` — main routes (welcome, dashboard, profile, admin-login, setup)
 - `auth.php` — Breeze auth routes (login, register, password reset, email verification, logout)
