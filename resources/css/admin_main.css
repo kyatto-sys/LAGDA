@@ -980,6 +980,17 @@
     border-radius: 10px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.08);
 }
+/* When table-section sits inside records-panel (Verify page), remove its own
+   border so the table blends into the same rounded container as the title and
+   filters — matching the Logged Entry Records page design where title,
+   filters, and table are all inside one container. */
+.records-panel .table-section {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    margin: 0;
+    padding: 0;
+}
 /* The window a table is read through. Pagination is gone from every list in
    the app — an admin comparing today with yesterday should not have to page
    between them — so a long list is one long list, and this is what keeps it
@@ -1002,6 +1013,12 @@
     position: sticky;
     top: 0;
     z-index: 2;
+}
+/* Logs table header: same persistent red underline as data-table, so it stays
+   visible when scrolling through long lists. */
+.table-scroll .logs-table thead th {
+    border-bottom: none;
+    box-shadow: 0 2px 0 #8B0000;
 }
 .data-table {
     width: 100%;

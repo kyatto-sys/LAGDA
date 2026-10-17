@@ -254,7 +254,10 @@
     top: 0;
     z-index: 1;
     background: #e5e0da;
-    border-bottom: 2px solid #8B0000;
+    border-bottom: none;
+    /* box-shadow persists under overflow:auto on the scroll container, so
+       the red underline stays visible when scrolling. */
+    box-shadow: 0 2px 0 #8B0000;
     height: 34px;
     padding: 8px 10px;
     font-weight: 600;
