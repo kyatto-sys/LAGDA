@@ -32,12 +32,23 @@ class ManageAccountsController extends Controller
     // sticker numbers comma-separated in the same cell.
     public function index(Request $request)
     {
-        $users = User::whereHas('vehicles', function ($q) use ($request) {
-                if ($search = $request->search) {
-                    $q->where('name', 'like', "%{$search}%")
+        // The list is one row per account that has a vehicle. The search
+        // used to sit INSIDE whereHas('vehicles'), which asked the vehicles
+        // table for a name and an email it has never had — any search on
+        // this page was a 500. The name and account live on the user and
+        // the sticker on the vehicle, so each half searches its own table,
+        // and the "has a vehicle" rule stays a rule of its own.
+        $users = User::when($request->filled('search'), function ($q) use ($request) {
+                // Name, account, and the sticker number shown in the third
+                // column — the thing an admin most often has in hand when
+                // they come to this page.
+                $search = $request->search;
+                $q->where(function ($u) use ($search) {
+                    $u->where('name', 'like', "%{$search}%")
                       ->orWhere('email', 'like', "%{$search}%");
-                }
+                })->orWhereHas('vehicles', fn ($v) => $v->where('sticker_number', 'like', "%{$search}%"));
             })
+            ->whereHas('vehicles')
             ->with(['vehicles' => fn ($q) => $q->oldest()])
             ->latest()
             ->get();

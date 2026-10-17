@@ -49,7 +49,11 @@ class VerifyDocumentController extends Controller
                 $q->orWhere('form_data->sr_code', 'like', '%' . $search . '%');
                 $q->orWhere('form_data->first_name', 'like', '%' . $search . '%');
                 $q->orWhere('form_data->last_name', 'like', '%' . $search . '%');
-                $q->orWhere('form_data->plate_number', 'like', '%' . $search . '%');
+                $q->orWhere('form_data->plate_number', 'like', '%' . $search . '%')
+                  // The Type and Submission Date columns too, so the box
+                  // answers the same list the eye reads.
+                  ->orWhere('type', 'like', '%' . $search . '%')
+                  ->orWhere('created_at', 'like', '%' . $search . '%');
             });
         }
 

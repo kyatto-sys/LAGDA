@@ -34,8 +34,10 @@ const INPUT_SELECTOR = '.live-search-input';
  *  swapping those and leaving the table stale would look like a search that
  *  silently did nothing. `.logs-table` is the student dashboard's entry log —
  *  the one reader-facing list whose region wraps its table directly instead
- *  of the admin `.data-table` / `.table-section` classes. */
-const TABLE_SELECTOR = '[data-refresh].table-section, [data-refresh] .data-table, [data-refresh] .logs-table';
+ *  of the admin `.data-table` / `.table-section` classes. `.qr-table` is the
+ *  guest-slot board, whose rows carry the slot data as attributes rather
+ *  than the admin classes. */
+const TABLE_SELECTOR = '[data-refresh].table-section, [data-refresh] .data-table, [data-refresh] .logs-table, [data-refresh] .qr-table';
 
 const REGION_SELECTOR = '[data-refresh]';
 

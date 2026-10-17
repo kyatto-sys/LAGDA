@@ -90,7 +90,13 @@
                     </div>
                 </div>
 
-                <div class="table-section frames-section">
+                {{-- The whole results block — empty state, phone table and
+                     gallery — is ONE region the live search repaints as the
+                     reader types, so the list follows the box with no page
+                     reload. It has to wrap the empty state too: a search
+                     that matches nothing renders one, and a region missing
+                     from the fresh page could not be swapped in. --}}
+                <div class="table-section frames-section" id="admin-frames-region" data-refresh>
                     @if(($frames ?? collect())->isEmpty())
                     <div class="empty-state" style="text-align:center; padding:60px 20px; color:#6b7280;">
                         <i class="fa-solid fa-camera" style="font-size:48px; margin-bottom:16px; display:block; color:#d1d5db;"></i>

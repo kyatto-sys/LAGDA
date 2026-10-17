@@ -28,9 +28,17 @@ class ManageRecordsController extends Controller
         if ($userType === 'guest') {
             $query = \App\Models\GuestRecord::query();
 
+            // The guest list shows four columns, and the box searches all
+            // four — a guest has no SR code or plate, so a name-only box
+            // used to leave half the row unreadable to the filter.
             if ($request->filled('search')) {
                 $search = $request->search;
-                $query->where('full_name', 'like', "%$search%");
+                $query->where(function ($q) use ($search) {
+                    $q->where('full_name', 'like', "%$search%")
+                      ->orWhere('qr_code', 'like', "%$search%")
+                      ->orWhere('entry_date', 'like', "%$search%")
+                      ->orWhere('entry_time', 'like', "%$search%");
+                });
             }
             if ($selectedDate) {
                 $query->whereDate('entry_date', $selectedDate);
@@ -44,13 +52,21 @@ class ManageRecordsController extends Controller
         // excluded; they live in guest_records + the guest tab.
         $query = EntryRecord::excludeGuests();
 
+        // Every column the table shows is searchable — the box used to read
+        // four of the nine, and a sticker number (the thing a student is most
+        // likely to be asked about) was not one of them.
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('sr_code', 'like', "%$search%")
                   ->orWhere('full_name', 'like', "%$search%")
                   ->orWhere('dept', 'like', "%$search%")
-                  ->orWhere('plate_number', 'like', "%$search%");
+                  ->orWhere('plate_number', 'like', "%$search%")
+                  ->orWhere('vehicle_type', 'like', "%$search%")
+                  ->orWhere('entry_date', 'like', "%$search%")
+                  ->orWhere('entry_time', 'like', "%$search%")
+                  ->orWhere('sticker_no', 'like', "%$search%")
+                  ->orWhere('sticker_validity', 'like', "%$search%");
             });
         }
         if ($selectedDate) {
@@ -109,11 +125,19 @@ class ManageRecordsController extends Controller
 
             if ($request->filled('search')) {
                 $search = $request->search;
+                // Same wide search as the list: the file and the rows on
+                // screen are the same report, so the same words find the
+                // same rows in both.
                 $query->where(function ($q) use ($search) {
                     $q->where('sr_code', 'like', "%$search%")
                       ->orWhere('full_name', 'like', "%$search%")
                       ->orWhere('dept', 'like', "%$search%")
-                      ->orWhere('plate_number', 'like', "%$search%");
+                      ->orWhere('plate_number', 'like', "%$search%")
+                      ->orWhere('vehicle_type', 'like', "%$search%")
+                      ->orWhere('entry_date', 'like', "%$search%")
+                      ->orWhere('entry_time', 'like', "%$search%")
+                      ->orWhere('sticker_no', 'like', "%$search%")
+                      ->orWhere('sticker_validity', 'like', "%$search%");
                 });
             }
 

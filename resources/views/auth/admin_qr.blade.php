@@ -150,8 +150,10 @@
                 </div>
             </form>
 
-            <!-- Table -->
-            <div class="table-wrapper">
+            <!-- Table. The whole block is one region the live search
+                 repaints as the reader types — the rows follow the box
+                 with no page reload. -->
+            <div class="table-wrapper" id="qr-slots-table" data-refresh>
                 <div class="table-scroll">
                 <table class="qr-table">
                     <thead>
@@ -278,21 +280,27 @@
 
         let selectedSlotId = null;
 
-        document.querySelectorAll('.slot-row').forEach(row => {
-            row.addEventListener('click', function(e) {
-                if (e.target.closest('form') || e.target.closest('.btn-delete')) return;
+        // ONE delegated listener rather than one per row. The live search
+        // repaints the table region as the reader types, and per-row
+        // bindings would leave the freshly swapped rows dead until a
+        // reload — a selection that silently stopped working mid-search
+        // is worse than no listener at all.
+        document.addEventListener('click', function(e) {
+            const row = e.target.closest('.slot-row');
+            if (!row) return;
+            if (e.target.closest('form') || e.target.closest('.btn-delete')) return;
 
-                document.querySelectorAll('.slot-row').forEach(r => r.classList.remove('selected-row'));
-                this.classList.add('selected-row');
+            document.querySelectorAll('.slot-row').forEach(r => r.classList.remove('selected-row'));
+            row.classList.add('selected-row');
 
-                var flashMsgs = document.querySelectorAll('.assigned-msg, .error-msg');
-                flashMsgs.forEach(function(el) { el.style.display = 'none'; });
+            var flashMsgs = document.querySelectorAll('.assigned-msg, .error-msg');
+            flashMsgs.forEach(function(el) { el.style.display = 'none'; });
 
-                const slotId = this.dataset.slotId;
-                const slotCode = this.dataset.slotCode;
-                const status = this.dataset.status;
-                const guestName = this.dataset.guestName || '';
-                const qrSrc = this.dataset.qrSrc;
+            const slotId = row.dataset.slotId;
+            const slotCode = row.dataset.slotCode;
+            const status = row.dataset.status;
+            const guestName = row.dataset.guestName || '';
+            const qrSrc = row.dataset.qrSrc;
 
                 selectedSlotId = slotId;
                 document.getElementById('selectedSlotId').value = slotId;
@@ -335,7 +343,6 @@
                     if (printBtn) printBtn.style.display = 'none';
                     if (placeholder) placeholder.style.display = 'flex';
                 }
-            });
         });
 
         document.getElementById('assignForm').addEventListener('submit', function(e) {

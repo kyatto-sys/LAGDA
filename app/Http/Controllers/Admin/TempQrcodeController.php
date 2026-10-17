@@ -19,8 +19,12 @@ class TempQrcodeController extends Controller
     public function index(Request $request)
     {
         $slots = GuestSlot::when($request->search, function ($q) use ($request) {
+                // Every column the table shows: the guest's name, the slot
+                // code, and the status badge (so "occupied" or "deactivated"
+                // finds the slots in that state).
                 $q->where('guest_name', 'like', "%{$request->search}%")
-                  ->orWhere('slot_code', 'like', "%{$request->search}%");
+                  ->orWhere('slot_code', 'like', "%{$request->search}%")
+                  ->orWhere('status', 'like', "%{$request->search}%");
             })
             ->orderBy('slot_code')
             ->get();

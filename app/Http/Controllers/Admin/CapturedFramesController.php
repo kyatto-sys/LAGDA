@@ -21,6 +21,8 @@ class CapturedFramesController extends Controller
         if ($request->search) {
             $query->where(function ($q) use ($request) {
                 $q->where('camera_name', 'like', '%' . $request->search . '%')
+                  ->orWhere('captured_date', 'like', '%' . $request->search . '%')
+                  ->orWhere('captured_time', 'like', '%' . $request->search . '%')
                   ->orWhere('id', $request->search);
             });
         }
@@ -136,6 +138,8 @@ class CapturedFramesController extends Controller
         if ($request->search) {
             $query->where(function ($q) use ($request) {
                 $q->where('camera_name', 'like', '%' . $request->search . '%')
+                  ->orWhere('captured_date', 'like', '%' . $request->search . '%')
+                  ->orWhere('captured_time', 'like', '%' . $request->search . '%')
                   ->orWhere('id', $request->search);
             });
         }

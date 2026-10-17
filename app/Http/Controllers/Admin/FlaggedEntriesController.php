@@ -80,8 +80,15 @@ class FlaggedEntriesController extends Controller
             // re-entries, and an admin looking at the second one needs to be
             // able to see the first without scrolling back through the day.
             ->when($request->search, function ($q) use ($request) {
+                // Every column the table shows: the student, the vehicle,
+                // the sticker, the reason, and the day and time of the scan.
                 $q->where('full_name', 'like', "%{$request->search}%")
-                  ->orWhere('sr_code', 'like', "%{$request->search}%");
+                  ->orWhere('sr_code', 'like', "%{$request->search}%")
+                  ->orWhere('department', 'like', "%{$request->search}%")
+                  ->orWhere('vehicle_type', 'like', "%{$request->search}%")
+                  ->orWhere('sticker_number', 'like', "%{$request->search}%")
+                  ->orWhere('flag_reason', 'like', "%{$request->search}%")
+                  ->orWhere('scanned_at', 'like', "%{$request->search}%");
             })
             ->when($selectedDate, fn ($q) => $q->whereDate('scanned_at', $selectedDate))
             ->get(['id', 'scanned_at'])
@@ -90,9 +97,15 @@ class FlaggedEntriesController extends Controller
         $deniedKeys = DeniedEntry::outstanding()
             ->when($request->search, function ($q) use ($request) {
                 // The same box. A refused scan is about a student too, so
-                // searching this table is what an admin means by it.
+                // searching this table is what an admin means by it — every
+                // column of it, for the same reason as the entry list above.
                 $q->where('full_name', 'like', "%{$request->search}%")
-                  ->orWhere('sr_code', 'like', "%{$request->search}%");
+                  ->orWhere('sr_code', 'like', "%{$request->search}%")
+                  ->orWhere('department', 'like', "%{$request->search}%")
+                  ->orWhere('vehicle_type', 'like', "%{$request->search}%")
+                  ->orWhere('sticker_no', 'like', "%{$request->search}%")
+                  ->orWhere('flag_reason', 'like', "%{$request->search}%")
+                  ->orWhere('denied_at', 'like', "%{$request->search}%");
             })
             ->when($selectedDate, fn ($q) => $q->whereDate('denied_at', $selectedDate))
             ->get(['id', 'denied_at'])
@@ -143,6 +156,16 @@ class FlaggedEntriesController extends Controller
             // Filtering on flagged_at instead would let a frame captured in
             // September appear under a September heading with an October
             // warning date, which reads as a mistake.
+            ->when($request->search, function ($q) use ($request) {
+                // The same box the Entry Flags tab uses, over this tab's own
+                // columns: the frame number, the day and time it was taken,
+                // and who raised the warning and when.
+                $q->where('id', 'like', "%{$request->search}%")
+                  ->orWhere('captured_date', 'like', "%{$request->search}%")
+                  ->orWhere('captured_time', 'like', "%{$request->search}%")
+                  ->orWhere('flagged_at', 'like', "%{$request->search}%")
+                  ->orWhere('flagged_by', 'like', "%{$request->search}%");
+            })
             ->when($selectedDate, fn ($q) => $q->whereDate('captured_date', $selectedDate))
             ->orderByDesc('flagged_at')
             ->get(['id', 'image_path', 'captured_date', 'captured_time', 'flagged_at', 'flagged_by']);
@@ -187,8 +210,15 @@ class FlaggedEntriesController extends Controller
                 ->where(fn ($q) => $q->whereNull('flag_reason')
                     ->orWhere('flag_reason', '!=', EntryFlag::GATE_BYPASS))
                 ->when($request->search, function ($q) use ($request) {
+                    // Same wide search as the page: the file and the rows on
+                    // screen are the same report (see index()).
                     $q->where('full_name', 'like', "%{$request->search}%")
-                      ->orWhere('sr_code', 'like', "%{$request->search}%");
+                      ->orWhere('sr_code', 'like', "%{$request->search}%")
+                      ->orWhere('department', 'like', "%{$request->search}%")
+                      ->orWhere('vehicle_type', 'like', "%{$request->search}%")
+                      ->orWhere('sticker_number', 'like', "%{$request->search}%")
+                      ->orWhere('flag_reason', 'like', "%{$request->search}%")
+                      ->orWhere('scanned_at', 'like', "%{$request->search}%");
                 })
                 ->when($selectedDate, fn ($q) => $q->whereDate('scanned_at', $selectedDate))
                 ->get(['id', 'scanned_at'])
@@ -197,7 +227,12 @@ class FlaggedEntriesController extends Controller
             $deniedKeys = DeniedEntry::outstanding()
                 ->when($request->search, function ($q) use ($request) {
                     $q->where('full_name', 'like', "%{$request->search}%")
-                      ->orWhere('sr_code', 'like', "%{$request->search}%");
+                      ->orWhere('sr_code', 'like', "%{$request->search}%")
+                      ->orWhere('department', 'like', "%{$request->search}%")
+                      ->orWhere('vehicle_type', 'like', "%{$request->search}%")
+                      ->orWhere('sticker_no', 'like', "%{$request->search}%")
+                      ->orWhere('flag_reason', 'like', "%{$request->search}%")
+                      ->orWhere('denied_at', 'like', "%{$request->search}%");
                 })
                 ->when($selectedDate, fn ($q) => $q->whereDate('denied_at', $selectedDate))
                 ->get(['id', 'denied_at'])
