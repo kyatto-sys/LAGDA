@@ -337,11 +337,12 @@ body {
     background: #8B0000;
 }
 .logs-table { width: 100%; border-collapse: collapse; }
-/* Ten log rows at a time — the rest scroll under a header that stays put,
-   the same window every other table in the app is read through. */
+/* Six log rows at a time — the rest scroll under a header that stays put,
+   the same window every other table in the app is read through, sized down
+   to six so the card does not swallow the dashboard. */
 .logs-scroll {
     overflow: auto;
-    max-height: calc(31px * 10 + 32px);   /* ten rows, plus the header */
+    max-height: calc(31px * 6 + 32px);   /* six rows, plus the header */
 }
 .logs-table thead tr { background: #e5e0da; }
 .logs-table thead th {
