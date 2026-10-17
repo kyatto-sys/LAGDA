@@ -107,13 +107,13 @@ it('test-sends a sample to the team inbox', function () {
     });
 });
 
-// THE RENEWAL BUTTON OPENS THE PUBLIC RENEWAL FORM. /renewal sits behind the
-// auth middleware, so a student tapping the button from a phone mail app —
-// very often signed out — used to land on the login page instead of the
-// form the reminder is about. And the date must arrive as real markup: the
-// old template put <strong> tags INSIDE a {{ }} string, which Blade escapes,
-// so the reader saw the brackets themselves.
-it('links to the public renewal form and renders the date as real markup', function () {
+// THE RENEWAL BUTTON OPENS THE RENEWAL FORM. A student must sign in first
+// (the form reads their own vehicles), so the route sits behind auth —
+// a guest tap goes to /login and lands back on the form afterwards.
+// And the date must arrive as real markup: the old template put <strong>
+// tags INSIDE a {{ }} string, which Blade escapes, so the reader saw the
+// brackets themselves.
+it('links to the renewal form and renders the date as real markup', function () {
     $html = view('emails.sticker_expiry_reminder', [
         'studentName' => 'Test Student',
         'srCode'      => '23-64458',
@@ -129,11 +129,26 @@ it('links to the public renewal form and renders the date as real markup', funct
         ]],
     ])->render();
 
-    // The public form, not the signed-in page behind auth.
+    // The renewal form itself — sign-in is the only gate in front of it.
     expect($html)->toContain(route('vehicle.renewal'));
     expect($html)->not->toContain(route('renewal.create'));
 
     // Bold date as markup the mail client can draw, never escaped brackets.
     expect($html)->toContain('<strong style="color: #8B0000;">October 22, 2026</strong>');
     expect($html)->not->toContain('&lt;strong&gt;');
+});
+
+// THE RENEWAL FORM REQUIRES SIGN-IN. It reads the account's own vehicles,
+// but the route sat open to guests — the closure called ->vehicles() on a
+// null auth()->user(), so a guest (like one tapping the mail button) got
+// a 500 instead of the form. Guests now bounce to /login and return here.
+it('bounces a guest to the login page instead of a server error', function () {
+    $this->get('/vehiclerenewal')->assertRedirect(route('login'));
+});
+
+it('shows the renewal form to a signed-in student', function () {
+    $user = User::factory()->create();
+    Vehicle::factory()->create(['user_id' => $user->id]);
+
+    $this->actingAs($user)->get('/vehiclerenewal')->assertOk();
 });

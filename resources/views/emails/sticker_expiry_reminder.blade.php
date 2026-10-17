@@ -10,10 +10,12 @@
     belongs to. The colours are the panel's own — maroon band, neutral
     surfaces — so the mail reads as this system's, not as a template.
 
-    The renewal button points at the PUBLIC renewal form (/vehiclerenewal),
-    not the signed-in /renewal page: a student opening the mail on a phone
-    is very often not signed in, and an auth wall between the tap and the
-    form is a step the reminder cannot afford.
+    The renewal button points at the renewal form (/vehiclerenewal). A
+    student must sign in first — the form reads their account's own
+    vehicles — so the tap goes: sign in once, then straight to the form.
+    (The route used to be reachable by guests, which fataled on a null
+    user; it now sits behind auth and returns the reader here after
+    login.)
 --}}
 <!DOCTYPE html>
 <html lang="en">

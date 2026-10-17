@@ -31,7 +31,11 @@ use Illuminate\Support\Facades\Route;
 Route::redirect('/', '/login');
 
 // Public student pages (not yet logged in):
-// the registration form (for a NEW student) and the renewal form.
+// the registration form (for a NEW student).
+// The renewal form is NOT public: it reads the account's own vehicles, so
+// a student must sign in first — guests are bounced to /login and returned
+// to the form right after. (Serving it to a guest used to fatal: the
+// closure called ->vehicles() on a null auth()->user().)
 Route::redirect('/vehicle/renewal', '/vehiclerenewal');
 Route::get('/vehiclerenewal', function () {
     $user = auth()->user();
@@ -39,7 +43,7 @@ Route::get('/vehiclerenewal', function () {
     $vehicle = $vehicles->first();
 
     return view('auth.vehicleRenewal', compact('user', 'vehicle', 'vehicles'));
-})->name('vehicle.renewal');
+})->middleware('auth')->name('vehicle.renewal');
 Route::get('/vehicleregistration', fn () => view('auth.vehicleRegistration'))->name('vehicle.register');
 Route::post('/vehicleregistration', [RegistrationController::class, 'store'])->name('vehicle.register.post');
 
