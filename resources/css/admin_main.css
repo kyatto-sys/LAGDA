@@ -1039,10 +1039,12 @@
     z-index: 2;
 }
 /* Logs table header: same persistent red underline as data-table, so it stays
-   visible when scrolling through long lists. */
+   visible when scrolling through long lists. 3px solid (up from 2px) with a
+   soft maroon glow under it — a hairline reads as a border, a bar reads as
+   this table's own rule, and the glow keeps it legible on bright screens. */
 .table-scroll .logs-table thead th {
     border-bottom: none;
-    box-shadow: 0 2px 0 #8B0000;
+    box-shadow: 0 3px 0 #8B0000, 0 4px 12px rgba(139, 0, 0, 0.30);
 }
 .data-table {
     width: 100%;
@@ -1060,8 +1062,10 @@
     border-bottom: none;
     /* box-shadow instead of border-bottom: overflow:auto on .table-scroll
        clips borders on sticky elements, but box-shadow still paints, so the
-       red underline stays visible when the admin scrolls down the list. */
-    box-shadow: 0 2px 0 #8B0000;
+       red underline stays visible when the admin scrolls down the list.
+       3px solid with a soft glow under it: thick enough to read as the
+       table's own rule rather than a stray border line. */
+    box-shadow: 0 3px 0 #8B0000, 0 4px 12px rgba(139, 0, 0, 0.30);
     position: sticky;
     top: 0;
     z-index: 3;
