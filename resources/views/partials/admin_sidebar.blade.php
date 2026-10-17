@@ -48,7 +48,7 @@
         <div class="sidebar-group-label">Accounts</div>
         <ul>
             <li class="{{ request()->routeIs('admin.manage_accounts') || request()->routeIs('admin.manage_accounts.show') ? 'active' : '' }}">
-                <a href="{{ route('admin.manage_accounts') }}"><i class="fa-solid fa-users"></i><span>Manage Account</span></a>
+                <a href="{{ route('admin.manage_accounts') }}"><i class="fa-solid fa-users"></i><span>Manage Accounts</span></a>
             </li>
         </ul>
 
