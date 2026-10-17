@@ -137,9 +137,6 @@
                         @endif
                     </td>
                     <td class="actions">
-                        <a href="{{ route('admin.manage_records.edit', $record) }}" class="btn-edit">
-                            <i class="fa-solid fa-pen"></i>
-                        </a>
                         <form method="POST" action="{{ route('admin.manage_records.destroy', $record) }}"
                               onsubmit="return confirm('Delete this record?')">
                             @csrf @method('DELETE')
