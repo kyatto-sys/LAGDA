@@ -31,6 +31,12 @@ beforeEach(function () {
     ]);
 });
 
+afterEach(function () {
+    // The coding-day test pins the clock to a Monday — put it back so the
+    // rest of the file runs on the real date.
+    \Carbon\Carbon::setTestNow();
+});
+
 test('guard can scan a valid encrypted sr_code|sticker_number QR', function () {
     $qr = Crypt::encryptString($this->user->sr_code . '|' . $this->vehicle->sticker_number);
 
@@ -91,17 +97,16 @@ test('guard scanning an unknown QR returns error', function () {
 });
 
 test('guard scanning on coding day is denied', function () {
-    // Determine sticker ending matching today's coding day
-    $today = now()->format('l');
-    $codingMap = [
-        'Monday'    => 'S26-009',
-        'Tuesday'   => 'S26-007',
-        'Wednesday' => 'S26-005',
-        'Thursday'  => 'S26-003',
-        'Friday'    => 'S26-001',
-    ];
-    $sticker = $codingMap[$today] ?? 'S26-007';
+    // Pinned to a Monday so this reads the same whatever day the suite
+    // runs. Number coding is Monday to Friday — on a weekend run there
+    // is nothing to deny at all, and the old "pick today's sticker"
+    // version of this test was checking a Tuesday sticker against a
+    // Saturday, which the booth rightly waves through. CodingDay bans
+    // endings 0 and 9 on a Monday (same fixed day GuardCodingDayTest
+    // pins to).
+    \Carbon\Carbon::setTestNow('2026-10-12 09:00:00');
 
+    $sticker = 'S26-000';   // ending 0 -> Monday's coding day
     $this->vehicle->update(['sticker_number' => $sticker]);
     $qr = Crypt::encryptString($this->user->sr_code . '|' . $sticker);
 
