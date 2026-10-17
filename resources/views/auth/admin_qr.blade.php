@@ -226,7 +226,6 @@
             </div>
             </div>
         </div>
-    </div>
 
     <!-- Confirmation Modal -->
     <div class="modal-overlay" id="confirmModal">
