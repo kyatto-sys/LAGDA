@@ -126,20 +126,30 @@ test('the fourth tile counts flagged entries, in both tables that hold them', fu
 });
 
 test('the calendar grades each day by a fixed count, not by the month around it', function () {
-    // One day in each band, seeded at the edges: 9 is the last day of the
-    // light tier, 19 the last of the middle one, 20 the first of the deep
-    // one. Under the old share-of-the-busiest rule these three days graded
-    // 1 -> heat-1, 19 -> heat-3 and 20 -> heat-3, so the count on a cell
-    // could not be read without knowing the rest of the month first.
-    foreach ([5 => 9, 11 => 19, 17 => 20] as $day => $count) {
+    // One day in each band, seeded at the edges: 999 is the last day of the
+    // light tier, 1999 the last of the middle one, 2000 the first of the deep
+    // one. Each band is a fixed entry count (a handful of vehicles, a normal
+    // day, a heavy one at this school), so the colour on a cell can be read
+    // without knowing the rest of the month first. Rows are bulk-inserted:
+    // five thousand of them one-by-one would make this test about speed.
+    foreach ([5 => 999, 11 => 1999, 17 => 2000] as $day => $count) {
+        $rows = [];
         foreach (range(1, $count) as $i) {
-            EntryRecord::create([
-                'sr_code' => '23-9' . $day . str_pad((string) $i, 3, '0', STR_PAD_LEFT),
+            $rows[] = [
+                'sr_code' => '23-9' . $day . str_pad((string) $i, 4, '0', STR_PAD_LEFT),
                 'full_name' => 'Calendar Student', 'dept' => 'CICS', 'vehicle_type' => 'Car',
                 'entry_date' => now()->startOfMonth()->addDays($day - 1)->toDateString(),
                 'entry_time' => '08:00:00',
                 'sticker_no' => 'S26-900', 'sticker_validity' => 'Valid',
-            ]);
+                'created_at' => now(), 'updated_at' => now(),
+            ];
+            if (count($rows) >= 500) {
+                EntryRecord::insert($rows);
+                $rows = [];
+            }
+        }
+        if (count($rows) > 0) {
+            EntryRecord::insert($rows);
         }
     }
 
@@ -153,9 +163,9 @@ test('the calendar grades each day by a fixed count, not by the month around it'
     // The legend states the bands beside their swatches — the numbers are
     // the point of the scale, so the page cannot show the colours without
     // saying what each one counts.
-    expect($html)->toContain('1–9')
-        ->and($html)->toContain('10–19')
-        ->and($html)->toContain('20+')
+    expect($html)->toContain('1–999')
+        ->and($html)->toContain('1,000–1,999')
+        ->and($html)->toContain('2,000+')
         ->and($html)->toContain('entries per day');
 
     // Both weekend columns say so in their header...

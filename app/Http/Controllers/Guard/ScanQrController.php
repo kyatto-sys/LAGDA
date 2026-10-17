@@ -43,10 +43,11 @@ class ScanQrController extends Controller
      *
      * Verification methods (in order of priority):
      *   1. Encrypted QR (Crypt::decryptString)
-     *   2. Plain text: sr_code|sticker_number
-     *   3. Plain text: sticker number only
-     *   4. Manual SR code (prefixed with "sr:")
-     *   5. Plain text: plate number
+     *
+     * The plain-text fallbacks (sr_code|sticker, sticker-only, "sr:" SR code,
+     * plate number) went away with the manual input box: every QR this app
+     * prints is encrypted, so anything that fails to decrypt was never a code
+     * we issued.
      */
     public function lookup(Request $request)
     {
@@ -148,46 +149,7 @@ class ScanQrController extends Controller
                 return $this->deny($request, "No student found with SR code: $srCode");
             }
         } catch (\Throwable $e) {
-            // The QR is not encrypted —” continue to the plain-text fallbacks.
-        }
-
-        // --- METHOD 2: plain text "sr_code|sticker_number" ---
-        if (!$vehicle) {
-            $parts = explode('|', $qrCode);
-            if (count($parts) === 2) {
-                $srCode = $parts[0];
-                $stickerNumber = $parts[1];
-                $user = User::where('sr_code', $srCode)->first();
-                if ($user) {
-                    $vehicle = Vehicle::where('user_id', $user->id)
-                        ->where('sticker_number', $stickerNumber)
-                        ->first();
-                }
-            }
-        }
-
-        // --- METHOD 3: plain text sticker number only (e.g. "S26-001") ---
-        if (!$vehicle) {
-            $vehicle = Vehicle::with('user')->where('sticker_number', $qrCode)->first();
-        }
-
-        // --- METHOD 4: manual SR code entry (prefixed with "sr:") ---
-        if (!$vehicle && str_starts_with($qrCode, 'sr:')) {
-            $srCode = substr($qrCode, 3);   // remove the "sr:" prefix
-            $user = User::where('sr_code', $srCode)->first();
-            if ($user) {
-                $vehicle = $user->vehicles()->first();
-                if (!$vehicle) {
-                    return $this->deny($request, "Student found ($srCode) but has no registered vehicles.");
-                }
-                return $this->logEntry($request, $vehicle, $user);
-            }
-            return $this->deny($request, "No student found with SR code: $srCode");
-        }
-
-        // --- METHOD 5: plate number ---
-        if (!$vehicle) {
-            $vehicle = Vehicle::with('user')->where('plate_number', $qrCode)->first();
+            // Not one of ours — fall through to the deny below.
         }
 
         // Nothing was really found —” log the attempt and deny.
