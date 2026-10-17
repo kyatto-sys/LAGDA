@@ -231,15 +231,17 @@
     flex-wrap: nowrap;
     align-items: center;
 }
-/* The search box and its magnifier sit side by side with breathing room —
-   no more welded-together look that felt cramped on the eyes. */
-.list-toolbar .filters-left { gap: 8px; }
+/* The search box and its magnifier are ONE control again: welded together
+   with no gap, the wrapper gives up its right edge, and the button takes the
+   right corners — so the pair reads as a single field with a maroon end cap.
+   The date/type filter sits SEPARATE from this joined pair. */
+.list-toolbar .filters-left { gap: 0; }
 .list-toolbar .filters-left .search-wrapper {
-    border-radius: 8px;
-    border-right: 1.5px solid #d1d5db;
+    border-radius: 8px 0 0 8px;
+    border-right: 0;
 }
 .list-toolbar .filters-left .btn-search--icon {
-    border-radius: 8px;
+    border-radius: 0 8px 8px 0;
 }
 /* The label sits BESIDE its field rather than above it — that is what turns
    two stacked lines into one. */
@@ -476,12 +478,27 @@
     height: 30px;
     position: relative;
 }
+/* Default (portrait / narrow): hide the text input, show only the calendar icon. */
 .date-filter__input {
     position: absolute;
     opacity: 0;
     width: 1px;
     height: 1px;
     pointer-events: none;
+}
+/* Desktop: show the full date input next to the calendar icon. */
+@media (min-width: 769px) {
+    .date-filter__input {
+        position: relative;
+        opacity: 1;
+        width: auto;
+        height: auto;
+        pointer-events: auto;
+        min-width: 150px;
+    }
+    .date-filter {
+        gap: 8px;
+    }
 }
 .date-filter__btn {
     display: inline-flex;

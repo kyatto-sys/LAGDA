@@ -61,10 +61,10 @@
                     <input type="text" name="search" placeholder="Search" value="{{ request('search') }}" class="live-search-input">
                 </div>
                 <button type="submit" class="btn-search btn-search--icon" title="Search" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
-                @include('partials.date_filter', ['resetUrl' => route('admin.manage_records', request()->except(['date', 'page']))])
             </div>
 
             <div class="filters-right">
+                @include('partials.date_filter', ['resetUrl' => route('admin.manage_records', request()->except(['date', 'page']))])
             </div>
 
             {{-- Student / Guest toggle --}}
