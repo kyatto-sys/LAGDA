@@ -253,24 +253,23 @@ body {
 }
 
 /* Button */
-/* neutralized button: white surface, maroon accent */
+/* primary CTA: solid maroon, white text */
 .btn-signin {
     width: 100%;
     padding: 12px;
-    background: #fff;
-    color: #8B0000;
-    border: 1.5px solid #8B0000;
+    background: #8B0000;
+    color: #fff;
+    border: none;
     border-radius: 8px;
     font-size: 15px;
     font-weight: bold;
     cursor: pointer;
     margin-top: 4px;
-    transition: background 0.2s, color 0.2s;
+    transition: background 0.2s;
 }
 
 .btn-signin:hover {
-    background: #8B0000;
-    color: #fff;
+    background: #6d0000;
 }
 
 /* Links */
