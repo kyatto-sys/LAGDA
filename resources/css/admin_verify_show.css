@@ -13,10 +13,30 @@
 /* Override vehicleRegistration.css for admin panel context */
 body {
     background: none !important;
-    background-color: transparent !important;
+    /* The campus photo stays gone; the body keeps the PANEL's own grey so
+       these pages share the same backdrop as every other admin page (the
+       transparent body used to leave the choice to whatever sat under it). */
+    background-color: #f0f0f0 !important;
+    /* The public form sets body { font-family: 'Segoe UI' }, which took the
+       body over from header_sidebar.css's Arial at equal specificity. The
+       panel's type is Arial; these two pages render their copy in it too. */
+    font-family: Arial, sans-serif !important;
     min-height: auto !important;
 }
 body::before { display: none !important; }
+/* THE HEADER. vehicleRegistration.css carries its own
+   `.header { position: relative; z-index: 1 }` for the public form, and on
+   both detail pages it loads AFTER header_sidebar.css — same specificity, so
+   it won outright. The admin header stopped sticking to the top and fell
+   below everything it is supposed to stay above (the sidebar overlay
+   included), which is why Account Detail and Request Detail read as a
+   different layout from the rest of the panel. This file loads last of all,
+   so restating the admin rule here gives every page the same chrome. */
+.header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 100 !important;
+}
 .page-wrap {
     padding: 0 !important;
     min-height: auto !important;
