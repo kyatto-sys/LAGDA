@@ -2,7 +2,18 @@
     EMAIL (HTML): Sticker expiry reminder — the daily countdown sent to a
     student whose sticker is inside the 15-day window, down to the last
     day. Renewing is the only thing that stops it, so the mail says that
-    plainly instead of offering a link nobody needs to press.
+    plainly instead of offering an unsubscribe nobody needs to press.
+
+    TABLE SHELL, INLINE STYLES: email clients (Gmail above all) drop <div>
+    layout and most of what a <style> block declares, so the card is laid
+    out with presentation tables and every style rides on the element it
+    belongs to. The colours are the panel's own — maroon band, neutral
+    surfaces — so the mail reads as this system's, not as a template.
+
+    The renewal button points at the PUBLIC renewal form (/vehiclerenewal),
+    not the signed-in /renewal page: a student opening the mail on a phone
+    is very often not signed in, and an auth wall between the tap and the
+    form is a step the reminder cannot afford.
 --}}
 <!DOCTYPE html>
 <html lang="en">
@@ -11,58 +22,108 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sticker Expiry Reminder</title>
 </head>
-<body style="font-family: Arial, sans-serif; background: #f5f5f5; padding: 40px;">
-    <div style="max-width: 500px; margin: auto; background: white; border-radius: 12px; padding: 32px; box-shadow: 0 2px 12px rgba(0,0,0,0.1);">
+<body style="margin: 0; padding: 0; background: #efece8; font-family: Arial, Helvetica, sans-serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background: #efece8; padding: 32px 16px;">
+        <tr>
+            <td align="center">
+                <table role="presentation" width="520" cellpadding="0" cellspacing="0"
+                       style="max-width: 520px; width: 100%; background: #ffffff; border: 1px solid #e6e3dd; border-radius: 14px; overflow: hidden;">
 
-        {{-- The countdown, as a chip: the one fact the rest of the mail hangs on. --}}
-        <p style="margin: 0 0 14px;">
-            <span style="display: inline-block; background: {{ $lastDay ? '#b45309' : '#8B0000' }}; color: #fff; padding: 6px 16px; border-radius: 50px; font-size: 12px; font-weight: bold; letter-spacing: 1px;">
-                {{ $lastDay ? 'TOMORROW' : strtoupper($daysLeft . ' ' . \Illuminate\Support\Str::plural('DAY', $daysLeft) . ' LEFT') }}
-            </span>
-        </p>
+                    {{-- Header: the same maroon band the gate panels carry. --}}
+                    <tr>
+                        <td style="background: #8B0000; padding: 18px 24px;">
+                            <img src="{{ asset('images/logo.png') }}" width="42" height="42" alt="BatStateU"
+                                 style="border-radius: 50%; vertical-align: middle; border: 0; background: #fff;">
+                            <span style="color: #ffffff; font-size: 15px; font-weight: bold; vertical-align: middle; margin-left: 10px;">
+                                Batangas State University — JPLPC Malvar
+                            </span>
+                            <div style="color: #f0c9c9; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; margin: 6px 0 0 52px;">
+                                Logging Automation for Gate-entry Data Acquisition
+                            </div>
+                        </td>
+                    </tr>
 
-        <h2 style="color: #8B0000; margin-top: 0;">
-            {{ $lastDay ? 'Your sticker expires tomorrow' : 'Your sticker expires in ' . $daysLeft . ' ' . \Illuminate\Support\Str::plural('day', $daysLeft) }}
-        </h2>
+                    {{-- Body --}}
+                    <tr>
+                        <td style="padding: 26px 28px 0;">
+                            {{-- The countdown, as a chip: the one fact the rest of the mail hangs on. --}}
+                            <p style="margin: 0 0 14px;">
+                                <span style="display: inline-block; background: {{ $lastDay ? '#b45309' : '#8B0000' }}; color: #ffffff; padding: 6px 16px; border-radius: 50px; font-size: 11.5px; font-weight: bold; letter-spacing: 1.2px;">
+                                    {{ $lastDay ? 'LAST DAY' : strtoupper($daysLeft . ' ' . \Illuminate\Support\Str::plural('DAY', $daysLeft) . ' LEFT') }}
+                                </span>
+                            </p>
 
-        <p>Hello <strong>{{ $studentName }}</strong>,</p>
+                            <h2 style="color: #8B0000; font-size: 22px; margin: 0 0 12px;">
+                                {{ $lastDay ? 'Your sticker expires tomorrow' : 'Your sticker expires in ' . $daysLeft . ' ' . \Illuminate\Support\Str::plural('day', $daysLeft) }}
+                            </h2>
 
-        <p>
-            {{ $lastDay
-                ? 'Tomorrow, ' . $expiresOn . ', is the last day of validity for your vehicle sticker. Renew today so your QR code keeps working at the gate.'
-                : 'Your vehicle sticker expires on <strong>' . $expiresOn . '</strong> (' . $expiresDay . ') — ' . $daysLeft . ' ' . \Illuminate\Support\Str::plural('day', $daysLeft) . ' from today.' }}
-        </p>
+                            <p style="color: #333; font-size: 14px; margin: 0 0 8px;">
+                                Hello <strong>{{ $studentName }}</strong>,
+                            </p>
 
-        <div style="background: #f9f9f9; border-radius: 8px; padding: 16px; margin: 20px 0;">
-            @foreach ($vehicles as $vehicle)
-                <div style="{{ $loop->last ? '' : 'border-bottom: 1px solid #e6e6e6; padding-bottom: 12px; margin-bottom: 12px;' }}">
-                    <p style="margin: 6px 0;"><strong>Sticker Number:</strong> {{ $vehicle['sticker'] }}</p>
-                    <p style="margin: 6px 0;"><strong>Plate Number:</strong> {{ $vehicle['plate'] }}</p>
-                    <p style="margin: 6px 0;"><strong>Vehicle:</strong> {{ $vehicle['label'] }}</p>
-                    <p style="margin: 6px 0;"><strong>Expires on:</strong> {{ $vehicle['expires'] }}</p>
-                </div>
-            @endforeach
-        </div>
+                            {{-- The date is bolded IN the markup, not with tags
+                                 inside a {{ }} string — Blade escapes those,
+                                 and the reader sees the brackets themselves. --}}
+                            <p style="color: #444; font-size: 14px; line-height: 1.6; margin: 0 0 4px;">
+                                @if ($lastDay)
+                                    Tomorrow, {{ $expiresOn }}, is the last day of validity for your vehicle sticker. Renew today so your QR code keeps working at the gate.
+                                @else
+                                    Your vehicle sticker expires on <strong style="color: #8B0000;">{{ $expiresOn }}</strong> ({{ $expiresDay }}) — {{ $daysLeft }} {{ \Illuminate\Support\Str::plural('day', $daysLeft) }} from today.
+                                @endif
+                            </p>
+                        </td>
+                    </tr>
 
-        <p>
-            An expired sticker is turned away at the scan, so it is worth renewing
-            before {{ $lastDay ? 'tomorrow' : $expiresOn }} rather than after.
-            Renewing is also what ends these reminders — nothing else needs to be
-            done to stop them.
-        </p>
+                    {{-- The vehicles, as one ruled card with the theme's left accent. --}}
+                    <tr>
+                        <td style="padding: 14px 28px 0;">
+                            <div style="background: #f7f6f4; border: 1px solid #e6e3dd; border-left: 4px solid #8B0000; border-radius: 8px; padding: 12px 18px;">
+                                @foreach ($vehicles as $vehicle)
+                                    <div style="{{ $loop->last ? '' : 'border-bottom: 1px solid #e6e3dd; padding-bottom: 12px; margin-bottom: 12px;' }}">
+                                        <p style="margin: 5px 0; font-size: 13.5px; color: #333;"><strong>Sticker Number:</strong> {{ $vehicle['sticker'] }}</p>
+                                        <p style="margin: 5px 0; font-size: 13.5px; color: #333;"><strong>Plate Number:</strong> {{ $vehicle['plate'] }}</p>
+                                        <p style="margin: 5px 0; font-size: 13.5px; color: #333;"><strong>Vehicle:</strong> {{ $vehicle['label'] }}</p>
+                                        <p style="margin: 5px 0; font-size: 13.5px; color: #333;"><strong>Expires on:</strong> {{ $vehicle['expires'] }}</p>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </td>
+                    </tr>
 
-        <p>
-            <a href="{{ route('renewal.create') }}"
-               style="display: inline-block; background: #8B0000; color: white; padding: 10px 24px; border-radius: 50px; text-decoration: none; font-weight: bold;">
-                Renew My Sticker
-            </a>
-        </p>
+                    <tr>
+                        <td style="padding: 16px 28px 0;">
+                            <p style="color: #555; font-size: 13px; line-height: 1.6; margin: 0 0 20px;">
+                                An expired sticker is turned away at the scan, so it is worth renewing
+                                before {{ $lastDay ? 'tomorrow' : $expiresOn }} rather than after.
+                                Renewing is also what ends these reminders — nothing else needs to be
+                                done to stop them.
+                            </p>
 
-        <p style="font-size: 12px; color: #777; margin-top: 26px;">
-            Student: {{ $studentName }} ({{ $srCode }}). This reminder is sent once
-            a day while your sticker is within 15 days of expiry — SR-Code / Email
-            and your password are how you sign in to renew.
-        </p>
-    </div>
+                            <p style="margin: 0 0 8px;">
+                                <a href="{{ route('vehicle.renewal') }}"
+                                   style="display: inline-block; background: #8B0000; color: #ffffff; padding: 13px 30px; border-radius: 8px; text-decoration: none; font-size: 15px; font-weight: bold; letter-spacing: 0.3px;">
+                                    Renew My Sticker
+                                </a>
+                            </p>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding: 22px 28px 26px;">
+                            <p style="font-size: 12px; color: #777; line-height: 1.6; border-top: 1px solid #eee; padding-top: 16px; margin: 0;">
+                                Student: {{ $studentName }} ({{ $srCode }}). This reminder is sent once
+                                a day while your sticker is within 15 days of expiry — renewing is the
+                                only thing that stops it.
+                            </p>
+                            <p style="font-size: 11px; color: #999; margin: 8px 0 0;">
+                                Automated message from LAGDA · Questions? Reply to lagda.tneu2026@gmail.com
+                            </p>
+                        </td>
+                    </tr>
+
+                </table>
+            </td>
+        </tr>
+    </table>
 </body>
 </html>

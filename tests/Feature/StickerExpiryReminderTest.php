@@ -106,3 +106,34 @@ it('test-sends a sample to the team inbox', function () {
         return $mail->hasTo('23-64458@g.batstate-u.edu.ph');
     });
 });
+
+// THE RENEWAL BUTTON OPENS THE PUBLIC RENEWAL FORM. /renewal sits behind the
+// auth middleware, so a student tapping the button from a phone mail app —
+// very often signed out — used to land on the login page instead of the
+// form the reminder is about. And the date must arrive as real markup: the
+// old template put <strong> tags INSIDE a {{ }} string, which Blade escapes,
+// so the reader saw the brackets themselves.
+it('links to the public renewal form and renders the date as real markup', function () {
+    $html = view('emails.sticker_expiry_reminder', [
+        'studentName' => 'Test Student',
+        'srCode'      => '23-64458',
+        'daysLeft'    => 5,
+        'lastDay'     => false, // as the mailable computes it: 5 days out is not the last day
+        'expiresOn'   => 'October 22, 2026',
+        'expiresDay'  => 'Wednesday',
+        'vehicles'    => [[
+            'sticker' => 'S26-001',
+            'plate'   => 'ABC-1234',
+            'label'   => 'Motorcycle',
+            'expires' => 'October 22, 2026',
+        ]],
+    ])->render();
+
+    // The public form, not the signed-in page behind auth.
+    expect($html)->toContain(route('vehicle.renewal'));
+    expect($html)->not->toContain(route('renewal.create'));
+
+    // Bold date as markup the mail client can draw, never escaped brackets.
+    expect($html)->toContain('<strong style="color: #8B0000;">October 22, 2026</strong>');
+    expect($html)->not->toContain('&lt;strong&gt;');
+});
