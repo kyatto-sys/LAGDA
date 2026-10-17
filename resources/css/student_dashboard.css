@@ -312,15 +312,29 @@ body {
 
 /* Entry Logs */
 .logs-section { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
-/* neutral surface; maroon accent title */
+/* The title sits on the card's own white surface — the same calm idiom as
+   the info-box titles beside it (dark text, hairline divider). The theme is
+   carried by a small maroon accent tick instead of a second beige band, so
+   the table's own beige header below is the only strip left, and the two
+   stop stacking into one heavy block. */
 .logs-header {
-    background: #e5e0da;
-    color: #8B0000;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #333;
     font-size: 13px;
     font-weight: bold;
-    padding: 10px 16px;
-    letter-spacing: 0.5px;
-    border-bottom: 2px solid #8B0000;
+    letter-spacing: 0.4px;
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid #eee;
+}
+.logs-header::before {
+    content: "";
+    flex: 0 0 auto;
+    width: 4px;
+    height: 1.1em;
+    border-radius: 2px;
+    background: #8B0000;
 }
 .logs-table { width: 100%; border-collapse: collapse; }
 /* Ten log rows at a time — the rest scroll under a header that stays put,
@@ -343,6 +357,9 @@ body {
 }
 .logs-table tbody tr:nth-child(even) { background: #fafafa; }
 .logs-table tbody tr:nth-child(odd)  { background: #fff; }
+/* A faint maroon-tinted lift while the pointer is on a row — the only
+   motion on an otherwise still table, so the eye can track its line. */
+.logs-table tbody tr:hover { background: #faf4f4; }
 .logs-table tbody td { font-size: 11px; color: #333; padding: 8px 12px; white-space: nowrap; }
 .logs-table thead th { white-space: nowrap; }
 /* The row number: the first column, as on every table in the admin panel. */
@@ -477,7 +494,7 @@ body {
 
     .logs-table thead th,
     .logs-table tbody td { padding: 4px 6px; font-size: 10px; }
-    .logs-header { font-size: 11px; padding: 8px 10px; }
+    .logs-header { font-size: 11px; padding: 10px 10px 8px; }
 
     .info-box { padding: 8px 10px; }
     .info-box-title { font-size: 12px; }
