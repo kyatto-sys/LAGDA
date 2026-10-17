@@ -314,7 +314,7 @@ body {
 .logs-section { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
 /* neutral surface; maroon accent title */
 .logs-header {
-    background: #f6f4f4;
+    background: #e5e0da;
     color: #8B0000;
     font-size: 13px;
     font-weight: bold;
@@ -329,10 +329,10 @@ body {
     overflow: auto;
     max-height: calc(31px * 10 + 32px);   /* ten rows, plus the header */
 }
-.logs-table thead tr { background: #f6f4f4; }
+.logs-table thead tr { background: #e5e0da; }
 .logs-table thead th {
     position: sticky; top: 0; z-index: 2;
-    background: #f6f4f4;
+    background: #e5e0da;
     color: #333; font-size: 12px;
     padding: 8px 12px; text-align: left;
     border-bottom: 2px solid #8B0000;

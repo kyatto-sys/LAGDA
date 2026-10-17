@@ -1,4 +1,34 @@
 /* CSS: Header + Sidebar — the styling of the sidebars (admin/guard) and the navigation bar. */
+
+/* ── Scrollbars ──────────────────────────────────────────────────────────
+   Thin, rounded, quiet: a grey thumb on a near-invisible track that only
+   deepens to maroon when pointed at. Default OS scrollbars are chunky and
+   fight the neutral surfaces everywhere else on the page. */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #c9c4c0 transparent;
+}
+*::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+*::-webkit-scrollbar-track {
+    background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+    background: #c9c4c0;
+    border-radius: 8px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+    background: #8B0000;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+}
+*::-webkit-scrollbar-corner {
+    background: transparent;
+}
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 body {

@@ -84,24 +84,10 @@
                             <input type="text" name="search" placeholder="Search" value="{{ request('search') }}" class="live-search-input">
                         </div>
                         <button type="submit" class="btn-search btn-search--icon" title="Search" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        @include('partials.date_filter', ['resetUrl' => route('admin.flagged_entries', request()->except(['date', 'page']))])
                     </div>
 
                     <div class="filters-right">
-                        <div class="filter-group">
-                            <label>Filter by Date:</label>
-                            <div class="filter-date-row">
-                                <div class="select-wrapper">
-                                    <i class="fa-solid fa-calendar-days"></i>
-                                    <input type="date" name="date" value="{{ $selectedDate ?? '' }}"
-                                           max="{{ \Carbon\Carbon::today()->toDateString() }}"
-                                           onchange="this.form.submit()">
-                                </div>
-                                @if(!empty($selectedDate))
-                                    <a href="{{ route('admin.flagged_entries', request()->except(['date', 'page'])) }}"
-                                       class="filter-reset" title="Show all dates"><i class="fa-solid fa-xmark"></i> All dates</a>
-                                @endif
-                            </div>
-                        </div>
                     </div>
             </form>
 

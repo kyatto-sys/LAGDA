@@ -243,7 +243,7 @@
 }
 
 .qr-table thead tr {
-    background: #f6f4f4;
+    background: #e5e0da;
     color: #333;
 }
 
@@ -253,7 +253,7 @@
     position: sticky;
     top: 0;
     z-index: 1;
-    background: #f6f4f4;
+    background: #e5e0da;
     border-bottom: 2px solid #8B0000;
     height: 34px;
     padding: 8px 10px;
@@ -391,9 +391,9 @@
     background: #fff;
     color: #8B0000;
     border: 1px solid #d9a8a8;
-    padding: 3px 8px;
-    border-radius: 4px;
-    font-size: 10px;
+    padding: 2px 9px;
+    border-radius: 5px;
+    font-size: 11px;
     font-weight: 600;
     cursor: pointer;
     transition: background 0.2s, border-color 0.2s;
@@ -563,10 +563,10 @@
     align-items: center;
     justify-content: center;
     gap: 5px;
-    height: 28px;
-    padding: 0 12px;
-    border-radius: 6px;
-    font-size: 12px;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 5px;
+    font-size: 11px;
     font-weight: 600;
     line-height: 1;
     white-space: nowrap;

@@ -402,6 +402,16 @@
             const flaggedCtx = contextOf('flaggedReasonsChart');
             const flaggedLabels = {{ \Illuminate\Support\Js::from(($flaggedReasonCounts ?? collect())->keys()->values()) }};
             const flaggedData = {{ \Illuminate\Support\Js::from(($flaggedReasonCounts ?? collect())->values()->values()) }};
+            // Reason -> colour, matching the flag chips on the Flagged Entries
+            // table so a slice and its row read as the same thing.
+            const reasonColors = {
+                'Coding day': '#7c3aed',
+                'Multiple Entry': '#2563eb',
+                'Expired sticker': '#ea580c',
+                'Expired account': '#dc2626',
+                'Gate Bypass (No QR Scan)': '#0f766e',
+                'Not recorded': '#6b7280'
+            };
             if (flaggedCtx && flaggedData.length) {
                 new Chart(flaggedCtx, {
                     type: 'doughnut',
@@ -409,7 +419,7 @@
                         labels: flaggedLabels,
                         datasets: [{
                             data: flaggedData,
-                            backgroundColor: ['#dc2626', '#e67e22', '#7c3aed', '#0f766e', '#2563eb'],
+                            backgroundColor: flaggedLabels.map(l => reasonColors[l] || '#6b7280'),
                             borderWidth: 1,
                             borderColor: '#fff'
                         }]

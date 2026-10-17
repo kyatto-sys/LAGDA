@@ -76,15 +76,9 @@
                             <input type="text" name="search" placeholder="Search" value="{{ request('search') }}" class="live-search-input">
                         </div>
                         <button type="submit" class="btn-search btn-search--icon" title="Search" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        @include('partials.date_filter', ['resetUrl' => route('guard.records', request()->except(['date', 'page']))])
                     </div>
                     <div class="filters-right">
-                        <div class="filter-group">
-                            <label>Filter by Date:</label>
-                            <div class="select-wrapper">
-                                <i class="fa-solid fa-calendar-days"></i>
-                                <input type="date" name="date" value="{{ request('date') }}" onchange="this.form.submit()">
-                            </div>
-                        </div>
                         <div class="type-toggle">
                             <button type="submit" name="user_type" value="student"
                                 class="toggle-btn {{ request('user_type', 'student') === 'student' ? 'active' : '' }}">
