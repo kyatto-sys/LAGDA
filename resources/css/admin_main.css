@@ -181,21 +181,22 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 20px;
-    height: 18px;
-    padding: 0 6px;
-    border-radius: 9px;
-    background: rgba(139, 0, 0, 0.10);
+    min-width: 22px;
+    height: 20px;
+    padding: 0 7px;
+    border-radius: 10px;
+    background: #f5e8e8;
     color: #8B0000;
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 800;
     line-height: 1;
+    border: 1px solid #ecd5d5;
 }
-/* On the active tab the count inverts with the button, or it would sit as dark
-   red on dark red and read as empty. */
+/* On the active tab the count pops against the lighter wash. */
 .flag-tabs-form .toggle-btn.active .tab-count {
-    background: rgba(255, 255, 255, 0.24);
-    color: #fff;
+    background: #ecd5d5;
+    color: #7a0000;
+    border-color: #d9a8a8;
 }
 
 /* The control bar every list page opens with — search, filter, the tabs or
@@ -230,17 +231,15 @@
     flex-wrap: nowrap;
     align-items: center;
 }
-/* The search box and its magnifier are ONE control: no gap between them, the
-   wrapper gives up its right edge, and the button takes the right corners —
-   so the pair reads as a single field with a maroon end cap rather than two
-   controls that happen to sit near each other. */
-.list-toolbar .filters-left { gap: 0; }
+/* The search box and its magnifier sit side by side with breathing room —
+   no more welded-together look that felt cramped on the eyes. */
+.list-toolbar .filters-left { gap: 8px; }
 .list-toolbar .filters-left .search-wrapper {
-    border-radius: 8px 0 0 8px;
-    border-right: 0;
+    border-radius: 8px;
+    border-right: 1.5px solid #d1d5db;
 }
 .list-toolbar .filters-left .btn-search--icon {
-    border-radius: 0 8px 8px 0;
+    border-radius: 8px;
 }
 /* The label sits BESIDE its field rather than above it — that is what turns
    two stacked lines into one. */
@@ -793,16 +792,15 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    /* Small end-cap on the joined search field: it stays a solid maroon
-       accent while the text buttons around it go outline, so the box keeps
-       the "maroon cap" the joined design relies on. */
-    background: #8B0000;
-    color: #fff;
+    /* Soft outline button instead of solid maroon cap — easier on the eyes
+       while keeping the search control recognizable. */
+    background: #fff;
+    color: #8B0000;
     border: 1.5px solid #8B0000;
-    transition: background 0.2s, color 0.2s;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
 }
 .btn-search--icon:hover {
-    background: #6e0000;
+    background: #8B0000;
     color: #fff;
 }
 .list-toolbar .btn-search--icon { width: 30px; padding: 0; }
@@ -1001,7 +999,14 @@
     background: #e5e0da;
     color: #333; font-size: 13px;
     padding: 12px 20px; text-align: center; font-weight: bold;
-    border-bottom: 2px solid #8B0000;
+    border-bottom: none;
+    /* box-shadow instead of border-bottom: overflow:auto on .table-scroll
+       clips borders on sticky elements, but box-shadow still paints, so the
+       red underline stays visible when the admin scrolls down the list. */
+    box-shadow: 0 2px 0 #8B0000;
+    position: sticky;
+    top: 0;
+    z-index: 3;
 }
 .data-table tbody tr:nth-child(even) { background: #fafafa; }
 .data-table tbody tr:nth-child(odd)  { background: #fff; }
@@ -2170,7 +2175,7 @@
     .calendar-dow { font-size: 9px; padding: 4px 1px; }
     .calendar-day { min-height: 42px; padding: 13px 3px 5px; }
     .calendar-day-num { top: 3px; left: 4px; font-size: 8.5px; }
-    .calendar-day-count { font-size: 11px; padding: 3px 7px; }
+    .calendar-day-count { font-size: 10px; width: 28px; height: 28px; padding: 0; border-radius: 50%; }
     .calendar-foot { font-size: 10px; padding-top: 6px; }
     .calendar-scale i { width: 11px; height: 11px; }
     .chart-note { font-size: 11px; padding-top: 6px; }
@@ -2261,26 +2266,28 @@
    figures so 9 -> 10 does not nudge the pill sideways. */
 .calendar-day-num {
     position: absolute;
-    top: 4px;
-    left: 6px;
-    font-size: 9.5px;
+    top: 3px;
+    left: 5px;
+    font-size: 9px;
     font-weight: 700;
     color: #7a7a7a;
     line-height: 1;
     font-variant-numeric: tabular-nums;
 }
 .calendar-day-count {
-    font-size: 13px;
+    font-size: 11px;
     font-weight: 700;
     line-height: 1;
-    width: 30px;
-    height: 30px;
+    width: 34px;
+    height: 34px;
     padding: 0;
     border-radius: 50%;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     font-variant-numeric: tabular-nums;
+    /* 4-digit numbers like "1,926" need room — 34px at 11px fits them
+       comfortably without clipping. */
 }
 
 /* Quiet day: present, but it does not ask to be read. */
@@ -2524,7 +2531,7 @@
     .calendar-grid { gap: 4px; }
     .calendar-day { min-height: 46px; padding: 14px 3px 5px; }
     .calendar-day-num { top: 3px; left: 5px; font-size: 9px; }
-    .calendar-day-count { font-size: 11.5px; padding: 3px 8px; }
+    .calendar-day-count { font-size: 10px; width: 28px; height: 28px; padding: 0; border-radius: 50%; }
     .calendar-foot { font-size: 10.5px; }
     .table-section { flex: 1; min-width: 0; }
     .data-table thead th,
