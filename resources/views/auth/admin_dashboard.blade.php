@@ -163,9 +163,9 @@
                              and they are entry counts. --}}
                         <span class="calendar-scale">
                             <span class="scale-key"><i class="scale-0"></i>0</span>
-                            <span class="scale-key"><i class="scale-1"></i>1–999</span>
-                            <span class="scale-key"><i class="scale-2"></i>1,000–1,999</span>
-                            <span class="scale-key"><i class="scale-3"></i>2,000+</span>
+                            <span class="scale-key"><i class="scale-1"></i>1–500</span>
+                            <span class="scale-key"><i class="scale-2"></i>500–1,000</span>
+                            <span class="scale-key"><i class="scale-3"></i>1,000+</span>
                             <em class="scale-caption">entries per day</em>
                         </span>
                     </div>

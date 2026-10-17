@@ -126,13 +126,13 @@ test('the fourth tile counts flagged entries, in both tables that hold them', fu
 });
 
 test('the calendar grades each day by a fixed count, not by the month around it', function () {
-    // One day in each band, seeded at the edges: 999 is the last day of the
-    // light tier, 1999 the last of the middle one, 2000 the first of the deep
+    // One day in each band, seeded at the edges: 500 is the last day of the
+    // light tier, 1000 the last of the middle one, 1001 the first of the deep
     // one. Each band is a fixed entry count (a handful of vehicles, a normal
     // day, a heavy one at this school), so the colour on a cell can be read
     // without knowing the rest of the month first. Rows are bulk-inserted:
-    // five thousand of them one-by-one would make this test about speed.
-    foreach ([5 => 999, 11 => 1999, 17 => 2000] as $day => $count) {
+    // two thousand of them one-by-one would make this test about speed.
+    foreach ([5 => 500, 11 => 1000, 17 => 1001] as $day => $count) {
         $rows = [];
         foreach (range(1, $count) as $i) {
             $rows[] = [
@@ -163,9 +163,9 @@ test('the calendar grades each day by a fixed count, not by the month around it'
     // The legend states the bands beside their swatches — the numbers are
     // the point of the scale, so the page cannot show the colours without
     // saying what each one counts.
-    expect($html)->toContain('1–999')
-        ->and($html)->toContain('1,000–1,999')
-        ->and($html)->toContain('2,000+')
+    expect($html)->toContain('1–500')
+        ->and($html)->toContain('500–1,000')
+        ->and($html)->toContain('1,000+')
         ->and($html)->toContain('entries per day');
 
     // Both weekend columns say so in their header...

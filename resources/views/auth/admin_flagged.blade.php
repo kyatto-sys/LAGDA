@@ -69,72 +69,60 @@
 
             {{-- Search & Filter --}}
 
-            {{-- Everything that controls the list, on one line: search, date,
-                 the two tabs and the export. Three stacked rows of full-height
-                 controls used to fill the screen before the table showed. --}}
-            <div class="list-toolbar">
-            <form method="GET" action="{{ route('admin.flagged_entries') }}" class="filters-row">
-                {{-- Keeps the tab across a search typed here: the box lives in
-                     this form, the tab is chosen by the other one, and a live
-                     search that bounced the reader back to the first tab would
-                     be filtering and losing their place at once. --}}
+            {{-- Everything that controls the list lives in ONE bar and ONE
+                 form — the same shape Manage Records opens with: search and
+                 date at the left, the tab switch in the middle, export at
+                 the right edge. The tab buttons carry `view`; a hidden
+                 field of the same name keeps the current tab when only the
+                 search is submitted, and because the buttons come AFTER it
+                 in the DOM, the clicked tab still wins (PHP takes the last
+                 value of a repeated key). --}}
+            <form method="GET" action="{{ route('admin.flagged_entries') }}" class="filters-row list-toolbar">
                 <input type="hidden" name="view" value="{{ $view }}">
+
                 <div class="filters-left">
-                        <div class="search-wrapper">
-                            <input type="text" name="search" placeholder="Search" value="{{ request('search') }}" class="live-search-input">
-                        </div>
-                        <button type="submit" class="btn-search btn-search--icon" title="Search" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
-                        @include('partials.date_filter', ['resetUrl' => route('admin.flagged_entries', request()->except(['date', 'page']))])
+                    <div class="search-wrapper">
+                        <input type="text" name="search" placeholder="Search" value="{{ request('search') }}" class="live-search-input">
                     </div>
-            </form>
-
-            {{-- The three lists, one at a time.
-
-                 A tab bar rather than three tables stacked down the page: these
-                 share nothing but a heading, and an admin opening this page to
-                 answer "did anything happen today" should not scroll past two
-                 other kinds of warning to reach the answer.
-
-                 Plain submit buttons inside the filter form, so switching tab
-                 keeps the date and the search, the tab is a real URL that can
-                 be sent to a colleague, and the whole thing works with no
-                 JavaScript at all. --}}
-            <form method="GET" action="{{ route('admin.flagged_entries') }}" class="flag-tabs-form" id="flag-tabs" data-refresh>
-                @if(request('search'))
-                    <input type="hidden" name="search" value="{{ request('search') }}">
-                @endif
-                @if($selectedDate)
-                    <input type="hidden" name="date" value="{{ $selectedDate }}">
-                @endif
-
-                <div class="type-toggle">
-                    <button type="submit" name="view" value="entries"
-                        class="toggle-btn {{ $view === 'entries' ? 'active' : '' }}">
-                        <i class="fa-solid fa-flag"></i> Entry Flags
-                        <span class="tab-count">{{ $flagged->count() }}</span>
-                    </button>
-                    <button type="submit" name="view" value="frames"
-                        class="toggle-btn {{ $view === 'frames' ? 'active' : '' }}">
-                        <i class="fa-solid fa-camera"></i> Frame Warnings
-                        <span class="tab-count">{{ count($frameWarnings) }}</span>
-                    </button>
+                    <button type="submit" class="btn-search btn-search--icon" title="Search" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    @include('partials.date_filter', ['resetUrl' => route('admin.flagged_entries', request()->except(['date', 'page']))])
                 </div>
 
-                {{-- Export. Carries the search and date across, and exports
-                     the student list on purpose: photographs have no rows to
-                     put in a spreadsheet, and an admin reading a photo needs
-                     to see it, not open a file to find out what it was.
-                     The button is the same .btn-export as Manage Records — two
-                     exports on two pages that look the same must not look
-                     different. --}}
-                @if($view === 'entries')
-                <a href="{{ route('admin.flagged_entries.export', request()->only(['search', 'date'])) }}"
-                   class="btn-export">
-                    <i class="fa-solid fa-file-export"></i> Export CSV
-                </a>
-                @endif
+                {{-- The tab bar and the export repaint themselves under a
+                     live search and the auto-refresher — the counts stay
+                     true to the filtered list — while the search box sits
+                     OUTSIDE this region, so a swap can never land mid-word
+                     and destroy the caret. The wrapper takes up no box of
+                     its own (#flag-tabs { display: contents }), so the
+                     toolbar still lays out as one line. --}}
+                <div id="flag-tabs" data-refresh>
+                    <div class="type-toggle">
+                        <button type="submit" name="view" value="entries"
+                            class="toggle-btn {{ $view === 'entries' ? 'active' : '' }}">
+                            <i class="fa-solid fa-flag"></i> Entry Flags
+                            <span class="tab-count">{{ $flagged->count() }}</span>
+                        </button>
+                        <button type="submit" name="view" value="frames"
+                            class="toggle-btn {{ $view === 'frames' ? 'active' : '' }}">
+                            <i class="fa-solid fa-camera"></i> Frame Warnings
+                            <span class="tab-count">{{ count($frameWarnings) }}</span>
+                        </button>
+                    </div>
+
+                    {{-- Export. Carries the search and date across, and exports
+                         the student list on purpose: photographs have no rows
+                         to put in a spreadsheet, and an admin reading a photo
+                         needs to see it, not open a file to find out what it
+                         was. The same .btn-export as Manage Records, closing
+                         the same bar. --}}
+                    @if($view === 'entries')
+                    <a href="{{ route('admin.flagged_entries.export', request()->only(['search', 'date'])) }}"
+                       class="btn-export">
+                        <i class="fa-solid fa-file-export"></i> Export CSV
+                    </a>
+                    @endif
+                </div>
             </form>
-            </div>
 
             @if($view === 'entries')
             {{-- Table 1: entry flags —” a possible rapid re-entry, and anything

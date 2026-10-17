@@ -121,8 +121,8 @@ class DashboardController extends Controller
         $dailyLogs = $dailyLogs->map(function ($log) use ($firstDayOfWeek, $year, $month) {
             $log->heat = match (true) {
                 $log->total <= 0 => 0,
-                $log->total <= 999 => 1,
-                $log->total <= 1999 => 2,
+                $log->total <= 500 => 1,
+                $log->total <= 1000 => 2,
                 default => 3,
             };
 

@@ -147,36 +147,30 @@
 }
 .btn-view-photo:hover { background: #f5f5f5; border-color: #8B0000; color: #8B0000; }
 
-/* ---- Flagged entries: the three tabs ---- */
-.flag-tabs-form {
-    margin-bottom: 4px;
-    /* The tab bar and the Export button share one row, the toggle left and
-       the export right — the same arrangement Manage Records uses, so the two
-       pages feel like the same page. */
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-.flag-tabs-form .type-toggle { flex-shrink: 0; }
-.flag-tabs-form .btn-export { flex-shrink: 0; }
+/* ---- Flagged entries: the two tabs ---- */
+/* The tab bar and the export live INSIDE the toolbar form itself — the same
+   one Manage Records uses — wrapped in a region the live search and the
+   auto-refresher repaint (#flag-tabs), so the counts stay true to a filtered
+   list. The wrapper takes up no box of its own, so the toolbar still lays
+   out as one line. */
+#flag-tabs { display: contents; }
+#flag-tabs .btn-export { flex-shrink: 0; margin-left: auto; }
 /* The count rides inside its own tab rather than in a heading above the table.
-   Three headings above three tables would say the same thing three times, and
-   the one that matters is the count — an admin opens this page to find out
+   A heading above each table would say the same thing three times, and the
+   one that matters is the count — an admin opens this page to find out
    whether there is anything to see, and that is answered without scrolling.
 
-   Scoped to .flag-tabs-form for the same reason the row number is: this file
+   Scoped to #flag-tabs for the same reason the row number is: this file
    is loaded on every admin page, and .type-toggle is also the Student|Guest
    switch on Manage Records and the Guard's records page. Those buttons are
    plain text and must not inherit an icon-and-count layout written for a
    different control. */
-.flag-tabs-form .toggle-btn {
+#flag-tabs .toggle-btn {
     display: inline-flex;
     align-items: center;
     gap: 7px;
 }
-.flag-tabs-form .toggle-btn i { font-size: 12px; }
+#flag-tabs .toggle-btn i { font-size: 12px; }
 .tab-count {
     display: inline-flex;
     align-items: center;
@@ -193,7 +187,7 @@
     border: 1px solid #ecd5d5;
 }
 /* On the active tab the count pops against the lighter wash. */
-.flag-tabs-form .toggle-btn.active .tab-count {
+#flag-tabs .toggle-btn.active .tab-count {
     background: #ecd5d5;
     color: #7a0000;
     border-color: #d9a8a8;
@@ -205,10 +199,9 @@
    and three stacked rows of 36px controls was most of a laptop screen before
    a single row of the table showed.
 
-   Two shapes, both styled below so the controls come out the same: on most
-   pages the bar IS the filter form (.filters-row.list-toolbar); on Flagged
-   it is a wrapper round two forms — the filters and the tab bar. One class,
-   one design, everywhere a table starts.
+   The bar IS the filter form (.filters-row.list-toolbar) on every list page
+   — Flagged included, since its tabs and export moved into the form itself:
+   one class, one design, everywhere a table starts.
 
    Scoped rather than shrinking the shared controls globally: the dashboard's
    own header keeps its height, and only its filter row opts in. */
@@ -220,16 +213,6 @@
     flex-wrap: wrap;
     margin-bottom: 14px;
     min-height: 0;
-}
-/* The wrapper carries the margin, so the form inside it on Flagged must not
-   take a line of its own. */
-.list-toolbar .filters-row {
-    margin: 0;
-    min-height: 0;
-    width: auto;
-    gap: 8px;
-    flex-wrap: nowrap;
-    align-items: center;
 }
 /* The search box and its magnifier are ONE control again: welded together
    with no gap, the wrapper gives up its right edge, and the button takes the
@@ -281,15 +264,10 @@
 .list-toolbar .type-toggle .toggle-btn { padding: 0 12px; font-size: 12px; gap: 6px; }
 .list-toolbar .tab-count { height: 16px; min-width: 18px; font-size: 10px; }
 
-/* The export closes the bar wherever the page puts it in the markup — on
-   Manage Records it is a plain last child, and gets pushed to the far edge
-   the way Flagged pushes its tab bar. */
+/* The export closes the bar wherever the page puts it in the markup — a
+   plain last child on Manage Records, and pushed to the far edge on
+   Flagged, whose export rides inside the #flag-tabs region. */
 .list-toolbar > .btn-export { margin-left: auto; }
-/* Flagged's tabs sit at the end of the bar instead of on a row of their own. */
-.list-toolbar .flag-tabs-form {
-    margin: 0 0 0 auto;
-    gap: 10px;
-}
 
 /* From a normal laptop up the whole bar is ONE line: search, date, type
    toggle and export come to about 730px, and the panel holds more than that
@@ -2565,23 +2543,12 @@
         font-weight: 600;
     }
 
-    /* The flagged page's tab bar is full width on a phone, so the Export
-       button drops onto its own line. It goes full width rather than hanging
-       off one end: it is the only control on that line, and a half-width
-       button against the left margin reads as an accident. */
-    .flag-tabs-form {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
-    }
-    .flag-tabs-form .btn-export {
-        align-self: stretch;
-        justify-content: center;
-    }
-    /* The desktop padding is 18px a side, which is two thirds of a phone's
-       width spent on nothing. The label is nowrap, so it needs the room more
-       than the padding does. */
-    .flag-tabs-form .toggle-btn {
+    /* On Flagged the export rides inside the tab region, so on a phone it
+       wraps onto its own line beside the full-width toggle — small and
+       right-aligned, exactly where Manage Records leaves its own export.
+       Only the tabs' padding gives way: they carry icon, label and count,
+       and the phone's width is the label's more than the padding's. */
+    #flag-tabs .toggle-btn {
         padding: 0 10px;
         gap: 5px;
     }
