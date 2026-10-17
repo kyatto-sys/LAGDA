@@ -39,3 +39,17 @@ test('both detail pages load the override after the stylesheet it cancels', func
             ->toBeLessThan($override);
     }
 });
+
+// THE GATE WINDOW (768–1023px). The guard's log runs eight columns inside a
+// shell that also carries a 230px sidebar; with the desktop cell metrics
+// (and admin_main's 80px content gutters) three of those columns sat behind
+// a horizontal scrollbar — Entry Date, Entry Time and Sticker No., which is
+// the row the guard actually reads at the gate. The compact block that
+// keeps the whole row on screen is pinned here so it cannot quietly vanish.
+test('the guard tables stay compact in the 768-1023 window', function () {
+    $css = File::get(resource_path('css/guard_responsive.css'));
+
+    expect($css)->toContain('(min-width: 768px) and (max-width: 1023px)');
+    expect($css)->toContain('.layout .main-content { padding: 14px 18px; }');
+    expect($css)->toContain('.records-panel, .accounts-panel { padding: 14px 16px; }');
+});

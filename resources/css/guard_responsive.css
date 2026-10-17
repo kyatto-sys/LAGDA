@@ -168,6 +168,17 @@
   /* ── Records / Frames (mobile) ── */
   .records-container { padding: 10px; }
 
+  /* The same cell metrics the admin's own mobile tables run (6px 8px at
+     10px type): the guard's log used to sit a step taller per cell than the
+     panel next door, and eight columns is exactly the count where that
+     extra padding starts to cost a column. */
+  .data-table thead th { padding: 6px 8px; text-align: left; font-weight: 600; font-size: 10px; white-space: nowrap; }
+  .data-table tbody td { padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  /* The guest QR is one long token: it widens its column and pushes the
+     dates off a phone. One line, then an ellipsis — the full code is on
+     the scan page. */
+  .data-table .qr-cell { max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
+
   /* Date filter + Student/Guest toggle side by side, equal size */
   .filters-right:has(.type-toggle) { display: grid !important; grid-template-columns: 1fr 1fr; gap: 6px; align-items: end; flex-wrap: unset; }
   .filters-right:has(.type-toggle) .filter-group { min-width: 0; }
@@ -204,8 +215,6 @@
   .data-table { width: 100%; border-collapse: collapse; font-size: 11px; }
   /* Neutralized: table header → neutral surface with maroon bottom border. */
   .data-table thead { background: #e5e0da; color: #333; border-bottom: 2px solid #8B0000; }
-  .data-table thead th { padding: 8px 6px; text-align: left; font-weight: 600; font-size: 10px; white-space: nowrap; }
-  .data-table tbody td { padding: 8px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; }
   .data-table tbody tr:last-child td { border-bottom: none; }
   .data-table tbody tr:nth-child(even) { background: #faf8f8; }
   /* Neutralized: solid maroon footer bar → neutral surface with maroon accent text. */
@@ -394,3 +403,21 @@
 .logs-table thead th, .logs-table tbody td { white-space: nowrap; font-size: 10px; }
 
 @media (orientation: landscape) and (max-height: 520px) { .data-table thead th, .data-table tbody td { font-size: 9px; padding: 4px 6px; white-space: nowrap; } .btn-search, .btn-export, .toggle-btn { height: 26px; font-size: 10px; padding: 0 8px; } }
+
+/* =============================================
+   THE GATE WINDOW (768–1023px)
+   — landscape tablets and small desktop windows.
+   ============================================= */
+/* The 230px sidebar plus admin_main's desktop chrome (80px content gutters,
+   a 28px panel, 20px cell padding) left the eight-column log about 350px of
+   room while the cells asked for more than twice that: the table grew
+   sideways and hid Entry Date, Entry Time and Sticker No. behind a
+   scrollbar — the row the guard actually reads at the gate was simply not
+   on screen. This range now borrows the same compact treatment the
+   landscape-phone rule above already trusts: slim gutters and the 9px
+   single-line cells, so the whole row fits without a horizontal scroll. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .layout .main-content { padding: 14px 18px; }
+  .records-panel, .accounts-panel { padding: 14px 16px; }
+  .data-table thead th, .data-table tbody td { font-size: 9px; padding: 4px 6px; white-space: nowrap; }
+}

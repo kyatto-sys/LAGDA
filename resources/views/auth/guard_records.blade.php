@@ -99,7 +99,7 @@
                             <tr>
                                 <th class="row-num">#</th>
                                 @if($userType === 'guest')
-                                    <th>Full Name</th><th>QR Code</th><th>Entry Date</th><th>Time</th>
+                                    <th>Full Name</th><th>QR Code</th><th>Entry Date</th><th>Entry Time</th>
                                 @else
                                     <th>SR Code</th><th>Full Name</th><th>Dept.</th><th>Vehicle Type</th><th>Entry Date</th><th>Entry Time</th><th>Sticker No.</th>
                                 @endif
