@@ -1016,34 +1016,29 @@
     top: 0;
     z-index: 2;
 }
-/* Logs table header: same persistent red underline as data-table, so it stays
-   visible when scrolling through long lists. 3px solid (up from 2px) with a
-   soft maroon glow under it — a hairline reads as a border, a bar reads as
-   this table's own rule, and the glow keeps it legible on bright screens. */
+/* Logs table header: the same neutral bar as data-table. The maroon rule
+   that used to be drawn under it was asked off — it sat at the clipped
+   edge of the scroll window and most often could not be seen at all, so
+   it decorated nothing. */
 .table-scroll .logs-table thead th {
     border-bottom: none;
-    box-shadow: 0 3px 0 #8B0000, 0 4px 12px rgba(139, 0, 0, 0.30);
 }
 .data-table {
     width: 100%;
     border-collapse: collapse;
     background: white;
 }
-/* Neutral header bar with a maroon rule under it: the column names carry the
-   table now, not a solid maroon slab — same weight as every other admin page
-   without the red block the eye has to cross first. */
+/* Neutral header bar: the column names carry the table, not a red rule
+   under them. The maroon underline (a box-shadow, because overflow:auto
+   on .table-scroll clips a sticky cell's border) was asked off — it fell
+   at the clipped edge of the scroll window and could not be seen, so it
+   was a line nobody was looking at. */
 .data-table thead tr { background: #e5e0da; }
 .data-table thead th {
     background: #e5e0da;
     color: #333; font-size: 13px;
     padding: 12px 20px; text-align: center; font-weight: bold;
     border-bottom: none;
-    /* box-shadow instead of border-bottom: overflow:auto on .table-scroll
-       clips borders on sticky elements, but box-shadow still paints, so the
-       red underline stays visible when the admin scrolls down the list.
-       3px solid with a soft glow under it: thick enough to read as the
-       table's own rule rather than a stray border line. */
-    box-shadow: 0 3px 0 #8B0000, 0 4px 12px rgba(139, 0, 0, 0.30);
     position: sticky;
     top: 0;
     z-index: 3;

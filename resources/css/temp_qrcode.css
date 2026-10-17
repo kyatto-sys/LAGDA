@@ -255,10 +255,9 @@
     z-index: 1;
     background: #e5e0da;
     border-bottom: none;
-    /* box-shadow persists under overflow:auto on the scroll container, so
-       the red underline stays visible when scrolling. 3px solid plus a soft
-       glow, the same weight as every other admin table's header rule. */
-    box-shadow: 0 3px 0 #8B0000, 0 4px 12px rgba(139, 0, 0, 0.30);
+    /* No maroon rule under the header — asked off, like every other
+       table's: it sat on the clipped edge of the scroll window and could
+       not be seen. */
     height: 34px;
     padding: 8px 10px;
     font-weight: 600;

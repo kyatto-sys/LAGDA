@@ -213,8 +213,9 @@
   .data-card { background: var(--card); border-radius: var(--radius-sm); box-shadow: var(--shadow); overflow: hidden; }
   .data-card .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .data-table { width: 100%; border-collapse: collapse; font-size: 11px; }
-  /* Neutralized: table header → neutral surface with maroon bottom border. */
-  .data-table thead { background: #e5e0da; color: #333; border-bottom: 2px solid #8B0000; }
+  /* Neutralized: table header → neutral surface. The maroon bottom border
+     is off with the rest of them — asked off on every table in the app. */
+  .data-table thead { background: #e5e0da; color: #333; }
   .data-table tbody tr:last-child td { border-bottom: none; }
   .data-table tbody tr:nth-child(even) { background: #faf8f8; }
   /* Neutralized: solid maroon footer bar → neutral surface with maroon accent text. */

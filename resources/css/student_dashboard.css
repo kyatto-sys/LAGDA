@@ -434,11 +434,10 @@ body {
     background: #e5e0da;
     color: #333; font-size: 12px;
     padding: 8px 12px; text-align: left;
-    /* box-shadow instead of border-bottom: overflow:auto clips a sticky
-       cell's border, but the shadow still paints — same 3px + glow rule
-       as every admin table, so the line is there while scrolling too. */
+    /* No maroon rule under the header: the underline was asked off — at
+       this window's height it fell on the clipped edge and could not be
+       seen, so the bar and the type carry the header on their own. */
     border-bottom: none;
-    box-shadow: 0 3px 0 #8B0000, 0 4px 12px rgba(139, 0, 0, 0.30);
 }
 .logs-table tbody tr:nth-child(even) { background: #fafafa; }
 .logs-table tbody tr:nth-child(odd)  { background: #fff; }
