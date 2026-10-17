@@ -58,6 +58,10 @@
             <div class="dashboard-head">
             <h2 class="page-title">Monthly Vehicle Summary</h2>
 
+                <a href="{{ route('admin.stress_test') }}" class="btn-export" style="margin-left: auto; flex-shrink: 0;">
+                    <i class="fa-solid fa-bolt"></i> Stress Test
+                </a>
+
             <!-- Filters -->
             <form method="GET" action="{{ route('admin.dashboard') }}" class="filters-row dashboard-filters list-toolbar" id="dashboard-filter-form">
                 <div class="filter-group">
