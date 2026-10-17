@@ -93,6 +93,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('/qr', [TempQrcodeController::class, 'index'])->name('temp_qrcode');
         Route::get('/qr/svg/{slotCode}', [TempQrcodeController::class, 'qrSvg'])->name('temp_qrcode.svg');
+        Route::get('/stress-test', [StressTestController::class, 'index'])->name('admin.stress_test');
         Route::post('/qr/assign', [TempQrcodeController::class, 'assign'])->name('temp_qrcode.assign');
         Route::delete('/qr/{id}', [TempQrcodeController::class, 'destroy'])->name('temp_qrcode.delete');
         Route::post('/qr/{id}/deactivate', [TempQrcodeController::class, 'deactivate'])->name('temp_qrcode.deactivate');

@@ -2190,7 +2190,7 @@
 }
 .flag-multiple-entry { color: #2563eb; }
 .flag-expired-account { color: #dc2626; }
-.flag-expired-sticker { color: #ea580c; }
+.flag-expired-sticker { color: #dc2626; }
 .flag-coding-day { color: #7c3aed; }
 .flag-gate-bypass-no-qr-scan { color: #0f766e; }
 .flag-chip {
@@ -2201,7 +2201,7 @@
 }
 .flag-chip.flag-multiple-entry { background: #dbeafe; color: #1d4ed8; }
 .flag-chip.flag-expired-account { background: #fee2e2; color: #b91c1c; }
-.flag-chip.flag-expired-sticker { background: #ffedd5; color: #c2410c; }
+.flag-chip.flag-expired-sticker { background: #fee2e2; color: #b91c1c; }
 .flag-chip.flag-coding-day { background: #ede9fe; color: #6d28d9; }
 .flag-chip.flag-gate-bypass-no-qr-scan { background: #ccfbf1; color: #0f766e; }
 .dot.ebike { background: #16a34a; }
@@ -2273,13 +2273,18 @@
     font-size: 13px;
     font-weight: 700;
     line-height: 1;
-    padding: 4px 9px;
-    border-radius: 999px;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     font-variant-numeric: tabular-nums;
 }
 
 /* Quiet day: present, but it does not ask to be read. */
-.calendar-day.heat-0 { background: #f5f8fb; border-color: #e6ecf2; }
+.calendar-day.heat-0 { background: #fff; border-color: #eae7e2; }
 .calendar-day.heat-0 .calendar-day-num { color: #9aa5b1; }
 .calendar-day.heat-0 .calendar-day-count {
     background: #e8eef5;
@@ -2290,13 +2295,13 @@
 /* Busier: a calm blue ramp — light to deep — so the busiest day reads as the
    bluest cell on the board. Blue is colourful without reading as a warning
    or a flag the way the old pink/red scale did. */
-.calendar-day.heat-1 { background: #e6eef7; }
+.calendar-day.heat-1 { background: #fff; }
 .calendar-day.heat-1 .calendar-day-count { background: #cbdff0; color: #1e4a73; }
 
-.calendar-day.heat-2 { background: #d3e4f2; }
+.calendar-day.heat-2 { background: #fff; }
 .calendar-day.heat-2 .calendar-day-count { background: #a8cde8; color: #123a5c; }
 
-.calendar-day.heat-3 { background: #bcd7ee; }
+.calendar-day.heat-3 { background: #fff; }
 .calendar-day.heat-3 .calendar-day-num { color: #1e4a73; }
 .calendar-day.heat-3 .calendar-day-count {
     background: #5b9bd5;
@@ -2306,8 +2311,8 @@
 
 /* The weekend columns, a shade deeper than the week — in the same blue family,
    so it never competes with the heat scale. */
-.calendar-day.is-weekend.heat-0 { background: #eef2f7; border-color: #dde5ee; }
-.calendar-day.is-weekend.heat-1 { background: #e2eaf3; }
+.calendar-day.is-weekend.heat-0 { background: #fafafa; border-color: #e9e2e2; }
+.calendar-day.is-weekend.heat-1 { background: #fafafa; }
 
 /* Today: the only outline on the board, in gold. The day keeps whatever fill
    its own traffic earned underneath; the ring only says "this is now". */
@@ -2315,7 +2320,7 @@
     border-color: #d9a441;
     box-shadow: 0 0 0 2px rgba(217, 164, 65, 0.40);
 }
-.calendar-day.is-today.heat-0 { background: #fffbf0; }
+.calendar-day.is-today.heat-0 { background: #fff; }
 .calendar-day.is-today .calendar-day-num { color: #8a6d2f; font-weight: 700; }
 
 /* What the month added up to, and how to read the colours. Pinned to the

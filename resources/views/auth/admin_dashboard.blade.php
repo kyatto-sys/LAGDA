@@ -407,7 +407,7 @@
             const reasonColors = {
                 'Coding day': '#7c3aed',
                 'Multiple Entry': '#2563eb',
-                'Expired sticker': '#ea580c',
+                'Expired sticker': '#dc2626',
                 'Expired account': '#dc2626',
                 'Gate Bypass (No QR Scan)': '#0f766e',
                 'Not recorded': '#6b7280'
