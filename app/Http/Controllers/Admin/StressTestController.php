@@ -110,9 +110,18 @@ class StressTestController extends Controller
 
         $entriesSeeded = EntryRecord::count();
 
-        // Time the sticker reminder command.
+        // Time the sticker reminder query (the DB work the command does),
+        // without sending real emails — the command's SMTP path would hit
+        // Gmail's daily sending limit on production.
         $start = microtime(true);
-        Artisan::call('sticker:remind');
+        $reminderVehicles = Vehicle::query()
+            ->with('user')
+            ->whereNotNull('valid_until')
+            ->whereDate('valid_until', '>=', $today->copy()->addDay()->toDateString())
+            ->whereDate('valid_until', '<=', $today->copy()->addDays(15)->toDateString())
+            ->get()
+            ->filter(fn (Vehicle $v) => $v->user && $v->user->email)
+            ->groupBy('user_id');
         $reminderSeconds = microtime(true) - $start;
 
         // Time the dashboard monthly aggregation.
