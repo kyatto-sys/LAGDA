@@ -165,3 +165,59 @@ test('an E-Bike renewal files no official receipt at all', function () {
         'certify' => 'on',
     ])->assertSessionHasNoErrors()->assertRedirect(route('dashboard'));
 });
+
+test('a pending renewal stands the button down and refuses a second filing', function () {
+    $user = User::factory()->create(['sr_code' => '23-55515']);
+    Vehicle::factory()->create([
+        'user_id' => $user->id, 'plate_number' => 'PEND-01', 'vehicle_type' => 'Motorcycle',
+        'valid_until' => now()->addDays(10)->toDateString(), // inside the renewal window
+    ]);
+    RegistrationRequest::create([
+        'user_id' => $user->id, 'type' => 'renewal', 'status' => 'pending',
+        'documents' => [], 'form_data' => ['sr_code' => '23-55515'],
+    ]);
+    $this->actingAs($user);
+
+    // The page no longer offers the form — it says the renewal is already in.
+    $html = $this->get('/renewal')->assertOk()->getContent();
+    expect($html)->toContain('Renewal Submitted');
+    expect($html)->not->toContain('Renew Registration');
+
+    // And the POST refuses a second filing, whatever is posted.
+    $this->post(route('vehicle.renewal.post'), [
+        'full_address_street' => '1 St', 'full_address_province' => 'Batangas',
+        'full_address_city' => 'Lipa', 'postal_code' => '4217',
+        'certify' => 'on',
+    ])->assertRedirect(route('renewal.create'))
+        ->assertSessionHas('error');
+
+    expect(RegistrationRequest::where('type', 'renewal')->count())->toBe(1);
+});
+
+test('a rejected renewal reopens the form', function () {
+    $user = User::factory()->create(['sr_code' => '23-55516']);
+    Vehicle::factory()->create([
+        'user_id' => $user->id, 'plate_number' => 'REJ-001', 'vehicle_type' => 'Motorcycle',
+        'valid_until' => now()->addDays(10)->toDateString(),
+    ]);
+    RegistrationRequest::create([
+        'user_id' => $user->id, 'type' => 'renewal', 'status' => 'rejected',
+        'documents' => [], 'form_data' => ['sr_code' => '23-55516'],
+    ]);
+    $this->actingAs($user);
+
+    // The button is back: a rejection, unlike a pending filing, reopens it.
+    $html = $this->get('/renewal')->assertOk()->getContent();
+    expect($html)->toContain('Renew Registration');
+
+    // And a fresh filing goes through and lands pending again.
+    $this->post(route('vehicle.renewal.post'), [
+        'first_name' => 'A', 'last_name' => 'B', 'contact_number' => '09171112222',
+        'full_address_street' => '1 St', 'full_address_province' => 'Batangas',
+        'full_address_city' => 'Lipa', 'postal_code' => '4217',
+        'vehicle_official_receipt' => UploadedFile::fake()->create('or.pdf', 100, 'application/pdf'),
+        'certify' => 'on',
+    ])->assertRedirect(route('dashboard'));
+
+    expect(RegistrationRequest::where('type', 'renewal')->where('status', 'pending')->count())->toBe(1);
+});

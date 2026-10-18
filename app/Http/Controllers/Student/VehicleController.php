@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
 use App\Models\EntryLog;
+use App\Models\RegistrationRequest;
 use App\Models\User;
 use App\Models\Vehicle;
 use Illuminate\Http\Request;
@@ -67,7 +68,18 @@ class VehicleController extends Controller
         $lastEntries = $this->lastEntryBySticker($user, $vehicles);
         $lastEntry = $vehicle ? ($lastEntries[$vehicle->sticker_number] ?? null) : null;
 
-        return view('auth.renewal', compact('vehicle', 'vehicles', 'lastEntry', 'lastEntries'));
+        // A renewal already with the admin stands the button down: there is
+        // nothing for the student to file again until the admin reviews it —
+        // and only a REJECTION reopens the door. (An approval needs no
+        // button of its own: it moves the sticker's expiry a year out, well
+        // beyond the renewal window, so "Renewal Not Available Yet" returns
+        // on its own.)
+        $renewalPending = RegistrationRequest::where('user_id', $user->id)
+            ->where('type', 'renewal')
+            ->where('status', 'pending')
+            ->exists();
+
+        return view('auth.renewal', compact('vehicle', 'vehicles', 'lastEntry', 'lastEntries', 'renewalPending'));
     }
 
     /**

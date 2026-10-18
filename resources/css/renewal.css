@@ -269,6 +269,27 @@ body {
 
 .rc-expires { font-size: 11px; color: #cc0000; text-align: center; }
 
+/* The renewal is already with the admin: the button stands down, but says
+   WHY — a plain gray "not available" would hide the fact that the student
+   has already filed, and look like the window simply has not opened. */
+.btn-submitted {
+    background: #f7f6f5; color: #8B0000;
+    border: 1.5px solid #d8c7c7; padding: 10px 20px;
+    border-radius: 6px; font-size: 13px;
+    font-weight: bold; cursor: not-allowed; width: 100%;
+    text-align: center;
+}
+.rc-submitted-note { font-size: 11px; color: #6b7280; text-align: center; }
+
+/* Where a filing attempt was turned away (already pending) or went through
+   — said out loud above the cards, not just implied by the button. */
+.rc-flash {
+    border-radius: 8px; padding: 10px 14px;
+    font-size: 13px; font-weight: 600; margin-bottom: 14px;
+}
+.rc-flash--error   { background: #fdecec; color: #8B0000; border: 1px solid #f0c8c8; }
+.rc-flash--success { background: #eafaf0; color: #157347; border: 1px solid #c3e9d1; }
+
 /* ── Right Sidebar ── */
 /* neutral surface; maroon accent text */
 .sr-code-box {

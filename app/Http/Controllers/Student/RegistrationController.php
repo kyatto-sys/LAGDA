@@ -272,6 +272,17 @@ class RegistrationController extends Controller
     // The sr_code is taken from the logged-in student (not chosen).
     public function storeRenewal(Request $request)
     {
+        // A renewal already with the admin is one the student cannot file
+        // again — the door reopens only once the admin has reviewed it, and
+        // only a REJECTION lets a new form through.
+        if (RegistrationRequest::where('user_id', auth()->id())
+            ->where('type', 'renewal')
+            ->where('status', 'pending')
+            ->exists()) {
+            return redirect()->route('renewal.create')
+                ->with('error', 'Your renewal is already submitted and awaiting review. You may file again once it has been reviewed.');
+        }
+
         $request->merge(['sr_code' => auth()->user()->sr_code]);
 
         // A renewal is a carry-over, not a re-typing. The form arrives filled

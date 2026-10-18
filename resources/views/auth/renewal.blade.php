@@ -117,6 +117,14 @@
 
             <h2 class="page-title">REGISTRATION RENEWAL</h2>
 
+            {{-- Said out loud when a filing was turned away (already pending)
+                 or accepted — the cards below only show the current state. --}}
+            @if(session('error') || session('success'))
+                <div class="rc-flash {{ session('error') ? 'rc-flash--error' : 'rc-flash--success' }}">
+                    {{ session('error') ?? session('success') }}
+                </div>
+            @endif
+
             <!-- Vehicle Renewal Cards -->
             <div class="renewal-cards">
 
@@ -144,7 +152,14 @@
                         <div class="rc-row">Valid Until: {{ optional($v->valid_until)->format('F d, Y') ?? '—' }}</div>
 
                         <div class="rc-btn-area">
-                            @if($canRenew || $expired)
+                            @if($renewalPending ?? false)
+                                {{-- Already filed: the button stands down and
+                                     says so — a second form cannot be sent
+                                     while this one is with the admin, and
+                                     only a rejection reopens the door. --}}
+                                <button class="btn-submitted" disabled>Renewal Submitted — Awaiting Review</button>
+                                <div class="rc-submitted-note">Your renewal is with the admin. You may file again once it has been reviewed.</div>
+                            @elseif($canRenew || $expired)
                                 <a href="{{ route('vehicle.renewal') }}" class="btn-renew">Renew Registration</a>
                                 @if($daysLeft !== null && $daysLeft >= 0)
                                     <div class="rc-expires">Expires in {{ $hoursLeft < 24 ? number_format($hoursLeft, 2) . ' hours' : $daysLeft . ' days' }}</div>
