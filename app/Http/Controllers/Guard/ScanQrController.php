@@ -38,16 +38,19 @@ class ScanQrController extends Controller
     }
 
     /**
-     * GUARD BROWSER flow: scan the QR and log the entry.
+     * GUARD BROWSER flow: scan the QR (or type the sticker) and log the entry.
      * (This is what the guard uses when logged in on the website)
      *
      * Verification methods (in order of priority):
      *   1. Encrypted QR (Crypt::decryptString)
+     *   2. Raw sticker number — the manual box's input (e.g. S26-001)
      *
-     * The plain-text fallbacks (sr_code|sticker, sticker-only, "sr:" SR code,
-     * plate number) went away with the manual input box: every QR this app
-     * prints is encrypted, so anything that fails to decrypt was never a code
-     * we issued.
+     * Every QR this app prints is encrypted, so a value that DECRYPTS but
+     * names nothing was never a code we issued. A value that does not
+     * decrypt at all is the other input this endpoint serves: the guard
+     * typing the sticker printed on the vehicle, matched straight against
+     * the sticker column — and then answering to the same logEntry()
+     * checks (active account, unexpired sticker, coding day) as a scan.
      */
     public function lookup(Request $request)
     {
@@ -149,13 +152,28 @@ class ScanQrController extends Controller
                 return $this->deny($request, "No student found with SR code: $srCode");
             }
         } catch (\Throwable $e) {
-            // Not one of ours — fall through to the deny below.
+            // Not one of ours — nothing to open. The manual box typed a raw
+            // sticker, which is no QR payload at all; the lookup below
+            // answers for it.
+        }
+
+        // --- METHOD 2: raw sticker number (the manual box's input) ----------
+        // The sticker printed on the vehicle is not encrypted — it is read
+        // off the plate and typed straight in, so it is matched as-is
+        // against the sticker column. Everything that guards a scanned code
+        // still runs: logEntry() re-checks the account, the expiry and the
+        // coding day before anything is recorded.
+        if (!$vehicle) {
+            $vehicle = Vehicle::where('sticker_number', $qrCode)->first();
+            if ($vehicle && $vehicle->user) {
+                return $this->logEntry($request, $vehicle, $vehicle->user);
+            }
         }
 
         // Nothing was really found —” log the attempt and deny.
         if (!$vehicle || !$vehicle->user) {
-            Log::warning('Guard scan failed —” no vehicle found for QR code', ['qr_prefix' => substr($qrCode, 0, 30)]);
-            return $this->deny($request, 'No vehicle found for the scanned QR code.');
+            Log::warning('Guard scan failed —” no vehicle found for QR code or sticker', ['qr_prefix' => substr($qrCode, 0, 30)]);
+            return $this->deny($request, 'No vehicle found for that QR code or sticker number.');
         }
 
         return $this->logEntry($request, $vehicle, $vehicle->user);

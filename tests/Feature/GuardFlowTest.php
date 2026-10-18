@@ -167,6 +167,39 @@ test('guard scanner XHR denied scan returns DENIED JSON', function () {
         ->assertOk()
         ->assertJsonPath('status', 'DENIED');
 });
+
+test('the manual box reads a raw sticker number the way the scanner reads a QR', function () {
+    $user = User::factory()->create(['sr_code' => '23-62626', 'name' => 'Liza Reyes', 'department' => 'CICS']);
+    Vehicle::factory()->create([
+        'user_id' => $user->id,
+        'sticker_number' => 'S26-077',
+        'valid_until' => now()->addYear(),
+    ]);
+    $guard = Guard::factory()->create();
+    $this->actingAs($guard, 'guard');
+
+    // What the guard types into "Enter Sticker Number" carries no
+    // encryption to open — it is matched as-is against the sticker
+    // column, and then runs every check a scanned QR runs.
+    $this->postJson(route('guard.scan_qr.post'), ['qr_code' => 'S26-077'])
+        ->assertOk()
+        ->assertJsonPath('status', 'GRANTED')
+        ->assertJsonPath('type', 'student')
+        ->assertJsonPath('sticker_number', 'S26-077');
+
+    expect(EntryRecord::where('sr_code', $user->sr_code)->count())->toBe(1);
+    expect(EntryLog::where('sr_code', $user->sr_code)->count())->toBe(1);
+});
+
+test('a typed sticker that names nobody is still denied', function () {
+    $guard = Guard::factory()->create();
+    $this->actingAs($guard, 'guard');
+
+    $this->postJson(route('guard.scan_qr.post'), ['qr_code' => 'S26-999'])
+        ->assertOk()
+        ->assertJsonPath('status', 'DENIED')
+        ->assertJsonPath('message', 'No vehicle found for that QR code or sticker number.');
+});
 test('guard scan flags a rapid re-entry', function () {
     $user = User::factory()->create(['sr_code' => '23-72727', 'name' => 'Liza Soberano']);
     $vehicle = Vehicle::factory()->create([

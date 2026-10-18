@@ -53,14 +53,21 @@ test('guard can scan a valid encrypted sr_code|sticker_number QR', function () {
     ]);
 });
 
-test('a plain text sticker number is rejected (manual entry is gone)', function () {
+test('a plain text sticker number is accepted — that is what the manual box types', function () {
     $response = $this->post('/guard/scan-qr', ['qr_code' => $this->vehicle->sticker_number]);
 
-    $response->assertSessionHas('error');
-    $this->assertDatabaseCount('entry_records', 0);
+    $response->assertSessionHasNoErrors();
+    $this->assertDatabaseHas('entry_records', [
+        'sr_code' => $this->user->sr_code,
+        'sticker_no' => $this->vehicle->sticker_number,
+    ]);
+    $this->assertDatabaseHas('entry_logs', [
+        'sr_code' => $this->user->sr_code,
+        'source' => 'qr',
+    ]);
 });
 
-test('a plain text sr_code|sticker_number is rejected (manual entry is gone)', function () {
+test('a plain text sr_code|sticker_number pipe is rejected (the manual box takes a bare sticker)', function () {
     $response = $this->post('/guard/scan-qr', ['qr_code' => $this->user->sr_code . '|' . $this->vehicle->sticker_number]);
 
     $response->assertSessionHas('error');
