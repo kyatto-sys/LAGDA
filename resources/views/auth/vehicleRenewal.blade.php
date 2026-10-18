@@ -27,7 +27,7 @@
             <form id="vehicleRegistrationForm" method="POST" action="{{ route('vehicle.renewal.post') }}" enctype="multipart/form-data" novalidate>
                 @csrf
 
-                <p class="required-notice">Fields marked with <span class="ast">*</span> are required.</p>
+                <p class="required-notice">Fields marked with <span class="ast">*</span> are required. Everything else is carried over from your previous registration and kept as-is — on a renewal, only your <strong>address</strong> and a <strong>new Official Receipt</strong> are yours to give.</p>
 
                 <ol class="form-steps" id="formSteps">
                     <li data-step="personal" class="active"><span class="step-num">1</span><span>Personal</span></li>
@@ -39,6 +39,13 @@
                 @php
                     use App\Helpers\PhilippineProvinces;
                     $data = $user->registrationRequests()->where('status', 'approved')->latest()->first()->form_data ?? [];
+                    // A renewal carries everything over from the record: the raw
+                    // (code-form) guardian location rides beside the prettified
+                    // copy, because the locked dropdowns speak in keys while the
+                    // printed fields speak in names.
+                    $previousProvinceCode = $data['guardian_address_province'] ?? '';
+                    $previousCityName     = $data['guardian_address_city'] ?? '';
+                    $renewalVehicleType   = old('vehicle_type', $vehicle->vehicle_type ?? '');
                     foreach (['full_address_province', 'guardian_address_province'] as $f) {
                         if (!empty($data[$f])) {
                             $data[$f] = PhilippineProvinces::name($data[$f]);
@@ -59,30 +66,35 @@
                     <div class="float-field"><input type="text" value="{{ $data['contact_number'] ?? '' }}" readonly placeholder=" "><label>Contact Number</label></div>
                 </div>
 
+                {{-- The one block a renewal lets the student rewrite: the
+                     address, prefilled from the last registration. Everything
+                     above and below it arrives locked. --}}
                 <div class="row row-1">
-                    <div class="float-field"><input type="text" value="{{ $data['full_address_street'] ?? '' }}" readonly placeholder=" "><label>Street Address</label></div>
+                    <div class="float-field"><input type="text" name="full_address_street" value="{{ old('full_address_street', $data['full_address_street'] ?? '') }}" data-titlecase placeholder=" "><label>Street Address <span class="ast">*</span></label></div>
                 </div>
 
                 <div class="address-group">
-                    <div class="float-field"><input type="text" value="{{ $data['full_address_province'] ?? '' }}" readonly placeholder=" "><label>Province</label></div>
-                    <div class="float-field"><input type="text" value="{{ $data['full_address_city'] ?? '' }}" readonly placeholder=" "><label>City / Municipality</label></div>
-                    <div class="float-field"><input type="text" value="{{ $data['postal_code'] ?? '' }}" readonly placeholder=" "><label>Postal Code</label></div>
+                    <div class="float-field"><input type="text" name="full_address_province" value="{{ old('full_address_province', $data['full_address_province'] ?? '') }}" placeholder=" "><label>Province <span class="ast">*</span></label></div>
+                    <div class="float-field"><input type="text" name="full_address_city" value="{{ old('full_address_city', $data['full_address_city'] ?? '') }}" data-titlecase placeholder=" "><label>City / Municipality <span class="ast">*</span></label></div>
+                    <div class="float-field postal-field"><input type="text" name="postal_code" value="{{ old('postal_code', $data['postal_code'] ?? '') }}" placeholder=" " inputmode="numeric" pattern="\d{4}" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)"><label>Postal Code <span class="ast">*</span></label></div>
                 </div>
 
                 <label class="checkbox-row">
-                    <input type="checkbox" id="ownVehicleCheck" name="own_vehicle">
+                    <input type="checkbox" id="ownVehicleCheck" disabled @checked((string) old('own_vehicle', $data['own_vehicle'] ?? '') !== '')>
                     <span>Vehicle is registered under my name</span>
                 </label>
 
                 <div id="guardianSection">
                     <h2 class="section-title">Guardian Information</h2>
+                    {{-- Carried over from the last registration and kept
+                         locked: a renewal does not re-ask for the guardian. --}}
                     <div class="row row-2">
-                        <div class="float-field"><input type="text" name="guardian_name" placeholder=" " value="{{ old('guardian_name') }}" data-titlecase oninput="this.value=this.value.replace(/[0-9]/g,'')"><label>Full Name <span class="ast">*</span></label></div>
-                        <div class="float-field"><input type="text" name="guardian_contact" placeholder=" " value="{{ old('guardian_contact') }}" inputmode="numeric" pattern="\d{11}" maxlength="11" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)"><label>Contact Number <span class="ast">*</span></label></div>
+                        <div class="float-field"><input type="text" name="guardian_name" placeholder=" " value="{{ old('guardian_name', $data['guardian_name'] ?? '') }}" readonly data-titlecase><label>Full Name</label></div>
+                        <div class="float-field"><input type="text" name="guardian_contact" placeholder=" " value="{{ old('guardian_contact', $data['guardian_contact'] ?? '') }}" inputmode="numeric" maxlength="11" readonly><label>Contact Number</label></div>
                     </div>
 
                     <div class="row row-1">
-                        <div class="float-field"><input type="text" name="guardian_address_street" placeholder=" " value="{{ old('guardian_address_street') }}" data-titlecase><label>Street / House No., Barangay <span class="ast">*</span></label></div>
+                        <div class="float-field"><input type="text" name="guardian_address_street" placeholder=" " value="{{ old('guardian_address_street', $data['guardian_address_street'] ?? '') }}" readonly data-titlecase><label>Street / House No., Barangay</label></div>
                     </div>
 
                     <div class="address-group">
@@ -91,28 +103,29 @@
                             id="guardian_address_province"
                             data-philippines-province-select
                             data-city-select-id="guardian_address_city"
-                            data-selected-value="{{ old('guardian_address_province') }}"
-                            required
+                            data-selected-value="{{ old('guardian_address_province', $previousProvinceCode) }}"
+                            disabled
                         >
-                            <option value="" disabled selected hidden>Select Province *</option>
-                        </select><label>Province <span class="ast">*</span></label></div>
+                            <option value="" disabled selected hidden>Select Province</option>
+                        </select><label>Province</label></div>
                         <div class="float-field"><select
                             name="guardian_address_city"
                             id="guardian_address_city"
                             data-philippines-city-select
-                            data-selected-value="{{ old('guardian_address_city') }}"
-                            required
+                            data-selected-value="{{ old('guardian_address_city', $previousCityName) }}"
+                            disabled
                         >
-                            <option value="" disabled selected hidden>Select City *</option>
-                        </select><label>City <span class="ast">*</span></label></div>
-                        <div class="float-field postal-field"><input type="text" name="guardian_postal_code" readonly placeholder="Automatic" value="{{ old('guardian_postal_code') }}" inputmode="numeric" pattern="\d{4}" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)"><label>Postal Code <span class="ast">*</span></label></div>
+                            <option value="" disabled selected hidden>Select City</option>
+                        </select><label>City</label></div>
+                        <div class="float-field postal-field"><input type="text" name="guardian_postal_code" readonly placeholder="Automatic" value="{{ old('guardian_postal_code', $data['guardian_postal_code'] ?? '') }}" inputmode="numeric" pattern="\d{4}" maxlength="4"><label>Postal Code</label></div>
                     </div>
 
                     <div class="note-row">
                         <p class="note-text">
-                            Note: If the vehicle is not registered under the applicant's name,
-                            an <strong>authorization letter</strong> and a <strong>valid ID with signature</strong>
-                            of the guardian are required for consent verification.
+                            Note: Your guardian's details are carried over from your last registration.
+                            If the vehicle is still not registered under the applicant's name and the
+                            guardian's <strong>authorization letter</strong> or <strong>valid ID with signature</strong>
+                            has been renewed, the fresh copies may be uploaded here.
                         </p>
                         <button type="button" class="upload-btn js-open-upload-modal" data-modal-target="guardianRequirementsModal" id="guardianUploadBtn">
                             <span class="upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></span> Upload Requirements
@@ -121,41 +134,50 @@
                 </div>
 
                 <h2 class="section-title">Vehicle Information</h2>
+                {{-- Carried over from the registered vehicle itself — on a
+                     renewal there is nothing here for the student to retype,
+                     so every field arrives filled and locked. --}}
                 <div class="row row-2">
-                    <div class="float-field plate-field"><input type="text" name="plate_number" placeholder=" " value="{{ $vehicle->plate_number ?? old('plate_number') }}" oninput="this.value=this.value.toUpperCase()"><label>Plate Number <span class="ast">*</span></label></div>
-                    <div class="float-field"><input type="text" name="vehicle_color" placeholder=" " value="{{ old('vehicle_color') }}" data-titlecase><label>Vehicle Color <span class="ast">*</span></label></div>
+                    <div class="float-field plate-field"><input type="text" name="plate_number" placeholder=" " value="{{ old('plate_number', $vehicle->plate_number ?? '') }}" readonly><label>Plate Number</label></div>
+                    <div class="float-field"><input type="text" name="vehicle_color" placeholder=" " value="{{ old('vehicle_color', $vehicle->color ?? '') }}" readonly><label>Vehicle Color</label></div>
                 </div>
 
                 <div class="row row-2">
-                    <div class="float-field"><input type="text" name="vehicle_model" placeholder=" " value="{{ old('vehicle_model') }}" data-titlecase><label>Vehicle Model <span class="ast">*</span></label></div>
-                    <div class="float-field"><select name="vehicle_type" required>
-                        <option value="" disabled selected hidden>Vehicle Type *</option>
-                        <option value="Car">Car</option>
-                        <option value="Motorcycle">Motorcycle</option>
-                        <option value="Tricycle">Tricycle</option>
-                        <option value="E-Bike">E-Bike</option>
-                        <option value="Others">Others</option>
-                    </select><label>Vehicle Type <span class="ast">*</span></label></div>
+                    <div class="float-field"><input type="text" name="vehicle_model" placeholder=" " value="{{ old('vehicle_model', $vehicle->model ?? '') }}" readonly><label>Vehicle Model</label></div>
+                    <div class="float-field"><select name="vehicle_type" disabled>
+                        <option value="" disabled selected hidden>Vehicle Type</option>
+                        <option value="Car" @selected($renewalVehicleType === 'Car')>Car</option>
+                        <option value="Motorcycle" @selected($renewalVehicleType === 'Motorcycle')>Motorcycle</option>
+                        <option value="Tricycle" @selected($renewalVehicleType === 'Tricycle')>Tricycle</option>
+                        <option value="E-Bike" @selected($renewalVehicleType === 'E-Bike')>E-Bike</option>
+                        <option value="Others" @selected($renewalVehicleType === 'Others')>Others</option>
+                    </select>
+                    {{-- The locked dropdown still has to reach the server, and a
+                         disabled select posts nothing — the shadow below carries
+                         the same value. --}}
+                    <input type="hidden" name="vehicle_type" value="{{ $renewalVehicleType }}"><label>Vehicle Type</label></div>
                 </div>
 
-                {{-- Says out loud what this form stops asking for once the
-                     applicant picks an E-Bike. Nothing is hidden or locked. --}}
+                {{-- Says out loud what an E-Bike changes on this renewal: no
+                     plate to carry over (it fills in as N/A) and nothing to
+                     upload, since an e-bike has no OR, CR or driver's
+                     license on file. --}}
                 <div class="ebike-hint">
                     <i class="fa-solid fa-circle-info"></i>
                     <p>
                         <strong>E-Bike chosen.</strong> The <strong>Plate Number</strong> is filled in
-                        automatically as <strong>N/A</strong>, and the <strong>Vehicle Requirements</strong> —
-                        Official Receipt, Certificate of Registration and Driver's License — are
-                        <strong>not required</strong>, so their upload button is switched off. Everything
-                        else, including the <strong>Guardian Information</strong>, is filled up as usual.
+                        automatically as <strong>N/A</strong>, and the <strong>Official Receipt</strong> is
+                        <strong>not required</strong> — an e-bike has no OR, CR or driver's license
+                        to renew — so the upload button is switched off.
                     </p>
                 </div>
 
                 <div class="note-row">
                     <p class="note-text">
-                        <span class="note-default">Ensure that all required documents are uploaded before submission,
-                        including the <strong>Official Receipt</strong> (OR), <strong>Certificate of Registration</strong> (CR),
-                        and the applicant's <strong>Driver's License</strong>.</span>
+                        <span class="note-default">Upload the <strong>new Official Receipt (OR)</strong> — it is
+                        the one document this renewal asks for. The <strong>Certificate of Registration</strong>
+                        and <strong>Driver's License</strong> may still be uploaded here should any of them
+                        have been updated since the last registration.</span>
                         <span class="note-ebike">Nothing to upload here for an <strong>E-Bike</strong> — an e-bike has no OR, no CR and no driver's license to file.</span>
                     </p>
                     <button type="button" class="upload-btn js-open-upload-modal" data-modal-target="vehicleRequirementsModal" id="vehicleUploadBtn">
@@ -234,8 +256,8 @@
 
             <div class="upload-item">
                 <div>
-                    <strong>1. Official Receipt (OR)</strong>
-                    <p>Upload the OR file here (PDF).</p>
+                    <strong>1. Official Receipt (OR) <span class="ast">*</span></strong>
+                    <p>Upload the renewed OR here (PDF).</p>
                 </div>
                 <div class="upload-field">
                     <input type="file" name="vehicle_official_receipt" accept=".pdf" form="vehicleRegistrationForm">
@@ -246,7 +268,7 @@
             <div class="upload-item">
                 <div>
                     <strong>2. Certificate of Registration (CR)</strong>
-                    <p>Upload the CR file here (PDF).</p>
+                    <p>Upload the CR file here (PDF) — optional, if it has been updated.</p>
                 </div>
                 <div class="upload-field">
                     <input type="file" name="vehicle_certificate_registration" accept=".pdf" form="vehicleRegistrationForm">
@@ -257,7 +279,7 @@
             <div class="upload-item">
                 <div>
                     <strong>3. Driver's License</strong>
-                    <p>Upload the applicant's driver's license here (JPG or PDF).</p>
+                    <p>Upload the applicant's driver's license here (JPG or PDF) — optional, if it has been updated.</p>
                 </div>
                 <div class="upload-field">
                     <input type="file" name="vehicle_drivers_license" accept=".jpg,.jpeg,.pdf" form="vehicleRegistrationForm">
@@ -328,24 +350,16 @@
         const uploadModals = document.querySelectorAll('.upload-modal');
 
         function getMissingFields() {
-            const eb = isEBike();
-            const required = [];
-            if (!eb) required.push({ name: 'plate_number', label: 'Plate Number' });
-            required.push(
-                { name: 'vehicle_color', label: 'Vehicle Color' },
-                { name: 'vehicle_model', label: 'Vehicle Model' },
-                { name: 'vehicle_type', label: 'Vehicle Type' },
-            );
-            if (guardianSection.style.display !== 'none') {
-                required.push(
-                    { name: 'guardian_name', label: 'Guardian Full Name' },
-                    { name: 'guardian_contact', label: 'Guardian Contact Number' },
-                    { name: 'guardian_address_street', label: 'Guardian Street' },
-                    { name: 'guardian_address_city', label: 'Guardian City' },
-                    { name: 'guardian_address_province', label: 'Guardian Province' },
-                    { name: 'guardian_postal_code', label: 'Guardian Postal Code' },
-                );
-            }
+            // A renewal carries every other field over from the record, so the
+            // only things it can still be short of are the address the student
+            // may rewrite, the new OR (an E-Bike has none to file), and the
+            // certification.
+            const required = [
+                { name: 'full_address_street', label: 'Street Address' },
+                { name: 'full_address_province', label: 'Province' },
+                { name: 'full_address_city', label: 'City / Municipality' },
+                { name: 'postal_code', label: 'Postal Code' },
+            ];
             const missing = [];
             for (const f of required) {
                 const el = form.querySelector('[name="' + f.name + '"]');
@@ -353,25 +367,8 @@
                     missing.push(f);
                 }
             }
-            const requiredFileLabels = [];
             if (!isEBike()) {
-                requiredFileLabels.push(
-                    { name: 'vehicle_official_receipt', label: 'Official Receipt (OR)' },
-                    { name: 'vehicle_certificate_registration', label: 'Certificate of Registration (CR)' },
-                    { name: 'vehicle_drivers_license', label: "Driver's License" },
-                );
-            }
-            if (guardianSection.style.display !== 'none') {
-                requiredFileLabels.push(
-                    { name: 'guardian_authorization_letter', label: 'Authorization Letter' },
-                    { name: 'guardian_valid_id', label: 'Guardian Valid ID' },
-                );
-            }
-            for (const f of requiredFileLabels) {
-                const input = document.querySelector('[name="' + f.name + '"]');
-                if (!input || !input.files || input.files.length === 0) {
-                    missing.push(f);
-                }
+                missing.push({ name: 'vehicle_official_receipt', label: 'Official Receipt (OR)' });
             }
             const certifyEl = form.querySelector('[name="certify"]');
             if (certifyEl && !certifyEl.checked) {
@@ -510,9 +507,9 @@
             }
         }
 
-        // An E-Bike has no plate number to type and no OR/CR to show, so the
-        // form does not REQUIRE them for it — but every field stays where it
-        // is, visible and editable, for every vehicle type.
+        // An E-Bike has no plate number and no OR/CR to show, so the renewal
+        // does not REQUIRE them for it — the carried-over fields themselves
+        // stay exactly where they are, locked.
         function isEBike() {
             const vt = document.querySelector('[name="vehicle_type"]');
             return !!(vt && vt.value === 'E-Bike');
@@ -522,27 +519,18 @@
             guardianSection.style.display = ownVehicleCheck.checked ? 'none' : 'block';
         }
 
-        // What E-Bike changes on this form: the plate number fills itself in
-        // as N/A and locks, and the vehicle-requirements button goes grey —
-        // an e-bike has no OR, CR or driver's license to upload. Guardian
-        // information is entered exactly as it is for any other type.
+        // What E-Bike changes on this renewal: the plate reads N/A and the
+        // vehicle-requirements button goes grey — an e-bike has no OR, CR or
+        // driver's license to renew.
         function syncEBikeHints() {
             const eb = isEBike();
             document.body.classList.toggle('is-ebike', eb);
 
+            // The plate is a locked carry-over on this form; an E-Bike simply
+            // shows the N/A its record already carries.
             const plateInput = document.querySelector('[name="plate_number"]');
-            if (plateInput) {
-                if (eb) {
-                    // Whatever was typed is kept aside, then the field is
-                    // filled with N/A and locked — there is no plate on an
-                    // e-bike to copy off a document.
-                    if (!plateInput.readOnly) plateInput.dataset.originalPlate = plateInput.value;
-                    plateInput.value = 'N/A';
-                    plateInput.readOnly = true;
-                } else if (plateInput.readOnly) {
-                    plateInput.value = plateInput.dataset.originalPlate || '';
-                    plateInput.readOnly = false;
-                }
+            if (plateInput && eb) {
+                plateInput.value = 'N/A';
             }
 
             const vBtn = document.getElementById('vehicleUploadBtn');
@@ -559,6 +547,16 @@
         syncGuardianVisibility();
         syncEBikeHints();
 
+        // The locations script re-enables the city dropdown as it fills it from
+        // the picked province; on a renewal both guardian dropdowns stay locked
+        // carry-overs, so they are latched shut again once the page has settled.
+        window.addEventListener('load', () => {
+            const guardianProvince = document.getElementById('guardian_address_province');
+            const guardianCity = document.getElementById('guardian_address_city');
+            if (guardianProvince) guardianProvince.disabled = true;
+            if (guardianCity) guardianCity.disabled = true;
+        });
+
         const form = document.getElementById('vehicleRegistrationForm');
         const submitBtn = document.getElementById('submitBtn');
         form.addEventListener('keydown', function(e) { if (e.key === 'Enter') e.preventDefault(); });
@@ -570,14 +568,9 @@
         let showErrors = false;
 
         function requiredFieldNames() {
-            const list = [];
-            if (!isEBike()) list.push('plate_number');
-            list.push('vehicle_color', 'vehicle_model', 'vehicle_type');
-            if (guardianSection.style.display !== 'none') {
-                list.push('guardian_name', 'guardian_contact', 'guardian_address_street',
-                    'guardian_address_city', 'guardian_address_province', 'guardian_postal_code');
-            }
-            return list;
+            // The renewal asks for one block only — the address. Everything
+            // else in the form is a locked carry-over.
+            return ['full_address_street', 'full_address_province', 'full_address_city', 'postal_code'];
         }
 
         function validateForm() {
@@ -594,10 +587,8 @@
             }
 
             const requiredFiles = [];
-            if (!isEBike()) requiredFiles.push('vehicle_official_receipt','vehicle_certificate_registration','vehicle_drivers_license');
-            if (guardianSection.style.display !== 'none') {
-                requiredFiles.push('guardian_authorization_letter','guardian_valid_id');
-            }
+            // One new document: the renewed OR. An E-Bike files nothing.
+            if (!isEBike()) requiredFiles.push('vehicle_official_receipt');
             total += requiredFiles.length;
             for (const name of requiredFiles) {
                 const input = document.querySelector('[name="' + name + '"]');
@@ -642,20 +633,14 @@
             const guardianNames = ['guardian_name','guardian_contact','guardian_address_street',
                 'guardian_address_city','guardian_address_province','guardian_postal_code'];
             const eb = isEBike();
-            const vehicle = eb ? ['vehicle_color','vehicle_model','vehicle_type'] : ['plate_number','vehicle_color','vehicle_model','vehicle_type'];
-            const docs = eb ? [] : ['vehicle_official_receipt','vehicle_certificate_registration','vehicle_drivers_license'];
             const guardianVisible = guardianSection.style.display !== 'none';
             const states = {
-                personal: true,
+                personal: requiredFieldNames().every(fieldFilled),
                 guardian: !guardianVisible || guardianNames.every(fieldFilled),
-                vehicle: vehicle.every(fieldFilled),
-                documents: docs.length === 0 ? true : docs.every(fileFilled),
+                // Carried over from the registered vehicle — nothing to retype.
+                vehicle: true,
+                documents: eb ? true : fileFilled('vehicle_official_receipt'),
             };
-            if (guardianVisible) {
-                states.documents = states.documents
-                    && fileFilled('guardian_authorization_letter')
-                    && fileFilled('guardian_valid_id');
-            }
             const certifyEl = form.querySelector('[name="certify"]');
             states.documents = states.documents && (!certifyEl || certifyEl.checked);
             paintSteps(states);

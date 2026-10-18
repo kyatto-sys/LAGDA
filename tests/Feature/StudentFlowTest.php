@@ -72,10 +72,17 @@ test('student renewal request submits with sr_code injected', function () {
         'first_name'     => 'Juan',
         'last_name'      => 'Cruz',
         'contact_number' => '09171234567',
+        // The address is the block a renewal lets the student rewrite.
+        'full_address_street'   => '123 Taft Ave',
+        'full_address_province' => 'Batangas',
+        'full_address_city'     => 'Batangas City',
+        'postal_code'           => '4200',
         'plate_number'   => 'REN-1234',
         'vehicle_color'  => 'White',
         'vehicle_model'  => 'Corolla',
         'vehicle_type'   => 'Car',
+        // ...and the renewed OR is the one document it asks for anew.
+        'vehicle_official_receipt' => UploadedFile::fake()->create('or.pdf', 100, 'application/pdf'),
         'certify'        => 'on',
     ]);
 

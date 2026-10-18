@@ -274,12 +274,32 @@ class RegistrationController extends Controller
     {
         $request->merge(['sr_code' => auth()->user()->sr_code]);
 
+        // A renewal is a carry-over, not a re-typing. The form arrives filled
+        // and locked from the student's last approved registration and their
+        // registered vehicle, and it is the record — never the posted copies —
+        // that fills those fields back in here. Only the address and a new
+        // Official Receipt are the student's to give.
+        $previous = RegistrationRequest::where('user_id', auth()->id())
+            ->where('status', 'approved')
+            ->latest()
+            ->first();
+        $previous = $previous ? $previous->form_data : [];
+        $vehicle = auth()->user()->vehicles()->oldest()->first();
+        $vehicleType = $vehicle->vehicle_type ?? $request->input('vehicle_type');
+
         $request->validate([
             'sr_code'        => 'required|string|max:8',
-            'first_name'     => 'required|string',
+            // Still accepted when posted (a readonly input does post), but a
+            // student with a registration on file never has to type them.
+            'first_name'     => ($previous ? 'nullable' : 'required') . '|string',
             'middle_name'    => 'nullable|string',
-            'last_name'      => 'required|string',
-            'contact_number' => 'required|string|max:11',
+            'last_name'      => ($previous ? 'nullable' : 'required') . '|string',
+            'contact_number' => ($previous ? 'nullable' : 'required') . '|string|max:11',
+            // The one block a renewal lets the student rewrite.
+            'full_address_street'   => 'required|string|max:255',
+            'full_address_province' => 'required|string|max:255',
+            'full_address_city'     => 'required|string|max:255',
+            'postal_code'           => 'required|string|max:4',
             'own_vehicle'    => 'nullable|string',
             'guardian_name'            => 'nullable|string|max:255',
             'guardian_contact'         => 'nullable|string|max:11',
@@ -287,38 +307,48 @@ class RegistrationController extends Controller
             'guardian_address_province'=> 'nullable|string|max:255',
             'guardian_address_city'    => 'nullable|string|max:255',
             'guardian_postal_code'     => 'nullable|string|max:4',
-            'vehicle_type'   => 'required|string',
-            'plate_number'   => 'nullable|required_unless:vehicle_type,E-Bike|string',
-            'vehicle_color'  => 'required|string',
-            'vehicle_model'  => 'required|string',
-            'guardian_authorization_letter'    => 'nullable|file|mimes:pdf|max:10240',
-            'guardian_valid_id'                => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:10240',
-            'vehicle_official_receipt'         => 'nullable|file|mimes:pdf|max:10240',
+            'vehicle_type'   => 'nullable|string',
+            'plate_number'   => 'nullable|string',
+            'vehicle_color'  => 'nullable|string',
+            'vehicle_model'  => 'nullable|string',
+            // The renewal's one new document: the renewed OR. An E-Bike has
+            // none to file, exactly as on the registration form.
+            'vehicle_official_receipt'         => ($vehicleType === 'E-Bike' ? 'nullable' : 'required') . '|file|mimes:pdf|max:10240',
             'vehicle_certificate_registration' => 'nullable|file|mimes:pdf|max:10240',
             'vehicle_drivers_license'          => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:10240',
+            'guardian_authorization_letter'    => 'nullable|file|mimes:pdf|max:10240',
+            'guardian_valid_id'                => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:10240',
             'certify'                          => 'accepted',
         ]);
 
+        // Carried-over fields prefer the record itself: the registered vehicle
+        // is the plate/color/model/type's source of truth, and the last
+        // approved registration holds the person and the guardian. A posted
+        // value only fills a gap.
         $formData = [
             'sr_code'                  => $request->sr_code,
-            'first_name'               => $request->first_name,
-            'middle_name'              => $request->middle_name,
-            'last_name'                => $request->last_name,
-            'contact_number'           => $request->contact_number,
-            'own_vehicle'              => $request->own_vehicle,
-            'guardian_name'            => $request->guardian_name,
-            'guardian_contact'         => $request->guardian_contact,
-            'guardian_address_street'  => $request->guardian_address_street,
-            'guardian_address_province'=> $request->guardian_address_province,
-            'guardian_address_city'    => $request->guardian_address_city,
-            'guardian_postal_code'     => $request->guardian_postal_code,
-            'plate_number'             => $request->plate_number,
-            'vehicle_color'            => $request->vehicle_color,
-            'vehicle_model'            => $request->vehicle_model,
-            'vehicle_type'             => $request->vehicle_type,
+            'first_name'               => $request->first_name ?: ($previous['first_name'] ?? ''),
+            'middle_name'              => $request->middle_name ?: ($previous['middle_name'] ?? ''),
+            'last_name'                => $request->last_name ?: ($previous['last_name'] ?? ''),
+            'contact_number'           => $request->contact_number ?: ($previous['contact_number'] ?? ''),
+            'full_address_street'      => $request->full_address_street,
+            'full_address_province'    => $request->full_address_province,
+            'full_address_city'        => $request->full_address_city,
+            'postal_code'              => $request->postal_code,
+            'own_vehicle'              => $request->own_vehicle ?: ($previous['own_vehicle'] ?? null),
+            'guardian_name'            => $request->guardian_name ?: ($previous['guardian_name'] ?? null),
+            'guardian_contact'         => $request->guardian_contact ?: ($previous['guardian_contact'] ?? null),
+            'guardian_address_street'  => $request->guardian_address_street ?: ($previous['guardian_address_street'] ?? null),
+            'guardian_address_province'=> $request->guardian_address_province ?: ($previous['guardian_address_province'] ?? null),
+            'guardian_address_city'    => $request->guardian_address_city ?: ($previous['guardian_address_city'] ?? null),
+            'guardian_postal_code'     => $request->guardian_postal_code ?: ($previous['guardian_postal_code'] ?? null),
+            'plate_number'             => ($vehicle->plate_number ?? '') ?: $request->plate_number ?: ($previous['plate_number'] ?? null),
+            'vehicle_color'            => ($vehicle->color ?? '') ?: $request->vehicle_color ?: ($previous['vehicle_color'] ?? ''),
+            'vehicle_model'            => ($vehicle->model ?? '') ?: $request->vehicle_model ?: ($previous['vehicle_model'] ?? ''),
+            'vehicle_type'             => ($vehicle->vehicle_type ?? '') ?: $request->vehicle_type ?: ($previous['vehicle_type'] ?? ''),
         ];
 
-        if ($request->input('vehicle_type') === 'E-Bike') {
+        if ($vehicleType === 'E-Bike') {
             if (empty($formData['plate_number'])) {
                 $formData['plate_number'] = 'N/A';
             }
