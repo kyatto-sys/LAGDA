@@ -520,18 +520,22 @@
     /* Breathing room after the welded search + magnifier pair. */
     .list-toolbar .filters-left .date-filter { margin-left: 8px; }
 }
+/* Icon-only: a round button the same height as the date chip, saying only
+   the X — "All" beside the glyph made the toolbar wider without telling
+   anyone anything the chip did not. The words still reach a screen reader
+   through the aria-label. */
 .date-filter__clear {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 22px;
-    padding: 0 8px;
-    font-size: 11px;
-    font-weight: 600;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    font-size: 13px;
     color: #4b5563;
     background: #fff;
     border: 1.5px solid #d1d5db;
-    border-radius: 999px;
+    border-radius: 50%;
     text-decoration: none;
     white-space: nowrap;
     transition: border-color 0.15s, color 0.15s;
@@ -2490,9 +2494,11 @@
         padding: 0;
     }
     /* The date chip joins that same row, so it takes the same 34px box —
-       a 30px chip against a 34px search would read as two different bars. */
+       a 30px chip against a 34px search would read as two different bars.
+       The X button is a circle of that same height, for the same reason. */
     .filters-left .date-filter,
     .filters-left .date-filter__field { height: 34px; }
+    .filters-left .date-filter__clear { width: 34px; height: 34px; }
 
     .filters-right {
         display: flex;

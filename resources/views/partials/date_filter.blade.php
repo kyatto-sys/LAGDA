@@ -27,8 +27,8 @@
                onchange="this.form.submit()" aria-label="Filter by date">
     </div>
     @if(!empty($date))
-        <a href="{{ $resetUrl }}" class="date-filter__clear" title="Show all dates">
-            <i class="fa-solid fa-xmark"></i> All
+        <a href="{{ $resetUrl }}" class="date-filter__clear" title="Show all dates" aria-label="Show all dates">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
         </a>
     @endif
 </div>
