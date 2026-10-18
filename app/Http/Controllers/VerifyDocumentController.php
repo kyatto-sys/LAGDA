@@ -78,8 +78,13 @@ class VerifyDocumentController extends Controller
             $plateNumber = null;
         }
 
+        // A renewal carries the student's plate over from the very vehicle
+        // being renewed — the record it collides with IS that vehicle's own
+        // old, expired row, which the renewal exists to replace. Crying
+        // "duplicate" would fire on every renewal, so (exactly like the
+        // approve-time check) the rule speaks only for fresh filings.
         $duplicatePlate = null;
-        if ($plateNumber) {
+        if ($plateNumber && $req->type !== 'renewal') {
             $duplicatePlate = Vehicle::with('user')
                 ->where('plate_number', $plateNumber)
                 ->first();

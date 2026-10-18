@@ -376,10 +376,17 @@
                     <h2 class="section-title section-title--docs">Submitted Documents</h2>
 
                     @php
-                        function docIcon($ext) {
-                            if (in_array($ext, ['pdf'])) return '<i class="fa-solid fa-file-pdf"></i>';
-                            if (in_array($ext, ['jpg','jpeg','png'])) return '<i class="fa-solid fa-file-image"></i>';
-                            return '<i class="fa-solid fa-file"></i>';
+                        // Declared by BOTH detail views — and a view can be
+                        // rendered more than once in a single process (the
+                        // suite runs everything in one), so the second include
+                        // would redeclare the function and be fatal. Only the
+                        // first page to reach it claims it.
+                        if (!function_exists('docIcon')) {
+                            function docIcon($ext) {
+                                if (in_array($ext, ['pdf'])) return '<i class="fa-solid fa-file-pdf"></i>';
+                                if (in_array($ext, ['jpg','jpeg','png'])) return '<i class="fa-solid fa-file-image"></i>';
+                                return '<i class="fa-solid fa-file"></i>';
+                            }
                         }
                         $docs = collect($req->documents ?? [])->map(function ($d) {
                             $ext = pathinfo($d['path'], PATHINFO_EXTENSION);

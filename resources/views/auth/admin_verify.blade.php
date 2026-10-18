@@ -126,7 +126,13 @@
                             $sr = $req->user->sr_code ?? ($req->form_data['sr_code'] ?? '—');
                             $nm = $req->user->name ?? (trim(($req->form_data['first_name'] ?? '') . ' ' . ($req->form_data['middle_name'] ?? '') . ' ' . ($req->form_data['last_name'] ?? '')) ?: '—');
                             $plate = $req->form_data['plate_number'] ?? '—';
-                            $isDuplicate = $plate !== '—' && $existingPlates->has($plate);
+                            // A renewal's plate is its own vehicle's, carried
+                            // over — the row it matches IS the vehicle being
+                            // renewed, so the badge would fire on every
+                            // renewal. The rule speaks only for fresh filings
+                            // (the details-page alert and the approve check
+                            // are worded the same way).
+                            $isDuplicate = $req->type !== 'renewal' && $plate !== '—' && $existingPlates->has($plate);
                         @endphp
                         <tr class="clickable-row {{ $isDuplicate ? 'row-duplicate-plate' : '' }}" data-href="{{ route('admin.verify_detail', $req->id) }}">
                             <td class="row-num">{{ $loop->iteration }}</td>

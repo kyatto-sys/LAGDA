@@ -176,6 +176,57 @@ test('approving a request with duplicate plate is rejected', function () {
     expect($req->fresh()->status)->toBe('pending');
 });
 
+test('the duplicate plate rule stays quiet for a renewal — its plate matches the vehicle being renewed', function () {
+    $user = User::factory()->create(['sr_code' => '23-66666']);
+    Vehicle::factory()->create([
+        'user_id' => $user->id,
+        'plate_number' => 'DUP-002',
+        'sticker_number' => 'S26-600',
+    ]);
+
+    // The renewal carries that same plate over: the vehicle it collides
+    // with IS the vehicle being renewed, whose old expired row the renewal
+    // exists to replace — not a second owner of the plate.
+    $renewal = RegistrationRequest::create([
+        'user_id' => $user->id,
+        'type' => 'renewal',
+        'status' => 'pending',
+        'form_data' => ['sr_code' => '23-66666', 'plate_number' => 'DUP-002'],
+    ]);
+
+    // The list gives the renewal row no duplicate badge...
+    $this->get(route('admin.verify_document'))
+        ->assertOk()
+        ->assertDontSee('row-duplicate-plate')
+        ->assertDontSee('duplicate-badge');
+
+    // ...and the details page raises no duplicate-plate alert.
+    $this->get(route('admin.verify_detail', $renewal->id))
+        ->assertOk()
+        ->assertDontSee('Duplicate Plate Number');
+
+    // The same plate on a FRESH filing is still a duplicate — the rule only
+    // fell silent for renewals, it was not switched off.
+    $registration = RegistrationRequest::create([
+        'user_id' => null,
+        'type' => 'registration',
+        'status' => 'pending',
+        'form_data' => [
+            'sr_code' => '23-55555',
+            'first_name' => 'Q', 'last_name' => 'R',
+            'plate_number' => 'DUP-002',
+        ],
+    ]);
+
+    $this->get(route('admin.verify_document'))
+        ->assertOk()
+        ->assertSee('row-duplicate-plate');
+
+    $this->get(route('admin.verify_detail', $registration->id))
+        ->assertOk()
+        ->assertSee('Duplicate Plate Number');
+});
+
 test('admin can deactivate and activate a user', function () {
     $user = User::factory()->create(['sr_code' => '23-12345', 'is_active' => true]);
 
