@@ -194,6 +194,36 @@ test('a pending renewal stands the button down and refuses a second filing', fun
     expect(RegistrationRequest::where('type', 'renewal')->count())->toBe(1);
 });
 
+test('the submitted state follows the renewed vehicle only — a healthy sibling card keeps its own state', function () {
+    $user = User::factory()->create(['sr_code' => '23-55517']);
+    Vehicle::factory()->create([
+        'user_id' => $user->id, 'plate_number' => 'OLD-001', 'vehicle_type' => 'Motorcycle',
+        'valid_until' => now()->subDay()->toDateString(),  // expired — the one renewed
+        'created_at' => now()->subMonth(),
+    ]);
+    Vehicle::factory()->create([
+        'user_id' => $user->id, 'plate_number' => 'NEW-002', 'vehicle_type' => 'Car',
+        'valid_until' => now()->addYear()->toDateString(), // still good — not part of it
+        'created_at' => now(),
+    ]);
+    RegistrationRequest::create([
+        'user_id' => $user->id, 'type' => 'renewal', 'status' => 'pending',
+        'documents' => [],
+        // Lower-cased on purpose: the match must not care about case.
+        'form_data' => ['sr_code' => '23-55517', 'plate_number' => 'old-001'],
+    ]);
+
+    $html = $this->actingAs($user)->get('/renewal')->assertOk()->getContent();
+
+    // Exactly ONE card stands down — the vehicle the renewal is about...
+    expect(substr_count($html, 'Renewal Submitted'))->toBe(1);
+    expect(substr_count($html, 'Your renewal is with the admin'))->toBe(1);
+
+    // ...and the still-valid vehicle keeps its own state, untouched.
+    expect(substr_count($html, 'Renewal Not Available Yet'))->toBe(1);
+    expect($html)->not->toContain('Renew Registration');
+});
+
 test('a rejected renewal reopens the form', function () {
     $user = User::factory()->create(['sr_code' => '23-55516']);
     Vehicle::factory()->create([

@@ -152,11 +152,12 @@
                         <div class="rc-row">Valid Until: {{ optional($v->valid_until)->format('F d, Y') ?? '—' }}</div>
 
                         <div class="rc-btn-area">
-                            @if($renewalPending ?? false)
-                                {{-- Already filed: the button stands down and
-                                     says so — a second form cannot be sent
-                                     while this one is with the admin, and
-                                     only a rejection reopens the door. --}}
+                            @if($renewalPendingByVehicle[$v->id] ?? false)
+                                {{-- This vehicle's own filing is with the
+                                     admin: its button stands down — a second
+                                     form cannot be sent while it is pending,
+                                     and only a rejection reopens the door.
+                                     The sibling cards stay as they were. --}}
                                 <button class="btn-submitted" disabled>Renewal Submitted — Awaiting Review</button>
                                 <div class="rc-submitted-note">Your renewal is with the admin. You may file again once it has been reviewed.</div>
                             @elseif($canRenew || $expired)

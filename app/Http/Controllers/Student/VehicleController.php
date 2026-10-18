@@ -68,18 +68,55 @@ class VehicleController extends Controller
         $lastEntries = $this->lastEntryBySticker($user, $vehicles);
         $lastEntry = $vehicle ? ($lastEntries[$vehicle->sticker_number] ?? null) : null;
 
-        // A renewal already with the admin stands the button down: there is
-        // nothing for the student to file again until the admin reviews it —
-        // and only a REJECTION reopens the door. (An approval needs no
-        // button of its own: it moves the sticker's expiry a year out, well
-        // beyond the renewal window, so "Renewal Not Available Yet" returns
-        // on its own.)
-        $renewalPending = RegistrationRequest::where('user_id', $user->id)
+        // A renewal stands down the card of the ONE vehicle it is about —
+        // matched by the plate it carries in form_data, the same plate the
+        // approval looks that vehicle up by. The student's other vehicles
+        // keep their own states: a second car still valid into next year
+        // is not "awaiting review" because its sibling renewed. (An
+        // approval needs no button of its own: it moves that vehicle's
+        // expiry a year out, beyond the renewal window, so "Renewal Not
+        // Available Yet" returns on its own.) Only a REJECTION reopens the
+        // door — for that vehicle.
+        $pendingRenewalPlates = RegistrationRequest::where('user_id', $user->id)
             ->where('type', 'renewal')
             ->where('status', 'pending')
-            ->exists();
+            ->get()
+            ->map(fn ($r) => $this->renewalPlate($r->form_data['plate_number'] ?? null))
+            ->unique()
+            ->values()
+            ->all();
 
-        return view('auth.renewal', compact('vehicle', 'vehicles', 'lastEntry', 'lastEntries', 'renewalPending'));
+        $renewalPendingByVehicle = [];
+        foreach ($vehicles as $v) {
+            $renewalPendingByVehicle[$v->id] = in_array(
+                $this->renewalPlate($v->plate_number),
+                $pendingRenewalPlates,
+                true
+            );
+        }
+
+        // A pending filing that matches no card anymore (its plate edited,
+        // its row gone) still blocks the form — so it still has to say so
+        // somewhere: it lands on the vehicle the form itself renews, the
+        // oldest one, where the blocked submit would have gone.
+        if ($pendingRenewalPlates !== [] && !in_array(true, $renewalPendingByVehicle, true) && $vehicle) {
+            $renewalPendingByVehicle[$vehicle->id] = true;
+        }
+
+        return view('auth.renewal', compact('vehicle', 'vehicles', 'lastEntry', 'lastEntries', 'renewalPendingByVehicle'));
+    }
+
+    /**
+     * A plate the way the renewal flow compares it: trimmed and upper-cased
+     * so case never splits one plate into two, with N/A and blanks folded
+     * to null — an E-Bike carries no plate at all, and its renewal must
+     * still find its own vehicle.
+     */
+    private function renewalPlate(?string $plate): ?string
+    {
+        $plate = strtoupper(trim((string) $plate));
+
+        return ($plate === '' || $plate === 'N/A') ? null : $plate;
     }
 
     /**
