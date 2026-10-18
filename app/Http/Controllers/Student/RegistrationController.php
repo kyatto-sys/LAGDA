@@ -280,7 +280,7 @@ class RegistrationController extends Controller
             ->where('status', 'pending')
             ->exists()) {
             return redirect()->route('renewal.create')
-                ->with('error', 'Your renewal is already submitted and awaiting review. You may file again once it has been reviewed.');
+                ->with('error', 'Your renewal has already been submitted and is being checked by the admin. You can submit again only if it gets rejected.');
         }
 
         $request->merge(['sr_code' => auth()->user()->sr_code]);

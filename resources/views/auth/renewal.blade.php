@@ -159,7 +159,7 @@
                                      and only a rejection reopens the door.
                                      The sibling cards stay as they were. --}}
                                 <button class="btn-submitted" disabled>Renewal Submitted — Awaiting Review</button>
-                                <div class="rc-submitted-note">Your renewal is with the admin. You may file again once it has been reviewed.</div>
+                                <div class="rc-submitted-note">Your renewal is being checked by the admin. You can submit again only if it gets rejected.</div>
                             @elseif($canRenew || $expired)
                                 <a href="{{ route('vehicle.renewal') }}" class="btn-renew">Renew Registration</a>
                                 @if($daysLeft !== null && $daysLeft >= 0)

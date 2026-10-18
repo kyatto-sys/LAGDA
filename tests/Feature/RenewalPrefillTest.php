@@ -217,7 +217,7 @@ test('the submitted state follows the renewed vehicle only — a healthy sibling
 
     // Exactly ONE card stands down — the vehicle the renewal is about...
     expect(substr_count($html, 'Renewal Submitted'))->toBe(1);
-    expect(substr_count($html, 'Your renewal is with the admin'))->toBe(1);
+    expect(substr_count($html, 'Your renewal is being checked by the admin'))->toBe(1);
 
     // ...and the still-valid vehicle keeps its own state, untouched.
     expect(substr_count($html, 'Renewal Not Available Yet'))->toBe(1);
