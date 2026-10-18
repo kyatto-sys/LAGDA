@@ -203,18 +203,47 @@ input[readonly] {
     justify-content: center;
     margin-top: 24px;
 }
-.btn-approve {
-    background: #28a745 !important;
-    max-width: 180px !important;
+/* ── Approve / Reject — one shape, two weights ──────────────────────────
+   These two arrived from three stylesheets at once: admin_main's 28px
+   table metrics, vehicleRegistration's 14px/16px student-form submit and
+   this page's colours — height came only from the first, type only from
+   the second, so a 16px label was crammed into a 28px box and the pair
+   read as an accident. Every dimension is stated once here, one level
+   above all of them, so both buttons share a height, a type size, an
+   icon gap and corners: Approve keeps the solid green, Reject wears this
+   admin's maroon outline — and fills it on hover, same as its kin. */
+.detail-actions .btn-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: auto;
+    height: 36px;
+    max-width: none;
+    margin: 0;
+    padding: 0 22px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    border-radius: 6px;
+    white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease;
 }
-.btn-approve:hover { background: #218838 !important; }
-/* Neutralized: solid maroon reject button → outlined maroon accent. */
-.btn-reject {
-    background: #fff !important;
-    color: #8B0000 !important;
-    border: 1.5px solid #8B0000 !important;
+.detail-actions .btn-approve {
+    background: #28a745;
+    border: none;
+    color: #fff;
 }
-.btn-reject:hover { background: #8B0000 !important; color: #fff !important; }
+.detail-actions .btn-approve:hover { background: #218838; }
+.detail-actions .btn-reject {
+    background: #fff;
+    color: #8B0000;
+    border: 1.5px solid #8B0000;
+}
+.detail-actions .btn-reject:hover {
+    background: #8B0000;
+    color: #fff;
+}
 
 /* Duplicate plate warning */
 .plate-duplicate-warning {

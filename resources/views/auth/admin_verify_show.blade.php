@@ -145,18 +145,11 @@
                the 11px form around it. */
             .form-wrapper .float-field > label { font-size: 11px; }
 
-            /* Approve / Reject — the only action row on this page. They ship
-               at .btn-submit's 16px / 14px padding, which at 375px is wider
-               than two of them can fit side by side and towers over the 11px
-               form they sit under. 12px / 9px 12px is the same size Account
-               Detail's mobile Delete button ended up at. */
+            /* Approve / Reject — sized in one place now: the shared spec in
+               admin_verify_show.css (36px tall, 14px type, 22px sides) still
+               fits two side by side at 375px with room to spare, so nothing
+               about the buttons is restated here — only the row tightens. */
             .detail-actions { gap: 8px; }
-            .detail-actions .btn-submit {
-                font-size: 12px;
-                padding: 9px 12px;
-                margin-top: 8px;
-                max-width: 160px;
-            }
             .form-wrapper .section-title { font-size: 11px; margin: 12px 0 8px; }
             .form-wrapper .doc-panel-title { font-size: 11px; }
             /* input[type="text"] from vehicleRegistration.css sits at
