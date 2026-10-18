@@ -101,6 +101,13 @@
                     <div class="scan-hint-bar" id="scanHintBar">
                         <span>Position QR code within the frame</span>
                     </div>
+                    <div class="manual-input-wrap" id="manualWrap">
+                        <label class="manual-label">Or enter Sticker Number manually:</label>
+                        <div class="manual-input-row">
+                            <input type="text" id="manualQrInput" class="manual-input" placeholder="Enter Sticker Number (e.g. S26-001)...">
+                            <button type="button" class="manual-submit" onclick="submitManualQr()">Log Entry</button>
+                        </div>
+                    </div>
                 </div>
 
                 {{-- Inline result card (replaces the old redirect to Manage Records). --}}
@@ -260,12 +267,23 @@
             document.getElementById('scanResult').classList.remove('show');
             document.getElementById('scanDenied').classList.remove('show');
             document.getElementById('scanWrap').style.display = '';
+            var input = document.getElementById('manualQrInput');
+            if (input) input.value = '';
             scanLocked = false;
             initScanner();
         }
 
         function onScanSuccess(decodedText) {
             postScan(decodedText);
+        }
+
+        function submitManualQr() {
+            var input = document.getElementById('manualQrInput');
+            if (!input || !input.value.trim()) {
+                alert('Please enter a Sticker Number.');
+                return;
+            }
+            postScan(input.value.trim());
         }
 
         function fixCameraVideo() {
@@ -334,7 +352,7 @@
                 loading.style.display = 'none';
                 error.style.display = 'flex';
                 errorText.innerHTML = '<i class="fa-solid fa-video-slash" style="font-size:28px;margin-bottom:4px"></i>' +
-                    'Scanner library failed to load.<br><span style="font-size:11px;color:#999;margin-top:6px;display:block">Please refresh the page or contact support.</span>';
+                    'Scanner library failed to load.<br><span style="font-size:11px;color:#999;margin-top:6px;display:block">Use the manual sticker input below.</span>';
                 return;
             }
 
