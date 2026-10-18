@@ -222,6 +222,16 @@ select {
     color: #888;
 }
 select:valid { color: #333; }
+/* A disabled select is a LOCKED one — the renewal's carried-over fields —
+   and a browser greys a disabled control's text however black the rule
+   above asks for. The lock is not an absence of value: the carried-over
+   vehicle type, guardian city or province still has to read in the same
+   black as the readonly fields beside it. */
+select:disabled {
+    color: #333;
+    -webkit-text-fill-color: #333;
+    opacity: 1;
+}
 
 .checkbox-row {
     display: flex;
