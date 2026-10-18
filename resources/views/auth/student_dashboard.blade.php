@@ -258,15 +258,19 @@
                 <div class="coding-day">{{ \App\Helpers\CodingDay::forSticker(optional($vehicle)->sticker_number ?? '') }}</div>
             </div>
 
-            <!-- Registration Validity -->
-            <div class="info-box">
+            <!-- Registration Validity — its own ids, so switching vehicles
+                 can rewrite it. (The old JS hunted for ".info-box:first-child",
+                 which matches nothing here: the SR-code box is the first child
+                 of this column, so the box kept showing VEHICLE 1 no matter
+                 which vehicle was picked.) -->
+            <div class="info-box" id="regValidityBox">
                 <div class="info-box-title">Registration Validity</div>
                 <div class="info-row">
-                    Status: <span class="{{ optional($vehicle)->effective_status === 'approved' ? 'text-green' : 'text-red' }}">
+                    Status: <span id="regValidityStatus" class="{{ optional($vehicle)->effective_status === 'approved' ? 'text-green' : 'text-red' }}">
                         @if(optional($vehicle)->effective_status === 'expired') EXPIRED @elseif(optional($vehicle)->effective_status === 'approved') Registered @else Unregistered @endif
                     </span>
                 </div>
-                <div class="info-row">
+                <div class="info-row" id="regValidUntil">
                     Valid Until: {{ optional(optional($vehicle)->valid_until)->format('F d, Y') ?? '—' }}
                 </div>
             </div>
@@ -387,13 +391,18 @@
                     }
                 }
             }
-            var statusEl = document.querySelector('.info-box:first-child .info-row:first-child span');
+            // THE VALIDITY FOLLOWS THE VEHICLE TOO — by id. The old selectors
+            // looked for ".info-box:first-child", which never matches inside
+            // this column (the SR-code box is the first child), so the box
+            // kept showing vehicle 1's status and validity no matter which
+            // vehicle was picked.
+            var statusEl = document.getElementById('regValidityStatus');
             if (statusEl) {
                 statusEl.textContent = v.effective_status === 'approved' ? 'Registered' : (v.effective_status === 'expired' ? 'EXPIRED' : 'Unregistered');
                 statusEl.className = v.effective_status === 'approved' ? 'text-green' : 'text-red';
             }
-            var validEl = document.querySelector('.info-box:first-child .info-row:last-child');
-            if (validEl) validEl.innerHTML = 'Valid Until: ' + v.valid;
+            var validEl = document.getElementById('regValidUntil');
+            if (validEl) validEl.textContent = 'Valid Until: ' + v.valid;
         }
 
         function updateDateTime() {

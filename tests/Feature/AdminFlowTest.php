@@ -15,6 +15,7 @@ use App\Models\Vehicle;
 use App\Models\RegistrationRequest;
 use App\Models\EntryRecord;
 use App\Models\EntryLog;
+use App\Models\DeniedEntry;
 use App\Models\GuestSlot;
 use App\Models\AdminAuditLog;
 use Illuminate\Support\Facades\Hash;
@@ -378,18 +379,38 @@ test('admin can update own password', function () {
 
 test('admin delete account removes user and related records', function () {
     $user = User::factory()->create(['sr_code' => '23-66666']);
-    Vehicle::factory()->create(['user_id' => $user->id]);
+    Vehicle::factory()->create(['user_id' => $user->id, 'plate_number' => 'DEL-001']);
+    Vehicle::factory()->create(['user_id' => $user->id, 'plate_number' => 'DEL-002']);
     EntryRecord::create([
         'sr_code' => '23-66666', 'full_name' => 'Del Person',
         'dept' => 'CICS', 'vehicle_type' => 'Car',
         'entry_date' => today(), 'entry_time' => '09:00:00',
         'sticker_no' => 'S26-006', 'sticker_validity' => 'Valid',
     ]);
+    // The refusal that put this student on the flagged-entries page.
+    DeniedEntry::create([
+        'sr_code' => '23-66666', 'full_name' => 'Del Person',
+        'flag_reason' => 'Expired sticker', 'denied_at' => now(),
+    ]);
+    // Their paperwork still sitting on the verify page.
+    RegistrationRequest::create([
+        'user_id' => $user->id, 'type' => 'registration', 'status' => 'pending',
+        'documents' => [], 'form_data' => ['sr_code' => '23-66666', 'first_name' => 'Del'],
+    ]);
 
     $this->delete(route('admin.manage_accounts.destroy', $user))->assertSessionHas('success');
 
     expect(User::find($user->id))->toBeNull();
     expect(EntryRecord::where('sr_code', '23-66666')->count())->toBe(0);
+    // The flagged page's wells empty with the account.
+    expect(DeniedEntry::where('sr_code', '23-66666')->count())->toBe(0);
+    // The applications go too — rows as well as files.
+    expect(RegistrationRequest::where('user_id', $user->id)->count())->toBe(0);
+    expect(RegistrationRequest::where('form_data->sr_code', '23-66666')->count())->toBe(0);
+    // The vehicles cannot outlive the account: user_id cascades, so the rows
+    // die with it — plates freed, encrypted QR payloads gone, nothing of
+    // them left for any page to read.
+    expect(Vehicle::withTrashed()->where('user_id', $user->id)->count())->toBe(0);
 });
 
 test('admin can delete one vehicle — the account, its other vehicle and that vehicle history stay', function () {

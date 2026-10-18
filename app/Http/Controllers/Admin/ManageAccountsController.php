@@ -9,6 +9,7 @@ use App\Models\Vehicle;
 use App\Models\User;
 use App\Models\EntryRecord;
 use App\Models\EntryLog;
+use App\Models\DeniedEntry;
 use App\Helpers\PhilippineProvinces;
 use App\Services\VehicleRegistrationPdf;
 use Illuminate\Http\Request;
@@ -482,9 +483,11 @@ class ManageAccountsController extends Controller
         }
     }
 
-    // ACTION (most dangerous): delete the account and ALL related data —
-    // photo, documents, entry records, entry logs, sessions. Wrapped in a DB::transaction
-    // so if anything fails, everything rolls back — nothing is half-deleted.
+    // ACTION (most dangerous): delete the account and ALL of its records —
+    // photo, documents, registration requests, vehicles, entry records,
+    // entry logs, denied entries (the flagged page's refusals), sessions.
+    // Wrapped in a DB::transaction so if anything fails, everything rolls
+    // back — nothing is half-deleted.
     public function destroy(User $user)
     {
         try {
@@ -513,8 +516,28 @@ class ManageAccountsController extends Controller
                 }
             }
 
+            // The applications themselves go too, not just their files —
+            // otherwise the verify page goes on serving a deleted student's
+            // paperwork, request row and all.
+            RegistrationRequest::where('user_id', $userId)
+                ->orWhere('form_data->sr_code', $srCode)
+                ->delete();
+
+            // The account's vehicles go with it. They cannot outlive the
+            // owner — vehicles.user_id cascades on delete — so this is a real
+            // removal: the rows die with the account, plates freed for
+            // re-issue and the encrypted QR payloads unreadable, rather than
+            // lingering as orphans nobody owns.
+            Vehicle::where('user_id', $userId)->forceDelete();
+
             EntryRecord::where('sr_code', $srCode)->delete();
             EntryLog::where('sr_code', $srCode)->delete();
+
+            // The flagged-entries page reads three wells; these two belong to
+            // the student, so they empty with the account. (The third — guard
+            // warnings on camera photos — names no student, so no record of
+            // this account lives in it.)
+            DeniedEntry::where('sr_code', $srCode)->delete();
 
             DB::table('password_reset_tokens')->where('email', $email)->delete();
             DB::table('sessions')->where('user_id', $userId)->delete();

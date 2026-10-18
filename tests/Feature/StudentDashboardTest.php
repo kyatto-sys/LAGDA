@@ -144,6 +144,34 @@ test('a vehicle with no entry of its own reports none', function () {
     expect($html)->toContain('"lastEntry":null');
 });
 
+// The right column is not a snapshot of vehicle 1: the validity box wears
+// ids the vehicle switcher rewrites, and each vehicle carries its own
+// status and validity in the JSON. (The old JS hunted for
+// ".info-box:first-child", which matches nothing beside the SR-code box —
+// so the box went on showing vehicle 1 for every vehicle.)
+test('the registration validity box follows the selected vehicle', function () {
+    $user = User::factory()->create(['sr_code' => '23-99997']);
+    Vehicle::factory()->create([
+        'user_id' => $user->id, 'sticker_number' => 'S26-501',
+        'vehicle_type' => 'Motorcycle', 'status' => 'approved',
+        'valid_until' => now()->addYear()->toDateString(),
+    ]);
+    Vehicle::factory()->create([
+        'user_id' => $user->id, 'sticker_number' => 'S26-502',
+        'vehicle_type' => 'Car', 'status' => 'pending',
+        'valid_until' => null,
+    ]);
+
+    $html = $this->actingAs($user)->get('/dashboard')->assertOk()->getContent();
+
+    // The box is addressable by id — that is what the switcher rewrites.
+    expect($html)->toContain('id="regValidityStatus"');
+    expect($html)->toContain('id="regValidUntil"');
+    // And both vehicles carry their own status and validity in the JSON.
+    expect($html)->toContain('"effective_status":"approved"');
+    expect($html)->toContain('"effective_status":"pending"');
+});
+
 // THE TWO SMALL FILTERS IN THE LOGS HEADER actually filter — the box matches
 // what a row shows, the chip picks exactly one day, and neither can reach
 // another student's logs. The header keeps its box through an in-place search,

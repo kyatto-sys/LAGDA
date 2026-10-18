@@ -226,6 +226,10 @@
 .list-toolbar .filters-left .btn-search--icon {
     border-radius: 0 8px 8px 0;
 }
+/* The welded pair is ONE control and the date chip is the NEXT one along —
+   it arrives with real air between the two rather than leaning on the
+   maroon end cap, at every width. */
+.list-toolbar .filters-left .date-filter { margin-left: 12px; }
 /* The label sits BESIDE its field rather than above it — that is what turns
    two stacked lines into one. */
 .list-toolbar .filter-group {
@@ -517,8 +521,6 @@
         cursor: text;
     }
     .date-filter__input::-webkit-calendar-picker-indicator { opacity: 0; }
-    /* Breathing room after the welded search + magnifier pair. */
-    .list-toolbar .filters-left .date-filter { margin-left: 8px; }
 }
 /* Icon-only: a round button the same height as the date chip, saying only
    the X — "All" beside the glyph made the toolbar wider without telling
