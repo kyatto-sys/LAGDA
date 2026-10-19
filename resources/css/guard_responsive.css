@@ -94,6 +94,7 @@
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     display: block;
+    margin-bottom: var(--nav-height);   /* the fixed bottom nav's lane */
   }
   .layout .main-content {
     height: auto;
@@ -114,8 +115,14 @@
   }
 
   /* ── Bottom nav ── */
+  /* Fixed to the viewport, not laid out in the body's flex column: a phone
+     browser that does not hand the flex shell exactly the height it asks for
+     (tall wrapped header, collapsing URL bar) grew .layout straight past the
+     screen edge and clipped the nav below the fold — the guard had no
+     navigation at all. Pinned to the bottom, it cannot be clipped, cannot be
+     pushed off, and always keeps the safe-area inset under the gesture bar. */
   .guard-nav {
-    position: relative; flex-shrink: 0; z-index: 100;
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 300;
     height: var(--nav-height);
     background: var(--card);
     border-top: 1px solid var(--border);
@@ -430,4 +437,5 @@
    off-canvas one the hamburger had to dig out). */
 @media (min-width: 768px) {
   .guard-mobile-header { display: none !important; }
+  .guard-nav { display: none; }   /* the sidebar is the navigation up here */
 }
