@@ -422,3 +422,12 @@
   .records-panel, .accounts-panel { padding: 14px 16px; }
   .data-table thead th, .data-table tbody td { font-size: 9px; padding: 4px 6px; white-space: nowrap; }
 }
+
+/* 768px and up is desktop chrome: ONE header, and the sidebar is the
+   navigation. The mobile header only lives below that line — without this,
+   an iPad in portrait or a phone in landscape stacked two 70px headers over
+   a sidebar that was already showing (and, at exactly 768px, over an
+   off-canvas one the hamburger had to dig out). */
+@media (min-width: 768px) {
+  .guard-mobile-header { display: none !important; }
+}

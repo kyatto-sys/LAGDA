@@ -84,7 +84,9 @@ body {
 .btn-logout:hover { background: #b8b8b8; }
 
 /* ── Header Responsive (portrait) ── */
-@media (max-width: 768px) and (orientation: portrait) {
+/* 767 is the same line guard_responsive's mobile shell draws. 768 and up is
+   desktop chrome — sidebar included — so no width is left between the sheets. */
+@media (max-width: 767px) and (orientation: portrait) {
     .header { flex-wrap: wrap !important; height: auto; padding: 10px 12px; gap: 0; }
     .header-left { width: 100% !important; flex: unset !important; min-width: 0; }
     .logo img { width: 36px; height: 36px; }
@@ -219,7 +221,7 @@ body {
 .sidebar-close:hover { color: #8B0000; }
 
 /* ── Responsive ── */
-@media (max-width: 768px) {
+@media (max-width: 767px) {
     .header {
         padding: 8px 12px;
         gap: 8px;
@@ -275,7 +277,7 @@ body {
     .main-content { padding: 16px !important; }
 }
 
-@media (min-width: 769px) {
+@media (min-width: 768px) {
     .sidebar-toggle { display: none; }
     .sidebar-overlay { display: none !important; }
 }
