@@ -2676,7 +2676,7 @@
 .manual-label { display: block; font-size: 14px; font-weight: 700; color: #374151; margin-bottom: 10px; }
 .manual-input-row { display: flex; gap: 12px; }
 .manual-input {
-    flex: 1; padding: 14px 18px; border: 1.5px solid #d1d5db; border-radius: 10px;
+    flex: 1; min-width: 0; padding: 14px 18px; border: 1.5px solid #d1d5db; border-radius: 10px;
     font-size: 15px; outline: none; font-family: inherit; background: #fff;
     transition: border-color 0.2s, box-shadow 0.2s;
 }
@@ -2698,7 +2698,12 @@
     .manual-input { font-size: 14px; padding: 12px 14px; }
     .manual-submit { font-size: 13px; padding: 12px 20px; }
 }
-@media (max-width: 359px) {
+/* Small phones — which is nearly EVERY phone (360-430px): side by side the
+   input's own intrinsic width pushed the Log Entry button past the card's
+   right edge and clipped it mid-word, with the placeholder cut at "S26-".
+   Stacked, the field gets the full row (placeholder and all) and the button
+   becomes one full-width target a thumb cannot miss. */
+@media (max-width: 599px) {
     .manual-input-row { flex-direction: column; gap: 8px; }
     .manual-submit { width: 100%; }
 }
