@@ -135,12 +135,14 @@
     display: flex; flex-direction: column; align-items: center;
     text-decoration: none; color: #333;
     font-size: 12px; font-weight: 700;
-    padding: 4px 12px; border-radius: 10px;
+    flex: 1;                     /* four equal quarters — no crowding, even gaps */
+    min-width: 0;
+    padding: 4px 6px; border-radius: 10px;
     transition: all 0.15s;
     gap: 1px;
   }
   .guard-nav a i { font-size: 16px; color: #8B0000; width: 20px; text-align: center; }
-  .guard-nav a span { font-size: 11px; }
+  .guard-nav a span { font-size: 11px; white-space: nowrap; }  /* one line, always */
   /* Neutralized: active nav item → tint surface with maroon text/icon. */
   .guard-nav a.active { color: #8B0000; background: #f5e8e8; }
   .guard-nav a.active i { color: #8B0000; }
