@@ -26,6 +26,7 @@ export default defineConfig({
                 'resources/js/bootstrap.js',
                 'resources/js/auto_refresh.js',
                 'resources/js/live_search.js',
+                'resources/js/date_filter.js',
                 'resources/js/philippinesLocations.js',
             ],
             refresh: true,

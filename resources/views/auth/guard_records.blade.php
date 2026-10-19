@@ -9,7 +9,7 @@
     <title>LAGDA - Manage Records</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     @vite(['resources/css/header_sidebar.css'])
-    @vite(['resources/css/admin_main.css', 'resources/js/auto_refresh.js', 'resources/js/live_search.js'])
+    @vite(['resources/css/admin_main.css', 'resources/js/auto_refresh.js', 'resources/js/live_search.js', 'resources/js/date_filter.js'])
     @vite(['resources/css/guard_responsive.css'])
 </head>
 <body>

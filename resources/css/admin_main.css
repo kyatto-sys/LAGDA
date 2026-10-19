@@ -423,6 +423,8 @@
     display: flex;
     align-items: center;
     gap: 8px;
+    flex-wrap: wrap;   /* the date chip (and its clear button) wraps to its
+                          own line rather than being squeezed off a phone */
 }
 
 .filters-right {
@@ -468,6 +470,8 @@
     align-items: center;
     gap: 6px;
     height: 30px;
+    flex-shrink: 0;   /* chip + X keep their size — the search input is the
+                         one that gives way when the row runs out of width */
 }
 .date-filter__field {
     position: relative;
