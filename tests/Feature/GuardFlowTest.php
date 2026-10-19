@@ -18,6 +18,18 @@ use App\Models\EntryLog;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Hash;
 
+beforeEach(function () {
+    // A Saturday. CodingDay bans weekdays by the sticker's last digit (0 and
+    // 9 are Monday — and these grant tests scan S26-010 and S26-999), so the
+    // real clock turned every one of them DENIED the moment Monday arrived.
+    // The suite must answer the same whichever day it is run.
+    \Carbon\Carbon::setTestNow('2026-10-17 09:00:00');
+});
+
+afterEach(function () {
+    \Carbon\Carbon::setTestNow();
+});
+
 test('guard can login via guard login page', function () {
     $guard = Guard::factory()->create([
         'email' => 'guard@lagda.com',

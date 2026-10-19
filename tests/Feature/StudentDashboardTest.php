@@ -6,6 +6,18 @@ use App\Models\User;
 use App\Models\Vehicle;
 use Illuminate\Support\Facades\Crypt;
 
+beforeEach(function () {
+    // A Saturday. CodingDay bans weekdays by the sticker's last digit — the
+    // S26-101/102/201/202 below are Friday stickers — so the real clock
+    // denied every scan here on a Friday. Pinned, the file answers the same
+    // whichever day the suite runs.
+    \Carbon\Carbon::setTestNow('2026-10-17 09:00:00');
+});
+
+afterEach(function () {
+    \Carbon\Carbon::setTestNow();
+});
+
 // CENTRALIZED: the student dashboard reads the same "logged entry records"
 // table (entry_records) as the admin Manage Records page, so the Recent Entry
 // Logs can never drift from what the admin sees — same sticker, same

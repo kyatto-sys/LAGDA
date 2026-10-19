@@ -29,6 +29,12 @@ beforeEach(function () {
         'valid_until' => now()->addYear(),
         'status' => 'approved',
     ]);
+
+    // A Saturday. CodingDay bans weekdays by the sticker's last digit — 9 is
+    // a Monday sticker — so the real clock denied every grant below when the
+    // suite ran on a Monday. The file's own coding-day test overrides this
+    // with the Monday it needs.
+    \Carbon\Carbon::setTestNow('2026-10-17 09:00:00');
 });
 
 afterEach(function () {
