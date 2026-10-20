@@ -143,7 +143,7 @@
                      renewal there is nothing here for the student to retype,
                      so every field arrives filled and locked. --}}
                 <div class="row row-2">
-                    <div class="float-field plate-field"><input type="text" name="plate_number" placeholder=" " value="{{ old('plate_number', $vehicle->plate_number ?? '') }}" readonly><label>Plate Number</label></div>
+                    <div class="float-field plate-field"><input type="text" name="plate_number" placeholder=" " value="{{ old('plate_number', $vehicle->plate_number ?? 'N/A') }}" readonly><label>Plate Number</label></div>>
                     <div class="float-field"><input type="text" name="vehicle_color" placeholder=" " value="{{ old('vehicle_color', $vehicle->color ?? '') }}" readonly><label>Vehicle Color</label></div>
                 </div>
 
