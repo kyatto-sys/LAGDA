@@ -279,8 +279,19 @@
                      to this page), so its refusal is shown as the panel's
                      own dialog: without it a refused approval — "already
                      has 2 registered vehicles", a duplicate plate — looked
-                     like a button that simply did not press. --}}
-                @include('partials.approve_refusal')
+                     like a button that simply did not press.
+
+                     And the reason is asked BEFORE the press: a request
+                     that cannot be approved (a plate somebody else already
+                     holds, a student already carrying two vehicles, this
+                     same person registering again) opens with the dialog
+                     already up, so the admin is told why the button will
+                     not go through. --}}
+                @include('partials.approve_refusal', [
+                    'reason' => $req->status === 'pending'
+                        ? \App\Helpers\ApprovalBlocker::reason($req)
+                        : null,
+                ])
 
                 <div class="detail-info">
                     <span class="detail-badge">Status: <strong>{{ ucfirst($req->status) }}</strong></span>

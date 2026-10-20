@@ -147,7 +147,7 @@
                             <td>
                                 {{ $plate }}
                                 @if($isDuplicate)
-                                    <span class="duplicate-badge" title="Plate number already registered">
+                                    <span class="duplicate-badge" title="Plate number {{ $plate }} is already registered to {{ $existingPlates[$plate] ?? 'another student' }} — approving this is refused.">
                                         <i class="fa-solid fa-triangle-exclamation"></i>
                                     </span>
                                 @endif

@@ -44,6 +44,39 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\HttpException $e, $request) {
+            // A 419 means a POST arrived with a stale token. (Laravel turns
+            // the TokenMismatchException into a plain 419 HttpException
+            // before any render callback runs, so the status is what tells
+            // them apart here.)
+            //
+            // "Your session has expired" is only TRUE for somebody who was
+            // signed in. A visitor who never was — the registration form
+            // posted without a session, a tab left open overnight — is not
+            // losing anything: they are simply not signed in, and a dead
+            // end about an expiry they never had is the wrong door. They
+            // get the login that fits their corner of the system instead.
+            if ($e->getStatusCode() !== 419) {
+                return null;
+            }
+
+            if (\Illuminate\Support\Facades\Auth::guard('web')->check()) {
+                return null;   // the 419 page, as it was
+            }
+
+            $message = 'Please sign in again to continue.';
+
+            if ($request->is('admin/*')) {
+                return redirect()->route('admin.login')->withErrors(['email' => $message]);
+            }
+
+            if ($request->is('guard/*')) {
+                return redirect()->route('guard.login')->withErrors(['email' => $message]);
+            }
+
+            return redirect()->route('login')->withErrors(['email' => $message]);
+        });
+
         $exceptions->render(function (\Illuminate\Http\Exceptions\PostTooLargeException $e) {
             return redirect()->to('/')->withErrors(['The uploaded file(s) are too large. Maximum total upload size is ' . ini_get('post_max_size') . '.']);
         });

@@ -60,9 +60,12 @@ class VerifyDocumentController extends Controller
 
         $requests = $query->latest()->get();
 
+        // Plate => the name on it, so the list can say WHO already holds
+        // that plate: a duplicate is only useful with the name attached.
         $existingPlates = Vehicle::whereNotNull('plate_number')
-            ->pluck('plate_number')
-            ->flip();
+            ->with('user:id,name')
+            ->get(['plate_number', 'user_id'])
+            ->mapWithKeys(fn ($v) => [$v->plate_number => $v->user->name ?? 'another student']);
 
         return view('auth.admin_verify', compact('requests', 'existingPlates'));
     }
@@ -116,8 +119,13 @@ class VerifyDocumentController extends Controller
     {
         $req = RegistrationRequest::findOrFail($id);
 
-        if ($req->status !== 'pending') {
-            return redirect()->back()->with('error', 'This request has already been processed.');
+        // ONE rule for "this cannot be approved" (a plate already on
+        // somebody's account, a student already carrying the two vehicles
+        // the system allows). The verify screens ask it BEFORE the admin
+        // presses anything, so the press answers with the same words.
+        $blocker = \App\Helpers\ApprovalBlocker::reason($req);
+        if ($blocker) {
+            return redirect()->back()->with('error', $blocker);
         }
 
         $data = $req->form_data ?? [];
@@ -147,20 +155,13 @@ class VerifyDocumentController extends Controller
             $tempPassword = $plateNumber ?: ($srCode ?: 'password');
         }
 
-        if ($plateNumber && $req->type !== 'renewal') {
-            $existingVehicle = Vehicle::where('plate_number', $plateNumber)->first();
-            if ($existingVehicle) {
-                $ownerName = $existingVehicle->user->name ?? 'another student';
-                return redirect()->back()->with('error', "Plate number \"$plateNumber\" is already registered to $ownerName. Duplicate plate numbers are not allowed.");
-            }
-        }
+        // The plate is already on somebody's account? The blocker above
+        // said so — that check lives in ONE place now, shared with the
+        // verify screens.
 
         // additional_vehicle: user already exists, linked via user_id
         if ($req->type === 'additional_vehicle') {
             $user = $req->user;
-            if (!$user) {
-                return redirect()->back()->with('error', 'User not found for this request.');
-            }
         } else {
             if (!$req->user) {
                 $user = $srCode ? User::where('sr_code', $srCode)->first() : null;
@@ -230,9 +231,8 @@ class VerifyDocumentController extends Controller
                 ->first();
         }
 
-        if (!$vehicle && $user->vehicles()->count() >= 2) {
-            return redirect()->back()->with('error', 'This student already has 2 registered vehicles. Cannot approve more. Remove a vehicle from the account first, or reject this application.');
-        }
+        // The two-vehicle cap was already checked by the blocker above —
+        // one rule, shared with the verify screens.
 
         if (!$vehicle && $plateNumber) {
             // `plate_number` carries a UNIQUE index that counts REMOVED

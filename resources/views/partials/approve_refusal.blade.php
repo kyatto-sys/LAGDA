@@ -11,12 +11,17 @@
     button, a click on the dark backdrop, and Escape. The OK is a link, so
     it still works (a reload) with scripting off.
 --}}
-@if(session('error'))
+{{-- The flash is what the press actually answered; $reason is what the
+     screen already knows before any press (the blocker asked early). --}}
+@php
+    $refusal = session('error') ?: ($reason ?? null);
+@endphp
+@if($refusal)
     <div class="modal-overlay active" id="approveRefusalModal">
         <div class="modal-box">
             <div class="modal-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
             <h3 class="modal-title">Cannot Process Request</h3>
-            <p class="modal-text" id="approveRefusalText">{{ session('error') }}</p>
+            <p class="modal-text" id="approveRefusalText">{{ $refusal }}</p>
             <div class="modal-actions">
                 <a href="{{ url()->current() }}" class="modal-btn modal-btn-confirm" onclick="closeApproveRefusal(event)">OK</a>
             </div>
