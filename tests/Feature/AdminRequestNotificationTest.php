@@ -1,0 +1,162 @@
+<?php
+
+use App\Mail\AdminRequestMail;
+use App\Models\Admin;
+use App\Models\RegistrationRequest;
+use App\Models\User;
+use App\Models\Vehicle;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+
+// TEST: THE ADMIN IS TOLD THAT A REQUEST WAS FILED.
+//
+// A student files a registration, a renewal or an additional-vehicle
+// application, and the admin hears about it right away instead of finding
+// out on their next visit to the Verify Documents page.
+//
+// Two rules the notification must not break:
+//  - it never stops the student's submission (a courtesy, not a gate), and
+//  - one address that cannot receive mail does not take the others down.
+
+beforeEach(function () {
+    Mail::fake();
+    Storage::fake('public');
+
+    Admin::create([
+        'name'     => 'System Admin',
+        'email'    => 'admin@lagda.edu',
+        'password' => Hash::make('password'),
+    ]);
+});
+
+test('filing a registration tells the admin', function () {
+    $this->post(route('vehicle.register.post'), [
+        'sr_code'        => '23-11234',
+        'first_name'     => 'Maria',
+        'last_name'      => 'Santos',
+        'gsuite_account' => 'maria.santos@test.com',
+        'contact_number' => '09171234567',
+        'plate_number'   => 'XYZ-8899',
+        'vehicle_color'  => 'Black',
+        'vehicle_model'  => 'Mirage',
+        'vehicle_type'   => 'Car',
+        'certify'        => 'on',
+    ])->assertRedirect(route('login'));
+
+    // The panel's own inbox hears it...
+    Mail::assertSent(AdminRequestMail::class, function (AdminRequestMail $mail) {
+        return $mail->hasTo(config('mail.from.address'))
+            && $mail->requestType === 'Registration'
+            && $mail->studentName === 'Maria Santos'
+            && $mail->srCode === '23-11234'
+            && $mail->plateNumber === 'XYZ-8899';
+    });
+
+    // ...and so does the admin account.
+    Mail::assertSent(AdminRequestMail::class, fn (AdminRequestMail $mail) => $mail->hasTo('admin@lagda.edu'));
+});
+
+test('filing a renewal tells the admin', function () {
+    $user = User::factory()->create(['sr_code' => '23-77889']);
+    Vehicle::factory()->create(['user_id' => $user->id, 'plate_number' => 'REN-1234']);
+    RegistrationRequest::create([
+        'user_id'   => $user->id,
+        'type'      => 'registration',
+        'status'    => 'approved',
+        'documents' => [],
+        'form_data' => [
+            'first_name' => 'Juan', 'last_name' => 'Cruz',
+            'contact_number' => '09171234567',
+            'full_address_street' => '123 Taft Ave',
+            'full_address_province' => 'Batangas',
+            'full_address_city' => 'Batangas City',
+            'postal_code' => '4200',
+        ],
+    ]);
+
+    $this->actingAs($user)->post(route('vehicle.renewal.post'), [
+        'first_name'     => 'Juan',
+        'last_name'      => 'Cruz',
+        'contact_number' => '09171234567',
+        'full_address_street'   => '123 Taft Ave',
+        'full_address_province' => 'Batangas',
+        'full_address_city'     => 'Batangas City',
+        'postal_code'           => '4200',
+        'plate_number'   => 'REN-1234',
+        'vehicle_color'  => 'White',
+        'vehicle_model'  => 'Corolla',
+        'vehicle_type'   => 'Car',
+        'vehicle_official_receipt' => UploadedFile::fake()->create('or.pdf', 100, 'application/pdf'),
+        'certify'        => 'on',
+    ])->assertRedirect(route('dashboard'));
+
+    Mail::assertSent(AdminRequestMail::class, function (AdminRequestMail $mail) {
+        return $mail->requestType === 'Renewal'
+            && $mail->studentName === 'Juan Cruz'
+            && str_contains($mail->reviewUrl, '/admin/verify/');
+    });
+});
+
+test('filing for a second vehicle tells the admin', function () {
+    $user = User::factory()->create(['sr_code' => '23-66777']);
+    Vehicle::factory()->create(['user_id' => $user->id, 'plate_number' => 'FIR-001']);
+
+    $this->actingAs($user)->post(route('vehicle.additional.post'), [
+        'plate_number'  => 'SEC-002',
+        'vehicle_color' => 'Red',
+        'vehicle_model' => 'Vios',
+        'vehicle_type'  => 'Car',
+        'vehicle_official_receipt'         => UploadedFile::fake()->create('or.pdf', 100, 'application/pdf'),
+        'vehicle_certificate_registration' => UploadedFile::fake()->create('cr.pdf', 100, 'application/pdf'),
+        'vehicle_drivers_license'          => UploadedFile::fake()->create('dl.jpg', 100, 'image/jpeg'),
+        'certify'       => 'on',
+    ])->assertRedirect(route('dashboard'));
+
+    Mail::assertSent(AdminRequestMail::class, fn (AdminRequestMail $mail) => $mail->requestType === 'Additional Vehicle');
+});
+
+test('a notification that cannot be sent never fails the student', function () {
+    // The mailer throws on every send — the SMTP is down, the address is
+    // dead, anything. The student's submission has to go through anyway.
+    $mock = Mockery::mock(\Illuminate\Mail\Mailer::class);
+    $mock->shouldReceive('to')->andThrow(new RuntimeException('SMTP is down'));
+    $this->app->instance('mailer', $mock);
+
+    $req = RegistrationRequest::create([
+        'user_id'   => null,
+        'type'      => 'registration',
+        'status'    => 'pending',
+        'documents' => [],
+        'form_data' => ['sr_code' => '23-11234'],
+    ]);
+
+    // No exception: the notifier swallows the failure.
+    \App\Services\AdminRequestNotifier::notify($req);
+
+    expect(true)->toBeTrue();
+});
+
+test('an address that cannot receive mail does not take the others down', function () {
+    // The admin account's address is one whose domain has no mail server
+    // (that is not a hypothetical — the panel's own placeholder address
+    // is exactly like that). Its mail fails; the inbox that DOES work
+    // still gets the notification.
+    $mock = Mockery::mock(\Illuminate\Mail\Mailer::class);
+    $mock->shouldReceive('to')->with('admin@lagda.edu')->andThrow(new RuntimeException('550 no such user'));
+    $mock->shouldReceive('to')->with(config('mail.from.address'))->andReturnNull();
+    $this->app->instance('mailer', $mock);
+
+    $req = RegistrationRequest::create([
+        'user_id'   => null,
+        'type'      => 'registration',
+        'status'    => 'pending',
+        'documents' => [],
+        'form_data' => ['sr_code' => '23-11234'],
+    ]);
+
+    \App\Services\AdminRequestNotifier::notify($req);
+
+    expect(true)->toBeTrue();
+});

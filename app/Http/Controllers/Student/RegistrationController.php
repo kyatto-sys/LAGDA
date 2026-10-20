@@ -111,7 +111,7 @@ class RegistrationController extends Controller
         }
 
         try {
-            RegistrationRequest::create([
+            $registration = RegistrationRequest::create([
                 'user_id'   => null,
                 'type'      => 'registration',
                 'status'    => 'pending',
@@ -121,6 +121,10 @@ class RegistrationController extends Controller
         } catch (\Throwable $e) {
             return redirect()->back()->withErrors(['Failed to submit registration. Please try again.'])->withInput();
         }
+
+        // The admin hears about it right away, instead of finding out on
+        // their next visit to the Verify Documents page.
+        \App\Services\AdminRequestNotifier::notify($registration);
 
         return redirect()->route('login')->with('success', 'Your registration has been submitted for review. You will receive your login credentials via email once approved.');
     }
@@ -254,7 +258,7 @@ class RegistrationController extends Controller
         }
 
         try {
-            RegistrationRequest::create([
+            $additional = RegistrationRequest::create([
                 'user_id'   => $user->id,
                 'type'      => 'additional_vehicle',
                 'status'    => 'pending',
@@ -264,6 +268,9 @@ class RegistrationController extends Controller
         } catch (\Throwable $e) {
             return redirect()->back()->withErrors(['Failed to submit application. Please try again.'])->withInput();
         }
+
+        // The admin hears about it right away.
+        \App\Services\AdminRequestNotifier::notify($additional);
 
         return redirect()->route('dashboard')
             ->with('success', 'Your application for an additional vehicle has been submitted. Please wait for admin approval.');
@@ -405,7 +412,7 @@ class RegistrationController extends Controller
         }
 
         try {
-            RegistrationRequest::create([
+            $renewal = RegistrationRequest::create([
                 'user_id'   => auth()->id(),
                 'type'      => 'renewal',
                 'status'    => 'pending',
@@ -415,6 +422,9 @@ class RegistrationController extends Controller
         } catch (\Throwable $e) {
             return redirect()->back()->withErrors(['Failed to submit renewal. Please try again.'])->withInput();
         }
+
+        // The admin hears about it right away.
+        \App\Services\AdminRequestNotifier::notify($renewal);
 
         return redirect()->route('dashboard')->with('success', 'Renewal request submitted for review.');
     }

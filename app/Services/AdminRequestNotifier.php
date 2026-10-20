@@ -1,0 +1,107 @@
+<?php
+
+namespace App\Services;
+
+use App\Mail\AdminRequestMail;
+use App\Models\Admin;
+use App\Models\RegistrationRequest;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+
+// Sends the admin their heads-up that a request was filed.
+//
+// Two things this has to survive:
+//
+//  1. A MAIL THAT CANNOT BE SENT MUST NEVER FAIL THE STUDENT'S
+//     SUBMISSION. The student is already waiting on their form; a
+//     notification is a courtesy, not a gate.
+//
+//  2. ONE BAD ADDRESS MUST NOT KILL THE MAIL. The admin accounts carry
+//     whatever address they signed up with, and an address whose domain
+//     has no mail server at all makes the whole SMTP transaction fail —
+//     including the recipients that are perfectly deliverable. So every
+//     address gets its own mail.
+//
+// It goes out in the moment rather than through the queue: the server
+// runs no queue worker, so a queued notification would sit in the
+// database for ever and never arrive.
+class AdminRequestNotifier
+{
+    public static function notify(RegistrationRequest $req): void
+    {
+        $recipients = static::recipients();
+
+        if ($recipients->isEmpty()) {
+            return;
+        }
+
+        $details = static::details($req);
+
+        foreach ($recipients as $address) {
+            try {
+                Mail::to($address)->send(new AdminRequestMail(...$details));
+            } catch (\Throwable $e) {
+                Log::warning('Admin request notification to ' . $address . ' failed: ' . $e->getMessage());
+            }
+        }
+    }
+
+    /**
+     * Where the notification goes: the configured inbox first, then every
+     * admin account that has an address.
+     *
+     * @return \Illuminate\Support\Collection<int, string>
+     */
+    public static function recipients()
+    {
+        $configured = array_filter(array_map('trim', explode(',', (string) config('mail.admin_notification_address'))));
+
+        $admins = Admin::query()->pluck('email')->filter()
+            ->map(fn ($address) => trim($address))->all();
+
+        return collect($configured)->merge($admins)->unique()->values();
+    }
+
+    /**
+     * What the admin needs to judge the request without opening it.
+     *
+     * @return array<string, mixed>
+     */
+    protected static function details(RegistrationRequest $req): array
+    {
+        $data = $req->form_data ?? [];
+
+        $name = trim(implode(' ', array_filter([
+            $data['first_name'] ?? '',
+            $data['middle_name'] ?? '',
+            $data['last_name'] ?? '',
+        ]))) ?: ($req->user->name ?? '—');
+
+        $srCode = $data['sr_code'] ?? ($req->user->sr_code ?? '—');
+
+        $plate = $data['plate_number'] ?? null;
+        if ($plate === null || $plate === '' || $plate === 'N/A') {
+            $plate = 'N/A';
+        }
+
+        return [
+            'requestType'   => static::label($req->type),
+            'studentName'   => $name,
+            'srCode'        => $srCode,
+            'vehicleType'   => $data['vehicle_type'] ?? '—',
+            'plateNumber'   => $plate,
+            'documentCount' => count($req->documents ?? []),
+            'submittedAt'   => optional($req->created_at)->format('F d, Y, g:i A') ?? '—',
+            'reviewUrl'     => route('admin.verify_detail', $req->id),
+        ];
+    }
+
+    protected static function label(string $type): string
+    {
+        return match ($type) {
+            'renewal'            => 'Renewal',
+            'additional_vehicle' => 'Additional Vehicle',
+            default              => 'Registration',
+        };
+    }
+}

@@ -123,4 +123,20 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Where the "a request was filed" notifications go
+    |--------------------------------------------------------------------------
+    |
+    | The panel's own inbox by default — the same Gmail the student emails
+    | go out through, so it is known to work. Point it somewhere else with
+    | MAIL_ADMIN_NOTIFICATION_ADDRESS (several addresses, comma-separated)
+    | when another inbox should be told as well. The admin accounts are
+    | notified too, each on its own, so one address that cannot receive
+    | mail never takes the others down with it.
+    |
+    */
+
+    'admin_notification_address' => env('MAIL_ADMIN_NOTIFICATION_ADDRESS', env('MAIL_FROM_ADDRESS', 'hello@example.com')),
+
 ];
