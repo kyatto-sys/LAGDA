@@ -366,11 +366,11 @@ body {
 .last-entry-day  { font-size: 13px; color: #333; font-weight: 600; margin-bottom: 4px; }
 .last-entry-time { font-size: 12px; }
 
-/* neutralized button: white surface, maroon accent */
+/* solid maroon again — this page's one primary action */
 .btn-add-vehicle {
     display: inline-block;
-    background: #fff;
-    color: #8B0000;
+    background: #8B0000;
+    color: #fff;
     border: 1.5px solid #8B0000;
     padding: 10px 24px;
     border-radius: 50px;
@@ -380,7 +380,8 @@ body {
     transition: background 0.2s, color 0.2s;
 }
 .btn-add-vehicle:hover {
-    background: #8B0000;
+    background: #6d0000;
+    border-color: #6d0000;
     color: #fff;
 }
 .btn-add-vehicle i {

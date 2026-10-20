@@ -26,20 +26,20 @@ body { font-family: Arial, sans-serif; padding: 20px; }
     margin-top: 0;
 }
 
-/* Neutralized: solid maroon button → outlined maroon accent, hover fills maroon. */
+/* Solid maroon again — the print action is this page's primary button. */
 .btn-print {
     display: inline-block;
     margin: 20px auto 0;
     padding: 10px 24px;
-    background: #fff;
-    color: #8B0000;
+    background: #8B0000;
+    color: #fff;
     border: 1.5px solid #8B0000;
     border-radius: 6px;
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
 }
-.btn-print:hover { background: #8B0000; color: #fff; }
+.btn-print:hover { background: #6d0000; border-color: #6d0000; color: #fff; }
 .print-actions { text-align: center; }
 
 @media print {

@@ -91,8 +91,8 @@
 .btn-assign {
     display: block;
     width: 100%;
-    background: #fff;
-    color: #8B0000;
+    background: #8B0000;
+    color: #fff;
     border: 1.5px solid #8B0000;
     padding: 14px;
     border-radius: 50px;
@@ -117,7 +117,8 @@
 }
 
 .btn-assign:hover {
-    background: #8B0000;
+    background: #6d0000;
+    border-color: #6d0000;
     color: #fff;
 }
 
@@ -204,8 +205,8 @@
 }
 
 .btn-print {
-    background: #fff;
-    color: #8B0000;
+    background: #8B0000;
+    color: #fff;
     border: 1.5px solid #8B0000;
     padding: 5px 20px;
     border-radius: 50px;
@@ -216,7 +217,8 @@
 }
 
 .btn-print:hover {
-    background: #8B0000;
+    background: #6d0000;
+    border-color: #6d0000;
     color: #fff;
 }
 
@@ -318,8 +320,8 @@
 }
 
 .btn-delete {
-    background: #fff;
-    color: #8B0000;
+    background: #8B0000;
+    color: #fff;
     border: 1.5px solid #8B0000;
     padding: 4px 10px;
     border-radius: 4px;
@@ -330,7 +332,8 @@
 }
 
 .btn-delete:hover {
-    background: #8B0000;
+    background: #6d0000;
+    border-color: #6d0000;
     color: #fff;
 }
 
@@ -480,12 +483,13 @@
     background: #dee2e6;
 }
 .modal-btn-confirm {
-    background: #fff;
-    color: #8B0000;
+    background: #8B0000;
+    color: #fff;
     border: 1.5px solid #8B0000;
 }
 .modal-btn-confirm:hover {
-    background: #8B0000;
+    background: #6d0000;
+    border-color: #6d0000;
     color: #fff;
 }
 
@@ -498,8 +502,8 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    background: #fff;
-    color: #8B0000;
+    background: #8B0000;
+    color: #fff;
     border: 1.5px solid #8B0000;
     text-decoration: none;
     transition: background 0.2s, color 0.2s;
@@ -509,7 +513,8 @@
     padding: 0 18px;
 }
 .btn-print-all:hover {
-    background: #8B0000;
+    background: #6d0000;
+    border-color: #6d0000;
     color: #fff;
 }
 

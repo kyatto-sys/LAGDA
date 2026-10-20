@@ -84,10 +84,11 @@ body::before { display: none !important; }
 .detail-delete-form {
     margin-left: auto;
 }
-/* Neutralized: solid maroon button → outlined maroon accent. */
+/* Solid maroon, like every primary button again — was outlined while the
+   panel wore its neutral pass. */
 .btn-delete-account {
-    background: #fff;
-    color: #8B0000;
+    background: #8B0000;
+    color: #fff;
     border: 1.5px solid #8B0000;
     padding: 6px 16px;
     border-radius: 6px;
@@ -99,7 +100,7 @@ body::before { display: none !important; }
     gap: 6px;
     transition: background 0.2s, color 0.2s;
 }
-.btn-delete-account:hover { background: #8B0000; color: #fff; }
+.btn-delete-account:hover { background: #6d0000; border-color: #6d0000; color: #fff; }
 
 .form-wrapper {
     background: #fff;
@@ -210,8 +211,8 @@ input[readonly] {
    the second, so a 16px label was crammed into a 28px box and the pair
    read as an accident. Every dimension is stated once here, one level
    above all of them, so both buttons share a height, a type size, an
-   icon gap and corners: Approve keeps the solid green, Reject wears this
-   admin's maroon outline — and fills it on hover, same as its kin. */
+   icon gap and corners: Approve keeps the solid green, Reject is the
+   solid maroon twin — and both deepen a shade on hover. */
 .detail-actions .btn-submit {
     display: inline-flex;
     align-items: center;
@@ -236,12 +237,13 @@ input[readonly] {
 }
 .detail-actions .btn-approve:hover { background: #218838; }
 .detail-actions .btn-reject {
-    background: #fff;
-    color: #8B0000;
+    background: #8B0000;
+    color: #fff;
     border: 1.5px solid #8B0000;
 }
 .detail-actions .btn-reject:hover {
-    background: #8B0000;
+    background: #6d0000;
+    border-color: #6d0000;
     color: #fff;
 }
 

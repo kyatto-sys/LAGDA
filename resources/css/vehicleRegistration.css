@@ -909,15 +909,15 @@ body.is-ebike .plate-field input[readonly] {
     color: #1f2937;
     margin-bottom: 4px;
 }
-/* neutralized button: white surface, maroon accent */
+/* solid maroon again — this page's primary submit, deepening on hover */
 .btn-submit-additional {
     display: block;
     width: 100%;
     max-width: 220px;
     margin: 0 auto 10px;
     padding: 14px;
-    background: #fff;
-    color: #8B0000;
+    background: #8B0000;
+    color: #fff;
     font-size: 16px;
     font-weight: 700;
     border: 1.5px solid #8B0000;
@@ -926,7 +926,8 @@ body.is-ebike .plate-field input[readonly] {
     transition: background 0.15s ease, color 0.15s ease;
 }
 .btn-submit-additional:hover {
-    background: #8B0000;
+    background: #6d0000;
+    border-color: #6d0000;
     color: #fff;
 }
 .card form {
