@@ -881,6 +881,16 @@
     color: #8B0000;
 }
 
+/* The rule a password box states under itself — the same sentence on
+   every panel that asks for one. */
+.pw-hint {
+    display: block;
+    margin-top: 6px;
+    font-size: 12px;
+    color: #6b7280;
+    line-height: 1.4;
+}
+
 /* The live-refresh tell: the page says it is live and when it last heard
    from the server, so a screen that has gone quiet is never a mystery. */
 .live-indicator {

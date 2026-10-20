@@ -20,7 +20,7 @@ class NoSpaces implements ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (is_string($value) && preg_match('/\s/u', $value)) {
-            $fail('The :attribute must not contain any spaces.');
+            $fail('The :attribute must not contain spaces.');
         }
     }
 }

@@ -31,6 +31,6 @@ class StrongPassword
     /** The sentence shown under the password box on every page that asks for one. */
     public static function hint(): string
     {
-        return 'At least 8 characters, with an uppercase letter, a lowercase letter, a number, a symbol, and no spaces.';
+        return 'At least 8 characters, with an uppercase letter, a lowercase letter, a number, and a symbol. Password must not contain spaces.';
     }
 }

@@ -102,6 +102,21 @@ test('a password with a space is refused at the password reset', function () {
     ])->assertSessionHasErrors('password');
 });
 
+test('the password rule says itself out loud where a password is asked for', function () {
+    $user = User::factory()->create(['setup_completed' => false]);
+
+    // The first-time setup.
+    $this->actingAs($user)->get(route('setup.show'))
+        ->assertSee('Password must not contain spaces', false);
+
+    // The password reset.
+    $this->get(route('password.reset', 'any-token'))
+        ->assertSee('Password must not contain spaces', false);
+
+    // The admin and the guard panels carry the same sentence.
+    expect(\App\Rules\StrongPassword::hint())->toContain('Password must not contain spaces');
+});
+
 test('the default plate password may still hold a space — the login takes it', function () {
     // A student whose password was never changed still has the plate
     // number, and a plate number can hold a space ("ABC 123"). The

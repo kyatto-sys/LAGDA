@@ -46,19 +46,21 @@
     margin-bottom: 2px;
 }
 
-/* The hairline between the sticker number and the coding day — the same
-   maroon-tinted grey as the card's own family, thin enough to be read
-   as a division and not as a rule. */
+/* The hairline between the sticker number and the coding day — a
+   maroon hairline, in the card's own colour, thin enough to read as a
+   division and not as a rule. */
 .sr-code-divider {
     height: 1px;
-    background: #e3d3d3;
+    background: rgba(139, 0, 0, 0.3);
     margin: 12px 0 10px;
 }
 
 .coding-day {
     font-size: 15px;
-    color: #333;
-    font-weight: 600;
+    /* The coding day wears the same maroon as the sticker number: both
+       are the two facts the student reads at the gate. */
+    color: #8B0000;
+    font-weight: 700;
 }
 
 @media (max-width: 768px) {

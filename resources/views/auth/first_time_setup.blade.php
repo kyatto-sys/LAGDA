@@ -67,7 +67,7 @@
                 <div class="form-row">
                     <label>Update your Password:</label>
                     <div class="pwd-wrapper">
-                        <input type="password" name="password" placeholder="Enter New Password" required id="pwdField" title="No spaces allowed." oninput="this.value=this.value.replace(/\s/g,'')">
+                        <input type="password" name="password" placeholder="Enter New Password" required id="pwdField" title="Password must not contain spaces." oninput="this.value=this.value.replace(/\s/g,'')">
                         <i class="fa-regular fa-eye" id="pwdToggle" onclick="togglePwd('pwdField','pwdToggle')"></i>
                     </div>
                     <ul class="pwd-requirements" id="pwdRequirements">
@@ -76,14 +76,14 @@
                         <li id="req-lower">At least 1 lowercase letter</li>
                         <li id="req-digit">At least 1 digit</li>
                         <li id="req-special">At least 1 special character (!@#$%^&amp;*)</li>
-                        <li id="req-nospace">No spaces</li>
+                        <li id="req-nospace">Password must not contain spaces</li>
                     </ul>
                 </div>
 
                 <div class="form-row">
                     <label>Confirm Password:</label>
                     <div class="pwd-wrapper">
-                        <input type="password" name="password_confirmation" placeholder="Confirm New Password" required id="pwdConfirmField" title="No spaces allowed." oninput="this.value=this.value.replace(/\s/g,'')">
+                        <input type="password" name="password_confirmation" placeholder="Confirm New Password" required id="pwdConfirmField" title="Password must not contain spaces." oninput="this.value=this.value.replace(/\s/g,'')">
                         <i class="fa-regular fa-eye" id="pwdConfirmToggle" onclick="togglePwd('pwdConfirmField','pwdConfirmToggle')"></i>
                     </div>
                     <span id="pwdMatchMsg" style="font-size: 12px; margin-top: 4px; display: block;"></span>

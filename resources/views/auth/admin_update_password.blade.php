@@ -91,15 +91,16 @@
                     <div class="input-group">
                         <label>New Password <span class="required">*</span></label>
                         <div class="password-wrapper">
-                            <input type="password" name="new_password" id="newPassword" required title="No spaces allowed." oninput="this.value=this.value.replace(/\s/g,'')">
+                            <input type="password" name="new_password" id="newPassword" required title="Password must not contain spaces." oninput="this.value=this.value.replace(/\s/g,'')">
                             <i class="fa-solid fa-eye toggle-pw" id="newPasswordToggle" onclick="togglePassword('newPassword','newPasswordToggle')"></i>
                         </div>
+                        <span class="pw-hint">{{ \App\Rules\StrongPassword::hint() }}</span>
                     </div>
 
                     <div class="input-group">
                         <label>Confirm New Password <span class="required">*</span></label>
                         <div class="password-wrapper">
-                            <input type="password" name="new_password_confirmation" id="confirmPassword" required title="No spaces allowed." oninput="this.value=this.value.replace(/\s/g,'')">
+                            <input type="password" name="new_password_confirmation" id="confirmPassword" required title="Password must not contain spaces." oninput="this.value=this.value.replace(/\s/g,'')">
                             <i class="fa-solid fa-eye toggle-pw" id="confirmPasswordToggle" onclick="togglePassword('confirmPassword','confirmPasswordToggle')"></i>
                         </div>
                     </div>
