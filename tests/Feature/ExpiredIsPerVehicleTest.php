@@ -58,9 +58,10 @@ test('only the lapsed vehicle is painted in the manage accounts list', function 
 
     $page = $this->get(route('admin.manage_accounts'))->assertOk();
 
-    // the expired vehicle: red sticker + red date + renewal badge.
+    // the expired vehicle: red sticker + red date — the red text is the
+    // whole mark now (the clock badge is gone by request).
     $page->assertSee('<span class="is-expired">S25-901</span>', false);
-    $page->assertSee('expired-badge', false);
+    $page->assertDontSee('expired-badge', false);
 
     // the valid sibling: neither its sticker nor its date is painted.
     $page->assertDontSee('<span class="is-expired">S26-902</span>', false);
@@ -75,6 +76,41 @@ test('the expired-vehicles toggle keeps the row readable as a mixed account', fu
         ->assertOk()
         ->assertSee('Half Lapsed Rider')
         ->assertSee('Expired Vehicles');
+});
+
+test("the registration column lists each vehicle's own date", function () {
+    $user = User::factory()->create(['name' => 'Two Dates Rider']);
+    $first = Vehicle::create([
+        'user_id'         => $user->id,
+        'make'            => 'Toyota',
+        'model'           => 'Vios',
+        'color'           => 'Silver',
+        'plate_number'    => 'REG-901',
+        'sticker_number'  => 'S25-901',
+        'qr_code'         => 'REG-901',
+        'valid_until'     => now()->subMonths(2)->toDateString(),
+    ]);
+    $second = Vehicle::create([
+        'user_id'         => $user->id,
+        'make'            => 'Honda',
+        'model'           => 'City',
+        'color'           => 'Black',
+        'plate_number'    => 'REG-902',
+        'sticker_number'  => 'S26-902',
+        'qr_code'         => 'REG-902',
+        'valid_until'     => now()->addMonths(8)->toDateString(),
+    ]);
+
+    // The two vehicles were registered on different days — the old cell
+    // showed only the first one's date, hiding the second registration.
+    $first->created_at = now()->subMonths(6);
+    $first->save();
+    $second->created_at = now()->subMonths(1);
+    $second->save();
+
+    $page = $this->get(route('admin.manage_accounts'))->assertOk();
+    $page->assertSee(now()->subMonths(6)->format('F d, Y'));
+    $page->assertSee(now()->subMonths(1)->format('F d, Y'));
 });
 
 test('the student dashboard never claims the whole account expired', function () {

@@ -96,11 +96,11 @@
                     <tbody>
                         @forelse($users ?? [] as $user)
                         @php
-                            $firstVehicle = $user->vehicles->first();
-                            // Every vehicle's own expiry, oldest first like
-                            // the sticker column it mirrors — so a second,
-                            // lapsed vehicle is visible on the row (and
-                            // badged red) even when the first is still good.
+                            // Every vehicle's own registration date and
+                            // expiry, oldest first like the sticker column
+                            // they mirror — so a second vehicle is a second
+                            // date, and a lapsed one is marked red in its
+                            // own right (never the row, never the account).
                             $expiries = $user->vehicles->map(fn ($v) => [
                                 'date'    => $v->valid_until?->format('F d, Y'),
                                 'expired' => $v->isExpired(),
@@ -123,17 +123,29 @@
                                     —
                                 @endforelse
                             </td>
-                            <td>{{ $firstVehicle?->created_at?->format('F d, Y') }}</td>
+                            <td>
+                                {{-- Every vehicle's own registration date, in
+                                     the SAME order as the sticker and expiry
+                                     columns beside it — the old cell showed
+                                     only the first vehicle's date, hiding a
+                                     second vehicle's registration entirely. --}}
+                                @forelse($user->vehicles as $v)
+                                    @if(!$loop->first) / @endif
+                                    {{ $v->created_at?->format('F d, Y') ?? '—' }}
+                                @empty
+                                    —
+                                @endforelse
+                            </td>
                             <td>
                                 @if($expiries->isEmpty())
                                     —
                                 @else
                                     @foreach ($expiries as $i => $exp)
                                         @if($i > 0) / @endif
+                                        {{-- The lapsed mark is the RED TEXT
+                                             itself — the clock badge that
+                                             used to sit beside it is gone. --}}
                                         <span class="{{ $exp['expired'] ? 'is-expired' : '' }}">{{ $exp['date'] ?? '—' }}</span>
-                                        @if($exp['expired'])
-                                            <span class="expired-badge" title="Expired — needs renewal"><i class="fa-solid fa-clock"></i></span>
-                                        @endif
                                     @endforeach
                                 @endif
                             </td>

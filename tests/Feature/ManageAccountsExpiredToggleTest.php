@@ -53,12 +53,15 @@ test('the toolbar offers the all/expired toggle', function () {
         ->assertSee('name="view" value="all"', false);
 });
 
-test('the default view lists every account and badges the expired date', function () {
+test('the default view lists every account and paints the expired date red', function () {
     $this->get(route('admin.manage_accounts'))
         ->assertOk()
         ->assertSee('Lapsed Rider')
         ->assertSee('Current Rider')
-        ->assertSee('expired-badge');   // the red mark on the lapsed row
+        // The red date is the whole lapsed mark now — the clock badge
+        // that used to sit beside it is gone by request.
+        ->assertSee('is-expired')
+        ->assertDontSee('expired-badge');
 });
 
 test('the expired view keeps only accounts with an expired vehicle', function () {

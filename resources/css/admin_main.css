@@ -1333,25 +1333,10 @@
     background: #fffdf0 !important;
 }
 
-/* Expired vehicle indicator (Manage Accounts) — the red twin of the
-   duplicate-plate badge above: same 20px circle, same 6px gutter, the
-   warning red used for "expired" everywhere else in the system. */
-.expired-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: #fdecec;
-    border: 1px solid #dc2626;
-    margin-left: 6px;
-    vertical-align: middle;
-}
-.expired-badge i {
-    font-size: 11px;
-    color: #dc2626;
-}
+/* Expired vehicle (Manage Accounts) — the lapsed date and sticker read in
+   the warning red used for "expired" everywhere else in the system. (The
+   small clock badge that used to sit beside the date is gone: the red
+   text is the whole mark.) */
 .is-expired {
     color: #dc2626;
     font-weight: 600;
