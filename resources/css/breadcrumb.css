@@ -28,13 +28,9 @@
     gap: 8px;
     padding: 7px 16px;
     border-radius: 999px;
-    /* The way back wears the house maroon outright — it is the one thing
-       on the page that has to be seen. Hovering softens it back to the
-       pale wash, which is the reverse of the usual, and says: this is
-       where you came from. */
-    background: #8B0000;
-    border: 1px solid #8B0000;
-    color: #fff;
+    background: #f5e8e8;
+    border: 1px solid #e0c4c4;
+    color: #8B0000;
     font-size: 15px;
     font-weight: 700;
     text-decoration: none;
@@ -42,9 +38,9 @@
 }
 
 .breadcrumb a:hover {
-    background: #f5e8e8;
-    color: #8B0000;
-    border-color: #e0c4c4;
+    background: #8B0000;
+    color: #fff;
+    border-color: #8B0000;
     text-decoration: none;
 }
 
