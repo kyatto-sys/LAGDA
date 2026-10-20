@@ -269,7 +269,12 @@
                     <span>{{ $sr }}</span>
                 </nav>
 
-                <h2 class="page-title">{{ $req->type === 'additional_vehicle' ? 'Additional Vehicle Application' : 'Request Detail' }} — {{ $sr }}</h2>
+                <h2 class="page-title">{{ $req->type === 'additional_vehicle' ? 'Additional Vehicle Application' : 'Request Detail' }} — {{ $sr }}
+                    <span class="live-indicator">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                        Auto-refreshes every 8s · updated <span class="live-indicator__time" id="liveUpdatedAt">--:--:--</span>
+                    </span>
+                </h2>
 
                 @if(session('success'))
                     <div class="alert-success">{{ session('success') }}</div>
@@ -293,6 +298,12 @@
                         : null,
                 ])
 
+                {{-- THE WHOLE REQUEST, LIVE. If another admin approves or
+                     rejects this application while the page is open, the
+                     status and everything under it follow without the admin
+                     having to reload and guess whether what they see is
+                     still true. --}}
+                <div id="verify-detail" data-refresh>
                 <div class="detail-info">
                     <span class="detail-badge">Status: <strong>{{ ucfirst($req->status) }}</strong></span>
                     <span class="detail-badge">Type: <strong>{{ $req->type === 'additional_vehicle' ? 'Additional Vehicle' : ucfirst($req->type) }}</strong></span>
@@ -500,6 +511,7 @@
                         </form>
                     </div>
                 </div>
+                </div>
 
             </div>
         </div>
@@ -518,6 +530,7 @@
     </script>
 
     @include('partials.print_pdf')
+    @include('partials.live_refresh')
 
 </body>
 </html>

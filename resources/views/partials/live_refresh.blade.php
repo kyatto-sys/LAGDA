@@ -63,6 +63,7 @@
             return res.text();
         }).then(function (html) {
             inFlight = false;
+            markLiveUpdated();   // the page has heard from the server
             var fresh = new DOMParser().parseFromString(html, 'text/html');
             var changed = false;
             mine.forEach(function (region) {
@@ -89,5 +90,18 @@
     document.addEventListener('visibilitychange', function () {
         if (!document.hidden) poll();   // catch up the moment the tab is seen again
     });
+
+    // A "last heard from the server" clock, for the pages that show one.
+    // Without it a page that has gone quiet looks exactly like one that
+    // has nothing new to say — and the admin cannot tell a live screen
+    // from a stale one.
+    function markLiveUpdated() {
+        var stamp = document.getElementById('liveUpdatedAt');
+        if (!stamp) return;
+        var now = new Date();
+        stamp.textContent = now.toLocaleTimeString('en-US', { hour12: false });
+    }
+    document.addEventListener('DOMContentLoaded', markLiveUpdated);
+    markLiveUpdated();
 })();
 </script>
