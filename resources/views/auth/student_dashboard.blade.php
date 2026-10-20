@@ -72,16 +72,14 @@
     @endif
 
     @php
-        $user = auth()->user();
-        $regExpired = $user->expiration_date && $user->expiration_date->isPast();
+        // Expiry is the VEHICLE's own sticker, never the account's. The old
+        // account-level banner read users.expiration_date — a stamp set once
+        // at approval that renewals never move and the gate never consults —
+        // so it would paint the WHOLE account red while half its vehicles
+        // were still perfectly valid. The sticker warning below is the only
+        // expiry the dashboard answers for, and it speaks per vehicle.
         $stickerExpired = $vehicles->some(fn($v) => $v->valid_until && $v->valid_until->isPast());
     @endphp
-
-    @if($regExpired)
-    <div class="alert-bar alert-error">
-        <span>Your registration expired on {{ $user->expiration_date->format('F j, Y') }}. Please renew to continue using campus access.</span>
-    </div>
-    @endif
 
     @if($stickerExpired)
     <div class="alert-bar alert-warning" id="stickerExpiredBanner" style="display:none; position:relative; overflow:hidden;">

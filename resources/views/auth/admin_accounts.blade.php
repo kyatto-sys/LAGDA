@@ -72,8 +72,9 @@
                         <i class="fa-solid fa-users"></i> All Accounts
                     </button>
                     <button type="submit" name="view" value="expired"
-                        class="toggle-btn {{ request('view') === 'expired' ? 'active' : '' }}">
-                        <i class="fa-solid fa-clock"></i> Expired
+                        class="toggle-btn {{ request('view') === 'expired' ? 'active' : '' }}"
+                        title="Accounts holding at least one expired vehicle — the account itself is not expired">
+                        <i class="fa-solid fa-clock"></i> Expired Vehicles
                     </button>
                 </div>
             </form>
@@ -95,7 +96,6 @@
                     <tbody>
                         @forelse($users ?? [] as $user)
                         @php
-                            $stickers = $user->vehicles->pluck('sticker_number')->filter()->implode(' / ');
                             $firstVehicle = $user->vehicles->first();
                             // Every vehicle's own expiry, oldest first like
                             // the sticker column it mirrors — so a second,
@@ -110,7 +110,19 @@
                             <td class="row-num">{{ $loop->iteration }}</td>
                             <td>{{ $user->name ?? '—' }}</td>
                             <td>{{ $user->email ?? '—' }}</td>
-                            <td>{{ $stickers ?: '—' }}</td>
+                            <td>
+                                {{-- Sticker, per vehicle, in the SAME order as the
+                                     dates column beside it — only a lapsed
+                                     vehicle goes red, so a row with one expired
+                                     and one valid sticker reads as a partially
+                                     lapsed VEHICLE, never as an expired account. --}}
+                                @forelse($user->vehicles as $v)
+                                    @if(!$loop->first) / @endif
+                                    <span class="{{ $v->isExpired() ? 'is-expired' : '' }}">{{ $v->sticker_number ?? '—' }}</span>
+                                @empty
+                                    —
+                                @endforelse
+                            </td>
                             <td>{{ $firstVehicle?->created_at?->format('F d, Y') }}</td>
                             <td>
                                 @if($expiries->isEmpty())
