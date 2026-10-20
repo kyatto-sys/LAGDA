@@ -95,7 +95,7 @@
                          locked: a renewal does not re-ask for the guardian. --}}
                     <div class="row row-2">
                         <div class="float-field"><input type="text" name="guardian_name" placeholder=" " value="{{ old('guardian_name', $data['guardian_name'] ?? '') }}" readonly data-titlecase><label>Full Name</label></div>
-                        <div class="float-field"><input type="text" name="guardian_contact" placeholder=" " value="{{ old('guardian_contact', $data['guardian_contact'] ?? '') }}" inputmode="numeric" maxlength="11" readonly><label>Contact Number</label></div>
+                        <div class="float-field"><input type="text" name="guardian_contact" placeholder=" " value="{{ old('guardian_contact', $data['guardian_contact'] ?? '') }}" inputmode="numeric" pattern="\d{11}" maxlength="11" title="Exactly 11 digits (e.g. 09171234567)" readonly><label>Contact Number</label></div>
                     </div>
 
                     <div class="row row-1">
@@ -143,7 +143,7 @@
                      renewal there is nothing here for the student to retype,
                      so every field arrives filled and locked. --}}
                 <div class="row row-2">
-                    <div class="float-field plate-field"><input type="text" name="plate_number" placeholder=" " value="{{ old('plate_number', $vehicle->plate_number ?? 'N/A') }}" readonly><label>Plate Number</label></div>>
+                    <div class="float-field plate-field"><input type="text" name="plate_number" placeholder=" " value="{{ old('plate_number', $vehicle->plate_number ?? 'N/A') }}" readonly><label>Plate Number</label></div>
                     <div class="float-field"><input type="text" name="vehicle_color" placeholder=" " value="{{ old('vehicle_color', $vehicle->color ?? '') }}" readonly><label>Vehicle Color</label></div>
                 </div>
 

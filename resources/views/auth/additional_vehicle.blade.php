@@ -72,7 +72,7 @@
                     <h2 class="section-title">Guardian Information</h2>
                     <div class="row row-2">
                         <div class="float-field"><input type="text" name="guardian_name" placeholder=" " value="{{ old('guardian_name') }}" data-titlecase oninput="this.value=this.value.replace(/[0-9]/g,'')"><label>Full Name <span class="ast">*</span></label></div>
-                        <div class="float-field"><input type="text" name="guardian_contact" placeholder=" " value="{{ old('guardian_contact') }}" inputmode="numeric" pattern="\d{11}" maxlength="11" oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)"><label>Contact Number <span class="ast">*</span></label></div>
+                        <div class="float-field"><input type="text" name="guardian_contact" placeholder=" " value="{{ old('guardian_contact') }}" inputmode="numeric" pattern="\d{11}" maxlength="11" title="Exactly 11 digits (e.g. 09171234567)" oninput="this.setCustomValidity(''); this.value=this.value.replace(/\D/g,'').slice(0,11)" oninvalid="this.setCustomValidity('Guardian contact number must be exactly 11 digits (e.g. 09171234567).')"><label>Contact Number <span class="ast">*</span></label></div>
                     </div>
 
                     <div class="row row-1">

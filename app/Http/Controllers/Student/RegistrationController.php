@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
 use App\Models\RegistrationRequest;
+use App\Rules\PhoneNumber;
 use Illuminate\Http\Request;
 
 // STUDENT REGISTRATION CONTROLLER
@@ -26,14 +27,14 @@ class RegistrationController extends Controller
             'middle_name'     => 'nullable|string|max:255',
             'last_name'       => 'required|string|max:255',
             'gsuite_account'  => 'required|email|max:255',
-            'contact_number'  => 'required|string|max:11',
+            'contact_number'  => ['required', new PhoneNumber],
             'full_address_street'    => 'nullable|string|max:255',
             'full_address_province'  => 'nullable|string|max:255',
             'full_address_city'      => 'nullable|string|max:255',
             'postal_code'     => 'nullable|string|max:4',
             'own_vehicle'     => 'nullable|string',
             'guardian_name'       => 'nullable|string|max:255',
-            'guardian_contact'    => 'nullable|string|max:11',
+            'guardian_contact'    => ['nullable', new PhoneNumber],
             'guardian_address_street'   => 'nullable|string|max:255',
             'guardian_address_province' => 'nullable|string|max:255',
             'guardian_address_city'     => 'nullable|string|max:255',
@@ -161,7 +162,7 @@ class RegistrationController extends Controller
             'vehicle_type'  => 'required|string|max:50',
             'own_vehicle'   => 'nullable|string',
             'guardian_name'         => 'nullable|string|max:255',
-            'guardian_contact'      => 'nullable|string|max:11',
+            'guardian_contact'      => ['nullable', new PhoneNumber],
             'guardian_address_street'     => 'nullable|string|max:255',
             'guardian_address_province'   => 'nullable|string|max:100',
             'guardian_address_city'       => 'nullable|string|max:100',
@@ -305,7 +306,7 @@ class RegistrationController extends Controller
             'first_name'     => ($previous ? 'nullable' : 'required') . '|string',
             'middle_name'    => 'nullable|string',
             'last_name'      => ($previous ? 'nullable' : 'required') . '|string',
-            'contact_number' => ($previous ? 'nullable' : 'required') . '|string|max:11',
+            'contact_number' => [($previous ? 'nullable' : 'required'), new PhoneNumber],
             // The one block a renewal lets the student rewrite.
             'full_address_street'   => 'required|string|max:255',
             'full_address_province' => 'required|string|max:255',
@@ -313,7 +314,7 @@ class RegistrationController extends Controller
             'postal_code'           => 'required|string|max:4',
             'own_vehicle'    => 'nullable|string',
             'guardian_name'            => 'nullable|string|max:255',
-            'guardian_contact'         => 'nullable|string|max:11',
+            'guardian_contact'         => ['nullable', new PhoneNumber],
             'guardian_address_street'  => 'nullable|string|max:255',
             'guardian_address_province'=> 'nullable|string|max:255',
             'guardian_address_city'    => 'nullable|string|max:255',
