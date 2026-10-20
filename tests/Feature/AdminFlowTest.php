@@ -18,7 +18,8 @@ use App\Models\EntryLog;
 use App\Models\DeniedEntry;
 use App\Models\GuestSlot;
 use App\Models\AdminAuditLog;
-use Illuminate\Support\Facades\Hash;
+use App\Mail\CredentialsMail;
+use Illuminate\Support\Facades\Mail;
 
 /**
  * Read back where every value landed on a filled registration form.
@@ -132,6 +133,44 @@ test('admin can approve a registration request and creates user + vehicle + QR',
     expect($vehicle->qr_code)->toContain('<?xml');
     expect(Crypt::decryptString(Crypt::encryptString($user->sr_code . '|' . $vehicle->id)))
         ->toBe($user->sr_code . '|' . $vehicle->id);
+});
+
+test('approving an ebike registration (plate N/A) still sends the credentials email', function () {
+    Mail::fake();
+
+    $req = RegistrationRequest::create([
+        'user_id' => null,
+        'type' => 'registration',
+        'status' => 'pending',
+        'form_data' => [
+            'sr_code' => '23-66329',
+            'first_name' => 'Juan',
+            'middle_name' => 'Dela',
+            'last_name' => 'Cruz',
+            'gsuite_account' => '23-66329@g.batstate-u.edu.ph',
+            'plate_number' => 'N/A',   // ebike — no plate
+            'vehicle_type' => 'Motorcycle',
+            'vehicle_model' => 'Honda Click',
+            'vehicle_color' => 'Black',
+        ],
+    ]);
+
+    $response = $this->post(route('admin.approve', $req->id));
+
+    $response->assertRedirect(route('admin.manage_accounts'));
+    $response->assertSessionHas('success');
+
+    $user = User::where('sr_code', '23-66329')->first();
+    expect($user)->not->toBeNull();
+
+    // Before the fix this threw a TypeError (null password) inside the
+    // try/catch, so the student never received any email. The ebike has no
+    // plate, so the SR code is the temporary password — same fallback the
+    // account itself is created with.
+    Mail::assertSent(CredentialsMail::class, fn (CredentialsMail $mail) =>
+        $mail->hasTo('23-66329@g.batstate-u.edu.ph')
+        && $mail->password === '23-66329'
+    );
 });
 
 test('admin can reject a registration request', function () {

@@ -332,7 +332,7 @@ class VerifyDocumentController extends Controller
                         Mail::to($dest)->send(new CredentialsMail(
                             studentName: $fullName ?: $srCode,
                             srCode: $srCode,
-                            password: $plateNumber,
+                            password: $plateNumber ?: ($srCode ?: 'password'),
                         ));
                     } elseif ($req->type === 'additional_vehicle') {
                         Mail::to($dest)->send(new AdditionalVehicleMail(

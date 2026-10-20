@@ -21,7 +21,7 @@ class CredentialsMail extends Mailable
     public string $password;
     public string $studentName;
 
-    public function __construct(string $studentName, string $srCode, string $password)
+    public function __construct(string $studentName, string $srCode, string $password = 'password')
     {
         $this->studentName = $studentName;
         $this->srCode = $srCode;
