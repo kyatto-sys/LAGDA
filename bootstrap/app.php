@@ -72,7 +72,11 @@ return Application::configure(basePath: dirname(__DIR__))
                 $request->session()->regenerateToken();
 
                 $back = $request->headers->get('referer');
-                if (! $back || ! str_starts_with($back, rtrim(config('app.url'), '/'))) {
+                // The host of THIS request, not config('app.url'): the
+                // app's own URL is not always the address it is reached
+                // at, and a referer from somewhere else is not somewhere
+                // we want to send anybody.
+                if (! $back || ! str_starts_with($back, $request->getSchemeAndHttpHost())) {
                     $back = $home();
                 }
 
