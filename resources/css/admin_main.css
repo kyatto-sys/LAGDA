@@ -891,24 +891,30 @@
     line-height: 1.4;
 }
 
-/* The live-refresh tell: the page says it is live and when it last heard
-   from the server, so a screen that has gone quiet is never a mystery. */
+/* The live-refresh tell: a quiet note under the page title — the page
+   says it is live and when it last heard from the server. It used to be
+   a loud pink pill IN the title, which squeezed the title itself and
+   competed with it for attention; a small grey note on its own line
+   says the same thing without taking the page over. */
 .live-indicator {
-    display: inline-flex;
+    display: flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
-    padding: 5px 12px;
+    width: fit-content;
+    margin: 0 auto 16px;
+    padding: 3px 12px;
     border-radius: 999px;
-    background: #f5e8e8;
-    border: 1px solid #e6cfcf;
-    color: #8B0000;
+    background: #faf9f8;
+    border: 1px solid #e9e5df;
+    color: #8b8b8b;
     font-size: 11px;
     font-weight: 600;
     white-space: nowrap;
-    vertical-align: middle;
 }
 .live-indicator i {
-    font-size: 11px;
+    font-size: 10px;
+    color: #b6b0a8;
     animation: liveSpin 3.5s linear infinite;
 }
 .live-indicator__time {

@@ -269,12 +269,15 @@
                     ['label' => $sr],
                 ]])
 
-                <h2 class="page-title">{{ $req->type === 'additional_vehicle' ? 'Additional Vehicle Application' : 'Request Detail' }} — {{ $sr }}
-                    <span class="live-indicator">
-                        <i class="fa-solid fa-arrows-rotate"></i>
-                        Auto-refreshes every 8s · updated <span class="live-indicator__time" id="liveUpdatedAt">--:--:--</span>
-                    </span>
-                </h2>
+                <h2 class="page-title">{{ $req->type === 'additional_vehicle' ? 'Additional Vehicle Application' : 'Request Detail' }} — {{ $sr }}</h2>
+
+                {{-- A quiet note under the title: this request repaints
+                     itself every few seconds, and says when it last heard
+                     back. --}}
+                <div class="live-indicator">
+                    <i class="fa-solid fa-arrows-rotate"></i>
+                    Auto-refreshes every 8s · updated <span class="live-indicator__time" id="liveUpdatedAt">--:--:--</span>
+                </div>
 
                 @if(session('success'))
                     <div class="alert-success">{{ session('success') }}</div>

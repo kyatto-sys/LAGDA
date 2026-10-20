@@ -53,12 +53,14 @@
         <div class="main-content">
             <div class="records-panel">
 
-            <h2 class="page-title">Pending Registration & Renewal Request
-                <span class="live-indicator">
-                    <i class="fa-solid fa-arrows-rotate"></i>
-                    Auto-refreshes every 8s · updated <span class="live-indicator__time" id="liveUpdatedAt">--:--:--</span>
-                </span>
-            </h2>
+            <h2 class="page-title">Pending Registration & Renewal Request</h2>
+
+            {{-- A quiet note under the title: this table repaints itself
+                 every few seconds, and says when it last heard back. --}}
+            <div class="live-indicator">
+                <i class="fa-solid fa-arrows-rotate"></i>
+                Auto-refreshes every 8s · updated <span class="live-indicator__time" id="liveUpdatedAt">--:--:--</span>
+            </div>
 
             @if(session('success'))
                 <div class="alert-success">{{ session('success') }}</div>
