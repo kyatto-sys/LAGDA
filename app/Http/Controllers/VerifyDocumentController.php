@@ -216,8 +216,22 @@ class VerifyDocumentController extends Controller
                 ->first()
             : null;
 
+        // An E-Bike carries no plate number — it is stored as null — so a
+        // plate lookup can NEVER find it. Without this the account's own
+        // e-bike was invisible to the approval: the application looked like
+        // a brand-new THIRD vehicle, the two-vehicle cap then refused it
+        // ("This student already has 2 registered vehicles"), and an e-bike
+        // renewal never re-issued its sticker. The e-bike on file IS the
+        // vehicle the application is about, so it is matched by its type.
+        if (!$vehicle && $isEBike) {
+            $vehicle = Vehicle::where('user_id', $user->id)
+                ->where('vehicle_type', 'E-Bike')
+                ->oldest()
+                ->first();
+        }
+
         if (!$vehicle && $user->vehicles()->count() >= 2) {
-            return redirect()->back()->with('error', 'This student already has 2 registered vehicles. Cannot approve more.');
+            return redirect()->back()->with('error', 'This student already has 2 registered vehicles. Cannot approve more. Remove a vehicle from the account first, or reject this application.');
         }
 
         if (!$vehicle && $plateNumber) {

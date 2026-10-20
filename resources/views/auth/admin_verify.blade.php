@@ -59,6 +59,14 @@
                 <div class="alert-success">{{ session('success') }}</div>
             @endif
 
+            {{-- Approve and Reject are pressed from THIS table too, and their
+                 answer comes back here — so the refusal has to be shown
+                 here: a silent page looked like a button that did not
+                 press. Outside the live-refresh region, so it survives. --}}
+            @if(session('error'))
+                <div class="alert-error">{{ session('error') }}</div>
+            @endif
+
             <!-- Filters -->
             <form method="GET" action="{{ route('admin.verify_document') }}" class="filters-row list-toolbar">
                 <div class="filters-left">
