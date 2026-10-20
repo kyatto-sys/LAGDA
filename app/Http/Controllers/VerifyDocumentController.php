@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Mail\AdditionalVehicleMail;
 use App\Mail\CredentialsMail;
+use App\Mail\RenewalMail;
 use App\Mail\VehicleAddedMail;
 use App\Models\AdminAuditLog;
 use App\Models\RegistrationRequest;
@@ -307,40 +308,61 @@ class VerifyDocumentController extends Controller
             $req->id,
         );
 
-        if ($gsuite && $isNewVehicle) {
+        // The notice goes to the application's GSuite, with the account's
+        // own email as the floor (they are the same address on every real
+        // account). A renewal is why this block exists at all: it never
+        // creates a Vehicle row, so the old `&& $isNewVehicle` gate meant
+        // the student was never told their vehicle was renewed — and a
+        // renewal record carries no gsuite_account of its own, so even a
+        // looser gate would have found no address to write to.
+        $dest = $gsuite ?: $user->email;
+
+        if ($dest) {
             try {
-                if ($isNewUser) {
-                    Mail::to($gsuite)->send(new CredentialsMail(
-                        studentName: $fullName ?: $srCode,
-                        srCode: $srCode,
-                        password: $plateNumber,
-                    ));
-                } elseif ($req->type === 'additional_vehicle') {
-                    Mail::to($gsuite)->send(new AdditionalVehicleMail(
-                        studentName: $fullName ?: $srCode,
+                if ($req->type === 'renewal') {
+                    Mail::to($dest)->send(new RenewalMail(
+                        studentName: $fullName ?: ($user->name ?? 'Student'),
+                        srCode: $srCode ?: ($user->sr_code ?? '—'),
                         plateNumber: $vehicle->plate_number ?? $plateNumber ?? '—',
                         stickerNumber: $vehicle->sticker_number ?? '—',
-                        action: 'approved',
+                        validUntil: $vehicle->valid_until?->format('F j, Y') ?? '—',
                     ));
-                } else {
-                    Mail::to($gsuite)->send(new VehicleAddedMail(
-                        studentName: $fullName ?: $srCode,
-                        srCode: $srCode,
-                        plateNumber: $vehicle->plate_number ?? $plateNumber ?? '—',
-                        stickerNumber: $vehicle->sticker_number ?? '—',
-                        vehicleCount: $user->vehicles()->count(),
-                    ));
+                } elseif ($isNewVehicle) {
+                    if ($isNewUser) {
+                        Mail::to($dest)->send(new CredentialsMail(
+                            studentName: $fullName ?: $srCode,
+                            srCode: $srCode,
+                            password: $plateNumber,
+                        ));
+                    } elseif ($req->type === 'additional_vehicle') {
+                        Mail::to($dest)->send(new AdditionalVehicleMail(
+                            studentName: $fullName ?: $srCode,
+                            plateNumber: $vehicle->plate_number ?? $plateNumber ?? '—',
+                            stickerNumber: $vehicle->sticker_number ?? '—',
+                            action: 'approved',
+                        ));
+                    } else {
+                        Mail::to($dest)->send(new VehicleAddedMail(
+                            studentName: $fullName ?: $srCode,
+                            srCode: $srCode,
+                            plateNumber: $vehicle->plate_number ?? $plateNumber ?? '—',
+                            stickerNumber: $vehicle->sticker_number ?? '—',
+                            vehicleCount: $user->vehicles()->count(),
+                        ));
+                    }
                 }
             } catch (\Throwable $e) {
                 Log::error('Failed to send approval email: ' . $e->getMessage());
             }
         }
 
-        $msg = $req->type === 'additional_vehicle'
-            ? "Additional vehicle approved for $fullName ($srCode). Notification sent to $gsuite."
-            : ($isNewUser
-                ? "Request approved. Account created for $fullName ($srCode). Credentials sent to $gsuite."
-                : "Request approved. New vehicle added to $fullName ($srCode). Notification sent to $gsuite.");
+        $msg = $req->type === 'renewal'
+            ? "Renewal approved for " . ($fullName ?: $user->name) . " ($srCode). Renewal notice sent to $dest."
+            : ($req->type === 'additional_vehicle'
+                ? "Additional vehicle approved for $fullName ($srCode). Notification sent to $dest."
+                : ($isNewUser
+                    ? "Request approved. Account created for $fullName ($srCode). Credentials sent to $dest."
+                    : "Request approved. New vehicle added to $fullName ($srCode). Notification sent to $dest."));
 
         return redirect()->route('admin.manage_accounts')
             ->with('success', $msg);

@@ -37,18 +37,28 @@ class ManageAccountsController extends Controller
         // used to sit INSIDE whereHas('vehicles'), which asked the vehicles
         // table for a name and an email it has never had — any search on
         // this page was a 500. The name and account live on the user and
-        // the sticker on the vehicle, so each half searches its own table,
-        // and the "has a vehicle" rule stays a rule of its own.
+        // the sticker on the vehicle, so each half searches its own table —
+        // all of it INSIDE one group, so a match on either half cannot OR
+        // its way past the Expired filter or the "has a vehicle" rule,
+        // which each stand as a condition of their own.
+        $view = $request->input('view') === 'expired' ? 'expired' : 'all';
+
         $users = User::when($request->filled('search'), function ($q) use ($request) {
                 // Name, account, and the sticker number shown in the third
                 // column — the thing an admin most often has in hand when
                 // they come to this page.
                 $search = $request->search;
                 $q->where(function ($u) use ($search) {
-                    $u->where('name', 'like', "%{$search}%")
-                      ->orWhere('email', 'like', "%{$search}%");
-                })->orWhereHas('vehicles', fn ($v) => $v->where('sticker_number', 'like', "%{$search}%"));
+                    $u->where(function ($uu) use ($search) {
+                        $uu->where('name', 'like', "%{$search}%")
+                           ->orWhere('email', 'like', "%{$search}%");
+                    })->orWhereHas('vehicles', fn ($v) => $v->where('sticker_number', 'like', "%{$search}%"));
+                });
             })
+            ->when($view === 'expired', fn ($q) => $q->whereHas(
+                'vehicles',
+                fn ($v) => $v->whereDate('valid_until', '<', today())
+            ))
             ->whereHas('vehicles')
             ->with(['vehicles' => fn ($q) => $q->oldest()])
             ->latest()

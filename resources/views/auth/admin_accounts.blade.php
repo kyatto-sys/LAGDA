@@ -52,11 +52,29 @@
             @endif
 
             <form method="GET" action="{{ route('admin.manage_accounts') }}" class="filters-row list-toolbar">
+                {{-- The chosen view survives the Search button (it is a
+                     submit of this same form); a toggle button below
+                     re-declares it and, sitting later in the form, wins. --}}
+                <input type="hidden" name="view" value="{{ request('view', 'all') }}">
                 <div class="filters-left">
                     <div class="search-wrapper">
                         <input type="text" name="search" placeholder="Search" value="{{ request('search') }}" class="live-search-input">
                     </div>
                     <button type="submit" class="btn-search btn-search--icon" title="Search" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+                </div>
+
+                {{-- All / Expired — the same .type-toggle as Manage Records
+                     and Flagged: filter the list to accounts holding at
+                     least one expired vehicle. --}}
+                <div class="type-toggle">
+                    <button type="submit" name="view" value="all"
+                        class="toggle-btn {{ request('view') === 'expired' ? '' : 'active' }}">
+                        <i class="fa-solid fa-users"></i> All Accounts
+                    </button>
+                    <button type="submit" name="view" value="expired"
+                        class="toggle-btn {{ request('view') === 'expired' ? 'active' : '' }}">
+                        <i class="fa-solid fa-clock"></i> Expired
+                    </button>
                 </div>
             </form>
 
@@ -79,6 +97,14 @@
                         @php
                             $stickers = $user->vehicles->pluck('sticker_number')->filter()->implode(' / ');
                             $firstVehicle = $user->vehicles->first();
+                            // Every vehicle's own expiry, oldest first like
+                            // the sticker column it mirrors — so a second,
+                            // lapsed vehicle is visible on the row (and
+                            // badged red) even when the first is still good.
+                            $expiries = $user->vehicles->map(fn ($v) => [
+                                'date'    => $v->valid_until?->format('F d, Y'),
+                                'expired' => $v->isExpired(),
+                            ]);
                         @endphp
                         <tr class="clickable-row" data-url="{{ route('admin.manage_accounts.show', $user) }}">
                             <td class="row-num">{{ $loop->iteration }}</td>
@@ -86,7 +112,19 @@
                             <td>{{ $user->email ?? '—' }}</td>
                             <td>{{ $stickers ?: '—' }}</td>
                             <td>{{ $firstVehicle?->created_at?->format('F d, Y') }}</td>
-                            <td>{{ $firstVehicle?->valid_until?->format('F d, Y') ?? '—' }}</td>
+                            <td>
+                                @if($expiries->isEmpty())
+                                    —
+                                @else
+                                    @foreach ($expiries as $i => $exp)
+                                        @if($i > 0) / @endif
+                                        <span class="{{ $exp['expired'] ? 'is-expired' : '' }}">{{ $exp['date'] ?? '—' }}</span>
+                                        @if($exp['expired'])
+                                            <span class="expired-badge" title="Expired — needs renewal"><i class="fa-solid fa-clock"></i></span>
+                                        @endif
+                                    @endforeach
+                                @endif
+                            </td>
                             <td class="row-actions">
                                 @if($user->is_active)
                                     <form method="POST" action="{{ route('admin.manage_accounts.deactivate', $user) }}" class="inline-form">

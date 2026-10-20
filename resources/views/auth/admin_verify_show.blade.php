@@ -178,6 +178,14 @@
 
     @php
         $data = $req->form_data ?? [];
+        // A renewal record carries no gsuite_account of its own (the form
+        // has no input for it — see storeRenewal), so a form that would
+        // read blank takes the GSuite from the account: the account's email
+        // IS the GSuite. Renewals filed before the carry-over existed land
+        // here too — the admin must never review a form with that hole.
+        if (empty($data['gsuite_account']) && $req->user?->email) {
+            $data['gsuite_account'] = $req->user->email;
+        }
         $sr   = $req->user->sr_code ?? ($data['sr_code'] ?? '—');
         $hasGuardian = ($data['own_vehicle'] ?? null) !== 'on';
 

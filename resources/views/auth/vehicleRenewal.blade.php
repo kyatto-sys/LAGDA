@@ -39,6 +39,11 @@
                 @php
                     use App\Helpers\PhilippineProvinces;
                     $data = $user->registrationRequests()->where('status', 'approved')->latest()->first()->form_data ?? [];
+                    // The GSuite never rides on a renewal's own record (the
+                    // field posts nothing), so it is filled from the account —
+                    // the value the admin will see matched when this renewal
+                    // is verified.
+                    $data['gsuite_account'] = $data['gsuite_account'] ?? $user->email;
                     // A renewal carries everything over from the record: the raw
                     // (code-form) guardian location rides beside the prettified
                     // copy, because the locked dropdowns speak in keys while the
@@ -62,7 +67,7 @@
                 </div>
 
                 <div class="row row-2">
-                    <div class="float-field"><input type="email" value="{{ $data['gsuite_account'] ?? '' }}" readonly placeholder=" "><label>GSuite Account</label></div>
+                    <div class="float-field"><input type="email" name="gsuite_account" value="{{ $data['gsuite_account'] ?? '' }}" readonly placeholder=" "><label>GSuite Account</label></div>
                     <div class="float-field"><input type="text" value="{{ $data['contact_number'] ?? '' }}" readonly placeholder=" "><label>Contact Number</label></div>
                 </div>
 

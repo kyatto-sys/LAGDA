@@ -338,6 +338,13 @@ class RegistrationController extends Controller
         // value only fills a gap.
         $formData = [
             'sr_code'                  => $request->sr_code,
+            // The account's GSuite, carried like every other identity field
+            // (posted value first, then the record, then the account). The
+            // renewal page has no input for it, so WITHOUT this the renewal
+            // record silently lacks gsuite_account — and the admin's verify
+            // page shows a blank GSuite field for an application that has
+            // every other detail on it.
+            'gsuite_account'           => $request->gsuite_account ?: ($previous['gsuite_account'] ?? auth()->user()->email),
             'first_name'               => $request->first_name ?: ($previous['first_name'] ?? ''),
             'middle_name'              => $request->middle_name ?: ($previous['middle_name'] ?? ''),
             'last_name'                => $request->last_name ?: ($previous['last_name'] ?? ''),
