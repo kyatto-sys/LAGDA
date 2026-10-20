@@ -24,7 +24,7 @@ beforeEach(function () {
     $this->actingAs($this->admin, 'admin');
 });
 
-test('the verify list repaints itself and says when it last did', function () {
+test('the verify list repaints itself, and says nothing about it', function () {
     $page = $this->get(route('admin.verify_document'))->assertOk();
 
     // The table is a refresh region...
@@ -32,12 +32,13 @@ test('the verify list repaints itself and says when it last did', function () {
     $page->assertSee('data-refresh', false);
     // ...the poller is on the page...
     $page->assertSee('lagda:live-refreshed', false);
-    // ...and the page says it is live, and when it last heard back.
-    $page->assertSee('id="liveUpdatedAt"', false);
-    $page->assertSee('Auto-refreshes every 8s', false);
+    // ...and nothing on screen announces it. The refresh is quiet: a note
+    // about it only ever competed with the page title.
+    $page->assertDontSee('live-indicator', false);
+    $page->assertDontSee('Auto-refreshes every 8s', false);
 });
 
-test('the verify detail repaints itself and says when it last did', function () {
+test('the verify detail repaints itself, and says nothing about it', function () {
     $req = RegistrationRequest::create([
         'user_id' => null,
         'type'    => 'registration',
@@ -60,7 +61,7 @@ test('the verify detail repaints itself and says when it last did', function () 
     $page->assertSee('data-refresh', false);
     // The poller is on the page...
     $page->assertSee('lagda:live-refreshed', false);
-    // ...and the page says it is live, and when it last heard back.
-    $page->assertSee('id="liveUpdatedAt"', false);
-    $page->assertSee('Auto-refreshes every 8s', false);
+    // ...and nothing on screen announces it.
+    $page->assertDontSee('live-indicator', false);
+    $page->assertDontSee('Auto-refreshes every 8s', false);
 });
