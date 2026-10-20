@@ -263,6 +263,20 @@
         </div>
     </div>
 
+    <!-- Assignment nudge popup — the SAME box as the confirm modal above,
+         but with a single OK. The assign flow used the browser's native
+         alert(), which looked nothing like the rest of the panel. -->
+    <div class="modal-overlay" id="alertModal">
+        <div class="modal-box">
+            <div class="modal-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <h3 class="modal-title" id="alertModalTitle">Assign Guest</h3>
+            <p class="modal-text" id="alertModalText"></p>
+            <div class="modal-actions">
+                <button type="button" class="modal-btn modal-btn-confirm" onclick="closeAlertModal()">OK</button>
+            </div>
+        </div>
+    </div>
+
     @include('partials.admin_reset_filters')
 
     <script>
@@ -372,16 +386,31 @@
                 }
         });
 
+        // The assign nudges — a styled popup instead of the browser's
+        // native alert(), same box as the confirm modal (single OK).
+        function showAlertModal(title, message) {
+            document.getElementById('alertModalTitle').textContent = title;
+            document.getElementById('alertModalText').textContent = message;
+            document.getElementById('alertModal').classList.add('modal-show');
+        }
+        function closeAlertModal() {
+            document.getElementById('alertModal').classList.remove('modal-show');
+        }
+        // Clicking the dark overlay dismisses it, like the confirm modal.
+        document.getElementById('alertModal').addEventListener('click', function(e) {
+            if (e.target === this) closeAlertModal();
+        });
+
         document.getElementById('assignForm').addEventListener('submit', function(e) {
             const name = document.getElementById('guestName').value.trim();
             if (!selectedSlotId) {
                 e.preventDefault();
-                alert('Please select a slot from the table first.');
+                showAlertModal('No Slot Selected', 'Please select a slot from the table first.');
                 return;
             }
             if (!name) {
                 e.preventDefault();
-                alert('Please fill out the guest name first.');
+                showAlertModal('Missing Guest Name', 'Please fill out the guest name first.');
                 return;
             }
         });

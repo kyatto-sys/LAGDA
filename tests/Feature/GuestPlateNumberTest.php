@@ -149,3 +149,20 @@ test('the kiosk online fallback and the offline sync payload carry the plate', f
         ->assertJsonPath('guest_slots.0.slot_code', 'GUEST-001')
         ->assertJsonPath('guest_slots.0.plate_number', 'ABC-123');
 });
+
+test('the assign nudges use the panel popup instead of the browser alert', function () {
+    $this->actingAs($this->admin, 'admin');
+
+    $page = $this->get(route('admin.temp_qrcode'))->assertOk();
+
+    // The styled single-OK popup is on the page and is what the
+    // "no slot selected" / "no guest name" checks call.
+    $page->assertSee('id="alertModal"', false);
+    $page->assertSee("showAlertModal('No Slot Selected'", false);
+    $page->assertSee("showAlertModal('Missing Guest Name'", false);
+
+    // The browser's native alert() — the lone unstyled dialog on the
+    // panel — is gone from the assign flow.
+    $page->assertDontSee("alert('Please select a slot", false);
+    $page->assertDontSee("alert('Please fill out", false);
+});
