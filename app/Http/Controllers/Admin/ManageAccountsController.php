@@ -234,7 +234,7 @@ class ManageAccountsController extends Controller
         $formVehicle = ($fd['plate_number'] ?? '') !== '' || ($fd['vehicle_model'] ?? '') !== ''
             ? (object) [
                 'sticker_number' => $onFile?->sticker_number ?? '',
-                'plate_number'   => $fd['plate_number'] ?? '',
+                'plate_number'   => ($fd['plate_number'] ?? '') !== '' ? ($fd['plate_number']) : ((($fd['vehicle_type'] ?? '') === 'E-Bike') ? 'N/A' : ''),
                 'model'          => $fd['vehicle_model'] ?? '',
                 'color'          => $fd['vehicle_color'] ?? '',
             ]
@@ -304,7 +304,7 @@ class ManageAccountsController extends Controller
 
         $vehicleData = fn ($v) => $v ? [
             'sticker' => $renewed($v) ? ($v->sticker_number ?? '') : '',
-            'plate'   => $v->plate_number ?? '',
+            'plate'   => (($v->vehicle_type ?? '') === 'E-Bike') ? 'N/A' : ($v->plate_number ?? ''),
             'model'   => $title($v->model ?? ''),
             'color'   => $title($v->color ?? ''),
         ] : null;

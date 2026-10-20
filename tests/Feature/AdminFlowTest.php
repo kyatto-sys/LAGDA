@@ -164,12 +164,12 @@ test('approving an ebike registration (plate N/A) still sends the credentials em
     expect($user)->not->toBeNull();
 
     // Before the fix this threw a TypeError (null password) inside the
-    // try/catch, so the student never received any email. The ebike has no
-    // plate, so the SR code is the temporary password — same fallback the
-    // account itself is created with.
+    // try/catch, so the student never received any email. An e-bike has no
+    // plate, so the temp password is now a random 3 letters + 3 digits that
+    // the student replaces on first setup (NOT the SR code).
     Mail::assertSent(CredentialsMail::class, fn (CredentialsMail $mail) =>
         $mail->hasTo('23-66329@g.batstate-u.edu.ph')
-        && $mail->password === '23-66329'
+        && preg_match('/^[A-Z]{3}\d{3}$/', $mail->password) === 1
     );
 });
 

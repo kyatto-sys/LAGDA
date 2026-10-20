@@ -133,6 +133,20 @@ class VerifyDocumentController extends Controller
         $isNewUser = false;
         $isNewVehicle = false;
 
+        // An E-Bike has no plate number. The form fills "N/A" for one and the
+        // controller normalises that to null below, so anything that needs a
+        // real password for a NEW account has to fall back to something usable:
+        // a car uses its plate, an e-bike gets a fresh random temp password
+        // (3 letters + 3 digits) that the student replaces on first setup.
+        $isEBike = (($data['vehicle_type'] ?? null) === 'E-Bike')
+            || (($data['plate_number'] ?? '') === 'N/A');
+        if ($isEBike) {
+            $tempPassword = substr(str_shuffle('ABCDEFGHIJKLMNOPQRSTUVWXYZ'), 0, 3)
+                . str_pad((string) random_int(0, 999), 3, '0', STR_PAD_LEFT);
+        } else {
+            $tempPassword = $plateNumber ?: ($srCode ?: 'password');
+        }
+
         if ($plateNumber && $req->type !== 'renewal') {
             $existingVehicle = Vehicle::where('plate_number', $plateNumber)->first();
             if ($existingVehicle) {
@@ -161,7 +175,7 @@ class VerifyDocumentController extends Controller
                     $user = User::create([
                         'name'            => $fullName ?: ($srCode ?? 'Unknown'),
                         'email'           => $email,
-                        'password'        => $plateNumber ?: ($srCode ?: 'password'),
+                        'password'        => $tempPassword,
                         'sr_code'         => $srCode,
                         'is_active'       => true,
                         'expiration_date' => now()->addYear()->toDateString(),
@@ -332,7 +346,7 @@ class VerifyDocumentController extends Controller
                         Mail::to($dest)->send(new CredentialsMail(
                             studentName: $fullName ?: $srCode,
                             srCode: $srCode,
-                            password: $plateNumber ?: ($srCode ?: 'password'),
+                            password: $tempPassword,
                         ));
                     } elseif ($req->type === 'additional_vehicle') {
                         Mail::to($dest)->send(new AdditionalVehicleMail(
