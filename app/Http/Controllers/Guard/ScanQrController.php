@@ -182,8 +182,18 @@ class ScanQrController extends Controller
     /**
      * Record the student's entry (shared by all the methods above).
      *
-     * Has validity checks: is it active? is the registration expired? is the
-     * sticker expired? Then save to entry_records + entry_logs.
+     * Has validity checks: is it active? is THIS vehicle's sticker expired? is
+     * it coding day? Then save to entry_records + entry_logs.
+     *
+     * The checks answer for the vehicle that was scanned. The vehicles of one
+     * student stand alone — a lapsed vehicle 1 must not turn away vehicle 2 —
+     * so each decision reads that vehicle's own sticker, not the account's
+     * history. The ACCOUNT's expiration_date does not answer here at all: it
+     * is stamped once when the student first registers and never moves with
+     * the stickers, so after the first vehicle's year it would turn away every
+     * vehicle of that student, including one whose sticker was renewed only
+     * last month. An account nobody wants inside is deactivated with
+     * is_active, which is still checked first.
      *
      * For the scanner (XHR) this returns the GRANTED JSON for the inline
      * result card —” no redirect to the records page anymore. Plain form
@@ -193,23 +203,13 @@ class ScanQrController extends Controller
     {
         // --- VALIDITY CHECKS ---
 
-        // Is the account deactivated?
+        // Is the account deactivated? (genuinely account-level: it answers
+        // for every vehicle the student owns)
         if (!$user->is_active) {
             return $this->deny($request, 'Access denied: Account is deactivated. Contact the admin.');
         }
 
-        // Is the registration expired?
-        if ($user->expiration_date && $user->expiration_date->isPast()) {
-            return $this->deny(
-                $request,
-                'Access denied: Registration expired on ' . $user->expiration_date->format('F j, Y') . '. Please renew.',
-                $user,
-                $vehicle,
-                DeniedScan::EXPIRED_ACCOUNT,
-            );
-        }
-
-        // Is the vehicle's sticker expired?
+        // Is the VEHICLE's sticker expired?
         if ($vehicle->valid_until && $vehicle->valid_until->isPast()) {
             return $this->deny(
                 $request,
@@ -245,7 +245,11 @@ class ScanQrController extends Controller
         // --- FLAG LOGIC: possible rapid re-entry (shared rule) ---
         // The full timestamp, because the rule is about how close together two
         // scans are. Passing a date here could not tell 8:00 from 8:05.
-        $flagReason = EntryFlag::forNewEntry($user->sr_code, now());
+        // The sticker goes with it: the rule is per vehicle, so only THIS
+        // vehicle's previous scan inside the window can flag this one — the
+        // same student's other vehicle entering minutes earlier is its own
+        // entry, not this scan's business.
+        $flagReason = EntryFlag::forNewEntry($user->sr_code, $vehicle->sticker_number, now());
 
         // sticker_validity is ENUM ['Valid','Invalid','Expired'] in MySQL —
         // make sure the value is one of those.
@@ -347,13 +351,14 @@ class ScanQrController extends Controller
             $middleInitial = strtoupper(substr($nameParts[0], 0, 1)) . '.';
         }
 
-        $dates = array_filter([
-            $user->expiration_date,
-            $vehicle->valid_until,
-        ]);
-        $expiringInDays = empty($dates)
-            ? 0
-            : (int) now()->diffInDays(min($dates), false);
+        // Days-to-expiry from THIS vehicle's sticker alone. The account's
+        // expiration_date used to share this countdown (the earlier of the
+        // two), which showed a student "expiring in 10 days" for a date no
+        // scan would ever turn them away on — while the sticker they renew
+        // said something else entirely. The sticker is what the card is about.
+        $expiringInDays = $vehicle->valid_until
+            ? (int) now()->diffInDays($vehicle->valid_until, false)
+            : 0;
 
         return response()->json([
             'status' => 'GRANTED',
@@ -540,7 +545,8 @@ class ScanQrController extends Controller
     {
         // --- VALIDITY CHECKS (every DENIED has a reason so the Pi can parse it) ---
 
-        // Is it deactivated?
+        // Is it deactivated? (account-level on purpose — it answers for every
+        // vehicle the student owns)
         if (!$user->is_active) {
             return response()->json([
                 'status'  => 'DENIED',
@@ -549,10 +555,14 @@ class ScanQrController extends Controller
             ]);
         }
 
-        // Is the registration expired? (show expired badge, not ACCESS DENIED)
-        $studentExpired = $user->expiration_date && $user->expiration_date->isPast();
-        $vehicleExpired = $vehicle->isExpired();
-        $isExpired = $studentExpired || $vehicleExpired;
+        // Expired? Only the SCANNED VEHICLE's sticker can earn that badge.
+        // The vehicles of one student stand alone: a lapsed vehicle 1 must
+        // not paint vehicle 2 with the same verdict. (The account-level
+        // expiration_date used to share this badge — it is stamped once when
+        // the student first registers and never moves with renewals, so after
+        // the first vehicle's year it marked EVERY vehicle expired. An
+        // account nobody wants inside is deactivated with is_active, above.)
+        $isExpired = $vehicle->isExpired();
 
         // Is it CODING DAY today? (vehicles coding today are not allowed in)
         $codingDay = CodingDay::forSticker($vehicle->sticker_number);
@@ -571,8 +581,22 @@ class ScanQrController extends Controller
             ]);
         }
 
+        // A lapsed STICKER turned away at this gate must be written down the
+        // way coding day is: the Pi shuts the gate on the EXPIRED REGISTRATION
+        // badge but never reports the refusal (its online result carries no
+        // sticker_expired key), so without this the "no" died at the gate and
+        // the admin never saw it. Recorded after the coding check so a vehicle
+        // that is BOTH coded and lapsed files one refusal — the coding one —
+        // and not two.
+        if ($isExpired) {
+            DeniedScan::record($user, $vehicle, DeniedScan::EXPIRED_STICKER);
+        }
+
         // --- FLAG LOGIC: possible rapid re-entry (shared rule, like the guard flow) ---
-        $flagReason = EntryFlag::forNewEntry($user->sr_code, now());
+        // Per vehicle, same as every other path: the sticker travels with the
+        // SR code so another vehicle of this student entering minutes earlier
+        // cannot flag this one.
+        $flagReason = EntryFlag::forNewEntry($user->sr_code, $vehicle->sticker_number, now());
 
         // sticker_validity ENUM guard (MySQL 1265 fix).
         $stickerValidity = $vehicle->valid_until
@@ -625,17 +649,12 @@ class ScanQrController extends Controller
             'dept' => $user->department ?: '',
             'sticker_number' => $vehicle->sticker_number,
             'coding_day' => $codingDay,                       // for the LCD (no more computing on the Pi)
-            'expiring_in_days' => (function () use ($user, $vehicle) {
-                $dates = array_filter([
-                    $user->expiration_date,
-                    $vehicle->valid_until,
-                ]);
-                if (empty($dates)) {
-                    return 0;
-                }
-                $earliest = min($dates);
-                return (int) now()->diffInDays($earliest, false);
-            })(),
+            // THIS vehicle's sticker only — the same per-vehicle rule the
+            // badge above follows, so the LCD's days-to-expiry counts down
+            // to the date a scan actually answers for.
+            'expiring_in_days' => $vehicle->valid_until
+                ? (int) now()->diffInDays($vehicle->valid_until, false)
+                : 0,
             'registration_status' => $isExpired ? 'EXPIRED REGISTRATION' : 'ACTIVE',
             'photo' => $user->photo                            // profile photo URL (for the LCD)
                 ? asset('storage/' . $user->photo)

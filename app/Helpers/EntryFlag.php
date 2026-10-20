@@ -12,9 +12,12 @@ use Carbon\Carbon;
  * Used by ALL entry paths (guard panel scan, Pi online verify, YOLO compliant
  * pass, offline sync upload) so a rapid re-entry is flagged no matter which
  * gate the pair of scans came through:
- *   - first entry of a student on a date      -> Normal (null)
- *   - another entry 15 minutes or less later  -> 'Multiple Entry'
+ *   - a vehicle's first entry on a date        -> Normal (null)
+ *   - the same vehicle again 15 minutes or less later -> 'Multiple Entry'
  *   - anything further out than that           -> Normal (null)
+ *
+ * The unit is the VEHICLE (SR code + sticker), not the student: two vehicles
+ * of one student stand alone, so one entering says nothing about the other.
  *
  * This replaced an older rule that flagged every second entry of a student on
  * a date. It flagged the ordinary far more often than the extraordinary: a
@@ -66,14 +69,27 @@ class EntryFlag
      * Called BEFORE the entry is written, so the entry being judged is not in
      * the table yet.
      *
-     * @param string $srCode the student's SR code
-     * @param Carbon $at     when this entry happened. The full timestamp, not
-     *                       just the date — the whole rule is about the gap
-     *                       between two moments, and a date cannot say it.
+     * The rule is per VEHICLE, not per student: two vehicles of the same
+     * student are independent, so one going through the gate at 8:00 says
+     * nothing about the other scanning at 8:05. Both the SR code and the
+     * scanned vehicle's sticker have to match for a previous scan to count —
+     * "the vehicle could not have driven away and come back" was always a
+     * statement about ONE vehicle, and judging it across a student's whole
+     * garage flagged the wrong one.
+     *
+     * @param string      $srCode  the student's SR code
+     * @param string|null $sticker the scanned vehicle's sticker number. A
+     *                             blank/absent sticker is its own identity
+     *                             ("a vehicle that never said what it was")
+     *                             — it matches neither a named sticker nor a
+     *                             scan from another vehicle of the student.
+     * @param Carbon      $at      when this entry happened. The full timestamp, not
+     *                             just the date — the whole rule is about the gap
+     *                             between two moments, and a date cannot say it.
      */
-    public static function forNewEntry(string $srCode, Carbon $at): ?string
+    public static function forNewEntry(string $srCode, ?string $sticker, Carbon $at): ?string
     {
-        $previous = self::previousScanAt($srCode, $at);
+        $previous = self::previousScanAt($srCode, $sticker, $at);
 
         if (! $previous) {
             return null;
@@ -98,18 +114,22 @@ class EntryFlag
     }
 
     /**
-     * The most recent scan of this student that happened BEFORE $at.
+     * The most recent scan of THIS VEHICLE that happened BEFORE $at.
      *
      * Both logs are searched, because a re-entry worth flagging does not care
      * which gate the two scans came through. Ten minutes between a scan at the
      * guard's browser and a scan at the kiosk is the entire evidence; looking
      * at one log would find nothing and wave it through.
      *
-     * @return Carbon|null null when this is the student's first scan
+     * @return Carbon|null null when this is the vehicle's first scan
      */
-    private static function previousScanAt(string $srCode, Carbon $at): ?Carbon
+    private static function previousScanAt(string $srCode, ?string $sticker, Carbon $at): ?Carbon
     {
-        $fromLog = EntryLog::where('sr_code', $srCode)
+        $fromLog = self::constrainToVehicle(
+            EntryLog::where('sr_code', $srCode),
+            'sticker_number',
+            $sticker
+        )
             ->where('scanned_at', '<=', $at)
             ->max('scanned_at');
 
@@ -123,7 +143,11 @@ class EntryFlag
         // so a guard tapping the scanner twice in one go leaves two rows with an
         // identical timestamp; treating that as "no previous scan" would let
         // the shortest re-entry of all through untouched.
-        $fromRecord = EntryRecord::where('sr_code', $srCode)
+        $fromRecord = self::constrainToVehicle(
+            EntryRecord::where('sr_code', $srCode),
+            'sticker_no',
+            $sticker
+        )
             ->whereDate('entry_date', $at->toDateString())
             ->get(['entry_date', 'entry_time'])
             ->map(fn (EntryRecord $record) => Carbon::parse(
@@ -138,5 +162,28 @@ class EntryFlag
             ->map(fn ($when) => Carbon::parse($when))
             ->sortByDesc(fn (Carbon $when) => $when->getTimestamp())
             ->first();
+    }
+
+    /**
+     * Match one scan-history column against the vehicle's sticker.
+     *
+     * A blank sticker means "this scan never said which vehicle it was", and
+     * that is its own identity rather than every vehicle at once: a scan with
+     * no sticker must not flag — or be flagged by — a named one, or the two
+     * vehicles of one student would leak into each other again. 'N/A' is how
+     * entry_records stores that same blank (the kiosk's sync upload writes
+     * it), so it belongs to the same bucket.
+     *
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     */
+    private static function constrainToVehicle($query, string $column, ?string $sticker)
+    {
+        $sticker = trim((string) $sticker);
+
+        if ($sticker !== '' && $sticker !== 'N/A') {
+            return $query->where($column, $sticker);
+        }
+
+        return $query->where(fn ($q) => $q->whereNull($column)->orWhereIn($column, ['', 'N/A']));
     }
 }

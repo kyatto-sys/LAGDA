@@ -154,17 +154,23 @@ test('storeLog denies deactivated account', function () {
     ])->assertStatus(403);
 });
 
-test('storeLog denies expired registration', function () {
+test('storeLog does not deny an expired account when the vehicle sticker is valid', function () {
+    // Vehicles stand alone: the account's expiration_date (stamped once at
+    // first registration, never moved by renewals) does not answer for a
+    // compliant vehicle at the camera.
     $user = User::factory()->create([
         'sr_code' => '23-67676',
         'expiration_date' => now()->subDay()->toDateString(),
     ]);
-    $vehicle = Vehicle::factory()->create(['user_id' => $user->id]);
+    $vehicle = Vehicle::factory()->create([
+        'user_id' => $user->id,
+        'valid_until' => now()->addMonth()->toDateString(),
+    ]);
 
     $this->postJson('/api/student/vehicle-log?token=' . $this->token, [
         'plate_number' => $vehicle->plate_number,
         'timestamp' => now()->format('Y-m-d\TH:i:sP'),
-    ])->assertStatus(403);
+    ])->assertOk();
 });
 
 test('storeLog denies expired sticker', function () {

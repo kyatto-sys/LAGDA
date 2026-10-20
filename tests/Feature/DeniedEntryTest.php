@@ -69,7 +69,12 @@ test('a student refused for an expired sticker is written down', function () {
     expect($row->denied_at)->not->toBeNull();
 });
 
-test('a student refused for an expired account is written down', function () {
+test('an expired account does not turn away a vehicle with its own valid sticker', function () {
+    // The vehicles of one student stand alone. The account's expiration_date
+    // is stamped once at first registration and never moves with renewals —
+    // used as a gate key it would turn away vehicle 2 a year after vehicle 1
+    // was approved, even with a sticker renewed only last month. A person
+    // nobody wants inside is deactivated (is_active), not expired.
     $user = User::factory()->create([
         'sr_code' => '23-40002',
         'name' => 'Expired Account',
@@ -87,8 +92,8 @@ test('a student refused for an expired account is written down', function () {
     $qr = Crypt::encryptString($user->sr_code . '|' . $vehicle->sticker_number);
     $this->post(route('guard.scan_qr.post'), ['qr_code' => $qr])->assertRedirect();
 
-    expect(DeniedEntry::where('sr_code', $user->sr_code)->first()?->flag_reason)
-        ->toBe('Expired account');
+    expect(DeniedEntry::where('sr_code', $user->sr_code)->count())->toBe(0);
+    expect(EntryRecord::where('sr_code', $user->sr_code)->count())->toBe(1);
 });
 
 test('a coding-day refusal from the kiosk is written down', function () {

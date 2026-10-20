@@ -100,14 +100,17 @@ class SyncController extends Controller
         // BOTH logs, because EntryFlag reads both and a gap does not care
         // which table the two scans landed in. GUEST rows are left out: the
         // kiosk never flags a guest (two guest scans close together mean the
-        // gate is working), so sending them would be noise.
+        // gate is working), so sending them would be noise. The STICKER goes
+        // with each row: the rule is per vehicle, and without it the kiosk
+        // could not tell two vehicles of one student apart.
         $logEntries = EntryLog::where('created_at', '>=', $entriesSince)
             ->where('sr_code', '!=', 'GUEST')
             ->orderBy('created_at')
-            ->get(['sr_code', 'scanned_at'])
+            ->get(['sr_code', 'sticker_number', 'scanned_at'])
             ->map(fn ($e) => [
-                'sr_code'    => $e->sr_code,
-                'scanned_at' => $e->scanned_at?->toDateTimeString(),
+                'sr_code'       => $e->sr_code,
+                'sticker_number' => $e->sticker_number,
+                'scanned_at'    => $e->scanned_at?->toDateTimeString(),
             ]);
 
         // entry_records keeps the date and the time in separate columns; the
@@ -115,10 +118,11 @@ class SyncController extends Controller
         $recordEntries = EntryRecord::where('created_at', '>=', $entriesSince)
             ->where('sr_code', '!=', 'GUEST')
             ->orderBy('created_at')
-            ->get(['sr_code', 'entry_date', 'entry_time'])
+            ->get(['sr_code', 'sticker_no', 'entry_date', 'entry_time'])
             ->map(fn ($e) => [
-                'sr_code'    => $e->sr_code,
-                'scanned_at' => $e->entry_date?->toDateString() . ' ' . $e->entry_time,
+                'sr_code'       => $e->sr_code,
+                'sticker_number' => $e->sticker_no,
+                'scanned_at'    => $e->entry_date?->toDateString() . ' ' . $e->entry_time,
             ]);
 
         // The server time — used by the Pi as the new watermark for the
@@ -284,13 +288,15 @@ class SyncController extends Controller
                     : 'Valid';
 
                 // --- FLAG LOGIC (server-side): a scan within 15 minutes of this
-                // student's previous one is flagged as a possible rapid
+                // VEHICLE's previous one is flagged as a possible rapid
                 // re-entry — the same shared rule as the guard/kiosk/YOLO
-                // paths. The Pi never sends a meaningful flag_reason, so the
-                // server always computes it. $scannedAt is the entry's own
-                // timestamp, which is what the rule is measured against: a
-                // batch uploaded at once still holds the gaps it scanned at.
-                $flagReason = EntryFlag::forNewEntry($user->sr_code, $scannedAt);
+                // paths, and it is per vehicle: another vehicle of the same
+                // student entering minutes earlier is its own entry. The Pi
+                // never sends a meaningful flag_reason, so the server always
+                // computes it. $scannedAt is the entry's own timestamp, which
+                // is what the rule is measured against: a batch uploaded at
+                // once still holds the gaps it scanned at.
+                $flagReason = EntryFlag::forNewEntry($user->sr_code, $entry['sticker_no'] ?? null, $scannedAt);
 
                 // The kiosk reports the sticker, not the plate. Look the
                 // vehicle up so the plate can be snapshotted into the record
@@ -406,7 +412,7 @@ class SyncController extends Controller
             'photo'           => $user->photo          // profile photo URL (for the LCD)
                 ? asset('storage/' . $user->photo)
                 : null,
-            'expiration_date' => $user->expiration_date?->toDateString(),  // for the validity check
+            'expiration_date' => $user->expiration_date?->toDateString(),  // kept in the kiosk's student cache (display only — the gate answers for the vehicle's own sticker now)
             'is_active'       => (bool) $user->is_active,                  // for the validity check
             'updated_at'      => $user->updated_at?->toIso8601String(),    // for the incremental sync
         ];

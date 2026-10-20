@@ -3,13 +3,15 @@
 // ============================================================
 // TEST: Multiple Entry.
 //
-// The rule: a student who scans again 15 minutes or less after their previous
-// scan is flagged. Two scans further apart than that are ordinary — a student
-// who went to lunch and came back has two entries, and flagging those taught
-// an admin to skim past the page.
+// The rule: the same VEHICLE scanning again 15 minutes or less after its
+// previous scan is flagged. Two scans further apart than that are ordinary —
+// a student who went to lunch and came back has two entries, and flagging
+// those taught an admin to skim past the page.
 //
-// The boundary is where nearly every decision falls, so it is tested from
-// both sides rather than at one comfortable value.
+// The unit is the vehicle (SR code + sticker), not the student: two vehicles
+// of one student are independent, so one going through says nothing about the
+// other. The boundary is where nearly every decision falls, so it is tested
+// from both sides rather than at one comfortable value.
 // ============================================================
 
 use App\Helpers\EntryFlag;
@@ -47,19 +49,20 @@ function priorScan(string $srCode, Carbon\Carbon $when): void
         'full_name' => 'Liza Soberano',
         'department' => 'CICS',
         'vehicle_type' => 'Car',
+        'sticker_number' => 'S26-020',
         'scanned_at' => $when,
         'source' => 'qr',
     ]);
 }
 
 test("a student's first scan is not flagged", function () {
-    expect(EntryFlag::forNewEntry('23-11111', $this->at))->toBeNull();
+    expect(EntryFlag::forNewEntry('23-11111', 'S26-020', $this->at))->toBeNull();
 });
 
 test('a second scan 15 minutes or less later is flagged', function (int $minutesAgo) {
     priorScan('23-11111', $this->at->copy()->subMinutes($minutesAgo));
 
-    expect(EntryFlag::forNewEntry('23-11111', $this->at))
+    expect(EntryFlag::forNewEntry('23-11111', 'S26-020', $this->at))
         ->toBe('Multiple Entry');
 })->with([
     'same instant'   => 0,
@@ -71,7 +74,7 @@ test('a second scan 15 minutes or less later is flagged', function (int $minutes
 test('a second scan more than 15 minutes later is not flagged', function (int $minutesAgo) {
     priorScan('23-11111', $this->at->copy()->subMinutes($minutesAgo));
 
-    expect(EntryFlag::forNewEntry('23-11111', $this->at))->toBeNull();
+    expect(EntryFlag::forNewEntry('23-11111', 'S26-020', $this->at))->toBeNull();
 })->with([
     'sixteen minutes' => 16,
     'half an hour'   => 30,
@@ -85,7 +88,7 @@ test('one minute past the window is left alone', function () {
     // is easier to write than fifteen.
     priorScan('23-11111', $this->at->copy()->subMinutes(16));
 
-    expect(EntryFlag::forNewEntry('23-11111', $this->at))->toBeNull();
+    expect(EntryFlag::forNewEntry('23-11111', 'S26-020', $this->at))->toBeNull();
 });
 
 test('the gap is measured against the scan before it, not the first of the day', function () {
@@ -95,7 +98,7 @@ test('the gap is measured against the scan before it, not the first of the day',
     // The 06:00 entry is over eight hours back and means nothing. The 13:20
     // entry is the one this scan is forty minutes behind, which is long
     // enough — so this must NOT be flagged.
-    expect(EntryFlag::forNewEntry('23-11111', $this->at))->toBeNull();
+    expect(EntryFlag::forNewEntry('23-11111', 'S26-020', $this->at))->toBeNull();
 });
 
 test('three scans close together flag each one that followed a close scan', function () {
@@ -104,13 +107,13 @@ test('three scans close together flag each one that followed a close scan', func
     // 13:45 is 15 minutes after 13:30 -> flagged. The rule only computes; the
     // entry path is what writes it down, so the test has to as well before the
     // next scan can be judged against it.
-    expect(EntryFlag::forNewEntry('23-11111', $this->at->copy()->subMinutes(15)))
+    expect(EntryFlag::forNewEntry('23-11111', 'S26-020', $this->at->copy()->subMinutes(15)))
         ->toBe('Multiple Entry');
     priorScan('23-11111', $this->at->copy()->subMinutes(15));
 
     // 14:00 is 15 minutes after 13:45 -> flagged again, not measured against
     // the 13:30 one it happens to be further from.
-    expect(EntryFlag::forNewEntry('23-11111', $this->at))
+    expect(EntryFlag::forNewEntry('23-11111', 'S26-020', $this->at))
         ->toBe('Multiple Entry');
 
     // And the rule never retouches an earlier flag: the 13:45 entry that was
@@ -122,7 +125,7 @@ test('three scans close together flag each one that followed a close scan', func
 test('another student scanning now is nobody\'s business', function () {
     priorScan('23-11111', $this->at->copy()->subMinute());
 
-    expect(EntryFlag::forNewEntry('23-99999', $this->at))->toBeNull();
+    expect(EntryFlag::forNewEntry('23-99999', 'S26-020', $this->at))->toBeNull();
 });
 
 test('a re-entry is caught even when the first scan came through another gate', function () {
@@ -135,11 +138,12 @@ test('a re-entry is caught even when the first scan came through another gate', 
         'full_name' => 'Liza Soberano',
         'department' => 'CICS',
         'vehicle_type' => 'Car',
+        'sticker_number' => 'S26-020',
         'scanned_at' => $this->at->copy()->subMinutes(10),
         'source' => 'qr',
     ]);
 
-    expect(EntryFlag::forNewEntry('23-11111', $this->at))
+    expect(EntryFlag::forNewEntry('23-11111', 'S26-020', $this->at))
         ->toBe('Multiple Entry');
 });
 
@@ -158,7 +162,7 @@ test('a re-entry is caught when the first scan is only in the offline log', func
         'sticker_validity' => 'Valid',
     ]);
 
-    expect(EntryFlag::forNewEntry('23-11111', $this->at))
+    expect(EntryFlag::forNewEntry('23-11111', 'S26-020', $this->at))
         ->toBe('Multiple Entry');
 });
 
@@ -169,8 +173,63 @@ test('two scans in the same second are still a re-entry', function () {
     // the shortest re-entry there is straight through.
     priorScan('23-11111', $this->at);
 
-    expect(EntryFlag::forNewEntry('23-11111', $this->at))
+    expect(EntryFlag::forNewEntry('23-11111', 'S26-020', $this->at))
         ->toBe('Multiple Entry');
+});
+
+// ---- vehicles of one student stand alone ------------------------------
+
+test('another vehicle of the same student is nobody\'s business', function () {
+    // Vehicle 1 (S26-020) went through five minutes ago. Vehicle 2 — same
+    // student, different sticker — scans now: an ordinary first entry for
+    // THAT vehicle. This is the whole point of judging per vehicle: a pair
+    // of cars owned by one student are two fates, not one.
+    priorScan('23-11111', $this->at->copy()->subMinutes(5));
+
+    expect(EntryFlag::forNewEntry('23-11111', 'S26-021', $this->at))->toBeNull();
+});
+
+test('the same vehicle of that student still flags', function () {
+    // The independence must not blind the rule: S26-020 back inside five
+    // minutes is still the vehicle that never left.
+    priorScan('23-11111', $this->at->copy()->subMinutes(5));
+
+    expect(EntryFlag::forNewEntry('23-11111', 'S26-020', $this->at))
+        ->toBe('Multiple Entry');
+});
+
+test('a scan that never named a vehicle matches only another that did not either', function () {
+    // A row with no sticker is "a vehicle that never said what it was" — its
+    // own identity, not every vehicle at once. It pairs with the same blank,
+    // and with nothing else: a named sticker must not be flagged by it, nor
+    // it by a named one.
+    EntryRecord::create([
+        'sr_code' => '23-11111',
+        'full_name' => 'Liza Soberano',
+        'dept' => 'CICS',
+        'vehicle_type' => 'Car',
+        'entry_date' => $this->at->copy()->subMinutes(5)->toDateString(),
+        'entry_time' => $this->at->copy()->subMinutes(5)->format('H:i:s'),
+        'entry_status' => 'Entered',
+        // entry_records.sticker_no is NOT NULL — the sync upload's blank for
+        // "never said which vehicle" is 'N/A', and that is the bucket this
+        // row belongs to.
+        'sticker_no' => 'N/A',
+        'sticker_validity' => 'Valid',
+    ]);
+    EntryLog::create([
+        'sr_code' => '23-11111',
+        'full_name' => 'Liza Soberano',
+        'department' => 'CICS',
+        'vehicle_type' => 'Car',
+        'sticker_number' => null,
+        'scanned_at' => $this->at->copy()->subMinutes(5),
+        'source' => 'qr',
+    ]);
+
+    expect(EntryFlag::forNewEntry('23-11111', null, $this->at))
+        ->toBe('Multiple Entry')
+        ->and(EntryFlag::forNewEntry('23-11111', 'S26-020', $this->at))->toBeNull();
 });
 
 test('a guest entry is sent elsewhere before the rule is ever consulted', function () {

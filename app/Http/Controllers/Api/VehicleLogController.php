@@ -205,13 +205,12 @@ class VehicleLogController extends Controller
             ], 403);
         }
 
-        // Is the registration expired?
-        if ($user->expiration_date && $user->expiration_date->isPast()) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Access denied: Registration expired on ' . $user->expiration_date->format('F j, Y') . '.',
-            ], 403);
-        }
+        // Is the registration expired? — the ACCOUNT's expiration_date no
+        // longer answers for a vehicle. It is stamped once when the student
+        // first registers and never moves with the stickers, so letting it
+        // through here would turn away a compliant vehicle months after its
+        // own renewal because another vehicle's registration year had ended.
+        // Vehicles stand alone: the check below is the one that speaks.
 
         // Is the vehicle's sticker expired?
         if ($vehicle?->valid_until && $vehicle->valid_until->isPast()) {
