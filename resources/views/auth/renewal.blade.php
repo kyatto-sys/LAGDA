@@ -9,7 +9,7 @@
     <title>LAGDA - Registration Renewal</title>
     {{-- Font Awesome draws the small arrow in the vehicle selector. --}}
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    @vite(['resources/css/renewal.css', 'resources/js/app.js'])
+    @vite(['resources/css/renewal.css', 'resources/css/sticker_box.css', 'resources/js/app.js'])
 </head>
 <body>
 
@@ -208,10 +208,10 @@
         <!-- Right Sidebar -->
         <div class="right-col">
 
-            <div class="sr-code-box">
-                <div class="sr-code">{{ optional($vehicle)->sticker_number ?? auth()->user()->sr_code ?? '—' }}</div>
-                <div class="coding-day">{{ \App\Helpers\CodingDay::forSticker(optional($vehicle)->sticker_number ?? '') }}</div>
-            </div>
+            @include('partials.sticker_box', [
+                'sticker'   => optional($vehicle)->sticker_number ?? auth()->user()->sr_code ?? '—',
+                'codingDay' => \App\Helpers\CodingDay::forSticker(optional($vehicle)->sticker_number ?? ''),
+            ])
 
             <div class="info-box">
                 <div class="info-box-title">Registration Validity</div>

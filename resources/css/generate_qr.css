@@ -312,16 +312,8 @@ body {
 .btn-print:hover { background: #888; }
 
 /* ── Right Sidebar ── */
-/* neutral surface; maroon accent text */
-.sr-code-box {
-    background: #f7f6f5;
-    border: 1.5px solid #8B0000;
-    border-radius: 10px;
-    padding: 16px;
-    text-align: center;
-}
-.sr-code { font-size: 32px; font-weight: bold; color: #8B0000; letter-spacing: 1px; }
-.coding-day { font-size: 15px; color: #333; font-weight: 600; margin-top: 6px; }
+/* The sticker box (sticker number + coding day) now lives in
+   resources/css/sticker_box.css — one component, four pages. */
 
 .info-box {
     background: white;
@@ -417,8 +409,6 @@ body {
     .content-row { flex-direction: column; padding: 12px; }
     .right-col { width: 100%; }
     .left-col { width: 100%; }
-    .sr-code { font-size: 24px; }
-    .coding-day { font-size: 13px; }
     .info-box { padding: 10px 12px; }
 }
 
@@ -432,8 +422,6 @@ body {
     .qr-panel { padding: 10px 12px; }
     .qr-code-box { width: 64px; height: 64px; }
     .content-row { padding: 8px; gap: 8px; }
-    .sr-code { font-size: 20px; }
-    .coding-day { font-size: 12px; }
     .info-box { padding: 8px 10px; }
     .info-box-title { font-size: 12px; }
     .info-row { font-size: 11px; }

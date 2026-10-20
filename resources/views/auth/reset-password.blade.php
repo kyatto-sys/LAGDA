@@ -50,7 +50,7 @@
 
                 <div class="input-group password-wrapper">
                     <i class="fa-solid fa-lock input-icon"></i>
-                    <input type="password" name="password" id="resetPassword" placeholder="New Password" required autocomplete="new-password">
+                    <input type="password" name="password" id="resetPassword" placeholder="New Password" required autocomplete="new-password" title="No spaces allowed." oninput="this.value=this.value.replace(/\s/g,'')">
                     <i class="fa-solid fa-eye toggle-pw" id="resetPwToggle" onclick="togglePassword('resetPassword','resetPwToggle')"></i>
                 </div>
                 <ul class="pwd-requirements" id="pwdRequirements">
@@ -59,11 +59,12 @@
                     <li id="req-lower">At least 1 lowercase letter</li>
                     <li id="req-digit">At least 1 digit</li>
                     <li id="req-special">At least 1 special character (!@#$%^&amp;*)</li>
+                    <li id="req-nospace">No spaces</li>
                 </ul>
 
                 <div class="input-group password-wrapper">
                     <i class="fa-solid fa-lock input-icon"></i>
-                    <input type="password" name="password_confirmation" id="resetPasswordConfirm" placeholder="Confirm New Password" required autocomplete="new-password">
+                    <input type="password" name="password_confirmation" id="resetPasswordConfirm" placeholder="Confirm New Password" required autocomplete="new-password" title="No spaces allowed." oninput="this.value=this.value.replace(/\s/g,'')">
                     <i class="fa-solid fa-eye toggle-pw" id="resetPwConfirmToggle" onclick="togglePassword('resetPasswordConfirm','resetPwConfirmToggle')"></i>
                 </div>
                 <span id="pwdMatchMsg" style="font-size: 12px; margin-top: -8px; margin-bottom: 10px; display: block;"></span>
@@ -114,6 +115,7 @@
                 'req-lower': /[a-z]/.test(pwd),
                 'req-digit': /\d/.test(pwd),
                 'req-special': /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(pwd),
+                'req-nospace': !/\s/.test(pwd),
             };
 
             for (var id in checks) {

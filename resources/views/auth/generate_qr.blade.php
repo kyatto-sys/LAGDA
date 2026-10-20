@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LAGDA - Generate QR Code</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    @vite(['resources/css/generate_qr.css', 'resources/js/app.js'])
+    @vite(['resources/css/generate_qr.css', 'resources/css/sticker_box.css', 'resources/js/app.js'])
 </head>
 <body>
 
@@ -153,10 +153,12 @@
         <!-- Right Sidebar -->
         <div class="right-col">
 
-            <div class="sr-code-box">
-                <div class="sr-code" id="srCodeBoxSticker">{{ optional($vehicles->first())->sticker_number ?? '—' }}</div>
-                <div class="coding-day" id="codingDayDisplay">{{ \App\Helpers\CodingDay::forSticker(optional($vehicles->first())->sticker_number ?? '') }}</div>
-            </div>
+            @include('partials.sticker_box', [
+                'sticker'     => optional($vehicles->first())->sticker_number ?? '—',
+                'codingDay'   => \App\Helpers\CodingDay::forSticker(optional($vehicles->first())->sticker_number ?? ''),
+                'stickerId'   => 'srCodeBoxSticker',
+                'codingDayId' => 'codingDayDisplay',
+            ])
 
             <div class="info-box">
                 <div class="info-box-title">Registration Validity</div>

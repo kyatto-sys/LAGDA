@@ -460,16 +460,8 @@ body {
 }
 
 /* Right Column */
-/* neutral surface; maroon accent text */
-.sr-code-box {
-    background: #f7f6f5;
-    border: 1.5px solid #8B0000;
-    border-radius: 10px;
-    padding: 16px;
-    text-align: center;
-}
-.sr-code { font-size: 32px; font-weight: bold; color: #8B0000; letter-spacing: 1px; }
-.coding-day { font-size: 15px; color: #333; font-weight: 600; margin-top: 6px; }
+/* The sticker box (sticker number + coding day) now lives in
+   resources/css/sticker_box.css — one component, four pages. */
 
 .info-box {
     background: white;
@@ -542,9 +534,6 @@ body {
     .action-card { padding: 10px 6px; font-size: 11px; flex-direction: column; gap: 4px; text-align: center; }
     .card-icon { width: 22px; height: 22px; font-size: 22px; }
 
-    .sr-code { font-size: 24px; }
-    .coding-day { font-size: 13px; }
-
     .logs-table thead th,
     .logs-table tbody td {
         padding: 6px 8px;
@@ -572,9 +561,6 @@ body {
     .action-card { padding: 10px 8px; font-size: 11px; gap: 8px; }
     .card-icon { width: 22px; height: 22px; font-size: 22px; }
     .renewal-icon { font-size: 22px; }
-
-    .sr-code { font-size: 20px; }
-    .coding-day { font-size: 12px; }
 
     .logs-table thead th,
     .logs-table tbody td { padding: 4px 6px; font-size: 10px; }
