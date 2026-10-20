@@ -276,13 +276,11 @@
                 @endif
 
                 {{-- The approve/reject answer comes back HERE (redirect back
-                     to this page), so its error has to be shown here: without
-                     it a refused approval — "already has 2 registered
-                     vehicles", a duplicate plate — looked like a button that
-                     simply did not press. --}}
-                @if(session('error'))
-                    <div class="alert-error">{{ session('error') }}</div>
-                @endif
+                     to this page), so its refusal is shown as the panel's
+                     own dialog: without it a refused approval — "already
+                     has 2 registered vehicles", a duplicate plate — looked
+                     like a button that simply did not press. --}}
+                @include('partials.approve_refusal')
 
                 <div class="detail-info">
                     <span class="detail-badge">Status: <strong>{{ ucfirst($req->status) }}</strong></span>

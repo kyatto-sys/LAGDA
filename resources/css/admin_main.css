@@ -2645,10 +2645,23 @@
 .modal-box h3 { font-size: 16px; color: #8B0000; margin-bottom: 6px; }
 .modal-box p { font-size: 13px; color: #555; margin-bottom: 20px; }
 .modal-actions { display: flex; gap: 10px; justify-content: center; }
-.modal-actions button {
+.modal-actions button,
+.modal-actions a {
     padding: 8px 24px; border-radius: 8px; font-size: 13px; font-weight: 600;
-    border: none; cursor: pointer;
+    border: none; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center;
 }
+/* The refusal popup on Verify Documents — one button, and it wears the
+   panel's maroon like every other primary action. */
+.modal-icon {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: #f5e8e8;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 12px;
+}
+.modal-icon i { font-size: 20px; color: #8B0000; }
+.modal-btn-confirm { background: #8B0000; color: #fff; transition: background 0.2s, color 0.2s; }
+.modal-btn-confirm:hover { background: #6d0000; color: #fff; }
 .btn-cancel { background: #e5e7eb; color: #374151; }
 .btn-cancel:hover { background: #d1d5db; }
 .btn-confirm-unflag { background: #8B0000; color: #fff; border: 1.5px solid #8B0000; transition: background 0.2s, color 0.2s; }

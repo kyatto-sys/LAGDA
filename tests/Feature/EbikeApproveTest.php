@@ -68,15 +68,21 @@ test('a refused approval is TOLD to the admin on the verify screen', function ()
     $this->post(route('admin.approve', $req->id))
         ->assertSessionHas('error');
 
-    // ...and BOTH verify screens say it out loud. Before, they rendered
+    // ...and BOTH verify screens TELL it — in the panel's own dialog,
+    // rendered open on arrival, with a way out. Before, they rendered
     // only session('success') — so the page came back looking untouched.
     $this->get(route('admin.verify_document'))
         ->assertOk()
+        ->assertSee('id="approveRefusalModal"', false)
+        ->assertSee('class="modal-overlay active"', false)
+        ->assertSee('closeApproveRefusal', false)
         ->assertSee('already has 2 registered vehicles');
 
     $this->withSession(['error' => 'This student already has 2 registered vehicles. Cannot approve more.'])
         ->get(route('admin.verify_detail', $req->id))
         ->assertOk()
+        ->assertSee('id="approveRefusalModal"', false)
+        ->assertSee('class="modal-overlay active"', false)
         ->assertSee('already has 2 registered vehicles');
 });
 

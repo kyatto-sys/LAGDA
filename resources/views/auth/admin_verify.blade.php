@@ -60,12 +60,10 @@
             @endif
 
             {{-- Approve and Reject are pressed from THIS table too, and their
-                 answer comes back here — so the refusal has to be shown
-                 here: a silent page looked like a button that did not
-                 press. Outside the live-refresh region, so it survives. --}}
-            @if(session('error'))
-                <div class="alert-error">{{ session('error') }}</div>
-            @endif
+                 refusal comes back here — as the panel's own dialog, so the
+                 admin is TOLD instead of facing a page that looks untouched.
+                 Outside the live-refresh region, so it survives. --}}
+            @include('partials.approve_refusal')
 
             <!-- Filters -->
             <form method="GET" action="{{ route('admin.verify_document') }}" class="filters-row list-toolbar">
