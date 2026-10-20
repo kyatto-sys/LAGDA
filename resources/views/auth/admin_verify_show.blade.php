@@ -12,6 +12,7 @@
     @vite(['resources/css/header_sidebar.css'])
     @vite(['resources/css/vehicleRegistration.css'])
     @vite(['resources/css/admin_verify_show.css'])
+    @vite(['resources/css/breadcrumb.css'])
 
     <style>
         /* ── Mobile: content drops to 11px, the same treatment Account
@@ -263,11 +264,10 @@
             <div class="records-panel">
 
                 <!-- Breadcrumb -->
-                <nav class="breadcrumb">
-                    <a href="{{ route('admin.verify_document') }}">Verify Documents</a>
-                    <span class="breadcrumb-sep">/</span>
-                    <span>{{ $sr }}</span>
-                </nav>
+                @include('partials.breadcrumb', ['items' => [
+                    ['label' => 'Verify Documents', 'url' => route('admin.verify_document')],
+                    ['label' => $sr],
+                ]])
 
                 <h2 class="page-title">{{ $req->type === 'additional_vehicle' ? 'Additional Vehicle Application' : 'Request Detail' }} — {{ $sr }}
                     <span class="live-indicator">

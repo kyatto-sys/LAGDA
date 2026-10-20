@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LAGDA - Generate QR Code</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    @vite(['resources/css/generate_qr.css', 'resources/css/sticker_box.css', 'resources/js/app.js'])
+    @vite(['resources/css/generate_qr.css', 'resources/css/sticker_box.css', 'resources/css/breadcrumb.css', 'resources/js/app.js'])
 </head>
 <body>
 
@@ -109,11 +109,10 @@
         <div class="left-col">
 
             <!-- Breadcrumb -->
-            <nav class="breadcrumb">
-                <a href="{{ route('dashboard') }}">Dashboard</a>
-                <span class="breadcrumb-sep">›</span>
-                <span class="breadcrumb-current">Generate QR Code</span>
-            </nav>
+            @include('partials.breadcrumb', ['items' => [
+                ['label' => 'Dashboard', 'url' => route('dashboard')],
+                ['label' => 'Generate QR Code'],
+            ]])
 
             {{-- QR Card — drawn by the server as ONE PNG (the university seal, the
                  university line, the student's name in caps, then the

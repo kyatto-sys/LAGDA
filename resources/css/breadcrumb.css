@@ -1,0 +1,66 @@
+/* ============================================================
+   THE BREADCRUMB — the way back, said out loud.
+
+   It used to be a row of 13px text with a single '›' between the
+   parts: the separator read like a typo rather than a path, and
+   nothing on the page said which way led back to the dashboard.
+   New users got stuck on exactly that question.
+
+   Now the type is big enough to read at a glance, the separator is a
+   real chevron, and the first link carries a left arrow inside a
+   button you can see. The button sits IN the line — nothing on the
+   page moves to make room for it.
+   ============================================================ */
+
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 15px;
+    /* Air for the page title below: the breadcrumb used to crowd it. */
+    margin-bottom: 18px;
+}
+
+.breadcrumb a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: #f5e8e8;
+    border: 1px solid #e0c4c4;
+    color: #8B0000;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.breadcrumb a:hover {
+    background: #8B0000;
+    color: #fff;
+    border-color: #8B0000;
+    text-decoration: none;
+}
+
+.breadcrumb a i {
+    font-size: 12px;
+}
+
+.breadcrumb-sep {
+    color: #bbb;
+    font-size: 12px;
+}
+
+.breadcrumb-current {
+    color: #555;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+@media (max-width: 480px) {
+    .breadcrumb { font-size: 13px; gap: 8px; }
+    .breadcrumb a { font-size: 13px; padding: 6px 12px; }
+    .breadcrumb-current { font-size: 13px; }
+}

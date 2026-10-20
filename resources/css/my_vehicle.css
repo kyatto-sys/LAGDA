@@ -219,17 +219,8 @@ body {
 }
 .right-col { width: 220px; display: flex; flex-direction: column; gap: 12px; flex-shrink: 0; }
 
-/* Breadcrumb */
-.breadcrumb {
-    font-size: 13px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-.breadcrumb a { color: #8B0000; text-decoration: none; font-weight: 600; }
-.breadcrumb a:hover { text-decoration: underline; }
-.breadcrumb-sep { color: #999; font-size: 14px; }
-.breadcrumb-current { color: #555; font-weight: 600; }
+/* The breadcrumb lives in resources/css/breadcrumb.css — one component,
+   every page that shows one. */
 
 /* Page title */
 .page-title {
@@ -463,7 +454,6 @@ body {
     .hero-right { width: 100%; }
     .qr-panel { min-width: unset; }
 
-    .breadcrumb { font-size: 11px; }
     .content-row { flex-direction: column; padding: 12px; }
     .right-col { width: 100%; }
     .left-col { width: 100%; }

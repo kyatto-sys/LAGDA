@@ -9,7 +9,7 @@
     <title>LAGDA - My Vehicle</title>
     {{-- Font Awesome draws the small arrow in the vehicle selector. --}}
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    @vite(['resources/css/my_vehicle.css', 'resources/css/sticker_box.css', 'resources/js/app.js'])
+    @vite(['resources/css/my_vehicle.css', 'resources/css/sticker_box.css', 'resources/css/breadcrumb.css', 'resources/js/app.js'])
 </head>
 <body>
 
@@ -117,11 +117,10 @@
         <div class="left-col">
 
             <!-- Breadcrumb -->
-            <nav class="breadcrumb">
-                <a href="{{ route('dashboard') }}">Dashboard</a>
-                <span class="breadcrumb-sep">›</span>
-                <span class="breadcrumb-current">My Vehicle</span>
-            </nav>
+            @include('partials.breadcrumb', ['items' => [
+                ['label' => 'Dashboard', 'url' => route('dashboard')],
+                ['label' => 'My Vehicle'],
+            ]])
 
             <!-- Page Title -->
             <h2 class="page-title">MY VEHICLE INFORMATION</h2>

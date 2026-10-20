@@ -52,15 +52,8 @@ body::before {
     position: relative;
 }
 
-.breadcrumb {
-    font-size: 13px;
-    color: #999;
-    margin-bottom: 6px;
-}
-.breadcrumb a { color: #4b5563; text-decoration: none; font-weight: 600; }
-.breadcrumb a:hover { text-decoration: underline; }
-.breadcrumb-sep { color: #999; font-size: 14px; }
-.breadcrumb-current { color: #555; font-weight: 600; }
+/* The breadcrumb lives in resources/css/breadcrumb.css — one component,
+   every page that shows one. */
 
 .back-header {
     display: flex;

@@ -9,7 +9,7 @@
     <title>LAGDA - Registration Renewal</title>
     {{-- Font Awesome draws the small arrow in the vehicle selector. --}}
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    @vite(['resources/css/renewal.css', 'resources/css/sticker_box.css', 'resources/js/app.js'])
+    @vite(['resources/css/renewal.css', 'resources/css/sticker_box.css', 'resources/css/breadcrumb.css', 'resources/js/app.js'])
 </head>
 <body>
 
@@ -109,11 +109,10 @@
         <!-- Left Column -->
         <div class="left-col">
 
-            <nav class="breadcrumb">
-                <a href="{{ route('dashboard') }}">Dashboard</a>
-                <span class="breadcrumb-sep">›</span>
-                <span class="breadcrumb-current">Registration Renewal</span>
-            </nav>
+            @include('partials.breadcrumb', ['items' => [
+                ['label' => 'Dashboard', 'url' => route('dashboard')],
+                ['label' => 'Registration Renewal'],
+            ]])
 
             <h2 class="page-title">REGISTRATION RENEWAL</h2>
 

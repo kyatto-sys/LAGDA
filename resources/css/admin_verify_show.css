@@ -48,22 +48,8 @@ body::before { display: none !important; }
     background: transparent !important;
 }
 
-.breadcrumb {
-    font-size: 13px;
-    color: #666;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 8px;
-}
-.breadcrumb a {
-    color: #8B0000;
-    text-decoration: none;
-    font-weight: 500;
-}
-.breadcrumb a:hover { text-decoration: underline; }
-.breadcrumb-sep { color: #aaa; font-size: 12px; }
-.breadcrumb > span:last-child { color: #333; font-weight: 600; }
+/* The breadcrumb lives in resources/css/breadcrumb.css — one component,
+   every page that shows one. */
 
 .detail-info {
     display: flex;

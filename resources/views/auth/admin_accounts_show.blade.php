@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LAGDA - Account Detail</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    @vite(['resources/css/admin_main.css', 'resources/css/header_sidebar.css', 'resources/css/vehicleRegistration.css', 'resources/css/admin_verify_show.css'])
+    @vite(['resources/css/admin_main.css', 'resources/css/header_sidebar.css', 'resources/css/vehicleRegistration.css', 'resources/css/admin_verify_show.css', 'resources/css/breadcrumb.css'])
     <style>
         .btn-print-account {
             background: #fff;
@@ -410,11 +410,10 @@
         <div class="main-content">
             <div class="records-panel">
 
-                <nav class="breadcrumb">
-                    <a href="{{ route('admin.manage_accounts') }}">Manage Accounts</a>
-                    <span class="breadcrumb-sep">/</span>
-                    <span>{{ $sr }}</span>
-                </nav>
+                @include('partials.breadcrumb', ['items' => [
+                    ['label' => 'Manage Accounts', 'url' => route('admin.manage_accounts')],
+                    ['label' => $sr],
+                ]])
 
                 {{-- Page header: title + status badges on the left, Delete
                      Account on the right. Print / Download live down in the

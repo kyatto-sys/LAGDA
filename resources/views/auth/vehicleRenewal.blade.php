@@ -8,19 +8,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LAGDA - Vehicle Renewal</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    @vite(['resources/css/vehicleRegistration.css', 'resources/js/app.js'])
+    @vite(['resources/css/vehicleRegistration.css', 'resources/css/breadcrumb.css', 'resources/js/app.js'])
 </head>
 <body>
 
     <div class="page-wrap">
         <div class="card" id="registrationCard" style="display:none;">
-            <nav class="breadcrumb">
-                <a href="{{ route('dashboard') }}">Dashboard</a>
-                <span class="breadcrumb-sep">›</span>
-                <a href="{{ route('renewal.create') }}">Renewal</a>
-                <span class="breadcrumb-sep">›</span>
-                <span class="breadcrumb-current">Renewal Form</span>
-            </nav>
+            @include('partials.breadcrumb', ['items' => [
+                ['label' => 'Dashboard', 'url' => route('dashboard')],
+                ['label' => 'Renewal', 'url' => route('renewal.create')],
+                ['label' => 'Renewal Form'],
+            ]])
             <h1 class="form-title">Vehicle Registration Renewal</h1>
             <p class="renewal-subtitle">Renewing: <span class="renewal-plate">{{ $vehicle->plate_number ?? '—' }}</span></p>
 

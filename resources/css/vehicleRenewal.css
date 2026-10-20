@@ -43,13 +43,10 @@ body::before {
     min-height: 100vh;
 }
 
+/* The breadcrumb lives in resources/css/breadcrumb.css — one component,
+   every page that shows one. */
 .breadcrumb {
-    font-size: 13px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
     align-self: flex-start;
-    margin-bottom: 12px;
     max-width: 610px;
     width: 100%;
 }
@@ -58,10 +55,6 @@ body::before {
     margin: 0 0 12px 18px;
     color: #6f5d5d;
 }
-.breadcrumb a { color: #8B0000; text-decoration: none; font-weight: 600; }
-.breadcrumb a:hover { text-decoration: underline; }
-.breadcrumb-sep { color: #999; font-size: 14px; }
-.breadcrumb-current { color: #555; font-weight: 600; }
 
 .card {
     z-index: 2;
