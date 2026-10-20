@@ -146,12 +146,22 @@ Route::prefix('guard')->name('guard.')->group(function () {
     });
 });
 
-// Student protected routes
-Route::middleware(['auth', 'inactivity'])->group(function () {
+// Student protected routes.
+//
+// 'setup.completed' is the lock on the panel: a student whose account
+// has not finished its first-time setup is sent back to the setup page
+// from EVERY one of these — not just at the login, which was never a
+// lock (they could type /dashboard into the address bar and be let in).
+Route::middleware(['auth', 'inactivity', 'setup.completed'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
 
+// The first-time setup itself: reachable WHILE the setup is unfinished —
+// it is where the student is sent. It sits outside the gate above, or the
+// redirect would loop.
+Route::middleware(['auth', 'inactivity'])->group(function () {
     Route::get('/first-time-setup', [SetupController::class, 'show'])->name('setup.show');
     Route::post('/first-time-setup', [SetupController::class, 'complete'])->name('setup.complete');
 });
@@ -160,11 +170,11 @@ require __DIR__.'/auth.php';
 
 // ---------------------------
 // STUDENT ROUTES (logged in as a student)
-// Guarded by 'auth' (must be logged in) and 'inactivity'
-// (our 10-minute auto-logout). Here are the dashboard, QR,
-// my-vehicle, renewal, and additional vehicle pages.
+// Guarded by 'auth' (must be logged in), 'inactivity' (our 10-minute
+// auto-logout) and 'setup.completed' (the first-time setup must be
+// finished before the panel opens).
 // ---------------------------
-Route::middleware(['auth', 'inactivity'])->group(function () {
+Route::middleware(['auth', 'inactivity', 'setup.completed'])->group(function () {
     Route::get('/dashboard', [StudentDashboardController::class, 'index'])->name('dashboard');
     Route::get('/generate-qr', [VehicleController::class, 'qr'])->name('qr.generate');
     Route::get('/vehicle/{vehicle}/qr-png', [VehicleController::class, 'downloadPng'])->name('vehicle.qr.png');

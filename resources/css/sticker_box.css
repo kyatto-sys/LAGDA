@@ -41,8 +41,18 @@
     font-weight: 700;
     color: #555;
     letter-spacing: 0.3px;
-    margin-top: 10px;
+    /* The divider above already makes the space. */
+    margin-top: 0;
     margin-bottom: 2px;
+}
+
+/* The hairline between the sticker number and the coding day — the same
+   maroon-tinted grey as the card's own family, thin enough to be read
+   as a division and not as a rule. */
+.sr-code-divider {
+    height: 1px;
+    background: #e3d3d3;
+    margin: 12px 0 10px;
 }
 
 .coding-day {

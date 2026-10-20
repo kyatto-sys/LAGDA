@@ -19,6 +19,10 @@
     <div class="sr-code-label">Sticker Number:</div>
     <div class="sr-code"@if(! empty($stickerId)) id="{{ $stickerId }}"@endif>{{ $sticker }}</div>
 
+    {{-- The hairline that separates the two facts: the sticker on one
+         side, the day it is coded on the other. --}}
+    <div class="sr-code-divider"></div>
+
     <div class="coding-day-label">Coding Day:</div>
     <div class="coding-day"@if(! empty($codingDayId)) id="{{ $codingDayId }}"@endif>{{ $codingDay }}</div>
 </div>

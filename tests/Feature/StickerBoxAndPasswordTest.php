@@ -62,6 +62,8 @@ test('the sticker box is labelled on every student page that shows it', function
         $page->assertSee('Sticker Number:', false);
         $page->assertSee('Coding Day:', false);
         $page->assertSee('S26-123', false);
+        // ...with the hairline that divides the two.
+        $page->assertSee('sr-code-divider', false);
     }
 });
 
