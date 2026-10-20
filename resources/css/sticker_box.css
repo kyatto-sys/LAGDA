@@ -4,72 +4,59 @@
    The student dashboard, My Vehicle, the renewal page and the QR page
    all show the same card: the sticker number and the coding day. It
    lived in each page's own stylesheet (four copies of three rules),
-   so the four could never really look alike — and none of them said
-   what the number was.
+   so the four could never really look alike.
 
-   Now it is labelled, and it wears the same shape as the boxes under
-   it: a title rule, then a label-then-value row. The value stays
-   maroon and large, because that is the number the student reads at
-   the gate.
+   The card itself is unchanged — the same neutral surface with the
+   maroon rule around it, the same big maroon number, the same coding
+   day under it. All that is new are the two labels, so the number
+   finally says what it is.
    ============================================================ */
 
 .sr-code-box {
-    background: #fff;
+    background: #f7f6f5;
+    border: 1.5px solid #8B0000;
     border-radius: 10px;
-    padding: 14px 16px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    padding: 16px;
+    text-align: center;
 }
 
-.sr-code-box__title {
-    font-size: 13px;
-    font-weight: bold;
-    color: #333;
-    margin-bottom: 10px;
-    border-bottom: 1px solid #eee;
-    padding-bottom: 6px;
-}
-
-.sr-code-row {
+.sr-code-label {
     font-size: 12px;
-    color: #444;
-    margin-bottom: 6px;
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 10px;
-}
-
-.sr-code-row:last-child {
-    margin-bottom: 0;
-}
-
-.sr-code-row__label {
-    font-size: 12px;
-    color: #444;
-    font-weight: 600;
-    white-space: nowrap;
+    font-weight: 700;
+    color: #555;
+    letter-spacing: 0.3px;
+    margin-bottom: 2px;
 }
 
 .sr-code {
-    font-size: 22px;
+    font-size: 32px;
     font-weight: bold;
     color: #8B0000;
     letter-spacing: 1px;
-    line-height: 1.2;
+    line-height: 1.15;
+}
+
+.coding-day-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #555;
+    letter-spacing: 0.3px;
+    margin-top: 10px;
+    margin-bottom: 2px;
 }
 
 .coding-day {
-    font-size: 13px;
+    font-size: 15px;
     color: #333;
     font-weight: 600;
 }
 
 @media (max-width: 768px) {
-    .sr-code { font-size: 19px; }
-    .coding-day { font-size: 12px; }
+    .sr-code { font-size: 24px; }
+    .coding-day { font-size: 13px; }
 }
 
 @media (max-width: 480px) {
-    .sr-code { font-size: 17px; }
+    .sr-code { font-size: 20px; }
     .coding-day { font-size: 12px; }
 }
