@@ -408,8 +408,10 @@ class ScanQrController extends Controller
     /**
      * Build the GRANTED guest payload for the guard result card.
      * Mirrors the Pi kiosk online fallback (apiLookup guest branch):
-     * guest name + slot code, no photo / sticker / coding / expiry —”
-     * so the card shows the slot code in the sticker-number placement.
+     * guest name + vehicle plate + slot code, no photo / sticker / coding /
+     * expiry —” so the card shows the slot code in the sticker-number
+     * placement and the plate under the name (the guard matches it to the
+     * vehicle at the gate).
      */
     private function grantGuestJson($slot)
     {
@@ -417,6 +419,7 @@ class ScanQrController extends Controller
             'status' => 'GRANTED',
             'type' => 'guest',
             'full_name' => $slot->guest_name,
+            'plate_number' => $slot->plate_number,
             'slot_code' => $slot->slot_code,
         ]);
     }
@@ -507,6 +510,7 @@ class ScanQrController extends Controller
                         'status'     => 'GRANTED',
                         'type'       => 'guest',      // so the Pi knows this is a guest
                         'full_name'  => $slot->guest_name,
+                        'plate_number' => $slot->plate_number,  // shown on the kiosk's guest card
                         'slot_code'  => $slotCode,
                     ]);
                 }

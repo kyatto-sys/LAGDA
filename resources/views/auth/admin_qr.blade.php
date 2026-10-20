@@ -84,6 +84,24 @@
                             <p class="error-msg">{{ $message }}</p>
                         @enderror
 
+                        {{-- The visitor's vehicle — same field design as the
+                             name above it. Required exactly like the name:
+                             the guard matches this plate against the vehicle
+                             at the gate, so a pass without one is useless. --}}
+                        <label class="field-label" for="guestPlate">Vehicle Plate Number</label>
+                        <input
+                            type="text"
+                            id="guestPlate"
+                            name="plate_number"
+                            class="guest-input @error('plate_number') is-invalid @enderror"
+                            placeholder="Enter vehicle plate number"
+                            value="{{ old('plate_number', session('assigned_plate', '')) }}"
+                            required
+                        >
+                        @error('plate_number')
+                            <p class="error-msg">{{ $message }}</p>
+                        @enderror
+
                         @error('slot_id')
                             <p class="error-msg">{{ $message }}</p>
                         @enderror
@@ -160,6 +178,7 @@
                         <tr>
                             <th>No.</th>
                             <th>Guest Name</th>
+                            <th>Vehicle Plate Number</th>
                             <th>Generated QR Code</th>
                             <th>Status</th>
                             <th>Action</th>
@@ -167,9 +186,10 @@
                     </thead>
                     <tbody>
                         @forelse($slots as $slot)
-                        <tr class="slot-row" data-slot-id="{{ $slot->id }}" data-slot-code="{{ $slot->slot_code }}" data-status="{{ $slot->status }}" data-guest-name="{{ $slot->guest_name ?? '' }}" data-qr-src="{{ $slot->qr_code ? 'data:image/svg+xml;base64,' . base64_encode($slot->qr_code) : '' }}">
+                        <tr class="slot-row" data-slot-id="{{ $slot->id }}" data-slot-code="{{ $slot->slot_code }}" data-status="{{ $slot->status }}" data-guest-name="{{ $slot->guest_name ?? '' }}" data-plate-number="{{ $slot->plate_number ?? '' }}" data-qr-src="{{ $slot->qr_code ? 'data:image/svg+xml;base64,' . base64_encode($slot->qr_code) : '' }}">
                             <td>{{ $loop->iteration }}</td>
                             <td>{{ $slot->guest_name ?? '' }}</td>
+                            <td>{{ $slot->plate_number ?? '' }}</td>
                             <td>{{ $slot->slot_code }}</td>
                             <td>
                                 @if($slot->status === 'OCCUPIED')
@@ -216,7 +236,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="5" class="empty-row">No records found.</td>
+                            <td colspan="6" class="empty-row">No records found.</td>
                         </tr>
                         @endforelse
                     </tbody>
@@ -300,6 +320,7 @@
             const slotCode = row.dataset.slotCode;
             const status = row.dataset.status;
             const guestName = row.dataset.guestName || '';
+            const plateNumber = row.dataset.plateNumber || '';
             const qrSrc = row.dataset.qrSrc;
 
                 selectedSlotId = slotId;
@@ -308,17 +329,23 @@
                 document.getElementById('selectedSlotInfo').style.display = 'block';
 
                 const nameInput = document.getElementById('guestName');
+                const plateInput = document.getElementById('guestPlate');
                 const assignBtn = document.querySelector('.btn-assign');
 
                 if (status === 'OCCUPIED') {
                     nameInput.value = guestName;
                     nameInput.readOnly = true;
+                    // The assigned plate rides along locked, exactly like the
+                    // name — a slot's vehicle is edited by returning the slot
+                    // and assigning it afresh.
+                    if (plateInput) { plateInput.value = plateNumber; plateInput.readOnly = true; }
                     assignBtn.textContent = 'Assigned';
                     assignBtn.disabled = true;
                     assignBtn.classList.add('is-assigned');
                 } else {
                     nameInput.value = '';
                     nameInput.readOnly = false;
+                    if (plateInput) { plateInput.value = ''; plateInput.readOnly = false; }
                     assignBtn.textContent = 'Assign to Selected Slot';
                     assignBtn.disabled = false;
                     assignBtn.classList.remove('is-assigned');

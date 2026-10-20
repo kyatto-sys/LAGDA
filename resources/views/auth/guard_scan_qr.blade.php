@@ -122,6 +122,10 @@
                     <div class="res-no-photo" id="resNoPhoto"><i class="fa-solid fa-circle-user"></i></div>
                     <div class="res-name" id="resName"></div>
                     <div class="res-dept" id="resDept"></div>
+                    {{-- Guests' vehicle: same styling as the department line
+                         (which students use in this slot) — hidden until a
+                         guest scan actually has a plate to show. --}}
+                    <div class="res-dept" id="resPlate" style="display:none"></div>
                     <div class="res-code-label" id="resCodeLabel">Sticker Number:</div>
                     <div class="res-code" id="resCode"></div>
                     <div class="res-expiry" id="resExpiry"></div>
@@ -238,6 +242,8 @@
             var deptEl = document.getElementById('resDept');
             deptEl.style.display = '';
             deptEl.textContent = data.dept || 'N/A';
+            // The plate line belongs to guests — keep it off the student card.
+            document.getElementById('resPlate').style.display = 'none';
             document.getElementById('resCodeLabel').textContent = 'Sticker Number:';
             document.getElementById('resCode').textContent = data.sticker_number || '';
             // Rapid re-entry mark: the entry was recorded WITH the flag, so
@@ -261,13 +267,24 @@
         }
 
         // Guest card — mirrors the kiosk guest GRANTED (full_name +
-        // slot_code, no photo/sticker/coding/expiry): the slot code
-        // sits in the sticker-number placement.
+        // plate_number + slot_code, no photo/sticker/coding/expiry): the
+        // slot code sits in the sticker-number placement, and the vehicle's
+        // plate sits under the guest's name — the guard matches it to the
+        // vehicle at the gate.
         function showGuest(data) {
             document.getElementById('resPhoto').style.display = 'none';
             document.getElementById('resNoPhoto').classList.add('show');
             document.getElementById('resName').textContent = (data.full_name || 'GUEST').toUpperCase();
             document.getElementById('resDept').style.display = 'none'; // guests have no department
+            var plateEl = document.getElementById('resPlate');
+            if (data.plate_number) {
+                plateEl.textContent = 'Plate No: ' + String(data.plate_number).toUpperCase();
+                plateEl.style.display = '';
+            } else {
+                // Slots assigned before the plate column existed simply
+                // show no plate line rather than a bare label.
+                plateEl.style.display = 'none';
+            }
             document.getElementById('resCodeLabel').textContent = 'Slot Code:';
             document.getElementById('resCode').textContent = data.slot_code || '';
             document.getElementById('resExpiry').style.display = 'none';

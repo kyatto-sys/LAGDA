@@ -19,10 +19,12 @@ class TempQrcodeController extends Controller
     public function index(Request $request)
     {
         $slots = GuestSlot::when($request->search, function ($q) use ($request) {
-                // Every column the table shows: the guest's name, the slot
-                // code, and the status badge (so "occupied" or "deactivated"
-                // finds the slots in that state).
+                // Every column the table shows: the guest's name, the
+                // vehicle plate number, the slot code, and the status
+                // badge (so "occupied" or "deactivated" finds the slots
+                // in that state).
                 $q->where('guest_name', 'like', "%{$request->search}%")
+                  ->orWhere('plate_number', 'like', "%{$request->search}%")
                   ->orWhere('slot_code', 'like', "%{$request->search}%")
                   ->orWhere('status', 'like', "%{$request->search}%");
             })
@@ -35,11 +37,16 @@ class TempQrcodeController extends Controller
     // ACTION: assign a visitor to an EMPTY slot.
     // The stored QR (SVG text) is converted to base64 so it
     // can be displayed in the browser as an image.
+    // The plate is REQUIRED exactly like the name: this pass only exists
+    // for a VEHICLE at the gate, and the guard matches the plate on the
+    // card to the vehicle that just scanned it. Stored uppercased so
+    // "abc-123" and "ABC-123" never read as two different vehicles.
     public function assign(Request $request)
     {
         $request->validate([
-            'guest_name' => 'required|string|max:255',
-            'slot_id'    => 'required|exists:guest_slots,id',
+            'guest_name'   => 'required|string|max:255',
+            'plate_number' => 'required|string|max:255',
+            'slot_id'      => 'required|exists:guest_slots,id',
         ]);
 
         $slot = GuestSlot::findOrFail($request->slot_id);
@@ -49,8 +56,9 @@ class TempQrcodeController extends Controller
         }
 
         $slot->update([
-            'guest_name' => $request->guest_name,
-            'status' => 'OCCUPIED',
+            'guest_name'   => $request->guest_name,
+            'plate_number' => strtoupper(trim($request->plate_number)),
+            'status'       => 'OCCUPIED',
         ]);
 
         $dataUri = $slot->qr_code
@@ -58,18 +66,19 @@ class TempQrcodeController extends Controller
             : null;
 
         return back()->with([
-            'assigned_slot' => $slot->slot_code,
-            'assigned_qr' => $dataUri,
-            'assigned_name' => $request->guest_name,
+            'assigned_slot'  => $slot->slot_code,
+            'assigned_qr'    => $dataUri,
+            'assigned_name'  => $request->guest_name,
+            'assigned_plate' => $slot->plate_number,
         ]);
     }
 
-    // ACTION: return the slot to EMPTY (removes the visitor's name).
+    // ACTION: return the slot to EMPTY (removes the visitor's name and plate).
     public function destroy($id)
     {
         try {
             $slot = GuestSlot::findOrFail($id);
-            $slot->update(['guest_name' => null, 'status' => 'EMPTY']);
+            $slot->update(['guest_name' => null, 'plate_number' => null, 'status' => 'EMPTY']);
             return back()->with('success', 'Slot returned to EMPTY.');
         } catch (\Throwable $e) {
             return back()->with('error', 'Failed to return slot.');
@@ -86,7 +95,7 @@ class TempQrcodeController extends Controller
                 return back()->with('error', 'Only occupied slots can be deactivated.');
             }
 
-            $slot->update(['status' => 'DEACTIVATED', 'guest_name' => null]);
+            $slot->update(['status' => 'DEACTIVATED', 'guest_name' => null, 'plate_number' => null]);
 
             return back()->with('success', $slot->slot_code . ' has been deactivated.');
         } catch (\Throwable $e) {
@@ -105,7 +114,7 @@ class TempQrcodeController extends Controller
                 return back()->with('error', 'Only deactivated slots can be reactivated.');
             }
 
-            $slot->update(['status' => 'EMPTY', 'guest_name' => null]);
+            $slot->update(['status' => 'EMPTY', 'guest_name' => null, 'plate_number' => null]);
 
             return back()->with('success', $slot->slot_code . ' has been reactivated and is ready for use.');
         } catch (\Throwable $e) {

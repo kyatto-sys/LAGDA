@@ -445,11 +445,12 @@ class SyncController extends Controller
     private function guestSlotPayload(GuestSlot $slot): array
     {
         return [
-            'slot_code'  => $slot->slot_code,      // e.g. GUEST-001 (for the QR match)
-            'guest_name' => $slot->guest_name,     // the visitor's name (or NULL if empty)
-            'status'     => $slot->status,         // EMPTY / OCCUPIED / DEACTIVATED
-            'qr_code'    => $slot->qr_code,        // the guest's QR identifier
-            'updated_at' => $slot->updated_at?->toIso8601String(),  // for the incremental sync
+            'slot_code'   => $slot->slot_code,      // e.g. GUEST-001 (for the QR match)
+            'guest_name'  => $slot->guest_name,     // the visitor's name (or NULL if empty)
+            'plate_number' => $slot->plate_number,  // the visitor's vehicle — shown on the kiosk's guest card
+            'status'      => $slot->status,         // EMPTY / OCCUPIED / DEACTIVATED
+            'qr_code'     => $slot->qr_code,        // the guest's QR identifier
+            'updated_at'  => $slot->updated_at?->toIso8601String(),  // for the incremental sync
         ];
     }
 }
