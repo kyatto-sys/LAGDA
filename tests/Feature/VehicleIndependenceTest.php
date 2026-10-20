@@ -89,6 +89,54 @@ test('an expired vehicle 1 does not turn away vehicle 2 at the booth', function 
         ->and(EntryRecord::where('sr_code', $user->sr_code)->count())->toBe(1);
 });
 
+test('a profile qr binds no vehicle when the student has several', function () {
+    $user = independenceStudent('23-70010');
+    Vehicle::factory()->create([
+        'user_id' => $user->id,
+        'sticker_number' => independenceSticker(1),
+        'valid_until' => now()->addYear(),
+    ]);
+    Vehicle::factory()->create([
+        'user_id' => $user->id,
+        'sticker_number' => independenceSticker(2),
+        'valid_until' => now()->subYear(),
+    ]);
+
+    $guard = \App\Models\Guard::factory()->create();
+    $this->actingAs($guard, 'guard');
+
+    $this->post(route('guard.scan_qr.post'), [
+        'qr_code' => Crypt::encryptString(json_encode(['sr_code' => $user->sr_code])),
+    ])
+        ->assertSessionHas('error', fn ($message) => str_contains($message, 'Scan the QR on the vehicle'));
+
+    // No entry under any vehicle's sticker, and no entitlement refusal —
+    // the scan never named a vehicle to judge.
+    expect(EntryRecord::where('sr_code', $user->sr_code)->count())->toBe(0)
+        ->and(DeniedEntry::count())->toBe(0);
+});
+
+test('the api verify-qr answers a multi-vehicle profile qr with a distinct reason', function () {
+    $user = independenceStudent('23-70011');
+    Vehicle::factory()->create([
+        'user_id' => $user->id,
+        'sticker_number' => independenceSticker(3),
+        'valid_until' => now()->addYear(),
+    ]);
+    Vehicle::factory()->create([
+        'user_id' => $user->id,
+        'sticker_number' => independenceSticker(4),
+        'valid_until' => now()->addYear(),
+    ]);
+
+    $this->postJson('/api/verify-qr', [
+        'qr_code' => Crypt::encryptString(json_encode(['sr_code' => $user->sr_code])),
+    ], ['Authorization' => 'Bearer ' . config('app.yolo_api_token')])
+        ->assertOk()
+        ->assertJsonPath('status', 'DENIED')
+        ->assertJsonPath('reason', 'MULTIPLE_VEHICLES');
+});
+
 test('the manual sticker box is per vehicle too', function () {
     $user = independenceStudent('23-70002');
     $expired = Vehicle::factory()->create([

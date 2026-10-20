@@ -72,7 +72,26 @@ class ScanQrController extends Controller
                 $srCode = $profileData['sr_code'];
                 $user = User::where('sr_code', $srCode)->first();
                 if ($user) {
-                    $vehicle = $user->vehicles()->first();   // get the first vehicle
+                    // A profile QR names the STUDENT, not a vehicle — but a
+                    // student's vehicles live independent lives (each carries
+                    // its own sticker, its own lapsed year, its own entry
+                    // window). Binding the scan to the FIRST vehicle would
+                    // put that vehicle's sticker on the entry even when a
+                    // different one is at the gate — the cross-vehicle leak
+                    // this rule no longer tolerates. So the profile QR may
+                    // only be bound when exactly one approved vehicle
+                    // exists (nothing to confuse); with more than one, the
+                    // guard must scan the QR on the vehicle being driven or
+                    // type its sticker number.
+                    $approvedVehicles = $user->vehicles()->where('status', 'approved')->get();
+                    if ($approvedVehicles->count() === 1) {
+                        $vehicle = $approvedVehicles->first();
+                    } elseif ($approvedVehicles->count() > 1) {
+                        return $this->deny(
+                            $request,
+                            "Student $srCode has multiple registered vehicles. Scan the QR on the vehicle being driven, or enter its sticker number."
+                        );
+                    }
                 }
                 if ($vehicle) {
                     return $this->logEntry($request, $vehicle, $user);
@@ -420,7 +439,21 @@ class ScanQrController extends Controller
             if (is_array($profileData) && isset($profileData['sr_code'])) {
                 $user = User::where('sr_code', $profileData['sr_code'])->first();
                 if ($user) {
-                    $vehicle = $user->vehicles()->first();
+                    // Same binding rule as the guard page: the profile QR
+                    // names the student, not a vehicle. One approved vehicle
+                    // and there is nothing to confuse; more than one and the
+                    // scan must say WHICH vehicle it is judging — bind
+                    // nothing and point the driver at the vehicle's own QR.
+                    $approvedVehicles = $user->vehicles()->where('status', 'approved')->get();
+                    if ($approvedVehicles->count() === 1) {
+                        $vehicle = $approvedVehicles->first();
+                    } elseif ($approvedVehicles->count() > 1) {
+                        return response()->json([
+                            'status'  => 'DENIED',
+                            'reason'  => 'MULTIPLE_VEHICLES',
+                            'message' => "Student {$user->sr_code} has multiple registered vehicles. Scan the QR on the vehicle being driven, or enter its sticker number.",
+                        ]);
+                    }
                 }
                 if (!$vehicle || !$vehicle->user) {
                     return response()->json([
