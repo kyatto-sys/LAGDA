@@ -50,21 +50,40 @@ return Application::configure(basePath: dirname(__DIR__))
             // the TokenMismatchException into a plain 419 HttpException
             // before any render callback runs, so the status is what tells
             // them apart here.)
-            //
-            // "Your session has expired" is only TRUE for somebody who was
-            // signed in. A visitor who never was — the registration form
-            // posted without a session, a tab left open overnight — is not
-            // losing anything: they are simply not signed in, and a dead
-            // end about an expiry they never had is the wrong door. They
-            // get the login that fits their corner of the system instead.
             if ($e->getStatusCode() !== 419) {
                 return null;
             }
 
-            if (\Illuminate\Support\Facades\Auth::guard('web')->check()) {
-                return null;   // the 419 page, as it was
+            // THE SESSION IS ALIVE — only the token in the form that was
+            // posted was stale. That is what a double-click on "Sign In"
+            // leaves behind, and what a tab left open overnight leaves
+            // behind: the person IS signed in, and a dead-end "Session
+            // Expired" page is the wrong answer to that. Hand back a
+            // fresh token and take them where they were going.
+            foreach ([
+                'web'   => fn () => route('dashboard', absolute: false),
+                'admin' => fn () => route('admin.dashboard', absolute: false),
+                'guard' => fn () => route('guard.scan_qr', absolute: false),
+            ] as $guard => $home) {
+                if (! \Illuminate\Support\Facades\Auth::guard($guard)->check()) {
+                    continue;
+                }
+
+                $request->session()->regenerateToken();
+
+                $back = $request->headers->get('referer');
+                if (! $back || ! str_starts_with($back, rtrim(config('app.url'), '/'))) {
+                    $back = $home();
+                }
+
+                return redirect($back)->withErrors([
+                    'form' => 'That page was open a little too long — it has been refreshed. Please try again.',
+                ]);
             }
 
+            // Nobody is signed in: nothing expired, the visitor simply is
+            // not signed in. They get the login that fits their corner of
+            // the system instead of a page about an expiry they never had.
             $message = 'Please sign in again to continue.';
 
             if ($request->is('admin/*')) {

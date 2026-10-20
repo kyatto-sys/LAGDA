@@ -73,6 +73,25 @@
                 </div>
             </form>
 
+            <script>
+                // ONE CLICK, ONE POST. A double-click on "Sign In" sent the
+                // form twice, and the second one carried the token the
+                // first one had already replaced — which is what put a
+                // "Session Expired" page in front of somebody who had just
+                // signed in. The button stands down after the first click.
+                (function () {
+                    var form = document.querySelector('form[method="POST"]');
+                    if (!form) return;
+                    form.addEventListener('submit', function () {
+                        var btn = form.querySelector('button[type="submit"]');
+                        if (!btn) return;
+                        btn.disabled = true;
+                        btn.style.opacity = '0.75';
+                        btn.style.cursor = 'default';
+                    });
+                })();
+            </script>
+
             <div class="card-footer">
                 <div class="tagline">Leading Innovations, Transforming Lives, Building the Nation</div>
                 <div class="copyright">&copy; 2026 Batangas State University</div>
