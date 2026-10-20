@@ -625,6 +625,15 @@
                 // The server leaves out a frame whose picture is gone; rebuild
                 // the same list so the numbering keeps matching what it rendered.
                 frames = frames.filter(function(f){ return f.has_file; });
+                // With no picture on disk at all the server renders the EMPTY
+                // STATE instead of these lists, so neither container is in the
+                // DOM and there is nothing to repaint — unless a photo that
+                // does have a file just arrived, and then only a full render
+                // can put the lists back.
+                if (!tbody && !gallery) {
+                    if (frames.length) window.location.reload();
+                    return;
+                }
                 if(tbody){
                     tbody.innerHTML='';
                     if(!frames.length) tbody.innerHTML='<tr><td colspan="5" class="empty-cell">No frames found.</td></tr>';

@@ -52,14 +52,19 @@ class CapturedFramesController extends Controller
         ]);
 
         // Both views skip a frame whose picture is gone, so the numbering
-        // counts only the photos that actually appear on the page.
+        // counts only the photos that actually appear on the page. Those are
+        // also the only frames the PAGE itself is handed. A row with no file
+        // left in still printed its month heading, its day heading and a
+        // "1 photo" count with no photo under either — a database copied
+        // without storage/app/public (a fresh localhost) rendered a long list
+        // of empty dates instead of saying there was nothing to show.
         $visible = $frames->filter(fn (CapturedFrame $frame) => $frameExists->get($frame->id, false));
 
         return view('auth.admin_frames', [
-            'frames' => $frames,
+            'frames' => $visible,
             'frameExists' => $frameExists,
             'framePositions' => $this->numberByPosition($visible),
-            'frameCards' => $this->cardsForGallery($frames, $frameExists),
+            'frameCards' => $this->cardsForGallery($visible, $frameExists),
             'selectedDate' => $selectedDate,
         ]);
     }
