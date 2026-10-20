@@ -26,6 +26,7 @@
         .res-code { font-size: 52px; font-weight: 800; color: #8B0000; line-height: 1.1; }
         .res-badges { margin-top: 10px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
         .res-badge-bad { background: #dc2626; color: #fff; font-weight: 800; letter-spacing: 1px; padding: 8px 22px; border-radius: 10px; font-size: 15px; }
+        .res-badge-warn { background: #f59e0b; color: #fff; font-weight: 800; letter-spacing: 1px; padding: 8px 22px; border-radius: 10px; font-size: 15px; }
         .res-expiry { margin-top: 10px; font-size: 13px; color: #dc2626; }
         .res-msg { margin-top: 8px; font-size: 14px; color: #444; }
         .res-again { margin-top: 16px; padding: 12px 44px; font-size: 17px; font-weight: 800; letter-spacing: 1px; color: #111; background: #fff; border: 2px solid #d1d5db; border-radius: 12px; cursor: pointer; }
@@ -112,6 +113,11 @@
 
                 {{-- Inline result card (replaces the old redirect to Manage Records). --}}
                 <div class="result-card" id="scanResult">
+                    {{-- Rapid re-entry: the gate still opens, but the guard
+                         sees the same mark the records page will show,
+                         right where the DENIED badge would sit — hidden
+                         until a scan actually earns one. --}}
+                    <div class="res-badges" id="resBadges" style="display:none"><span class="res-badge-warn" id="resFlagBadge">MULTIPLE ENTRY</span></div>
                     <img class="res-photo" id="resPhoto" alt="Student photo">
                     <div class="res-no-photo" id="resNoPhoto"><i class="fa-solid fa-circle-user"></i></div>
                     <div class="res-name" id="resName"></div>
@@ -234,6 +240,16 @@
             deptEl.textContent = data.dept || 'N/A';
             document.getElementById('resCodeLabel').textContent = 'Sticker Number:';
             document.getElementById('resCode').textContent = data.sticker_number || '';
+            // Rapid re-entry mark: the entry was recorded WITH the flag, so
+            // the card says so here — amber badge, same place DENIED sits.
+            var badges = document.getElementById('resBadges');
+            if (data.flag_reason) {
+                document.getElementById('resFlagBadge').textContent =
+                    String(data.flag_reason).toUpperCase();
+                badges.style.display = 'flex';
+            } else {
+                badges.style.display = 'none';
+            }
             var exp = document.getElementById('resExpiry');
             if (typeof data.expiring_in_days === 'number' && data.expiring_in_days <= 30) {
                 exp.textContent = 'Expiring in ' + data.expiring_in_days + ' days';
@@ -255,6 +271,8 @@
             document.getElementById('resCodeLabel').textContent = 'Slot Code:';
             document.getElementById('resCode').textContent = data.slot_code || '';
             document.getElementById('resExpiry').style.display = 'none';
+            // Guests are never flagged — keep the badge row out of their card.
+            document.getElementById('resBadges').style.display = 'none';
             hideScannerShow(document.getElementById('scanResult'));
         }
 

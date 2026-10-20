@@ -182,6 +182,56 @@ test('the kiosk online verify answers for the scanned vehicle, not the account',
     expect(DeniedEntry::count())->toBe(0);
 });
 
+test('the guard card carries the multiple entry mark on a rapid re-entry', function () {
+    $user = independenceStudent('23-70012');
+    $vehicle = Vehicle::factory()->create([
+        'user_id' => $user->id,
+        'sticker_number' => independenceSticker(6),
+        'valid_until' => now()->addYear(),
+    ]);
+
+    $guard = \App\Models\Guard::factory()->create();
+    $this->actingAs($guard, 'guard');
+
+    $qr = Crypt::encryptString($user->sr_code . '|' . $vehicle->sticker_number);
+
+    // First entry: granted, and the card says nothing — there is no
+    // earlier scan for the flag to come from.
+    $this->post(route('guard.scan_qr.post'), ['qr_code' => $qr], ['X-Requested-With' => 'XMLHttpRequest'])
+        ->assertOk()
+        ->assertJsonPath('status', 'GRANTED')
+        ->assertJsonPath('flag_reason', null);
+
+    // Seconds later: the gate still opens (the vehicle is physically
+    // there), but the guard's card now carries the same mark the entry
+    // row was written with — not a fact only the records page knows.
+    $this->post(route('guard.scan_qr.post'), ['qr_code' => $qr], ['X-Requested-With' => 'XMLHttpRequest'])
+        ->assertOk()
+        ->assertJsonPath('status', 'GRANTED')
+        ->assertJsonPath('flag_reason', 'Multiple Entry');
+});
+
+test('the kiosk verify answer carries the same mark for its display', function () {
+    $user = independenceStudent('23-70013');
+    $vehicle = Vehicle::factory()->create([
+        'user_id' => $user->id,
+        'sticker_number' => independenceSticker(7),
+        'valid_until' => now()->addYear(),
+    ]);
+
+    $qr = Crypt::encryptString($user->sr_code . '|' . $vehicle->sticker_number);
+
+    $this->postJson('/api/verify-qr?token=' . config('app.yolo_api_token'), ['qr_code' => $qr])
+        ->assertOk()
+        ->assertJsonPath('status', 'GRANTED')
+        ->assertJsonPath('flag_reason', null);
+
+    $this->postJson('/api/verify-qr?token=' . config('app.yolo_api_token'), ['qr_code' => $qr])
+        ->assertOk()
+        ->assertJsonPath('status', 'GRANTED')
+        ->assertJsonPath('flag_reason', 'Multiple Entry');
+});
+
 test('an expired sticker at the kiosk is reported as one and written down', function () {
     $user = User::factory()->create([
         'sr_code' => '23-70004',

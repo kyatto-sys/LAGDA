@@ -306,7 +306,7 @@ class ScanQrController extends Controller
 
         // Go to the result card (JSON) or the records page (form fallback).
         if ($this->wantsJsonResponse($request)) {
-            return $this->grantStudentJson($vehicle, $user);
+            return $this->grantStudentJson($vehicle, $user, $flagReason);
         }
 
         return redirect()->route('guard.records', [
@@ -359,8 +359,15 @@ class ScanQrController extends Controller
      * Build the GRANTED student payload for the guard result card.
      * Same fields the Pi kiosk LCD shows: split name, sticker, coding
      * day, days-to-expiry, registration status, and photo URL.
+     *
+     * $flag carries the rapid re-entry mark ('Multiple Entry') when the
+     * entry just written earned one. The scan is still GRANTED — the gate
+     * opens — but the guard is owed the same fact the records page will
+     * show, AT the moment of the scan: without it the guard watches two
+     * scans seconds apart land as two ordinary green cards, and the flag
+     * only exists where nobody at the gate is looking.
      */
-    private function grantStudentJson($vehicle, $user)
+    private function grantStudentJson($vehicle, $user, ?string $flag = null)
     {
         $nameParts = preg_split('/\s+/', trim($user->name));
         $lastName = array_pop($nameParts);
@@ -391,6 +398,7 @@ class ScanQrController extends Controller
             'coding_day' => CodingDay::forSticker($vehicle->sticker_number ?? ''),
             'expiring_in_days' => $expiringInDays,
             'registration_status' => 'ACTIVE',
+            'flag_reason' => $flag,
             'photo' => $user->photo
                 ? asset('storage/' . $user->photo)
                 : null,
@@ -689,6 +697,9 @@ class ScanQrController extends Controller
                 ? (int) now()->diffInDays($vehicle->valid_until, false)
                 : 0,
             'registration_status' => $isExpired ? 'EXPIRED REGISTRATION' : 'ACTIVE',
+            // The rapid re-entry mark, same as the guard's card: the entry
+            // row carries it, so the display it belongs on must too.
+            'flag_reason' => $flagReason,
             'photo' => $user->photo                            // profile photo URL (for the LCD)
                 ? asset('storage/' . $user->photo)
                 : null,
