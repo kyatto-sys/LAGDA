@@ -351,7 +351,10 @@
 
     @php
         use App\Helpers\PhilippineProvinces;
-        $data = $req->form_data ?? [];
+        // Same rule as the verify screen: this record (an approved renewal
+        // carries no identity block) over the account's earlier approved
+        // applications, over the account, then '—' — never a hole.
+        $data = \App\Helpers\RegistrationFormBackfill::fill($req->form_data ?? [], $user, $req);
         $sr   = $user->sr_code ?? ($data['sr_code'] ?? '—');
         $hasGuardian = ($data['own_vehicle'] ?? null) !== 'on';
 

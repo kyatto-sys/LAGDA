@@ -203,7 +203,17 @@ class ManageAccountsController extends Controller
     // HELPER: map an account's data to the PDF filler's plain array.
     private function pdfData(User $user, array $detail, ?int $vehicleId = null): array
     {
-        $fd = $detail['req']->form_data ?? [];
+        // The same fill as the two form screens (this record over the
+        // account's earlier approved applications over the account itself),
+        // but WITHOUT the '—' floor: plate_number and own_vehicle below are
+        // matched, not drawn, and a '—' would answer a lookup that should
+        // stay a miss. The floor lands on the printed values at the end.
+        $fd = \App\Helpers\RegistrationFormBackfill::fill(
+            $detail['req']->form_data ?? [],
+            $user,
+            $detail['req'] ?? null,
+            floor: false
+        );
         $vehicles = $detail['vehicles'];
 
         // The sheet's SECOND copy (Form 2, sections V-VIII) is never filled.
@@ -299,19 +309,23 @@ class ManageAccountsController extends Controller
             'color'   => $title($v->color ?? ''),
         ] : null;
 
+        // A value the sheet prints is never empty: history and the account
+        // already filled what was ever on file, '—' states the rest.
+        $hole = fn ($v) => ($v === '' || $v === null) ? '—' : $v;
+
         return [
-            'full_name'    => $fullName,
-            'sr_code'      => $fd['sr_code'] ?? $user->sr_code ?? '',
-            'contact'      => $fd['contact_number'] ?? '',
-            'street'       => $title($fd['full_address_street'] ?? ''),
-            'city'         => $title($fd['full_address_city'] ?? ''),
-            'prov'         => PhilippineProvinces::name($fd['full_address_province'] ?? ''),
-            'postal'       => $fd['postal_code'] ?? '',
-            'vehicle_prov' => PhilippineProvinces::name($fd['full_address_province'] ?? ''),
-            'owner'        => $isOwn ? $fullName : $title($fd['guardian_name'] ?? ''),
-            'owner_street' => $title($isOwn ? ($fd['full_address_street'] ?? '') : ($fd['guardian_address_street'] ?? '')),
-            'owner_city'   => $title($isOwn ? ($fd['full_address_city'] ?? '') : ($fd['guardian_address_city'] ?? '')),
-            'owner_prov'   => PhilippineProvinces::name($isOwn ? ($fd['full_address_province'] ?? '') : ($fd['guardian_address_province'] ?? '')),
+            'full_name'    => $fullName ?: '—',
+            'sr_code'      => $fd['sr_code'] ?: $user->sr_code ?: '—',
+            'contact'      => $hole($fd['contact_number'] ?? ''),
+            'street'       => $hole($title($fd['full_address_street'] ?? '')),
+            'city'         => $hole($title($fd['full_address_city'] ?? '')),
+            'prov'         => $hole(PhilippineProvinces::name($fd['full_address_province'] ?? '')),
+            'postal'       => $hole($fd['postal_code'] ?? ''),
+            'vehicle_prov' => $hole(PhilippineProvinces::name($fd['full_address_province'] ?? '')),
+            'owner'        => $hole($isOwn ? $fullName : $title($fd['guardian_name'] ?? '')),
+            'owner_street' => $hole($title($isOwn ? ($fd['full_address_street'] ?? '') : ($fd['guardian_address_street'] ?? ''))),
+            'owner_city'   => $hole($title($isOwn ? ($fd['full_address_city'] ?? '') : ($fd['guardian_address_city'] ?? ''))),
+            'owner_prov'   => $hole(PhilippineProvinces::name($isOwn ? ($fd['full_address_province'] ?? '') : ($fd['guardian_address_province'] ?? ''))),
             'req_date'     => now()->format('F d, Y'),
             // A blank VEHICLE 1 column rather than null when the vehicle on
             // screen is the optional one, so Form 1 still prints whole.
