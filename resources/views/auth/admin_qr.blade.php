@@ -409,6 +409,7 @@
     </script>
 
     @include('partials.print_pdf')
+    @include('partials.live_refresh')
 
 </body>
 </html>

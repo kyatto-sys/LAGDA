@@ -154,5 +154,7 @@
 
     </script>
 
+    @include('partials.live_refresh')
+
 </body>
 </html>

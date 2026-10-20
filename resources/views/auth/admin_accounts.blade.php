@@ -119,17 +119,14 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        document.querySelectorAll('.clickable-row').forEach(function(row) {
-            row.addEventListener('click', function(e) {
-                if (e.target.closest('.row-actions')) return;
-                window.location = this.dataset.url;
-            });
-        });
-
-        document.querySelectorAll('.row-actions form').forEach(function(form) {
-            form.addEventListener('click', function(e) {
-                e.stopPropagation();
-            });
+        // DELEGATED on the document: live refresh swaps the table body
+        // every few seconds — a listener bound to a row that has since
+        // been replaced would leave every NEW row unclickable.
+        document.addEventListener('click', function(e) {
+            const row = e.target.closest('.clickable-row');
+            if (!row) return;
+            if (e.target.closest('.row-actions')) return;
+            window.location = row.dataset.url;
         });
     });
 
@@ -142,6 +139,8 @@
     setInterval(updateDateTime, 1000);
 
 </script>
+
+@include('partials.live_refresh')
 
 </body>
 </html>

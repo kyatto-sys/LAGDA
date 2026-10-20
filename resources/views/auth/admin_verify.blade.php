@@ -302,15 +302,20 @@
             if (e.target === document.getElementById('modal-overlay')) closeModal();
         }
 
-        // Clickable table rows — navigate to detail page
-        document.querySelectorAll('.clickable-row').forEach(row => {
-            row.addEventListener('click', function(e) {
-                if (e.target.closest('button, a, input, form')) return;
-                const href = this.dataset.href;
-                if (href) window.location.href = href;
-            });
+        // Clickable table rows — navigate to detail page.
+        // DELEGATED on the document: live refresh replaces the table body
+        // every few seconds, and a listener bound to a row that has since
+        // been swapped away would leave every NEW row unclickable.
+        document.addEventListener('click', function(e) {
+            const row = e.target.closest('.clickable-row');
+            if (!row) return;
+            if (e.target.closest('button, a, input, form')) return;
+            const href = row.dataset.href;
+            if (href) window.location.href = href;
         });
     </script>
+
+    @include('partials.live_refresh')
 
 </body>
 </html>
