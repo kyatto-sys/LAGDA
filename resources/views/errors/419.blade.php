@@ -41,7 +41,7 @@
             <a href="{{ route('login') }}" class="btn-signin" style="display:block; text-align:center; text-decoration:none;">Go to Login</a>
 
             <div class="card-footer">
-                <div class="tagline">LAGDA — Logging Automation for Gate-entry Data Acquisition</div>
+                <div class="tagline">Leading Innovations, Transforming Lives, Building the Nation</div>
                 <div class="copyright">&copy; {{ date('Y') }} Batangas State University. All Rights Reserved.</div>
             </div>
         </div>
