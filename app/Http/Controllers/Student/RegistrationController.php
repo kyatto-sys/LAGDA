@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
 use App\Models\RegistrationRequest;
+use App\Models\User;
 use App\Rules\PhoneNumber;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 // STUDENT REGISTRATION CONTROLLER
 // Here the student FORMS are handled:
@@ -43,11 +45,11 @@ class RegistrationController extends Controller
             'vehicle_color'   => 'required|string|max:50',
             'vehicle_model'   => 'required|string|max:255',
             'vehicle_type'    => 'required|string|max:50',
-            'guardian_authorization_letter'    => 'nullable|file|mimes:pdf|max:10240',
-            'guardian_valid_id'                => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:10240',
-            'vehicle_official_receipt'         => 'nullable|file|mimes:pdf|max:10240',
-            'vehicle_certificate_registration' => 'nullable|file|mimes:pdf|max:10240',
-            'vehicle_drivers_license'          => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:10240',
+            'guardian_authorization_letter'    => 'nullable|file|mimes:pdf',
+            'guardian_valid_id'                => 'nullable|file|mimes:jpg,jpeg,png,pdf',
+            'vehicle_official_receipt'         => 'nullable|file|mimes:pdf',
+            'vehicle_certificate_registration' => 'nullable|file|mimes:pdf',
+            'vehicle_drivers_license'          => 'nullable|file|mimes:jpg,jpeg,png,pdf',
             'certify'                          => 'accepted',
         ]);
 
@@ -111,14 +113,16 @@ class RegistrationController extends Controller
         }
 
         try {
-            $registration = RegistrationRequest::create([
-                'user_id'   => null,
-                'type'      => 'registration',
-                'status'    => 'pending',
-                'documents' => $documents,
-                'form_data' => $formData,
-            ]);
+            $registration = $this->fileOnce(
+                'registration',
+                null,
+                $formData['sr_code'] ?? null,
+                null,
+                $documents,
+                $formData
+            );
         } catch (\Throwable $e) {
+            report($e);
             return redirect()->back()->withErrors(['Failed to submit registration. Please try again.'])->withInput();
         }
 
@@ -171,11 +175,11 @@ class RegistrationController extends Controller
             'guardian_address_province'   => 'nullable|string|max:100',
             'guardian_address_city'       => 'nullable|string|max:100',
             'guardian_postal_code'        => 'nullable|string|max:4',
-            'vehicle_official_receipt'       => 'nullable|required_unless:vehicle_type,E-Bike|file|mimes:pdf|max:10240',
-            'vehicle_certificate_registration' => 'nullable|required_unless:vehicle_type,E-Bike|file|mimes:pdf|max:10240',
-            'vehicle_drivers_license'        => 'nullable|required_unless:vehicle_type,E-Bike|file|mimes:jpg,jpeg,png,pdf|max:10240',
-            'guardian_authorization_letter'  => 'nullable|file|mimes:pdf|max:10240',
-            'guardian_valid_id'              => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:10240',
+            'vehicle_official_receipt'       => 'nullable|required_unless:vehicle_type,E-Bike|file|mimes:pdf',
+            'vehicle_certificate_registration' => 'nullable|required_unless:vehicle_type,E-Bike|file|mimes:pdf',
+            'vehicle_drivers_license'        => 'nullable|required_unless:vehicle_type,E-Bike|file|mimes:jpg,jpeg,png,pdf',
+            'guardian_authorization_letter'  => 'nullable|file|mimes:pdf',
+            'guardian_valid_id'              => 'nullable|file|mimes:jpg,jpeg,png,pdf',
             'certify'                        => 'accepted',
         ]);
 
@@ -258,14 +262,16 @@ class RegistrationController extends Controller
         }
 
         try {
-            $additional = RegistrationRequest::create([
-                'user_id'   => $user->id,
-                'type'      => 'additional_vehicle',
-                'status'    => 'pending',
-                'documents' => $documents,
-                'form_data' => $formData,
-            ]);
+            $additional = $this->fileOnce(
+                'additional_vehicle',
+                $user,
+                $formData['sr_code'] ?? null,
+                null,
+                $documents,
+                $formData
+            );
         } catch (\Throwable $e) {
+            report($e);
             return redirect()->back()->withErrors(['Failed to submit application. Please try again.'])->withInput();
         }
 
@@ -332,11 +338,11 @@ class RegistrationController extends Controller
             'vehicle_model'  => 'nullable|string',
             // The renewal's one new document: the renewed OR. An E-Bike has
             // none to file, exactly as on the registration form.
-            'vehicle_official_receipt'         => ($vehicleType === 'E-Bike' ? 'nullable' : 'required') . '|file|mimes:pdf|max:10240',
-            'vehicle_certificate_registration' => 'nullable|file|mimes:pdf|max:10240',
-            'vehicle_drivers_license'          => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:10240',
-            'guardian_authorization_letter'    => 'nullable|file|mimes:pdf|max:10240',
-            'guardian_valid_id'                => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:10240',
+            'vehicle_official_receipt'         => ($vehicleType === 'E-Bike' ? 'nullable' : 'required') . '|file|mimes:pdf',
+            'vehicle_certificate_registration' => 'nullable|file|mimes:pdf',
+            'vehicle_drivers_license'          => 'nullable|file|mimes:jpg,jpeg,png,pdf',
+            'guardian_authorization_letter'    => 'nullable|file|mimes:pdf',
+            'guardian_valid_id'                => 'nullable|file|mimes:jpg,jpeg,png,pdf',
             'certify'                          => 'accepted',
         ]);
 
@@ -412,14 +418,16 @@ class RegistrationController extends Controller
         }
 
         try {
-            $renewal = RegistrationRequest::create([
-                'user_id'   => auth()->id(),
-                'type'      => 'renewal',
-                'status'    => 'pending',
-                'documents' => $documents,
-                'form_data' => $formData,
-            ]);
+            $renewal = $this->fileOnce(
+                'renewal',
+                auth()->user(),
+                $formData['sr_code'] ?? null,
+                $formData['plate_number'] ?? null,
+                $documents,
+                $formData
+            );
         } catch (\Throwable $e) {
+            report($e);
             return redirect()->back()->withErrors(['Failed to submit renewal. Please try again.'])->withInput();
         }
 
@@ -427,5 +435,100 @@ class RegistrationController extends Controller
         \App\Services\AdminRequestNotifier::notify($renewal);
 
         return redirect()->route('dashboard')->with('success', 'Renewal request submitted for review.');
+    }
+
+    /**
+     * The files of an application that is being replaced.
+     */
+    private function discardDocuments(RegistrationRequest $req): void
+    {
+        foreach (($req->documents ?? []) as $doc) {
+            if (! empty($doc['path'])) {
+                try {
+                    Storage::disk('public')->delete($doc['path']);
+                } catch (\Throwable $e) {
+                    // A file that cannot be deleted is no reason to refuse
+                    // the application.
+                }
+            }
+        }
+    }
+
+    /**
+     * File an application — ONCE.
+     *
+     * A student who clicks Submit more than once used to file the same
+     * application more than once, and the admin found a stack of identical
+     * rows for one person (seven of them, once). The second filing now
+     * REPLACES the first: the same pending application is refreshed with
+     * the newest form data and documents, so the panel still shows ONE
+     * application — and the student, who re-uploaded because the first
+     * attempt was refused, has not lost anything.
+     *
+     * @param  string       $type      registration | additional_vehicle | renewal
+     * @param  User|null    $user      the account, when there is one
+     * @param  string|null  $srCode    for a first-time applicant (no account yet)
+     * @param  string|null  $plate     a renewal is per vehicle, so it is matched on its plate
+     */
+    private function fileOnce(
+        string $type,
+        ?User $user,
+        ?string $srCode,
+        ?string $plate,
+        array $documents,
+        array $formData
+    ): RegistrationRequest {
+        $query = RegistrationRequest::where('status', 'pending')->where('type', $type);
+
+        if ($user) {
+            $query->where('user_id', $user->id);
+        } elseif ($srCode) {
+            $query->whereNull('user_id')->where('form_data->sr_code', $srCode);
+        } else {
+            $query = null;
+        }
+
+        $pending = null;
+
+        if ($query) {
+            $matches = $query->oldest()->get();
+
+            if ($plate !== null) {
+                // A renewal belongs to a vehicle, so it is matched on its
+                // plate: a student with two vehicles may have both in at once.
+                $matches = $matches->filter(fn ($r) => ($r->form_data['plate_number'] ?? null) === $plate);
+            }
+
+            // The newest filing wins — its documents are the freshest — and
+            // the pile-up from before this rule existed goes with it: the
+            // same filing, filed over and over, left several identical rows
+            // and they are ONE application.
+            $pending = $matches->last();
+
+            foreach ($matches->except($pending?->id) as $extra) {
+                $this->discardDocuments($extra);
+                $extra->delete();
+            }
+        }
+
+        if ($pending) {
+            // The files it held are replaced by the ones just uploaded.
+            $this->discardDocuments($pending);
+
+            $pending->update([
+                'documents' => $documents,
+                'form_data' => $formData,
+            ]);
+
+            return $pending->fresh();
+        }
+
+        return RegistrationRequest::create([
+            'user_id'   => $user?->id,
+            'type'      => $type,
+            'status'    => 'pending',
+            'documents' => $documents,
+            'form_data' => $formData,
+        ]);
     }
 }

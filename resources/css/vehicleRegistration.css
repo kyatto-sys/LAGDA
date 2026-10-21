@@ -510,6 +510,26 @@ body.is-ebike .plate-field input[readonly] {
     background: #278f43;
 }
 
+/* The button after the first click: it stands down, so a student who
+   clicks Submit again (or seven times) files ONE application. */
+.btn-submit.is-submitting,
+.btn-submit.is-submitting:hover {
+    background: #2fa84f;
+    opacity: 0.7;
+    cursor: default;
+}
+
+/* The note under a file slot that was refused: the file types that slot
+   takes, said right where the student chose the wrong file — so the other
+   uploads they have already done are not lost to a server's refusal. */
+.file-type-error {
+    display: block;
+    margin-top: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #b00;
+}
+
 /* While the form is short of something the button stays grey but stays
    clickable: pressing it is how the student asks which fields are missing,
    and the form answers by marking them and jumping to the first. */

@@ -190,7 +190,7 @@
                     <p>Upload the signed authorization letter here (PDF).</p>
                 </div>
                 <div class="upload-field">
-                    <input type="file" name="guardian_authorization_letter" accept=".pdf" form="additionalVehicleForm">
+                    <input type="file" name="guardian_authorization_letter" data-extensions="pdf" accept=".pdf" form="additionalVehicleForm">
                     <span class="upload-status"></span>
                 </div>
             </div>
@@ -201,7 +201,7 @@
                     <p>Upload the valid ID showing the 3 signature placements here (JPG or PDF).</p>
                 </div>
                 <div class="upload-field">
-                    <input type="file" name="guardian_valid_id" accept=".jpg,.jpeg,.pdf" form="additionalVehicleForm">
+                    <input type="file" name="guardian_valid_id" data-extensions="jpg,jpeg,pdf" accept=".jpg,.jpeg,.pdf" form="additionalVehicleForm">
                     <span class="upload-status"></span>
                 </div>
             </div>
@@ -232,7 +232,7 @@
                     <p>Upload the OR file here (PDF).</p>
                 </div>
                 <div class="upload-field">
-                    <input type="file" name="vehicle_official_receipt" accept=".pdf" form="additionalVehicleForm">
+                    <input type="file" name="vehicle_official_receipt" data-extensions="pdf" accept=".pdf" form="additionalVehicleForm">
                     <span class="upload-status"></span>
                 </div>
             </div>
@@ -243,7 +243,7 @@
                     <p>Upload the CR file here (PDF).</p>
                 </div>
                 <div class="upload-field">
-                    <input type="file" name="vehicle_certificate_registration" accept=".pdf" form="additionalVehicleForm">
+                    <input type="file" name="vehicle_certificate_registration" data-extensions="pdf" accept=".pdf" form="additionalVehicleForm">
                     <span class="upload-status"></span>
                 </div>
             </div>
@@ -254,7 +254,7 @@
                     <p>Upload the applicant's driver's license here (JPG or PDF).</p>
                 </div>
                 <div class="upload-field">
-                    <input type="file" name="vehicle_drivers_license" accept=".jpg,.jpeg,.pdf" form="additionalVehicleForm">
+                    <input type="file" name="vehicle_drivers_license" data-extensions="jpg,jpeg,pdf" accept=".jpg,.jpeg,.pdf" form="additionalVehicleForm">
                     <span class="upload-status"></span>
                 </div>
             </div>
@@ -440,7 +440,36 @@
             return str.replace(/\w\S*/g, (txt) => txt.charAt(0).toUpperCase() + txt.slice(1).toLowerCase());
         }
 
-        const allowedExtensions = ['png', 'jpg', 'jpeg', 'docx', 'pdf'];
+        // Every file slot knows what it takes — the same list the server
+        // holds — so a wrong file is caught HERE, while the other uploads
+        // are still chosen, instead of at the server, where the form comes
+        // back empty and the student has to do the whole thing again.
+        function allowedFor(input) {
+            return (input.dataset.extensions || 'pdf,jpg,jpeg')
+                .split(',')
+                .map(function (e) { return e.trim().toLowerCase(); });
+        }
+
+        function fileTypeMessage(input) {
+            return 'That file has to be a ' + allowedFor(input).map(function (e) { return e.toUpperCase(); }).join(' or ') + ' file.';
+        }
+
+        function showFileError(input, message) {
+            const host = input.closest('.upload-item') || input.parentElement;
+            let err = host.querySelector('.file-type-error');
+            if (!err) {
+                err = document.createElement('small');
+                err.className = 'field-error file-type-error';
+                host.appendChild(err);
+            }
+            err.textContent = message;
+        }
+
+        function clearFileError(input) {
+            const host = input.closest('.upload-item') || input.parentElement;
+            const err = host.querySelector('.file-type-error');
+            if (err) err.remove();
+        }
 
         document.querySelectorAll('input[data-titlecase]').forEach((input) => {
             input.addEventListener('input', function () {
@@ -456,9 +485,14 @@
                 const selectedFile = input.files && input.files[0];
                 if (!selectedFile) { updateUploadStatus(input); return; }
                 const extension = selectedFile.name.split('.').pop().toLowerCase();
-                if (!allowedExtensions.includes(extension)) {
-                    alert('Only PNG, JPEG, DOCX, and PDF files are allowed.');
+                if (!allowedFor(input).includes(extension)) {
+                    // The note lands right here, beside the file that was
+                    // refused — the student sees WHAT to pick instead of
+                    // losing everything they had already chosen.
                     input.value = '';
+                    showFileError(input, fileTypeMessage(input));
+                } else {
+                    clearFileError(input);
                 }
                 updateUploadStatus(input);
             });
@@ -555,6 +589,39 @@
 
         const form = document.getElementById('additionalVehicleForm');
         const submitBtn = document.getElementById('submitBtn');
+
+        // ONE CLICK, ONE APPLICATION — AND NOTHING LOST ON THE WAY.
+        form.addEventListener('submit', function (e) {
+            // A file of the wrong type is caught before anything is sent:
+            // the server's refusal would come back with an empty form, and
+            // every file would have to be chosen all over again.
+            const wrong = [];
+            document.querySelectorAll('input[type="file"][name]').forEach(function (input) {
+                const file = input.files && input.files[0];
+                if (!file) return;
+                const extension = file.name.split('.').pop().toLowerCase();
+                if (!allowedFor(input).includes(extension)) wrong.push(input);
+            });
+
+            if (wrong.length) {
+                e.preventDefault();
+                wrong.forEach(function (input) { showFileError(input, fileTypeMessage(input)); });
+                // Open the modal the file lives in, so the student SEES it.
+                const modal = wrong[0].closest('.upload-modal');
+                if (modal && modal.id) {
+                    const opener = document.querySelector('[data-modal-target="' + modal.id + '"]');
+                    if (opener) opener.click();
+                }
+                return;
+            }
+
+            // The button stands down after the first click: a student who
+            // clicked Submit seven times used to file seven applications,
+            // and the admin found seven identical rows for one person.
+            submitBtn.disabled = true;
+            submitBtn.classList.add('is-submitting');
+            submitBtn.textContent = 'Submitting…';
+        });
         form.addEventListener('keydown', function(e) { if (e.key === 'Enter') e.preventDefault(); });
 
         // Nothing here is called "required" just because the student clicked
