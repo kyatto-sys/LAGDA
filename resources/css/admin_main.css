@@ -127,11 +127,13 @@
     font-variant-numeric: tabular-nums;
 }
 
-/* The student's own photo, beside their name in the accounts list: a round
-   thumbnail that puts a face to a column of names, and the first letter
-   of the name standing in for an account that has not finished its setup
-   and has no photo yet — no broken image, no empty gap, and the column
-   keeps the same width either way. */
+/* The student's own photo, beside their name in the accounts list: a
+   SQUARE thumbnail that puts a face to a column of names, and the first
+   letter of the name standing in for an account that has not finished its
+   setup and has no photo yet — no broken image, no empty gap, and the
+   column keeps the same width either way. Square rather than round: it
+   reads as the ID photo it is, and the corners are softened just enough
+   to sit with the panels. */
 .account-cell {
     display: flex;
     align-items: center;
@@ -139,10 +141,10 @@
 }
 
 .account-avatar {
-    width: 34px;
-    height: 34px;
+    width: 40px;
+    height: 40px;
     flex-shrink: 0;
-    border-radius: 50%;
+    border-radius: 6px;
     overflow: hidden;
     display: inline-flex;
     align-items: center;
@@ -150,7 +152,7 @@
     background: #f5e8e8;
     border: 1px solid #e0c4c4;
     color: #8B0000;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 700;
 }
 
@@ -161,12 +163,12 @@
     display: block;
 }
 
-/* The same thumbnail, bigger — for the account's own page, where the photo
-   is the face of the page rather than a mark on a row. */
+/* The same square thumbnail, bigger — for the account's own page, where the
+   photo is the face of the page rather than a mark on a row. */
 .account-avatar--lg {
-    width: 56px;
-    height: 56px;
-    font-size: 20px;
+    width: 64px;
+    height: 64px;
+    font-size: 24px;
 }
 
 .account-name {

@@ -110,7 +110,7 @@
                             <td class="row-num">{{ $loop->iteration }}</td>
                             <td>
                                 {{-- The student's own photo, beside their name: a
-                                     round thumbnail, with the first letter
+                                     square thumbnail, with the first letter
                                      standing in for an account that has not
                                      finished its setup and has no photo yet. --}}
                                 <div class="account-cell">
