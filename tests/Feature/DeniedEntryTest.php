@@ -27,6 +27,16 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
+    // THE DAY IS PINNED, and it has to be. A sticker's coding day is read
+    // off its last digit (S26-405 codes on Wednesday), and a vehicle that
+    // is CODING today is turned away at the gate — so a test that scans a
+    // sticker without saying what day it is passes on four days of the
+    // week and fails on the fifth. This one is a SATURDAY, like the other
+    // gate tests: nothing codes on a weekend, so every sticker here is
+    // free to be whatever the test needs it to be. (The coding-day test
+    // below pins its own Monday.)
+    \Illuminate\Support\Carbon::setTestNow('2026-10-17 09:00:00');
+
     $this->admin = \App\Models\Admin::create([
         'name' => 'Test Admin',
         'email' => 'admin@lagda.edu',

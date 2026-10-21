@@ -108,7 +108,22 @@
                         @endphp
                         <tr class="clickable-row" data-url="{{ route('admin.manage_accounts.show', $user) }}">
                             <td class="row-num">{{ $loop->iteration }}</td>
-                            <td>{{ $user->name ?? '—' }}</td>
+                            <td>
+                                {{-- The student's own photo, beside their name: a
+                                     round thumbnail, with the first letter
+                                     standing in for an account that has not
+                                     finished its setup and has no photo yet. --}}
+                                <div class="account-cell">
+                                    <span class="account-avatar">
+                                        @if($user->photo)
+                                            <img src="{{ asset('storage/' . $user->photo) }}" alt="">
+                                        @else
+                                            {{ \Illuminate\Support\Str::of((string) ($user->name ?? '?'))->trim()->substr(0, 1)->upper() }}
+                                        @endif
+                                    </span>
+                                    <span class="account-name">{{ $user->name ?? '—' }}</span>
+                                </div>
+                            </td>
                             <td>{{ $user->email ?? '—' }}</td>
                             <td>
                                 {{-- Sticker, per vehicle, in the SAME order as the

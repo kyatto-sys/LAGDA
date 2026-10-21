@@ -196,6 +196,12 @@
             margin: 0;
         }
 
+        /* The photo heads the row, before the title. */
+        .detail-head .account-avatar {
+            order: 0;
+            flex: 0 0 auto;
+        }
+
         /* Full-basis forces badges onto their own row, below the buttons. */
         .detail-badges {
             order: 2;
@@ -421,6 +427,17 @@
                      registration, not the account. On phones it reads
                      title → badges → actions. --}}
                 <div class="detail-head">
+                    {{-- The student's own photo, in the header: on the account's
+                         own page the admin is looking AT somebody, not at a
+                         row — so the photo is bigger here than in the list. --}}
+                    <span class="account-avatar account-avatar--lg">
+                        @if($user->photo)
+                            <img src="{{ asset('storage/' . $user->photo) }}" alt="">
+                        @else
+                            {{ \Illuminate\Support\Str::of((string) ($user->name ?? '?'))->trim()->substr(0, 1)->upper() }}
+                        @endif
+                    </span>
+
                     <h2 class="page-title">Account Detail — {{ $sr }}</h2>
 
                     <div class="detail-badges">

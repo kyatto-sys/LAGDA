@@ -127,6 +127,52 @@
     font-variant-numeric: tabular-nums;
 }
 
+/* The student's own photo, beside their name in the accounts list: a round
+   thumbnail that puts a face to a column of names, and the first letter
+   of the name standing in for an account that has not finished its setup
+   and has no photo yet — no broken image, no empty gap, and the column
+   keeps the same width either way. */
+.account-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.account-avatar {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #f5e8e8;
+    border: 1px solid #e0c4c4;
+    color: #8B0000;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.account-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* The same thumbnail, bigger — for the account's own page, where the photo
+   is the face of the page rather than a mark on a row. */
+.account-avatar--lg {
+    width: 56px;
+    height: 56px;
+    font-size: 20px;
+}
+
+.account-name {
+    font-weight: 500;
+}
+
 /* "View Photo" beside the unflag. A word as well as the eye, because a photo
    and an unflag are both small grey buttons otherwise and an admin should not
    have to tell them apart to click the right one. */
