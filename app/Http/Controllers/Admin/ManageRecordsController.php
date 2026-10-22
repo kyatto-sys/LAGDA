@@ -44,7 +44,9 @@ class ManageRecordsController extends Controller
                 $query->whereDate('entry_date', $selectedDate);
             }
 
-            $records = $query->orderByDesc('entry_date')->orderByDesc('entry_time')->get();
+            // HIGH TO LOW by the sticker number, the same order the accounts
+            // list reads in; the newest entry still breaks a tie.
+            $records = $query->orderByDesc('sticker_no')->orderByDesc('entry_date')->orderByDesc('entry_time')->get();
             return view('auth.admin_manageRecords', compact('records', 'userType', 'selectedDate'));
         }
 
@@ -73,7 +75,9 @@ class ManageRecordsController extends Controller
             $query->whereDate('entry_date', $selectedDate);
         }
 
-            $records = $query->orderByDesc('entry_date')->orderByDesc('entry_time')->get();
+            // HIGH TO LOW by the sticker number, the same order the accounts
+            // list reads in; the newest entry still breaks a tie.
+            $records = $query->orderByDesc('sticker_no')->orderByDesc('entry_date')->orderByDesc('entry_time')->get();
         return view('auth.admin_manageRecords', compact('records', 'userType', 'selectedDate'));
     }
 
