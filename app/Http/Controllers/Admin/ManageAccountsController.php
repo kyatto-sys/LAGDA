@@ -61,11 +61,7 @@ class ManageAccountsController extends Controller
             ))
             ->whereHas('vehicles')
             ->with(['vehicles' => fn ($q) => $q->oldest()])
-            // HIGH TO LOW: the panel reads the newest account first —
-            // 30, 29, 28 ... down to 1 — and the sticker numbers follow
-            // the same way, so a row and its sticker always agree.
-            ->orderByDesc('sr_code')
-            ->orderByDesc('created_at')
+            ->latest()
             ->get();
 
         return view('auth.admin_accounts', compact('users'));
