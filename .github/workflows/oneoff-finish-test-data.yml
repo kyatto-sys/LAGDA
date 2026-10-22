@@ -1,0 +1,191 @@
+name: One-off — the test students, finished
+
+on:
+  push:
+    branches: ['finish-test-data']
+
+jobs:
+  finish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Finish the test data on the server
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ secrets.SSH_PORT }}
+          username: ${{ secrets.SSH_USERNAME }}
+          password: ${{ secrets.SSH_PASSWORD }}
+          key: ${{ secrets.SSH_KEY }}
+          script: |
+            APP=~/domains/bsumalvar-lagda.com/laravel-app
+            WEB=~/domains/bsumalvar-lagda.com/public_html
+            cat > /tmp/finish.php <<'PHP'
+            <?php
+            use App\Models\RegistrationRequest;
+            use App\Models\User;
+            use Illuminate\Support\Facades\Hash;
+            use Illuminate\Support\Facades\Storage;
+
+            $words = [
+                'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth',
+                'Ninth', 'Tenth', 'Eleventh', 'Twelfth', 'Thirteenth', 'Fourteenth', 'Fifteenth',
+                'Sixteenth', 'Seventeenth', 'Eighteenth', 'Nineteenth', 'Twentieth', 'Twenty-first',
+                'Twenty-second', 'Twenty-third', 'Twenty-fourth', 'Twenty-fifth', 'Twenty-sixth',
+                'Twenty-seventh', 'Twenty-eighth', 'Twenty-ninth', 'Thirtieth',
+            ];
+            $departments = ['CET', 'CTE', 'CABEIHM', 'CICS', 'CAS', 'CCJE'];
+            $PASSWORD = 'J041105d.';
+            $PHOTO = 'student_photos/default-student.png';
+
+            // 1. THE DEFAULT PICTURE, into the public disk (the deploy put
+            //    the file in the web root).
+            $source = dirname(base_path()) . '/public_html/images/default-student.png';
+            $bytes = @file_get_contents($source);
+            if ($bytes === false) {
+                echo "PHOTO SOURCE MISSING: {$source}\n";
+            } else {
+                Storage::disk('public')->put($PHOTO, $bytes);
+                echo "PHOTO STORED\n";
+            }
+
+            $records = 0;
+            $plates = 0;
+            $renamed = 0;
+            $skipped = [];
+
+            for ($n = 1; $n <= 30; $n++) {
+                $sr = sprintf('27-000%02d', $n);
+                $first = $words[$n - 1];
+                $last = 'Student';
+                $plate = sprintf('ABC%03d', $n);
+
+                // 2. THE RECORDS — the middle name, and the plate. The
+                //    printed form and the verify screen read them from here.
+                $reqs = RegistrationRequest::where('form_data->sr_code', $sr)->get();
+                foreach ($reqs as $req) {
+                    $data = $req->form_data ?? [];
+                    if (($data['first_name'] ?? '') !== $first || ($data['last_name'] ?? '') !== $last) {
+                        continue;
+                    }
+                    $dirty = false;
+                    if (($data['middle_name'] ?? '') !== 'Test') {
+                        $data['middle_name'] = 'Test';
+                        $dirty = true;
+                    }
+                    $cur = $data['plate_number'] ?? null;
+                    if ($cur !== null && $cur !== 'N/A' && $cur !== $plate) {
+                        $data['plate_number'] = $plate;
+                        $dirty = true;
+                    }
+                    if ($dirty) {
+                        $req->form_data = $data;
+                        $req->save();
+                        $records++;
+                    }
+                }
+
+                $user = User::where('sr_code', $sr)->first();
+                if (! $user) {
+                    continue;
+                }
+
+                // 3. THE ACCOUNT'S NAME.
+                $full = $first . ' Test ' . $last;
+                if ($user->name !== $full) {
+                    $user->name = $full;
+                    $renamed++;
+                }
+
+                // 4. THE VEHICLE'S PLATE. The column is UNIQUE, so a plate
+                //    somebody else already holds is left alone and reported —
+                //    one stuck plate must not stop the rest.
+                foreach ($user->vehicles as $vehicle) {
+                    $cur = $vehicle->plate_number;
+                    if ($cur === null || $cur === $plate) {
+                        continue;
+                    }
+                    try {
+                        $vehicle->plate_number = $plate;
+                        $vehicle->save();
+                        $plates++;
+                    } catch (\Throwable $e) {
+                        $skipped[] = "vehicle #{$vehicle->id} keeps {$cur} (wanted {$plate})";
+                    }
+                }
+
+                $user->save();
+            }
+
+            // 5. EVERY ACCOUNT WITHOUT ITS FIRST-TIME SETUP: the password,
+            //    the picture, and a department that alternates. The setup
+            //    stays unfinished on purpose — the student still walks into
+            //    it when they log in.
+            $set = 0;
+            $i = 0;
+            foreach (User::where('setup_completed', false)->orderBy('id')->get() as $user) {
+                $user->password = Hash::make($PASSWORD);
+                $user->photo = $PHOTO;
+                $user->department = $departments[$i % count($departments)];
+                $user->save();
+                $i++;
+                $set++;
+            }
+
+            // 6. THE INTERCHANGE OF FOURTH AND FIFTH: the SR code, the
+            //    name, the GSuite and the plate trade places. The two
+            //    UNIQUE columns go through a temporary value, or the trade
+            //    breaks halfway.
+            $a = User::where('sr_code', '27-00004')->first();
+            $b = User::where('sr_code', '27-00005')->first();
+            if ($a && $b) {
+                $a->sr_code = '27-00004-SWAP';
+                $a->save();
+                $b->sr_code = '27-00004';
+                $b->save();
+                $a->sr_code = '27-00005';
+                $a->save();
+
+                $a->email = '27-00004-SWAP@swap.local';
+                $a->save();
+                $b->email = '27-00004@g.batstate-u.edu.ph';
+                $b->save();
+                $a->email = '27-00005@g.batstate-u.edu.ph';
+                $a->save();
+
+                $name = $a->name;
+                $a->name = $b->name;
+                $b->name = $name;
+
+                $va = $a->vehicles()->oldest()->first();
+                $vb = $b->vehicles()->oldest()->first();
+                $plate = $va?->plate_number;
+                if ($va && $vb) {
+                    try {
+                        $va->plate_number = $vb->plate_number;
+                        $va->save();
+                        $vb->plate_number = $plate;
+                        $vb->save();
+                    } catch (\Throwable $e) {
+                        echo "PLATE SWAP SKIPPED\n";
+                    }
+                }
+                $a->save();
+                $b->save();
+
+                echo "SWAPPED:\n";
+                foreach ([$a, $b] as $u) {
+                    $v = $u->vehicles()->oldest()->first();
+                    echo "  {$u->sr_code}  {$u->name}  {$u->email}  plate=" . ($v?->plate_number ?? 'N/A') . "\n";
+                }
+            }
+
+            echo "ACCOUNTS RENAMED: {$renamed}\n";
+            echo "RECORDS GIVEN THE MIDDLE NAME: {$records}\n";
+            echo "VEHICLE PLATES SET TO ABCxxx: {$plates}\n";
+            echo "PLATES LEFT ALONE: " . (count($skipped) ? implode(' | ', $skipped) : 'none') . "\n";
+            echo "ACCOUNTS SET UP BY HAND: {$set}\n";
+            echo "PENDING LEFT: " . RegistrationRequest::where('status', 'pending')->count() . "\n";
+            PHP
+            cd $APP && php artisan tinker /tmp/finish.php 2>&1 | tee $WEB/finish.txt
+            # The result file is read afterwards; the next deploy's rsync
+            # clears it out of the web root.
