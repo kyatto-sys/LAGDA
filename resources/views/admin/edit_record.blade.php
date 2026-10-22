@@ -112,7 +112,13 @@
                                         <option value="Car" {{ $entryRecord->vehicle_type === 'Car' ? 'selected' : '' }}>Car</option>
                                         <option value="Motorcycle" {{ $entryRecord->vehicle_type === 'Motorcycle' ? 'selected' : '' }}>Motorcycle</option>
                                         <option value="Tricycle" {{ $entryRecord->vehicle_type === 'Tricycle' ? 'selected' : '' }}>Tricycle</option>
-                                        <option value="Others" {{ $entryRecord->vehicle_type === 'Others' ? 'selected' : '' }}>Others</option>
+                                        {{-- "Others" is not a choice any more. A record that
+                                             was filed under it keeps the option, so
+                                             editing it does not silently retype the
+                                             vehicle as a Car. --}}
+                                        @if($entryRecord->vehicle_type === 'Others')
+                                            <option value="Others" selected>Others</option>
+                                        @endif
                                     </select>
                                     <i class="fa-solid fa-chevron-down arrow"></i>
                                 </div>

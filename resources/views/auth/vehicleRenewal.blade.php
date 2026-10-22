@@ -153,7 +153,6 @@
                         <option value="Motorcycle" @selected($renewalVehicleType === 'Motorcycle')>Motorcycle</option>
                         <option value="Tricycle" @selected($renewalVehicleType === 'Tricycle')>Tricycle</option>
                         <option value="E-Bike" @selected($renewalVehicleType === 'E-Bike')>E-Bike</option>
-                        <option value="Others" @selected($renewalVehicleType === 'Others')>Others</option>
                     </select>
                     {{-- The locked dropdown still has to reach the server, and a
                          disabled select posts nothing — the shadow below carries

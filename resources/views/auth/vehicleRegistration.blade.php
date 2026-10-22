@@ -136,7 +136,6 @@
                         <option value="Motorcycle">Motorcycle</option>
                         <option value="Tricycle">Tricycle</option>
                         <option value="E-Bike">E-Bike</option>
-                        <option value="Others">Others</option>
                     </select><label>Vehicle Type <span class="ast">*</span></label></div>
                 </div>
 
