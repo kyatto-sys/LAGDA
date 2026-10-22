@@ -134,51 +134,54 @@ jobs:
                 $set++;
             }
 
-            // 6. THE INTERCHANGE OF FOURTH AND FIFTH: the SR code, the
-            //    name, the GSuite and the plate trade places. The two
-            //    UNIQUE columns go through a temporary value, or the trade
-            //    breaks halfway.
-            $a = User::where('sr_code', '27-00004')->first();
-            $b = User::where('sr_code', '27-00005')->first();
-            if ($a && $b) {
-                $a->sr_code = '27-00004-SWAP';
-                $a->save();
-                $b->sr_code = '27-00004';
-                $b->save();
-                $a->sr_code = '27-00005';
-                $a->save();
+            // 6. THE INTERCHANGE OF FOURTH AND FIFTH.
+            //
+            //    The NAME stays with the account — it is what the account is
+            //    called. The SR code, the GSuite (which IS the SR code in
+            //    email form, and what the student logs in with) and the
+            //    plate move to the other one, so the panel shows a student
+            //    whose details do not match their name.
+            //
+            //    Both of those columns are UNIQUE, so they go through a
+            //    temporary value — a straight trade breaks halfway.
+            $fourth = User::where('name', 'Fourth Test Student')->first();
+            $fifth = User::where('name', 'Fifth Test Student')->first();
+            if ($fourth && $fifth) {
+                $fourth->sr_code = 'TEMP-SWAP';
+                $fourth->save();
+                $fifth->sr_code = '27-00004';
+                $fifth->save();
+                $fourth->sr_code = '27-00005';
+                $fourth->save();
 
-                $a->email = '27-00004-SWAP@swap.local';
-                $a->save();
-                $b->email = '27-00004@g.batstate-u.edu.ph';
-                $b->save();
-                $a->email = '27-00005@g.batstate-u.edu.ph';
-                $a->save();
+                $fourth->email = 'TEMP-SWAP@swap.local';
+                $fourth->save();
+                $fifth->email = '27-00004@g.batstate-u.edu.ph';
+                $fifth->save();
+                $fourth->email = '27-00005@g.batstate-u.edu.ph';
+                $fourth->save();
 
-                $name = $a->name;
-                $a->name = $b->name;
-                $b->name = $name;
-
-                $va = $a->vehicles()->oldest()->first();
-                $vb = $b->vehicles()->oldest()->first();
-                $plate = $va?->plate_number;
-                if ($va && $vb) {
+                $vf = $fourth->vehicles()->oldest()->first();
+                $vs = $fifth->vehicles()->oldest()->first();
+                if ($vf && $vs) {
                     try {
-                        $va->plate_number = $vb->plate_number;
-                        $va->save();
-                        $vb->plate_number = $plate;
-                        $vb->save();
+                        $vf->plate_number = 'TEMP-SWAP';
+                        $vf->save();
+                        $vs->plate_number = 'ABC005';
+                        $vs->save();
+                        $vf->plate_number = 'ABC004';
+                        $vf->save();
                     } catch (\Throwable $e) {
                         echo "PLATE SWAP SKIPPED\n";
                     }
                 }
-                $a->save();
-                $b->save();
+                $fourth->save();
+                $fifth->save();
 
-                echo "SWAPPED:\n";
-                foreach ([$a, $b] as $u) {
+                echo "INTERCHANGED:\n";
+                foreach ([$fourth, $fifth] as $u) {
                     $v = $u->vehicles()->oldest()->first();
-                    echo "  {$u->sr_code}  {$u->name}  {$u->email}  plate=" . ($v?->plate_number ?? 'N/A') . "\n";
+                    echo "  {$u->name}  sr={$u->sr_code}  {$u->email}  plate=" . ($v?->plate_number ?? 'N/A') . "\n";
                 }
             }
 
