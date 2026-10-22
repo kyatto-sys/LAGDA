@@ -35,17 +35,20 @@ jobs:
             ];
             $departments = ['CET', 'CTE', 'CABEIHM', 'CICS', 'CAS', 'CCJE'];
             $PASSWORD = 'J041105d.';
-            $PHOTO = 'student_photos/default-student.png';
+            $PHOTO = 'student_photos/default-student.jpg';
 
             // 1. THE DEFAULT PICTURE, into the public disk (the deploy put
             //    the file in the web root).
-            $source = dirname(base_path()) . '/public_html/images/default-student.png';
+            $source = dirname(base_path()) . '/public_html/images/default-student.jpg';
             $bytes = @file_get_contents($source);
             if ($bytes === false) {
                 echo "PHOTO SOURCE MISSING: {$source}\n";
             } else {
                 Storage::disk('public')->put($PHOTO, $bytes);
-                echo "PHOTO STORED\n";
+                // The smaller placeholder that was there before is no longer
+                // anybody's picture.
+                Storage::disk('public')->delete('student_photos/default-student.png');
+                echo "PHOTO STORED ({$source})\n";
             }
 
             $records = 0;
