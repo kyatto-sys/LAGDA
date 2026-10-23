@@ -137,6 +137,16 @@ class SyncController extends Controller
             'deleted_vehicles'  => $deletedVehicles,
             'guest_slots'       => $guestSlots,
             'entries'           => $logEntries->concat($recordEntries)->values(),
+            // Roster TOTALS, counted from the same tables the lists above
+            // came from. The Pi compares these against its own cache after
+            // every pull: a mismatch means a HARD delete slipped past the
+            // `since` filter — a deleted row has no `updated_at` left to
+            // report, it only shows up as an absence — so instead of
+            // waiting for the daily reconcile, the next tick pulls the
+            // whole roster and drops the difference. Two integers on a
+            // request the kiosk already makes; nothing new to fetch.
+            'students_count'    => User::count(),
+            'vehicles_count'    => Vehicle::count(),
         ]);
     }
 

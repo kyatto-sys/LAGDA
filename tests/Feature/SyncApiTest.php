@@ -74,6 +74,36 @@ test('sync students respects the since filter', function () {
         ->assertJsonPath('students.0.sr_code', $new->sr_code);
 });
 
+test('sync data reports the roster totals for the pi to compare against', function () {
+    // The kiosk compares these totals with its own cache after every pull:
+    // a mismatch means a hard delete slipped past the `since` filter (a
+    // deleted row has no updated_at left to report), and the next tick
+    // pulls the whole roster instead of waiting for the daily reconcile.
+    $user = User::factory()->create();
+    Vehicle::factory()->create(['user_id' => $user->id]);
+
+    $this->getJson('/api/sync/data?token=' . $this->token)
+        ->assertOk()
+        ->assertJsonPath('students_count', 1)
+        ->assertJsonPath('vehicles_count', 1);
+});
+
+test('sync counts stay whole when the since filter trims the list', function () {
+    // The count is the roster TOTAL, not the size of this answer: an
+    // incremental pull lists only what changed, and it is the "everyone"
+    // number that lets the Pi notice who went missing.
+    $old = User::factory()->create();
+    \Illuminate\Support\Facades\DB::table('users')
+        ->where('id', $old->id)
+        ->update(['updated_at' => now()->subDays(2)]);
+
+    $since = now()->subDay()->toIso8601String();
+    $this->getJson('/api/sync/data?since=' . urlencode($since) . '&token=' . $this->token)
+        ->assertOk()
+        ->assertJsonCount(0, 'students')
+        ->assertJsonPath('students_count', 1);
+});
+
 test('sync students respects the since filter for guest slots', function () {
     $slot = GuestSlot::create([
         'slot_code'  => 'GUEST-001',
