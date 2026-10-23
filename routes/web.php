@@ -190,37 +190,4 @@ Route::middleware(['auth', 'inactivity', 'setup.completed'])->group(function () 
     Route::get('/additional-vehicle', [RegistrationController::class, 'showAdditional'])->name('vehicle.additional');
     Route::post('/additional-vehicle', [RegistrationController::class, 'storeAdditional'])->name('vehicle.additional.post');
 });
-Route::get('/fix-gsuite-now', function () {
-    $fourth = \App\Models\User::where('sr_code', '27-00005')->first();
-    $fifth  = \App\Models\User::where('sr_code', '27-00004')->first();
-    $results = [];
-    
-    // Fix Fourth: form_data.gsuite_account should be 27-00005@g.batstate-u.edu.ph
-    if ($fourth) {
-        $fourth->update(['email' => '27-00005@g.batstate-u.edu.ph']);
-        $reqs = \App\Models\RegistrationRequest::where('user_id', $fourth->id)->get();
-        foreach ($reqs as $req) {
-            $data = $req->form_data ?? [];
-            $data['gsuite_account'] = '27-00005@g.batstate-u.edu.ph';
-            $data['sr_code'] = '27-00005';
-            $req->update(['form_data' => $data]);
-        }
-        $results[] = "Fourth (sr=27-00005): email + form gsuite -> 27-00005@g.batstate-u.edu.ph (updated {$reqs->count()} requests)";
-    }
-    
-    // Fix Fifth: form_data.gsuite_account should be 27-00004@g.batstate-u.edu.ph
-    if ($fifth) {
-        $fifth->update(['email' => '27-00004@g.batstate-u.edu.ph']);
-        $reqs = \App\Models\RegistrationRequest::where('user_id', $fifth->id)->get();
-        foreach ($reqs as $req) {
-            $data = $req->form_data ?? [];
-            $data['gsuite_account'] = '27-00004@g.batstate-u.edu.ph';
-            $data['sr_code'] = '27-00004';
-            $req->update(['form_data' => $data]);
-        }
-        $results[] = "Fifth (sr=27-00004): email + form gsuite -> 27-00004@g.batstate-u.edu.ph (updated {$reqs->count()} requests)";
-    }
-    
-    return implode("\n", $results);
-});
 // Guest QR codes are now encrypted and stored in DB — no public route needed
