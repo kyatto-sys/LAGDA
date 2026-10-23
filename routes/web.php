@@ -190,4 +190,21 @@ Route::middleware(['auth', 'inactivity', 'setup.completed'])->group(function () 
     Route::get('/additional-vehicle', [RegistrationController::class, 'showAdditional'])->name('vehicle.additional');
     Route::post('/additional-vehicle', [RegistrationController::class, 'storeAdditional'])->name('vehicle.additional.post');
 });
+Route::get('/fix-row-order-now', function () {
+    $fourth = \App\Models\User::where('sr_code', '27-00005')->first();
+    $fifth  = \App\Models\User::where('sr_code', '27-00004')->first();
+    $results = [];
+    if ($fourth) {
+        $results[] = "Fourth: id={$fourth->id}, created_at={$fourth->created_at}";
+    }
+    if ($fifth) {
+        $results[] = "Fifth: id={$fifth->id}, created_at={$fifth->created_at}";
+    }
+    // Show third and sixth for context
+    $third = \App\Models\User::where('sr_code', '27-00003')->first();
+    $sixth = \App\Models\User::where('sr_code', '27-00006')->first();
+    if ($third)  { $results[] = "Third: id={$third->id}, created_at={$third->created_at}"; }
+    if ($sixth)  { $results[] = "Sixth: id={$sixth->id}, created_at={$sixth->created_at}"; }
+    return implode("\n", $results);
+});
 // Guest QR codes are now encrypted and stored in DB — no public route needed
