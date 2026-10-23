@@ -71,13 +71,29 @@
         <div class="main">
             <div class="card">
                 <h2>Update Admin Account</h2>
- 
+
+                {{-- CONSISTENT FEEDBACK: whatever happens on save, a banner
+                     answers — green for what was saved, red for what was
+                     not (wrong current password, weak password, nothing
+                     submitted). Silence is not an outcome here. --}}
+                @if(session('success'))
+                    <div class="alert-success">{{ session('success') }}</div>
+                @elseif(session('error'))
+                    <div class="alert-error">{{ session('error') }}</div>
+                @elseif($errors->any())
+                    <div class="alert-error">
+                        @foreach($errors->all() as $msg)
+                            {{ $msg }}<br>
+                        @endforeach
+                    </div>
+                @endif
+
                 <form method="POST" action="{{ route('admin.update_password.post') }}">
                     @csrf
-    
+
                     <div class="input-group">
                         <label>New Username</label>
-                        <input type="text" name="username" placeholder="">
+                        <input type="text" name="username" placeholder="" value="{{ old('username') }}">
                     </div>
 
                     <div class="input-group">
