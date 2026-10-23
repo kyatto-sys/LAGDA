@@ -25,6 +25,10 @@ class PasswordController extends Controller
     }
 
     // ACTION: save the guard's updated name and/or password.
+    // SAME FEEDBACK RULE as the admin's Update Password page: every outcome
+    // answers back — what was saved is named exactly, and a failed password
+    // change says the password was NOT updated. A submit that carries
+    // nothing is not a success — it is told so.
     public function update(Request $request)
     {
         $guard = auth('guard')->user();
@@ -34,15 +38,22 @@ class PasswordController extends Controller
             'new_password' => ['nullable', 'confirmed', StrongPassword::rule()],
         ]);
 
-        if ($request->filled('new_password')) {
+        $changingPassword = $request->filled('new_password');
+        $changingName     = $request->filled('name');
+
+        if (!$changingPassword && !$changingName) {
+            return back()->with('error', 'Nothing was saved — enter a new name or password first.');
+        }
+
+        if ($changingPassword) {
             $request->validate([
                 'current_password' => 'required|string',
             ]);
 
             if (!Hash::check($request->current_password, $guard->password)) {
                 return back()->withErrors([
-                    'current_password' => 'Current password is incorrect.',
-                ])->with('error', 'Current password is incorrect.');
+                    'current_password' => 'The current password is incorrect.',
+                ])->with('error', 'Password was NOT updated — the current password you entered is incorrect.');
             }
 
             // A guard must not stay signed in on a password somebody else
@@ -50,10 +61,16 @@ class PasswordController extends Controller
             $guard->update(['password' => Hash::make($request->new_password)]);
         }
 
-        if ($request->filled('name')) {
+        if ($changingName) {
             $guard->update(['name' => $request->name]);
         }
 
-        return back()->with('success', 'Account updated successfully.');
+        // Name exactly what was saved, so the guard is never left guessing
+        // whether the password change went through.
+        $what = $changingPassword && $changingName
+            ? 'Name and password'
+            : ($changingPassword ? 'Password' : 'Name');
+
+        return back()->with('success', "{$what} updated successfully.");
     }
 }
