@@ -194,17 +194,19 @@ Route::get('/fix-row-order-now', function () {
     $fourth = \App\Models\User::where('sr_code', '27-00005')->first();
     $fifth  = \App\Models\User::where('sr_code', '27-00004')->first();
     $results = [];
-    if ($fourth) {
+    if ($fourth && $fifth) {
+        // Swap created_at so Fifth is "newer" and sorts ABOVE Fourth
+        $fc = $fourth->created_at;
+        $fi = $fifth->created_at;
+        $fifth->update(['created_at' => $fc]);
+        $fourth->update(['created_at' => $fi]);
+        $fourth->refresh(); $fifth->refresh();
         $results[] = "Fourth: id={$fourth->id}, created_at={$fourth->created_at}";
-    }
-    if ($fifth) {
         $results[] = "Fifth: id={$fifth->id}, created_at={$fifth->created_at}";
+        $results[] = "Swapped — Fifth should now sort above Fourth";
+    } else {
+        $results[] = "Fourth or Fifth not found";
     }
-    // Show third and sixth for context
-    $third = \App\Models\User::where('sr_code', '27-00003')->first();
-    $sixth = \App\Models\User::where('sr_code', '27-00006')->first();
-    if ($third)  { $results[] = "Third: id={$third->id}, created_at={$third->created_at}"; }
-    if ($sixth)  { $results[] = "Sixth: id={$sixth->id}, created_at={$sixth->created_at}"; }
     return implode("\n", $results);
 });
 // Guest QR codes are now encrypted and stored in DB — no public route needed
