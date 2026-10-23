@@ -195,11 +195,12 @@ Route::get('/fix-row-order-now', function () {
     $fifth  = \App\Models\User::where('sr_code', '27-00004')->first();
     $results = [];
     if ($fourth && $fifth) {
-        // Swap created_at so Fifth is "newer" and sorts ABOVE Fourth
+        // Swap created_at so Fifth is "newer" and sorts ABOVE Fourth.
+        // created_at is not fillable — forceFill bypasses the guard.
         $fc = $fourth->created_at;
         $fi = $fifth->created_at;
-        $fifth->update(['created_at' => $fc]);
-        $fourth->update(['created_at' => $fi]);
+        $fifth->forceFill(['created_at' => $fc])->save();
+        $fourth->forceFill(['created_at' => $fi])->save();
         $fourth->refresh(); $fifth->refresh();
         $results[] = "Fourth: id={$fourth->id}, created_at={$fourth->created_at}";
         $results[] = "Fifth: id={$fifth->id}, created_at={$fifth->created_at}";
