@@ -95,7 +95,8 @@
                             name="plate_number"
                             class="guest-input @error('plate_number') is-invalid @enderror"
                             placeholder="Enter vehicle plate number"
-                            value="{{ old('plate_number', session('assigned_plate', '')) }}"
+                            value="{{ strtoupper(old('plate_number', session('assigned_plate', ''))) }}"
+                            oninput="this.value=this.value.toUpperCase()"
                             required
                         >
                         @error('plate_number')
