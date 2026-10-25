@@ -10,12 +10,14 @@
     background-color: #efefef;
 }
 
-/* A page whose only content is one card (e.g. Update Admin Account): hold it
-   in the middle of the space under the header instead of pinning it to the
-   top padding. Auto margins centre it when it fits and fall back to normal
-   flow when the form is taller than the screen — align-items:center alone
-   would push the top of a tall form out of reach. */
-.main--centered > .card { margin-block: auto; }
+/* A page whose only content is one card (Update Admin Account, Guard
+   Account): hold it in the middle of the space under the header instead of
+   pinning it to the top padding. Auto margins centre it when it fits and
+   fall back to normal flow when the form is taller than the screen —
+   align-items:center alone would push the top of a tall form out of
+   reach. */
+.main--centered > .card,
+.main--centered > .account-form-wrap { margin-block: auto; }
 
 .card {
     background: #ffffff;

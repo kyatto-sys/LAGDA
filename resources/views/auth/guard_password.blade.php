@@ -86,7 +86,7 @@
 
 @include('partials.guard_sidebar')
 
-        <div class="main">
+        <div class="main main--centered">
             <div class="account-form-wrap">
 
                 @if(session('success'))
