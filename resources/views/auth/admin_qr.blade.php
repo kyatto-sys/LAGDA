@@ -78,6 +78,7 @@
                             class="guest-input @error('guest_name') is-invalid @enderror"
                             placeholder="Enter guest full name"
                             value="{{ old('guest_name', session('assigned_name', '')) }}"
+                            data-titlecase
                             required
                         >
                         @error('guest_name')
@@ -463,6 +464,21 @@
             infoBox.style.display = 'block';
         }
     @endif
+    // Guest names are typed on the spot, often one-handed. Capitalise each
+    // word as it is entered so the admin never has to hold Shift (the same
+    // rule the student forms use), keeping the caret where it was.
+    function toTitleCase(str) {
+        return str.replace(/\w\S*/g, (txt) => txt.charAt(0).toUpperCase() + txt.slice(1).toLowerCase());
+    }
+
+    document.querySelectorAll('input[data-titlecase]').forEach((input) => {
+        input.addEventListener('input', function () {
+            const start = this.selectionStart;
+            const end = this.selectionEnd;
+            this.value = toTitleCase(this.value);
+            this.setSelectionRange(start, end);
+        });
+    });
     </script>
 
     @include('partials.print_pdf')
