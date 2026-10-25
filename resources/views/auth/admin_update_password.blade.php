@@ -68,7 +68,7 @@
 @include('partials.admin_sidebar')
  
         <!-- Main Content -->
-        <div class="main">
+        <div class="main main--centered">
             <div class="card">
                 <h2>Update Admin Account</h2>
 
