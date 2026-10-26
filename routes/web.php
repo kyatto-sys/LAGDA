@@ -62,9 +62,27 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     // Protected
     Route::middleware(['auth.admin'])->group(function () {
-        // TEMP: one-off consistency report of sticker_number vs
-        // qr_sticker_number across all vehicles. Removed right after.
-        Route::get('/tmp/sticker-sync', function () {
+        // TEMP: sticker/qr-sticker consistency report, with optional
+        // ?fix=<vehicleId> regenerating that vehicle's QR against its
+        // CURRENT sticker (the exact same code the student page runs).
+        // Removed right after the legacy row is settled.
+        Route::get('/tmp/sticker-sync', function (\Illuminate\Http\Request $r) {
+            if ($fixId = $r->query('fix')) {
+                $v = \App\Models\Vehicle::findOrFail($fixId);
+                $user = $v->user;
+                $qrData = \Illuminate\Support\Facades\Crypt::encryptString($user->sr_code . '|' . $v->sticker_number);
+                $svg = (new \Endroid\QrCode\Builder\Builder(
+                    data: $qrData,
+                    writer: \Endroid\QrCode\Writer\SvgWriter::class,
+                    size: 200,
+                ))->build();
+                $v->update([
+                    'qr_code'           => $svg->getString(),
+                    'qr_sticker_number' => $v->sticker_number,
+                    'qr_payload'        => $qrData,
+                ]);
+            }
+
             $vehicles = \App\Models\Vehicle::select('id', 'user_id', 'sticker_number', 'qr_sticker_number', 'qr_payload')->get();
 
             $match    = collect();
@@ -93,7 +111,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 'qr_not_yet_built'=> $noQrYet->count(),
                 'no_sticker_yet'  => $noSticker->count(),
                 'MISMATCHED'      => $mismatch->values(),
-                'qr_not_yet_list' => $noQrYet->values(),
+                'fixed_id'        => $fixId,
             ]);
         });
 
