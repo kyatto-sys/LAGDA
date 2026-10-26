@@ -19,8 +19,19 @@
                 <h1 class="form-title">Vehicle Registration</h1>
             </div>
 
-            <form id="vehicleRegistrationForm" method="POST" action="{{ route('vehicle.register.post') }}" enctype="multipart/form-data" novalidate>
+            <form id="vehicleRegistrationForm" method="POST" action="{{ route('vehicle.register.post') }}" enctype="multipart/form-data" novalidate autocomplete="off">
                 @csrf
+
+                {{-- BROWSER AUTOFILL IS REFUSED HERE. This form is a
+                     hybrid (SR code, G-Suite address, guardian block and
+                     documents) — no browser "address profile" matches it,
+                     so its suggestions only contaminated fields: street
+                     text landing in the SR code, saved emails over the
+                     G-Suite field, a suggestion dropdown parked over
+                     inputs the student was about to edit. Every address-
+                     shaped input below says autocomplete="off" as well,
+                     because Chrome weighs the input's own attribute over
+                     the form's. --}}
 
                 <p class="required-notice">Fields marked with <span class="ast">*</span> are required.</p>
 
@@ -33,19 +44,23 @@
 
                 <h2 class="section-title">Personal Information</h2>
                 <div class="row row-4">
-                    <div class="float-field"><input type="text" name="first_name" placeholder=" " value="{{ old('first_name') }}" data-titlecase oninput="this.value=this.value.replace(/[0-9]/g,'')"><label>First Name <span class="ast">*</span></label></div>
-                    <div class="float-field"><input type="text" name="middle_name" placeholder=" " value="{{ old('middle_name') }}" data-titlecase oninput="this.value=this.value.replace(/[0-9]/g,'')"><label>Middle Name</label></div>
-                    <div class="float-field"><input type="text" name="last_name" placeholder=" " value="{{ old('last_name') }}" data-titlecase oninput="this.value=this.value.replace(/[0-9]/g,'')"><label>Last Name <span class="ast">*</span></label></div>
-                    <div class="float-field"><input id="sr_code" type="text" name="sr_code" placeholder=" " value="{{ old('sr_code') }}" inputmode="numeric" pattern="^\d{2}-\d{5}$" maxlength="8" title="Format: 23-67240" oninput="formatSrCode(this)"><label>SR-Code <span class="ast">*</span></label></div>
+                    <div class="float-field"><input type="text" name="first_name" placeholder=" " value="{{ old('first_name') }}" autocomplete="off" data-titlecase oninput="this.value=this.value.replace(/[0-9]/g,'')"><label>First Name <span class="ast">*</span></label></div>
+                    <div class="float-field"><input type="text" name="middle_name" placeholder=" " value="{{ old('middle_name') }}" autocomplete="off" data-titlecase oninput="this.value=this.value.replace(/[0-9]/g,'')"><label>Middle Name</label></div>
+                    <div class="float-field"><input type="text" name="last_name" placeholder=" " value="{{ old('last_name') }}" autocomplete="off" data-titlecase oninput="this.value=this.value.replace(/[0-9]/g,'')"><label>Last Name <span class="ast">*</span></label></div>
+                    <div class="float-field"><input id="sr_code" type="text" name="sr_code" placeholder=" " value="{{ old('sr_code') }}" autocomplete="off" inputmode="numeric" pattern="^\d{2}-\d{5}$" maxlength="8" title="Format: 23-67240" oninput="formatSrCode(this)"><label>SR-Code <span class="ast">*</span></label></div>
                 </div>
 
                 <div class="row row-2">
-                    <div class="float-field"><input type="email" name="gsuite_account" placeholder=" " value="{{ old('gsuite_account') }}" autocomplete="email"><label>Gsuite Account <span class="ast">*</span></label></div>
-                    <div class="float-field"><input type="text" name="contact_number" placeholder=" " value="{{ old('contact_number') }}" inputmode="numeric" pattern="\d{11}" maxlength="11" title="Exactly 11 digits (e.g. 09171234567)" oninput="this.setCustomValidity(''); this.value=this.value.replace(/\D/g,'').slice(0,11)" oninvalid="this.setCustomValidity('Contact number must be exactly 11 digits (e.g. 09171234567).')"><label>Contact Number <span class="ast">*</span></label></div>
+                    {{-- autocomplete="off" (replacing "email"): Chrome parked its
+                         autofill dropdown on this field — clicking it only lit
+                         the suggestion list, not a caret, so the field read as
+                         frozen while every other field accepted edits. --}}
+                    <div class="float-field"><input type="email" name="gsuite_account" placeholder=" " value="{{ old('gsuite_account') }}" autocomplete="off"><label>Gsuite Account <span class="ast">*</span></label></div>
+                    <div class="float-field"><input type="text" name="contact_number" placeholder=" " value="{{ old('contact_number') }}" autocomplete="off" inputmode="numeric" pattern="\d{11}" maxlength="11" title="Exactly 11 digits (e.g. 09171234567)" oninput="this.setCustomValidity(''); this.value=this.value.replace(/\D/g,'').slice(0,11)" oninvalid="this.setCustomValidity('Contact number must be exactly 11 digits (e.g. 09171234567).')"><label>Contact Number <span class="ast">*</span></label></div>
                 </div>
 
                 <div class="row row-1">
-                    <div class="float-field"><input type="text" name="full_address_street" placeholder=" " value="{{ old('full_address_street') }}" data-titlecase><label>Street / House No., Barangay <span class="ast">*</span></label></div>
+                    <div class="float-field"><input type="text" name="full_address_street" placeholder=" " value="{{ old('full_address_street') }}" autocomplete="off" data-titlecase><label>Street / House No., Barangay <span class="ast">*</span></label></div>
                 </div>
 
                 <div class="address-group">
@@ -508,17 +523,23 @@
         function formatGsuiteAccount(el) {
             const rawValue = (el.value || '').trim().toLowerCase();
 
+            let target;
             if (!rawValue) {
-                el.value = '';
-                return;
+                target = '';
+            } else if (rawValue.endsWith(gsuiteDomain)) {
+                target = rawValue;
+            } else {
+                target = rawValue.replace(/@.*$/, '') + gsuiteDomain;
             }
 
-            if (rawValue.endsWith(gsuiteDomain)) {
-                el.value = rawValue;
-                return;
+            // Only write when the value actually changes. Rewriting the same
+            // string on every keystroke dragged the caret to the end, so a
+            // field that already held a full autofilled address could not be
+            // edited in the middle — typing anywhere teleported the caret and
+            // the edit landed at the tail (the frozen-GSuite report).
+            if (target !== el.value) {
+                el.value = target;
             }
-
-            el.value = rawValue.replace(/@.*$/, '') + gsuiteDomain;
         }
 
         function ensureGsuiteDomain(el) {
@@ -560,10 +581,12 @@
         function formatSrCode(el){
             // keep only digits, limit to 7 (2 + 5)
             let v = el.value.replace(/\D/g,'').slice(0,7);
-            if(v.length > 2){
-                el.value = v.slice(0,2) + '-' + v.slice(2);
-            } else {
-                el.value = v;
+            // Compose the dashed form and write it back only when it actually
+            // differs — a same-string rewrite dragged the caret to the tail
+            // and broke editing in the middle of an autofilled code.
+            const target = v.length > 2 ? v.slice(0,2) + '-' + v.slice(2) : v;
+            if (target !== el.value) {
+                el.value = target;
             }
         }
 
