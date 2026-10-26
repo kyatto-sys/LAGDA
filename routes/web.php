@@ -62,59 +62,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     // Protected
     Route::middleware(['auth.admin'])->group(function () {
-        // TEMP: sticker/qr-sticker consistency report, with optional
-        // ?fix=<vehicleId> regenerating that vehicle's QR against its
-        // CURRENT sticker (the exact same code the student page runs).
-        // Removed right after the legacy row is settled.
-        Route::get('/tmp/sticker-sync', function (\Illuminate\Http\Request $r) {
-            if ($fixId = $r->query('fix')) {
-                $v = \App\Models\Vehicle::findOrFail($fixId);
-                $user = $v->user;
-                $qrData = \Illuminate\Support\Facades\Crypt::encryptString($user->sr_code . '|' . $v->sticker_number);
-                $svg = (new \Endroid\QrCode\Builder\Builder(
-                    data: $qrData,
-                    writer: new \Endroid\QrCode\Writer\SvgWriter(),
-                    size: 200,
-                ))->build();
-                $v->update([
-                    'qr_code'           => $svg->getString(),
-                    'qr_sticker_number' => $v->sticker_number,
-                    'qr_payload'        => $qrData,
-                ]);
-            }
-
-            $vehicles = \App\Models\Vehicle::select('id', 'user_id', 'sticker_number', 'qr_sticker_number', 'qr_payload')->get();
-
-            $match    = collect();
-            $mismatch = collect();
-            $noQrYet  = collect();
-            $noSticker = collect();
-
-            foreach ($vehicles as $v) {
-                if (empty($v->sticker_number)) {
-                    $noSticker->push(['id' => $v->id, 'user_id' => $v->user_id]);
-                } elseif (empty($v->qr_sticker_number)) {
-                    $noQrYet->push(['id' => $v->id, 'user_id' => $v->user_id, 'sticker' => $v->sticker_number]);
-                } elseif ($v->qr_sticker_number === $v->sticker_number) {
-                    $match->push(['id' => $v->id]);
-                } else {
-                    $mismatch->push([
-                        'id' => $v->id, 'user_id' => $v->user_id,
-                        'sticker' => $v->sticker_number, 'qr_stamp' => $v->qr_sticker_number,
-                    ]);
-                }
-            }
-
-            return response()->json([
-                'total_vehicles'  => $vehicles->count(),
-                'consistent'      => $match->count(),
-                'qr_not_yet_built'=> $noQrYet->count(),
-                'no_sticker_yet'  => $noSticker->count(),
-                'MISMATCHED'      => $mismatch->values(),
-                'fixed_id'        => $fixId,
-            ]);
-        });
-
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/accounts', [ManageAccountsController::class, 'index'])->name('manage_accounts');
         Route::get('/accounts/{user}', [ManageAccountsController::class, 'show'])->name('manage_accounts.show');
