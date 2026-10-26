@@ -62,15 +62,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     // Protected
     Route::middleware(['auth.admin'])->group(function () {
-        // TEMP: one-off live check of the ZeroBounce-backed G-Suite rule —
-        // verdicts for a real and a fake mailbox. Removed right after.
-        Route::get('/tmp/mailbox-check', fn (\Illuminate\Http\Request $r) =>
-            response()->json([
-                'email'             => $r->query('email'),
-                'verdict'           => \App\Services\GsuiteMailbox::exists($r->query('email')),
-                'key_configured'    => (bool) config('services.zerobounce.key'),
-            ]));
-
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/accounts', [ManageAccountsController::class, 'index'])->name('manage_accounts');
         Route::get('/accounts/{user}', [ManageAccountsController::class, 'show'])->name('manage_accounts.show');
