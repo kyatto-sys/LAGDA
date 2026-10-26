@@ -20,6 +20,14 @@ use Illuminate\Support\Facades\Cache;
 // the probe is the SAME question any mail server answers before it even
 // accepts a message.
 //
+// Some web hosts forbid their servers from even ASKING that question —
+// outbound SMTP (port 25) is barred on shared plans like Hostinger's,
+// which is exactly the situation this project runs into: the probe
+// times out and no verdict ever arrives. So when a ZeroBounce key is
+// configured, the question goes to them instead: they perform the same
+// RCPT answer on their own network and report the verdict over plain
+// HTTPS. A free account carries the few new registrations a month.
+//
 // Failing to answer is not a verdict. A network hiccup, a 4xx or any
 // 5xx that is NOT clearly "user unknown" leaves the answer UNKNOWN and
 // the approval proceeds — a flaky network must never block a student.
@@ -75,19 +83,25 @@ class GsuiteMailbox
             return self::$fake[$email] ?? null;
         }
 
-        // Tests must never open sockets: the verdict comes from fake()
-        // alone (handled above) and anything else counts as UNKNOWN.
-        if (app()->environment('testing')) {
-            return null;
-        }
-
         $key = 'gsuite_mailbox_' . md5($email);
         $cached = Cache::get($key);
         if ($cached !== null) {
             return $cached === 'unknown' ? null : (bool) $cached;
         }
 
-        $verdict = self::probe($email);
+        // With a ZeroBounce key the verdict comes from them (their network
+        // can ask the same RCPT question even where our host cannot);
+        // without one, the mail servers are asked directly. Tests never
+        // open SMTP sockets — a keyless testing run counts as UNKNOWN,
+        // while key-backed tests exercise the ZeroBounce reader through
+        // the faked HTTP layer.
+        if (config('services.zerobounce.key')) {
+            $verdict = self::viaZeroBounce($email);
+        } elseif (app()->environment('testing')) {
+            $verdict = null;
+        } else {
+            $verdict = self::probe($email);
+        }
 
         if ($verdict === true) {
             Cache::put($key, true, now()->addMinutes(self::CACHE_TRUE_MINUTES));
@@ -98,6 +112,49 @@ class GsuiteMailbox
         }
 
         return $verdict;
+    }
+
+    /**
+     * The ZeroBounce answer: their server does the mailbox check and
+     * replies with a status word. Read as verdicts the same way the SMTP
+     * replies are: "valid" means the mailbox exists; "invalid" means it
+     * does NOT — but only when their sub-status says the MAILBOX itself
+     * is at fault (not the domain, a suppression list or their own
+     * uncertainty, which all stay UNKNOWN). Anything unreadable is
+     * UNKNOWN — a checker outage must never block a student.
+     */
+    private static function viaZeroBounce(string $email): ?bool
+    {
+        try {
+            $resp = \Illuminate\Support\Facades\Http::timeout(20)
+                ->get('https://api.zerobounce.net/v2/validate', [
+                    'api_key' => config('services.zerobounce.key'),
+                    'email'   => $email,
+                ]);
+        } catch (\Throwable) {
+            return null; // unreachable — no verdict, approval proceeds
+        }
+
+        if (!$resp->successful()) {
+            return null;
+        }
+
+        $status = strtolower((string) $resp->json('status'));
+        $sub    = strtolower((string) $resp->json('sub_status'));
+
+        if ($status === 'valid') {
+            return true;
+        }
+
+        if ($status === 'invalid') {
+            // The mailbox genuinely does not exist / cannot receive mail.
+            if (in_array($sub, ['mailbox_not_found', 'bad_mailbox', 'email_disabled'], true)) {
+                return false;
+            }
+            return null; // invalid for some other reason — stay UNKNOWN
+        }
+
+        return null;
     }
 
     /**

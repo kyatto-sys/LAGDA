@@ -28,7 +28,10 @@ beforeEach(function () {
 
     // Tests never open SMTP sockets — verdicts come from GsuiteMailbox::fake()
     // only, and the override is cleared here so no map leaks between tests.
+    // The ZeroBounce config is reset too, so no file above this one leaves
+    // a key behind that would push the approvals into real HTTP calls.
     \App\Services\GsuiteMailbox::fake(null);
+    config(['services.zerobounce.key' => null]);
 });
 
 test('a request whose plate is already registered opens with the reason in a dialog', function () {

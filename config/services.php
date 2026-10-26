@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    // ZEROBOUNCE — the G-Suite mailbox checker's answer when the web host
+    // forbids direct SMTP probes (its shared servers cannot open port 25).
+    // ZeroBounce performs the same check on its own network over plain
+    // HTTPS and reports whether the mailbox exists. A free account covers
+    // the few new registrations a month; no key means the checker silently
+    // falls back to asking the mail servers itself.
+    'zerobounce' => [
+        'key' => env('ZEROBOUNCE_API_KEY'),
+    ],
+
 ];
