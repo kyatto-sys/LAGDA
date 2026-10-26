@@ -65,6 +65,22 @@ class ApprovalBlocker
             }
         }
 
+        // 2. NO ACCOUNT WITHOUT A REAL INBOX. When the account this request
+        //    belongs to cannot be found anywhere, the approval would CREATE
+        //    it — and every email it would ever receive (the credentials,
+        //    the expiry reminders) goes to the G-Suite address the student
+        //    filed. An inbox the mail server swears does not exist means
+        //    every one of those dies silently, so the account is never
+        //    brought into existence. UNKNOWN (network trouble, an address
+        //    in another domain) lets the approval proceed — only a mail
+        //    server's explicit "this mailbox does not exist" refuses.
+        //
+        //    NOTE this rule only guards NEW accounts. Everything already in
+        //    the system — vehicles and all — stays exactly where it is.
+        if (!$user && $gsuite && \App\Services\GsuiteMailbox::exists($gsuite) === false) {
+            return "The G-Suite email \"{$gsuite}\" is not a real mailbox — the university cannot receive mail at that address. No account was created. Correct the student's email or reject this application.";
+        }
+
         // 3. TWO VEHICLES IS THE CAP. The vehicle the application is about
         //    does not count against it: a plate finds that vehicle, and an
         //    e-bike — which has no plate at all — is found by its type.
