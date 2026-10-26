@@ -276,20 +276,20 @@ test('admin can deactivate and activate a user', function () {
     expect($user->fresh()->is_active)->toBeTrue();
 });
 
-test('admin can update vehicle sticker number', function () {
+test('manual sticker editing is retired — no route issues sticker edits', function () {
     $user = User::factory()->create(['sr_code' => '23-22222']);
     $vehicle = Vehicle::factory()->create([
         'user_id' => $user->id,
         'sticker_number' => 'S26-100',
     ]);
 
-    $this->post(route('admin.manage_accounts.sticker', $user), [
-        'sticker_number' => 'S26-200',
-        'vehicle_id' => $vehicle->id,
-    ])->assertSessionHas('success');
+    // Stickers are issued incrementally at approval only (S{year}-XXX,
+    // VerifyDocumentController) and never edited by hand — the named route
+    // must not exist at all.
+    expect(fn () => route('admin.manage_accounts.sticker', $user))
+        ->toThrow(InvalidArgumentException::class);
 
-    expect($vehicle->fresh()->sticker_number)->toBe('S26-200');
-    expect($user->fresh()->sticker_no)->toBe('S26-200');
+    expect($vehicle->fresh()->sticker_number)->toBe('S26-100');
 });
 
 test('admin can manage entry records', function () {

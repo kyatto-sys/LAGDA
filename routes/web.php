@@ -69,7 +69,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/accounts/{user}/download', [ManageAccountsController::class, 'download'])->name('manage_accounts.download');
         Route::post('/accounts/{user}/deactivate', [ManageAccountsController::class, 'deactivate'])->name('manage_accounts.deactivate');
         Route::post('/accounts/{user}/activate', [ManageAccountsController::class, 'activate'])->name('manage_accounts.activate');
-        Route::post('/accounts/{user}/sticker', [ManageAccountsController::class, 'updateSticker'])->name('manage_accounts.sticker');
         Route::delete('/accounts/{user}/vehicles/{vehicle}', [ManageAccountsController::class, 'destroyVehicle'])->name('manage_accounts.destroy_vehicle');
         Route::delete('/accounts/{user}', [ManageAccountsController::class, 'destroy'])->name('manage_accounts.destroy');
         Route::get('/verify', [VerifyDocumentController::class, 'index'])->name('verify_document');

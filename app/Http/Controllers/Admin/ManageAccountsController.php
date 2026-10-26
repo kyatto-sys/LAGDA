@@ -407,33 +407,11 @@ class ManageAccountsController extends Controller
         }
     }
 
-    // ACTION: change the student's sticker number (same on Vehicle and User).
-    public function updateSticker(Request $request, User $user)
-    {
-        $request->validate([
-            'sticker_number' => 'required|string|max:50',
-            'vehicle_id'     => 'nullable|exists:vehicles,id',
-        ]);
-
-        try {
-            $vehicle = $request->vehicle_id
-                ? Vehicle::where('user_id', $user->id)->where('id', $request->vehicle_id)->first()
-                : Vehicle::where('user_id', $user->id)->latest()->first();
-
-            if (!$vehicle) {
-                return redirect()->back()->with('error', 'No vehicle found for this account.');
-            }
-
-            $vehicle->update(['sticker_number' => $request->sticker_number]);
-            $user->update(['sticker_no' => $request->sticker_number]);
-
-            $this->audit('update_sticker', "Updated sticker for {$user->name} ({$user->sr_code}) to {$request->sticker_number}", 'user', $user->id);
-
-            return redirect()->back()->with('success', 'Sticker number updated successfully.');
-        } catch (\Throwable $e) {
-            return redirect()->back()->with('error', 'Failed to update sticker number.');
-        }
-    }
+    // NOTE: the manual sticker edit (updateSticker) is gone. Sticker numbers
+    // are issued automatically — incrementally — when an application is
+    // approved (see VerifyDocumentController), and nothing edits them by
+    // hand afterwards. That single assignment point is what keeps
+    // sticker_number and qr_sticker_number permanently consistent.
 
     // ACTION: REMOVE ONE vehicle while the account itself stays.
     // Removal ERASES the vehicle — plate, model, colour, type, QR, validity

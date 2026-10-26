@@ -62,15 +62,14 @@
         }
 
         /* admin_main.css turns .sticker-form into a column below 768px,
-           which pushes the save button onto its own centred line. The field
-           and its save button belong side by side at every width, so the
-           row direction is re-asserted here (0,2,0 beats its 0,1,0). */
-        .sticker-edit .sticker-form {
-            flex-direction: row;
-            align-items: center;
+           which pushed the save button onto its own centred line — gone
+           along with the edit input. The sticker is read-only text now. */
+        .sticker-value {
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            color: #6d0000;
         }
-        .sticker-edit .sticker-input { flex: 1 1 auto; min-width: 0; }
-        .sticker-edit .sticker-save { flex: 0 0 auto; }
 
         /* ── Phone: match the Manage Accounts list scale ──────────────────
            That page runs an 18px heading over 10-11px content; this page
@@ -107,10 +106,7 @@
             /* Vehicle tabs + sticker row */
             .vehicle-tab { font-size: 11px; }
             .sticker-label { font-size: 11px; }
-            /* input[type="text"] from vehicleRegistration.css sits at (0,1,1),
-               which outranks a bare .sticker-input — the extra class raises
-               this to (0,2,0) so it actually wins. */
-            .sticker-edit .sticker-input { font-size: 11px; }
+            .sticker-value { font-size: 12px; }
             .btn-delete-vehicle { font-size: 11px; }
 
             /* Flash messages */
@@ -476,13 +472,14 @@
                 @endif
 
                 <div class="sticker-edit">
+                    {{-- The sticker is READ-ONLY now: numbers are issued
+                         automatically — incrementally (S{year}-XXX) — when an
+                         application is approved, never typed by hand. The old
+                         input + save button are gone, which keeps
+                         sticker_number and the QR's own qr_sticker_number in
+                         lockstep from the single assignment onward. --}}
                     <span class="sticker-label">Sticker Number:</span>
-                    <form method="POST" action="{{ route('admin.manage_accounts.sticker', $user) }}" class="sticker-form">
-                        @csrf
-                        <input type="hidden" name="vehicle_id" id="stickerVehicleId" value="{{ $vehicle->id ?? '' }}">
-                        <input type="text" name="sticker_number" id="stickerInput" value="{{ $vehicle->sticker_number ?? '—' }}" class="sticker-input" required>
-                        <button type="submit" class="sticker-save"><i class="fa-solid fa-floppy-disk"></i></button>
-                    </form>
+                    <span class="sticker-value" id="stickerValue">{{ $vehicle->sticker_number ?? '—' }}</span>
 
                     {{-- Per-vehicle delete — only rendered when the student has
                          2+ vehicles (an account must keep at least one). The
@@ -609,8 +606,7 @@
                                 var a = document.getElementById(id);
                                 if (a) a.href = a.dataset.base + '?vehicle=' + v.id;
                             });
-                            document.getElementById('stickerInput').value = v.sticker;
-                            document.getElementById('stickerVehicleId').value = v.id;
+                            document.getElementById('stickerValue').textContent = v.sticker;
                             document.getElementById('vehiclePlate').value = v.plate;
                             document.getElementById('vehicleColor').value = v.color;
                             document.getElementById('vehicleModel').value = v.model;
