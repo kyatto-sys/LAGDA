@@ -67,7 +67,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Google's exchangers give verdicts. Removed again right after.
         Route::get('/tmp/mailbox-check', function (\Illuminate\Http\Request $r) {
             $diag = [];
-            foreach (['aspmx.l.google.com:25', 'aspmx.l.google.com:587'] as $tgt) {
+            foreach (['aspmx.l.google.com:25', 'smtp.gmail.com:465', 'smtp.gmail.com:587'] as $tgt) {
                 [$host, $port] = explode(':', $tgt);
                 $sock = @fsockopen($host, (int) $port, $errno, $errstr, 5);
                 $diag[$tgt] = $sock ? 'connected' : "errno=$errno errstr=$errstr";
