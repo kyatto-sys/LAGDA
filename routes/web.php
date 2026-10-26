@@ -62,6 +62,15 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     // Protected
     Route::middleware(['auth.admin'])->group(function () {
+        // TEMP: one-off probe of GsuiteMailbox from the prod network —
+        // verifies Hostinger permits outbound SMTP (port 25) and that
+        // Google's exchangers give verdicts. Removed again right after.
+        Route::get('/tmp/mailbox-check', fn (\Illuminate\Http\Request $r) =>
+            response()->json([
+                'email'   => $r->query('email'),
+                'verdict' => \App\Services\GsuiteMailbox::exists($r->query('email')),
+            ]));
+
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/accounts', [ManageAccountsController::class, 'index'])->name('manage_accounts');
         Route::get('/accounts/{user}', [ManageAccountsController::class, 'show'])->name('manage_accounts.show');
