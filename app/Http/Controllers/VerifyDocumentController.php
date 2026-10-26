@@ -67,7 +67,40 @@ class VerifyDocumentController extends Controller
             ->get(['plate_number', 'user_id'])
             ->mapWithKeys(fn ($v) => [$v->plate_number => $v->user->name ?? 'another student']);
 
-        return view('auth.admin_verify', compact('requests', 'existingPlates'));
+        // Request id => the G-Suite email on it that CANNOT receive mail.
+        // The checker answers from its cache for repeats, and unknowns are
+        // deliberately silent — the list only warns when a verdict is sure,
+        // the same rule the approve action enforces. Only fresh filings are
+        // asked: their approval would CREATE an account, which is exactly
+        // the moment the mailbox has to be real. Renewals and additional
+        // vehicles belong to accounts that already exist — they are never
+        // blocked, so marking them would only panic without a reason.
+        $deadMailboxes = collect();
+        foreach ($requests as $req) {
+            if ($req->user_id) {
+                continue;
+            }
+
+            $gsuite = trim((string) ($req->form_data['gsuite_account'] ?? ''));
+            if ($gsuite === '') {
+                continue;
+            }
+
+            // An account already carrying this SR code or email would only
+            // be UPDATED by an approval, not created — the list stays calm.
+            $srCode = $req->form_data['sr_code'] ?? null;
+            $accountExists = ($srCode && User::where('sr_code', $srCode)->exists())
+                || User::where('email', $gsuite)->exists();
+            if ($accountExists) {
+                continue;
+            }
+
+            if (\App\Services\GsuiteMailbox::exists($gsuite) === false) {
+                $deadMailboxes->put($req->id, $gsuite);
+            }
+        }
+
+        return view('auth.admin_verify', compact('requests', 'existingPlates', 'deadMailboxes'));
     }
 
     // ACTION: show the full details of a request.

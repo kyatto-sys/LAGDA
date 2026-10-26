@@ -1391,6 +1391,21 @@
     background: #fffdf0 !important;
 }
 
+/* The G-Suite mailbox warning (Verify list): a small red note under the
+   name saying the filed email cannot receive mail. Red rather than the
+   duplicate badge's amber — a dead mailbox is a refusal, not a caution —
+   and it carries the same word the refusal modal and the approve action
+   use ("does not exist"), so one rule reads identically everywhere. */
+.mailbox-warning {
+    display: block;
+    margin-top: 3px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #dc2626;
+    cursor: help;
+    line-height: 1.25;
+}
+
 /* Expired vehicle (Manage Accounts) — the lapsed date and sticker read in
    the warning red used for "expired" everywhere else in the system. (The
    small clock badge that used to sit beside the date is gone: the red

@@ -143,7 +143,14 @@
                         <tr class="clickable-row {{ $isDuplicate ? 'row-duplicate-plate' : '' }}" data-href="{{ route('admin.verify_detail', $req->id) }}">
                             <td class="row-num">{{ $loop->iteration }}</td>
                             <td>{{ $sr }}</td>
-                            <td>{{ $nm }}</td>
+                            <td>
+                                {{ $nm }}
+                                @if($deadMailboxes->has($req->id))
+                                    <span class="mailbox-warning" title="The G-Suite email {{ $deadMailboxes[$req->id] }} cannot receive mail — the mailbox does not exist. Approving this would be refused (no account is created).">
+                                        ⚠ Email does not exist
+                                    </span>
+                                @endif
+                            </td>
                             <td>
                                 {{ $plate }}
                                 @if($isDuplicate)

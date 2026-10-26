@@ -274,3 +274,87 @@ test('addresses outside the university gsuite domain are never probed', function
         ->assertOk()
         ->assertDontSee('id="approveRefusalModal"', false);
 });
+
+// THE LIST WARNS EARLY: the Pending Requests table marks a filing whose
+// G-Suite email cannot receive mail, before the admin even opens it —
+// the same rule the detail screen and the approve action enforce.
+
+test('the pending list names filings whose gsuite mailbox does not exist', function () {
+    \App\Services\GsuiteMailbox::fake([
+        'dead.inbox@g.batstate-u.edu.ph' => false,
+    ]);
+
+    RegistrationRequest::create([
+        'user_id' => null,
+        'type'    => 'registration',
+        'status'  => 'pending',
+        'form_data' => [
+            'sr_code'        => '27-00094',
+            'first_name'     => 'Dead',
+            'last_name'      => 'Inbox',
+            'gsuite_account' => 'dead.inbox@g.batstate-u.edu.ph',
+            'plate_number'   => 'DIB-094',
+            'vehicle_type'   => 'Car',
+        ],
+    ]);
+
+    $this->get(route('admin.verify_document'))
+        ->assertOk()
+        ->assertSee('Email does not exist', false);
+});
+
+test('a real mailbox earns no warning on the list', function () {
+    \App\Services\GsuiteMailbox::fake([
+        'live.inbox@g.batstate-u.edu.ph' => true,
+    ]);
+
+    RegistrationRequest::create([
+        'user_id' => null,
+        'type'    => 'registration',
+        'status'  => 'pending',
+        'form_data' => [
+            'sr_code'        => '27-00095',
+            'first_name'     => 'Live',
+            'last_name'      => 'Inbox',
+            'gsuite_account' => 'live.inbox@g.batstate-u.edu.ph',
+            'plate_number'   => 'LIV-095',
+            'vehicle_type'   => 'Car',
+        ],
+    ]);
+
+    $this->get(route('admin.verify_document'))
+        ->assertOk()
+        ->assertDontSee('Email does not exist', false);
+});
+
+test('a filing by an account that already exists earns no mailbox warning', function () {
+    // The approval would only UPDATE this student's account, never
+    // create one — so a fake-looking email stays unmarked here. (Existing
+    // data is never blocked.)
+    $user = User::factory()->create([
+        'sr_code' => '23-77777',
+        'email'   => 'legacy.fake@g.batstate-u.edu.ph',
+    ]);
+
+    \App\Services\GsuiteMailbox::fake([
+        'legacy.fake@g.batstate-u.edu.ph' => false,
+    ]);
+
+    RegistrationRequest::create([
+        'user_id' => null,
+        'type'    => 'registration',
+        'status'  => 'pending',
+        'form_data' => [
+            'sr_code'        => '23-77777',
+            'first_name'     => 'Legacy',
+            'last_name'      => 'Owner',
+            'gsuite_account' => 'legacy.fake@g.batstate-u.edu.ph',
+            'plate_number'   => 'LEG-777',
+            'vehicle_type'   => 'Car',
+        ],
+    ]);
+
+    $this->get(route('admin.verify_document'))
+        ->assertOk()
+        ->assertDontSee('Email does not exist', false);
+});
