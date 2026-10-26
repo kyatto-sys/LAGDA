@@ -204,7 +204,7 @@
                      mostly-empty cells. --}}
             @if($view === 'frames')
             <div class="table-section" id="flagged-frames-table" data-refresh>
-                <div class="table-scroll">
+                <div class="table-scroll table-scroll--flagged">
                 <table class="data-table flagged-table frame-warning-table">
                     <thead>
                         <tr>

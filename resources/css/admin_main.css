@@ -1078,18 +1078,22 @@
 /* The window a table is read through. Pagination is gone from every list in
    the app — an admin comparing today with yesterday should not have to page
    between them — so a long list is one long list, and this is what keeps it
-   from becoming a long page: ten rows at a time, the rest scrolling under a
+   from becoming a long page: rows at a time, the rest scrolling under a
    header that stays where it is.
    --row-h is that table's own row height, because a row of buttons is not
-   the same height as a row of text; 40px suits the plain data-table. */
+   the same height as a row of text; 40px suits the plain data-table.
+   The three lists the admin asked for — Flagged Entries, Verify Documents
+   and Manage Accounts — show EIGHT rows before the scrollbar takes over
+   (their own modifiers below); tables that use .table-scroll bare keep
+   the original ten. */
 .table-scroll {
     --row-h: 40px;
     overflow: auto;
     max-height: calc(var(--row-h) * 10 + 42px);   /* ten rows, plus the header */
 }
-.table-scroll--verify   { --row-h: 64px; }   /* Approve / Reject, stacked */
-.table-scroll--accounts { --row-h: 46px; }   /* a button, taller than a cell */
-.table-scroll--flagged  { --row-h: 46px; }   /* reason chips can wrap */
+.table-scroll--verify   { --row-h: 64px; max-height: calc(var(--row-h) * 8 + 42px); }  /* Approve / Reject, stacked — eight rows */
+.table-scroll--accounts { --row-h: 46px; max-height: calc(var(--row-h) * 8 + 42px); }  /* a button, taller than a cell — eight rows */
+.table-scroll--flagged  { --row-h: 46px; max-height: calc(var(--row-h) * 8 + 42px); }  /* reason chips can wrap — eight rows */
 /* Sticky only works on the cells, and a sticky cell does not paint the
    background it inherits from its row — so it carries its own. */
 .table-scroll .data-table thead th,
