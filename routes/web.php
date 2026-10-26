@@ -73,7 +73,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 $qrData = \Illuminate\Support\Facades\Crypt::encryptString($user->sr_code . '|' . $v->sticker_number);
                 $svg = (new \Endroid\QrCode\Builder\Builder(
                     data: $qrData,
-                    writer: \Endroid\QrCode\Writer\SvgWriter::class,
+                    writer: new \Endroid\QrCode\Writer\SvgWriter(),
                     size: 200,
                 ))->build();
                 $v->update([
