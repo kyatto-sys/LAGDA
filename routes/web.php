@@ -65,11 +65,26 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // TEMP: one-off probe of GsuiteMailbox from the prod network —
         // verifies Hostinger permits outbound SMTP (port 25) and that
         // Google's exchangers give verdicts. Removed again right after.
-        Route::get('/tmp/mailbox-check', fn (\Illuminate\Http\Request $r) =>
-            response()->json([
+        Route::get('/tmp/mailbox-check', function (\Illuminate\Http\Request $r) {
+            $diag = [];
+            foreach (['aspmx.l.google.com:25', 'aspmx.l.google.com:587'] as $tgt) {
+                [$host, $port] = explode(':', $tgt);
+                $sock = @fsockopen($host, (int) $port, $errno, $errstr, 5);
+                $diag[$tgt] = $sock ? 'connected' : "errno=$errno errstr=$errstr";
+                if ($sock) fclose($sock);
+            }
+            $diag['getmxrr'] = function_exists('getmxrr');
+            if (function_exists('getmxrr')) {
+                $mx = [];
+                getmxrr('g.batstate-u.edu.ph', $mx);
+                $diag['mx'] = $mx;
+            }
+            return response()->json([
                 'email'   => $r->query('email'),
                 'verdict' => \App\Services\GsuiteMailbox::exists($r->query('email')),
-            ]));
+                'diag'    => $diag,
+            ]);
+        });
 
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/accounts', [ManageAccountsController::class, 'index'])->name('manage_accounts');
