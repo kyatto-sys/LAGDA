@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\RegistrationRequest;
 use App\Models\User;
 use App\Rules\PhoneNumber;
+use App\Rules\PlateNumber;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -41,7 +42,7 @@ class RegistrationController extends Controller
             'guardian_address_province' => 'nullable|string|max:255',
             'guardian_address_city'     => 'nullable|string|max:255',
             'guardian_postal_code' => 'nullable|string|max:4',
-            'plate_number'    => 'nullable|required_unless:vehicle_type,E-Bike|string|max:50',
+            'plate_number'    => ['nullable', 'required_unless:vehicle_type,E-Bike', 'string', 'max:50', new PlateNumber],
             'vehicle_color'   => 'required|string|max:50',
             'vehicle_model'   => 'required|string|max:255',
             'vehicle_type'    => 'required|string|max:50',
@@ -164,7 +165,7 @@ class RegistrationController extends Controller
         }
 
         $validated = $request->validate([
-            'plate_number'  => 'nullable|required_unless:vehicle_type,E-Bike|string|max:50',
+            'plate_number'  => ['nullable', 'required_unless:vehicle_type,E-Bike', 'string', 'max:50', new PlateNumber],
             'vehicle_color' => 'required|string|max:50',
             'vehicle_model' => 'required|string|max:255',
             'vehicle_type'  => 'required|string|max:50',
