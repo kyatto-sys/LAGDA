@@ -22,9 +22,10 @@ use Illuminate\Support\Facades\Mail;
 //     including the recipients that are perfectly deliverable. So every
 //     address gets its own mail.
 //
-// It goes out in the moment rather than through the queue: the server
-// runs no queue worker, so a queued notification would sit in the
-// database for ever and never arrive.
+// It no longer sends in line: the mail itself (AdminRequestMail) is
+// queued on the database connection and a cron job on the server runs
+// `queue:work --stop-when-empty` every minute to flush it — the student's
+// own submission no longer waits on a single admin's SMTP session.
 class AdminRequestNotifier
 {
     public static function notify(RegistrationRequest $req): void

@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -17,9 +18,19 @@ use Illuminate\Queue\SerializesModels;
 // It carries what the admin needs to judge the request without opening
 // it: who it is, what kind it is, the vehicle, how many documents came
 // with it, and a link straight to the request.
-class AdminRequestMail extends Mailable
+//
+// QUEUED, NOT SENT IN LINE. The student's own submission used to wait for
+// every admin SMTP session to finish before the "Submitted!" page even
+// appeared — seconds of dead air per admin, every filing. Now this mail
+// lands in the database queue and a cron on the server (queue:work
+// --stop-when-empty, every minute) delivers it within the minute. On the
+// test runs the queue connection is sync, so nothing changes there.
+class AdminRequestMail extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
+
+    /** Three passes before the mail park is declared a failure. */
+    public int $tries = 3;
 
     public string $requestType;
     public string $studentName;

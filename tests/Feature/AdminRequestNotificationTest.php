@@ -19,6 +19,12 @@ use Illuminate\Support\Facades\Storage;
 // Two rules the notification must not break:
 //  - it never stops the student's submission (a courtesy, not a gate), and
 //  - one address that cannot receive mail does not take the others down.
+//
+// The mail rides the queue (ShouldQueue on AdminRequestMail): the
+// student's submission no longer sits through every admin SMTP session,
+// and a cron on the server flushes the database queue every minute. So
+// the assertions below are assertQueued — the mail is parked, not sent,
+// when the response goes back to the student.
 
 beforeEach(function () {
     Mail::fake();
@@ -46,7 +52,7 @@ test('filing a registration tells the admin', function () {
     ])->assertRedirect(route('login'));
 
     // The panel's own inbox hears it...
-    Mail::assertSent(AdminRequestMail::class, function (AdminRequestMail $mail) {
+    Mail::assertQueued(AdminRequestMail::class, function (AdminRequestMail $mail) {
         return $mail->hasTo(config('mail.from.address'))
             && $mail->requestType === 'Registration'
             && $mail->studentName === 'Maria Santos'
@@ -55,7 +61,7 @@ test('filing a registration tells the admin', function () {
     });
 
     // ...and so does the admin account.
-    Mail::assertSent(AdminRequestMail::class, fn (AdminRequestMail $mail) => $mail->hasTo('admin@lagda.edu'));
+    Mail::assertQueued(AdminRequestMail::class, fn (AdminRequestMail $mail) => $mail->hasTo('admin@lagda.edu'));
 });
 
 test('filing a renewal tells the admin', function () {
@@ -92,7 +98,7 @@ test('filing a renewal tells the admin', function () {
         'certify'        => 'on',
     ])->assertRedirect(route('dashboard'));
 
-    Mail::assertSent(AdminRequestMail::class, function (AdminRequestMail $mail) {
+    Mail::assertQueued(AdminRequestMail::class, function (AdminRequestMail $mail) {
         return $mail->requestType === 'Renewal'
             && $mail->studentName === 'Juan Cruz'
             && str_contains($mail->reviewUrl, '/admin/verify/');
@@ -114,7 +120,7 @@ test('filing for a second vehicle tells the admin', function () {
         'certify'       => 'on',
     ])->assertRedirect(route('dashboard'));
 
-    Mail::assertSent(AdminRequestMail::class, fn (AdminRequestMail $mail) => $mail->requestType === 'Additional Vehicle');
+    Mail::assertQueued(AdminRequestMail::class, fn (AdminRequestMail $mail) => $mail->requestType === 'Additional Vehicle');
 });
 
 test('a notification that cannot be sent never fails the student', function () {
