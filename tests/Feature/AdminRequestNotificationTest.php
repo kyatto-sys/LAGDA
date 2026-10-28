@@ -191,3 +191,25 @@ test('an address that cannot receive mail does not take the others down', functi
 
     expect(true)->toBeTrue();
 });
+
+test('a registration receipt promises credentials, never the My Vehicle page', function () {
+    // A fresh registration has no account yet — the My Vehicle page is a
+    // locked door until the admin approves and the credentials arrive, so
+    // the receipt must not pretend the student can log in now.
+    $html = (new \App\Mail\StudentRequestReceivedMail(
+        'Registration', 'Maria Santos', '23-11234', 'October 28, 2026'
+    ))->render();
+
+    expect($html)->toContain('credentials')
+        ->not->toContain('My Vehicle');
+});
+
+test('a renewal or additional-vehicle receipt still points at My Vehicle', function () {
+    // These filings belong to an existing account that CAN log in — the
+    // live link is exactly what its receipt should carry.
+    $html = (new \App\Mail\StudentRequestReceivedMail(
+        'Additional Vehicle', 'Juan Cruz', '23-55511', 'October 28, 2026'
+    ))->render();
+
+    expect($html)->toContain('My Vehicle');
+});
