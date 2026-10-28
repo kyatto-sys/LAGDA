@@ -19,7 +19,6 @@ use App\Http\Controllers\Student\DashboardController as StudentDashboardControll
 use App\Http\Controllers\Student\RegistrationController;
 use App\Http\Controllers\Student\VehicleController;
 use App\Http\Controllers\VerifyDocumentController;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 // ============================================================
@@ -30,28 +29,6 @@ use Illuminate\Support\Facades\Route;
 // ============================================================
 
 Route::redirect('/', '/login');
-
-// ------------------------------------------------------------
-// TEMP DIAGNOSTIC ROUTE (remove right after use) — peeks at the mail
-// queue's state on prod: is the cron flushing it, what mailer is live,
-// did the test filing land.
-// ------------------------------------------------------------
-Route::get('/ops/mail-queue', function (\Illuminate\Http\Request $request) {
-    abort_unless($request->query('key') === 'lagda-ops-2761', 404);
-
-    $failed = DB::table('failed_jobs')->count();
-
-    return response()->json([
-        'mailer'              => config('mail.default'),
-        'from_address'        => config('mail.from.address'),
-        'resend_key_set'      => filled(config('services.resend.key')),
-        'jobs_in_queue'       => DB::table('jobs')->count(),
-        'oldest_job_queued_at'=> optional(DB::table('jobs')->orderBy('id')->first())->available_at,
-        'failed_jobs'         => $failed,
-        'last_failed_excerpt' => $failed ? \Illuminate\Support\Str::limit((string) DB::table('failed_jobs')->orderByDesc('id')->value('exception'), 300) : null,
-        'test_filing'         => ['count' => DB::table('registration_requests')->where('form_data->sr_code', '27-99876')->count()],
-    ]);
-});
 
 
 // Public student pages (not yet logged in):
