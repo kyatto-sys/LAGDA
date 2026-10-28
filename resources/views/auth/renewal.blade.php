@@ -60,12 +60,12 @@
             <div class="student-info">
                 <h2>{{ strtoupper(auth()->user()->name ?? 'STUDENT NAME') }}</h2>
                 <ul>
-                    <li>&#9658; {{ auth()->user()->department_full }}</li>
-                    <li>&#9658; BS Information Technology</li>
-                    <li>&#9658; {{ optional($vehicle)->vehicle_type ?? 'Vehicle Type' }}</li>
-                    <li>&#9658; {{ optional($vehicle)->sticker_number ?? '—' }} | {{ optional($vehicle)->plate_number ?? '—' }}</li>
+                    <li>{{ auth()->user()->department_full }}</li>
+                    <li>BS Information Technology</li>
+                    <li>{{ optional($vehicle)->vehicle_type ?? 'Vehicle Type' }}</li>
+                    <li>{{ optional($vehicle)->sticker_number ?? '—' }} | {{ optional($vehicle)->plate_number ?? '—' }}</li>
                     <li class="status-badge registered">
-                        &#9658; APPROVED
+                        APPROVED
                     </li>
                 </ul>
             </div>
@@ -292,12 +292,12 @@
         var v = rnlVehicles[index];
         var infoItems = document.querySelectorAll('.hero-left .student-info ul li');
         if (infoItems.length >= 4) {
-            infoItems[2].innerHTML = '&#9658; ' + v.type;
-            infoItems[3].innerHTML = '&#9658; ' + v.sticker + ' | ' + v.plate;
+            infoItems[2].innerHTML = v.type;
+            infoItems[3].innerHTML = v.sticker + ' | ' + v.plate;
         }
         var badge = document.querySelector('.hero-left .status-badge');
         if (badge) {
-            badge.textContent = '▶ APPROVED';
+            badge.textContent = 'APPROVED';
             badge.className = 'status-badge registered';
         }
         document.querySelector('.sr-code-box .sr-code').textContent = v.sticker;

@@ -138,6 +138,22 @@ body {
 .student-info h2 { font-size: 20px; color: rgb(0, 0, 0); font-weight: bold; margin-bottom: 8px; }
 .student-info ul { list-style: none; padding: 0; }
 .student-info ul li { font-size: 12px; color: rgb(0, 0, 0); margin-bottom: 3px; }
+
+/* The caret before each line is DRAWN, not typed. It used to be the
+   character U+25BA, which Android's font renders as a colour emoji — the
+   same badge then looked different on a phone than on a laptop. A border
+   triangle uses currentColor, so the APPROVED line stays green. */
+.student-info ul li::before {
+    content: '';
+    display: inline-block;
+    width: 0;
+    height: 0;
+    border-top: 0.35em solid transparent;
+    border-bottom: 0.35em solid transparent;
+    border-left: 0.5em solid currentColor;
+    margin-right: 0.45em;
+    vertical-align: 0.08em;
+}
 .status-badge {
     font-size: 12px;
     font-weight: bold;

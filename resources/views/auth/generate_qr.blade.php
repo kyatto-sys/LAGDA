@@ -59,12 +59,12 @@
             <div class="student-info">
                 <h2>{{ strtoupper(auth()->user()->name ?? 'STUDENT NAME') }}</h2>
                 <ul>
-                    <li>&#9658; {{ auth()->user()->department_full }}</li>
-                    <li>&#9658; BS Information Technology</li>
-                    <li>&#9658; <span id="vehicleInfoType">{{ optional($vehicles->first())->vehicle_type ?? '—' }}</span></li>
-                    <li>&#9658; <span id="vehicleInfoSticker">{{ optional($vehicles->first())->sticker_number ?? '—' }} | {{ optional($vehicles->first())->plate_number ?? '—' }}</span></li>
+                    <li>{{ auth()->user()->department_full }}</li>
+                    <li>BS Information Technology</li>
+                    <li><span id="vehicleInfoType">{{ optional($vehicles->first())->vehicle_type ?? '—' }}</span></li>
+                    <li><span id="vehicleInfoSticker">{{ optional($vehicles->first())->sticker_number ?? '—' }} | {{ optional($vehicles->first())->plate_number ?? '—' }}</span></li>
                     <li class="status-badge registered" id="vehicleInfoStatus">
-                        &#9658; APPROVED
+                        APPROVED
                     </li>
                 </ul>
             </div>
@@ -248,7 +248,7 @@
         document.getElementById('vehicleInfoType').textContent = v.type;
         document.getElementById('vehicleInfoSticker').textContent = v.sticker + ' | ' + v.plate;
         var badge = document.getElementById('vehicleInfoStatus');
-        badge.textContent = '▶ APPROVED';
+        badge.textContent = 'APPROVED';
         badge.className = 'status-badge registered';
         var link = document.getElementById('downloadLink');
         if (v.qr) { link.href = v.downloadUrl; link.style.display = ''; }
