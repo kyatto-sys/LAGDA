@@ -3,12 +3,15 @@
 namespace App\Services;
 
 use App\Mail\AdminRequestMail;
+use App\Mail\StudentRequestReceivedMail;
 use App\Models\Admin;
 use App\Models\RegistrationRequest;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
-// Sends the admin their heads-up that a request was filed.
+// Sends the heads-up a filing creates: the ADMIN hears that there is
+// something to verify, and the STUDENT receives a receipt that their
+// own submission landed.
 //
 // Two things this has to survive:
 //
@@ -44,6 +47,36 @@ class AdminRequestNotifier
             } catch (\Throwable $e) {
                 Log::warning('Admin request notification to ' . $address . ' failed: ' . $e->getMessage());
             }
+        }
+
+        static::receipt($req);
+    }
+
+    /**
+     * The student's own receipt. Where it goes: the account's email when
+     * they filed while signed in, otherwise the G-Suite address the fresh
+     * registration carried in its form. No address, no receipt — and a
+     * lost receipt must never touch the submission.
+     */
+    protected static function receipt(RegistrationRequest $req): void
+    {
+        $address = ($req->user->email ?? ($req->form_data['gsuite_account'] ?? '')) ?: null;
+
+        if (! $address) {
+            return;
+        }
+
+        $details = static::details($req);
+
+        try {
+            Mail::to($address)->send(new StudentRequestReceivedMail(
+                $details['requestType'],
+                $details['studentName'],
+                $details['srCode'],
+                $details['submittedAt']
+            ));
+        } catch (\Throwable $e) {
+            Log::warning('Student request receipt to ' . $address . ' failed: ' . $e->getMessage());
         }
     }
 

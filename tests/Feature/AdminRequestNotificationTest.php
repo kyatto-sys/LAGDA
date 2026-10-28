@@ -1,6 +1,7 @@
 <?php
 
 use App\Mail\AdminRequestMail;
+use App\Mail\StudentRequestReceivedMail;
 use App\Models\Admin;
 use App\Models\RegistrationRequest;
 use App\Models\User;
@@ -10,17 +11,20 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 
-// TEST: THE ADMIN IS TOLD THAT A REQUEST WAS FILED.
+// TEST: THE ADMIN IS TOLD THAT A REQUEST WAS FILED,
+// AND THE STUDENT RECEIVES A RECEIPT OF THEIR OWN.
 //
 // A student files a registration, a renewal or an additional-vehicle
-// application, and the admin hears about it right away instead of finding
-// out on their next visit to the Verify Documents page.
+// application; the admin hears about it right away instead of finding out
+// on their next visit to the Verify Documents page, and the student gets
+// the "we received your request" mail in their inbox (the screen already
+// says Submitted! — the mail is its receipt).
 //
 // Two rules the notification must not break:
 //  - it never stops the student's submission (a courtesy, not a gate), and
 //  - one address that cannot receive mail does not take the others down.
 //
-// The mail rides the queue (ShouldQueue on AdminRequestMail): the
+// The mail rides the queue (ShouldQueue on both mail classes): the
 // student's submission no longer sits through every admin SMTP session,
 // and a cron on the server flushes the database queue every minute. So
 // the assertions below are assertQueued — the mail is parked, not sent,
@@ -62,6 +66,14 @@ test('filing a registration tells the admin', function () {
 
     // ...and so does the admin account.
     Mail::assertQueued(AdminRequestMail::class, fn (AdminRequestMail $mail) => $mail->hasTo('admin@lagda.edu'));
+
+    // ...and the student walked away with a receipt of their own — it went
+    // to the G-Suite address the fresh registration carried in its form.
+    Mail::assertQueued(StudentRequestReceivedMail::class, function (StudentRequestReceivedMail $mail) {
+        return $mail->hasTo('maria.santos@test.com')
+            && $mail->requestType === 'Registration'
+            && $mail->srCode === '23-11234';
+    });
 });
 
 test('filing a renewal tells the admin', function () {
@@ -103,6 +115,13 @@ test('filing a renewal tells the admin', function () {
             && $mail->studentName === 'Juan Cruz'
             && str_contains($mail->reviewUrl, '/admin/verify/');
     });
+
+    // The renewal was filed while signed in, so the receipt rides the
+    // account's own email.
+    Mail::assertQueued(StudentRequestReceivedMail::class, function (StudentRequestReceivedMail $mail) use ($user) {
+        return $mail->hasTo($user->email)
+            && $mail->requestType === 'Renewal';
+    });
 });
 
 test('filing for a second vehicle tells the admin', function () {
@@ -121,6 +140,12 @@ test('filing for a second vehicle tells the admin', function () {
     ])->assertRedirect(route('dashboard'));
 
     Mail::assertQueued(AdminRequestMail::class, fn (AdminRequestMail $mail) => $mail->requestType === 'Additional Vehicle');
+
+    // Same receipt for the second vehicle — the account email again.
+    Mail::assertQueued(StudentRequestReceivedMail::class, function (StudentRequestReceivedMail $mail) use ($user) {
+        return $mail->hasTo($user->email)
+            && $mail->requestType === 'Additional Vehicle';
+    });
 });
 
 test('a notification that cannot be sent never fails the student', function () {
