@@ -45,4 +45,14 @@ return [
         'key' => env('ZEROBOUNCE_API_KEY'),
     ],
 
+    // RESEND - the sender of mail on the deployed site: registration,
+    // renewal and approval notices go out through its HTTPS API, which the
+    // shared host cannot block the way it blocks mail ports, and whose
+    // domain-verified mail (DKIM/SPF on the sending domain) lands in the
+    // inbox instead of the spam folder. The key rides services into the
+    // framework's `resend` mail transport (see config/mail.php).
+    'resend' => [
+        'key' => env('RESEND_API_KEY'),
+    ],
+
 ];
