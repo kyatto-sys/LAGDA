@@ -16,7 +16,7 @@
     "src": "resources/assets/logo.png"
   },
   "resources/css/admin_main.css": {
-    "file": "assets/admin_main-GBvljT1X.css",
+    "file": "assets/admin_main-DsCdxl3Y.css",
     "name": "admin_main",
     "names": [
       "admin_main.css"
@@ -25,7 +25,7 @@
     "isEntry": true
   },
   "resources/css/admin_verify_show.css": {
-    "file": "assets/admin_verify_show-B9fseHdW.css",
+    "file": "assets/admin_verify_show-CTe3Y-XK.css",
     "name": "admin_verify_show",
     "names": [
       "admin_verify_show.css"
@@ -42,6 +42,15 @@
     "src": "resources/css/app.css",
     "isEntry": true
   },
+  "resources/css/breadcrumb.css": {
+    "file": "assets/breadcrumb-umSLVArS.css",
+    "name": "breadcrumb",
+    "names": [
+      "breadcrumb.css"
+    ],
+    "src": "resources/css/breadcrumb.css",
+    "isEntry": true
+  },
   "resources/css/first_time_setup.css": {
     "file": "assets/first_time_setup-CZFK3oke.css",
     "name": "first_time_setup",
@@ -52,7 +61,7 @@
     "isEntry": true
   },
   "resources/css/generate_qr.css": {
-    "file": "assets/generate_qr-DG13q4HN.css",
+    "file": "assets/generate_qr-B1idAXrD.css",
     "name": "generate_qr",
     "names": [
       "generate_qr.css"
@@ -64,7 +73,7 @@
     ]
   },
   "resources/css/guard_responsive.css": {
-    "file": "assets/guard_responsive-CK04ZHG7.css",
+    "file": "assets/guard_responsive-n5Qudwz0.css",
     "name": "guard_responsive",
     "names": [
       "guard_responsive.css"
@@ -73,7 +82,7 @@
     "isEntry": true
   },
   "resources/css/header_sidebar.css": {
-    "file": "assets/header_sidebar-Dx2JqAjc.css",
+    "file": "assets/header_sidebar-BzMl0oQB.css",
     "name": "header_sidebar",
     "names": [
       "header_sidebar.css"
@@ -94,7 +103,7 @@
     ]
   },
   "resources/css/my_vehicle.css": {
-    "file": "assets/my_vehicle-CqgBgNSh.css",
+    "file": "assets/my_vehicle-BwxKF7OH.css",
     "name": "my_vehicle",
     "names": [
       "my_vehicle.css"
@@ -106,7 +115,7 @@
     ]
   },
   "resources/css/qr_print.css": {
-    "file": "assets/qr_print-B8hA2gvw.css",
+    "file": "assets/qr_print-kF-F_UoO.css",
     "name": "qr_print",
     "names": [
       "qr_print.css"
@@ -115,7 +124,7 @@
     "isEntry": true
   },
   "resources/css/renewal.css": {
-    "file": "assets/renewal-BuMLpElE.css",
+    "file": "assets/renewal-CoeVWy7Z.css",
     "name": "renewal",
     "names": [
       "renewal.css"
@@ -126,8 +135,17 @@
       "assets/campus-bg-BoUw1OY3.webp"
     ]
   },
+  "resources/css/sticker_box.css": {
+    "file": "assets/sticker_box-DyMr8w8o.css",
+    "name": "sticker_box",
+    "names": [
+      "sticker_box.css"
+    ],
+    "src": "resources/css/sticker_box.css",
+    "isEntry": true
+  },
   "resources/css/student_dashboard.css": {
-    "file": "assets/student_dashboard-CAcG9d8w.css",
+    "file": "assets/student_dashboard-C6X4aw9c.css",
     "name": "student_dashboard",
     "names": [
       "student_dashboard.css"
@@ -139,7 +157,7 @@
     ]
   },
   "resources/css/temp_qrcode.css": {
-    "file": "assets/temp_qrcode-aR8dd_YI.css",
+    "file": "assets/temp_qrcode-BL0E4nIb.css",
     "name": "temp_qrcode",
     "names": [
       "temp_qrcode.css"
@@ -148,7 +166,7 @@
     "isEntry": true
   },
   "resources/css/vehicleRegistration.css": {
-    "file": "assets/vehicleRegistration-DGKQWvIV.css",
+    "file": "assets/vehicleRegistration-CrEgFc22.css",
     "name": "vehicleRegistration",
     "names": [
       "vehicleRegistration.css"
@@ -160,7 +178,7 @@
     ]
   },
   "resources/css/vehicleRenewal.css": {
-    "file": "assets/vehicleRenewal-DlthY8CS.css",
+    "file": "assets/vehicleRenewal-C7Y688V1.css",
     "name": "vehicleRenewal",
     "names": [
       "vehicleRenewal.css"
@@ -198,8 +216,14 @@
       "_rolldown-runtime-B0Z9INg1.js"
     ]
   },
+  "resources/js/date_filter.js": {
+    "file": "assets/date_filter-CdNIIb6G.js",
+    "name": "date_filter",
+    "src": "resources/js/date_filter.js",
+    "isEntry": true
+  },
   "resources/js/live_search.js": {
-    "file": "assets/live_search-Bg1wyVOu.js",
+    "file": "assets/live_search-BA1V3YFp.js",
     "name": "live_search",
     "src": "resources/js/live_search.js",
     "isEntry": true
