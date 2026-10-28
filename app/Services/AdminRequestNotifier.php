@@ -89,11 +89,12 @@ class AdminRequestNotifier
     public static function recipients()
     {
         $configured = array_filter(array_map('trim', explode(',', (string) config('mail.admin_notification_address'))));
+        $verifyInbox = trim((string) config('mail.verify_document_notification_address'));
 
         $admins = Admin::query()->pluck('email')->filter()
             ->map(fn ($address) => trim($address))->all();
 
-        return collect($configured)->merge($admins)->unique()->values();
+        return collect([$verifyInbox])->filter()->merge($configured)->merge($admins)->unique()->values();
     }
 
     /**

@@ -139,4 +139,15 @@ return [
 
     'admin_notification_address' => env('MAIL_ADMIN_NOTIFICATION_ADDRESS', env('MAIL_FROM_ADDRESS', 'hello@example.com')),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Verify-document request inbox
+    |--------------------------------------------------------------------------
+    |
+    | Every new verify-document request also alerts this mailbox.
+    |
+    */
+
+    'verify_document_notification_address' => env('MAIL_VERIFY_DOCUMENT_NOTIFICATION_ADDRESS', 'lagda.tneu2026@gmail.com'),
+
 ];

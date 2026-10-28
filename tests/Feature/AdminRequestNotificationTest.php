@@ -66,6 +66,7 @@ test('filing a registration tells the admin', function () {
 
     // ...and so does the admin account.
     Mail::assertQueued(AdminRequestMail::class, fn (AdminRequestMail $mail) => $mail->hasTo('admin@lagda.edu'));
+    Mail::assertQueued(AdminRequestMail::class, fn (AdminRequestMail $mail) => $mail->hasTo('lagda.tneu2026@gmail.com'));
 
     // ...and the student walked away with a receipt of their own — it went
     // to the G-Suite address the fresh registration carried in its form.
@@ -176,6 +177,7 @@ test('an address that cannot receive mail does not take the others down', functi
     // still gets the notification.
     $mock = Mockery::mock(\Illuminate\Mail\Mailer::class);
     $mock->shouldReceive('to')->with('admin@lagda.edu')->andThrow(new RuntimeException('550 no such user'));
+    $mock->shouldReceive('to')->with('lagda.tneu2026@gmail.com')->andReturnNull();
     $mock->shouldReceive('to')->with(config('mail.from.address'))->andReturnNull();
     $this->app->instance('mailer', $mock);
 

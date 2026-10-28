@@ -127,6 +127,7 @@ The `.env` file holds all secrets and environment settings. Key values:
 | `DB_DATABASE`      | `lagda_2026`                                              |
 | `YOLO_API_TOKEN`   | Secret token shared with the Pi kiosk + LAGDA-YOLO        |
 | `MAIL_*`           | SMTP settings for credentials/notification emails         |
+| `MAIL_VERIFY_DOCUMENT_NOTIFICATION_ADDRESS` | Extra inbox for new verify-document requests |
 
 The `YOLO_API_TOKEN` is read by `config/app.php` as `app.yolo_api_token` and
 enforced by the `yolo.token` middleware on every API route.
