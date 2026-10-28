@@ -55,6 +55,9 @@ class StudentRequestReceivedMail extends Mailable implements ShouldQueue
         return new Content(
             view: 'emails.request-received',
             text: 'emails.request-received_plain',
+            // The "My Vehicle" link the receipt points at; computed here so
+            // every caller shares the same route plumbing.
+            with: ['dashboardUrl' => route('dashboard')],
         );
     }
 
