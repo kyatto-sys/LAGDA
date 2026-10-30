@@ -18,7 +18,7 @@
          without it the <i> renders as nothing and the dropdown looks like
          it has no way to open. --}}
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    @vite(['resources/css/student_dashboard.css', 'resources/css/sticker_box.css', 'resources/js/app.js', 'resources/js/auto_refresh.js', 'resources/js/live_search.js'])
+    @vite(['resources/css/student_dashboard.css', 'resources/css/sticker_box.css', 'resources/js/app.js', 'resources/js/live_search.js'])
 </head>
 <body>
 

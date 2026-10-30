@@ -7,6 +7,7 @@
 // ============================================================
 import './bootstrap';
 import './philippinesLocations';
+import './formEnhancements';
 
 import Alpine from 'alpinejs';
 

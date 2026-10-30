@@ -323,7 +323,7 @@ class SyncController extends Controller
 // absent entirely, and reaching for it with [] throws on PHP 8 and takes the
 // whole entry down with it. A kiosk that leaves an optional field out should
 // cost it one field, not the entry.
-                    'dept'             => ($entry['department'] ?? null) ?: $user->department,
+                    'dept'             => ($entry['department'] ?? null) ?: ($user->department ?? 'N/A'),
                     'vehicle_type'     => $entry['vehicle_type'] ?? 'Unknown',
                     'plate_number'     => $vehicle?->plate_number ?? ($entry['plate_number'] ?? null),
                     'entry_date'       => $scannedAt->toDateString(),

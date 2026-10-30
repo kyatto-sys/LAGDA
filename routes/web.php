@@ -13,7 +13,6 @@ use App\Http\Controllers\Guard\FramesController;
 use App\Http\Controllers\Guard\PasswordController as GuardPasswordController;
 use App\Http\Controllers\Guard\RecordsController;
 use App\Http\Controllers\Guard\ScanQrController;
-use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SetupController;
 use App\Http\Controllers\Student\DashboardController as StudentDashboardController;
 use App\Http\Controllers\Student\RegistrationController;
@@ -59,6 +58,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         ->name('login');
 
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])
+        ->middleware('throttle:login')
         ->name('login.post');
 
     // Protected
@@ -124,6 +124,7 @@ Route::prefix('guard')->name('guard.')->group(function () {
         ->name('login');
 
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])
+        ->middleware('throttle:login')
         ->name('login.post');
 
     Route::middleware(['auth.guard'])->group(function () {
@@ -152,11 +153,6 @@ Route::prefix('guard')->name('guard.')->group(function () {
 // has not finished its first-time setup is sent back to the setup page
 // from EVERY one of these — not just at the login, which was never a
 // lock (they could type /dashboard into the address bar and be let in).
-Route::middleware(['auth', 'inactivity', 'setup.completed'])->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
 
 // The first-time setup itself: reachable WHILE the setup is unfinished —
 // it is where the student is sent. It sits outside the gate above, or the

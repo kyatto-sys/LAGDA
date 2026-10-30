@@ -61,7 +61,7 @@
                 This account requires immediate setup before it can access dashboard functions. Complete all tasks below.
             </p>
 
-            <form method="POST" action="{{ route('setup.complete') }}" enctype="multipart/form-data">
+            <form id="setupForm" method="POST" action="{{ route('setup.complete') }}" enctype="multipart/form-data">
                 @csrf
 
                 <div class="form-row">
@@ -174,7 +174,7 @@
         document.getElementById('pwdConfirmField').addEventListener('input', validatePassword);
 
         // Validate on submit
-        document.querySelector('form').addEventListener('submit', function (e) {
+        document.querySelector('#setupForm').addEventListener('submit', function (e) {
             if (!validatePassword()) {
                 e.preventDefault();
                 alert('Please meet all password requirements before submitting.');

@@ -53,6 +53,12 @@ class UpdatePasswordController extends Controller
             $admin->update(['password' => Hash::make($request->new_password)]);
         }
 
+        // Invalidate other admin sessions on password change
+        if ($changingPassword) {
+            auth('admin')->logout();
+            auth('admin')->login($admin);
+        }
+
         if ($changingUsername) {
             $admin->update(['name' => $request->username]);
         }

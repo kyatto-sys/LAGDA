@@ -70,6 +70,7 @@
                         data-philippines-province-select
                         data-city-select-id="full_address_city"
                         data-selected-value="{{ old('full_address_province') }}"
+                        data-searchable-select
                         required
                     >
                         <option value="" disabled selected hidden>Select Province *</option>
@@ -79,6 +80,7 @@
                         id="full_address_city"
                         data-philippines-city-select
                         data-selected-value="{{ old('full_address_city') }}"
+                        data-searchable-select
                         required
                     >
                         <option value="" disabled selected hidden>Select City *</option>
@@ -109,6 +111,7 @@
                             data-philippines-province-select
                             data-city-select-id="guardian_address_city"
                             data-selected-value="{{ old('guardian_address_province') }}"
+                            data-searchable-select
                             required
                         >
                             <option value="" disabled selected hidden>Select Province *</option>
@@ -118,6 +121,7 @@
                             id="guardian_address_city"
                             data-philippines-city-select
                             data-selected-value="{{ old('guardian_address_city') }}"
+                            data-searchable-select
                             required
                         >
                             <option value="" disabled selected hidden>Select City *</option>
@@ -132,7 +136,7 @@
                             of the guardian are required for consent verification.
                         </p>
                         <button type="button" class="upload-btn js-open-upload-modal" data-modal-target="guardianRequirementsModal" id="guardianUploadBtn">
-                            <span class="upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></span> Upload Requirements
+                            <span class="upload-icon"><i class="fa-solid fa-file-arrow-up"></i></span> Upload Guardian Documents
                         </button>
                     </div>
                 </div>
@@ -179,7 +183,7 @@
                         <span class="note-ebike">Nothing to upload here for an <strong>E-Bike</strong> — an e-bike has no OR, no CR and no driver's license to file.</span>
                     </p>
                     <button type="button" class="upload-btn js-open-upload-modal" data-modal-target="vehicleRequirementsModal" id="vehicleUploadBtn">
-                        <span class="upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></span> Upload Requirements
+                        <span class="upload-icon"><i class="fa-solid fa-file-arrow-up"></i></span> Upload Vehicle Documents
                     </button>
                 </div>
 
@@ -194,7 +198,7 @@
 
                 <div class="submit-bar">
                     <p class="form-progress" id="formProgress" onclick="openMissingFieldsModal()" role="button" tabindex="0"></p>
-                    <button type="submit" class="btn-submit is-locked" id="submitBtn" aria-disabled="true" title="Please complete all required fields">Submit</button>
+                    <button type="submit" class="btn-submit is-locked" id="submitBtn" aria-disabled="true" title="Please complete all required fields">Submit Registration</button>
                 </div>
             </form>
         </div>
@@ -510,7 +514,7 @@
         }
 
         function showFileError(input, message) {
-            const host = input.closest('.upload-item') || input.parentElement;
+            const host = input.closest('.upload-field') || input.closest('.upload-item') || input.parentElement;
             let err = host.querySelector('.file-type-error');
             if (!err) {
                 err = document.createElement('small');
@@ -521,7 +525,7 @@
         }
 
         function clearFileError(input) {
-            const host = input.closest('.upload-item') || input.parentElement;
+            const host = input.closest('.upload-field') || input.closest('.upload-item') || input.parentElement;
             const err = host.querySelector('.file-type-error');
             if (err) err.remove();
         }
@@ -672,10 +676,10 @@
             if (btn) {
                 if (allUploaded) {
                     btn.classList.add('upload-btn--done');
-                    btn.innerHTML = '<span class="upload-icon"><i class="fa-solid fa-circle-check"></i></span> Requirements Uploaded';
+                    btn.innerHTML = '<span class="upload-icon"><i class="fa-solid fa-circle-check"></i></span> Documents Uploaded — Edit';
                 } else {
                     btn.classList.remove('upload-btn--done');
-                    btn.innerHTML = '<span class="upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></span> Upload Requirements';
+                    btn.innerHTML = '<span class="upload-icon"><i class="fa-solid fa-file-arrow-up"></i></span> ' + (modalId === 'guardianRequirementsModal' ? 'Upload Guardian Documents' : 'Upload Vehicle Documents');
                 }
             }
         }
@@ -782,7 +786,7 @@
             // and the admin found seven identical rows for one person.
             submitBtn.disabled = true;
             submitBtn.classList.add('is-submitting');
-            submitBtn.textContent = 'Submitting…';
+            submitBtn.textContent = 'Submitting Registration…';
         });
         form.addEventListener('keydown', function(e) {
             if (e.key === 'Enter') {
@@ -919,6 +923,13 @@
             let msg = '';
             if (el.name === 'middle_name') {
                 if (val !== '' && !el.checkValidity()) msg = 'Invalid format';
+            } else if (el.name === 'contact_number' || el.name === 'guardian_contact') {
+                // Phone: must have 10 digits after +63 (11 total with leading 0).
+                if (val === '') {
+                    msg = showErrors ? 'This field is required' : '';
+                } else if (val.length !== 11) {
+                    msg = 'Enter a complete 10-digit number after +63';
+                }
             } else if (val === '') {
                 // Not a mistake yet — only a Submit press says so.
                 msg = showErrors ? 'This field is required' : '';

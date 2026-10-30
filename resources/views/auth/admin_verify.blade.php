@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LAGDA - Verify Document</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    @vite(['resources/css/admin_main.css', 'resources/js/auto_refresh.js', 'resources/js/live_search.js'])
+    @vite(['resources/css/admin_main.css', 'resources/js/live_search.js'])
     @vite(['resources/css/header_sidebar.css'])
 </head>
 <body>
@@ -174,11 +174,10 @@
                                 @endphp
                                 <button
                                     class="btn-view-files"
-                                    onclick="openModal(
-                                        '{{ $sr }}',
-                                        '{{ $nm }}',
-                                        {{ json_encode($docs) }}
-                                    )">
+                                    data-name="{{ addslashes($nm) }}"
+                                    data-sr="{{ addslashes($sr) }}"
+                                    data-doc-json="{{ json_encode($docs) }}"
+                                    onclick="openModalFromData(this)">
                                     View Files
                                 </button>
                             </td>
@@ -283,26 +282,39 @@
             png: '',
         };
 
-        function openModal(name, sr, documents) {
+        function openModalFromData(btn) {
+            const name = btn.getAttribute('data-name');
+            const sr = btn.getAttribute('data-sr');
             document.getElementById('modal-name').textContent = name;
             document.getElementById('modal-sr').textContent = sr;
 
             const container = document.getElementById('modal-docs');
             container.innerHTML = '';
 
-            documents.forEach(doc => {
-                const icon = fileIcons[doc.type?.toLowerCase()] ?? '📎';
-                const link = document.createElement('a');
-                link.href = doc.path;
-                link.target = '_blank';
-                link.className = 'modal-doc-item';
-                link.innerHTML = `
-                    <span class="doc-icon">${icon}</span>
-                    <span class="doc-label">${doc.label}</span>
-                    <span class="doc-type">${doc.type?.toUpperCase() ?? 'FILE'}</span>
-                `;
-                container.appendChild(link);
-            });
+            // Build doc list from the button\'s data-doc-json attribute
+            const docJson = btn.getAttribute('data-doc-json');
+            if (docJson) {
+                const docs = JSON.parse(docJson);
+                const fileIcons = {
+                    pdf: '',
+                    jpg: '',
+                    jpeg: '',
+                    png: '',
+                };
+                docs.forEach(doc => {
+                    const icon = fileIcons[doc.type?.toLowerCase()] ?? '📎';
+                    const link = document.createElement('a');
+                    link.href = doc.path;
+                    link.target = '_blank';
+                    link.className = 'modal-doc-item';
+                    link.innerHTML = \`
+                        <span class="doc-icon">${icon}</span>
+                        <span class="doc-label">${doc.label}</span>
+                        <span class="doc-type">${doc.type?.toUpperCase() ?? 'FILE'}</span>
+                    \`;
+                    container.appendChild(link);
+                });
+            }
 
             document.getElementById('modal-overlay').classList.add('active');
         }

@@ -34,7 +34,7 @@
     "isEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-CIlAIix4.css",
+    "file": "assets/app-CurHMxxe.css",
     "name": "app",
     "names": [
       "app.css"
@@ -61,7 +61,7 @@
     "isEntry": true
   },
   "resources/css/generate_qr.css": {
-    "file": "assets/generate_qr-B1idAXrD.css",
+    "file": "assets/generate_qr-BaQ8fopp.css",
     "name": "generate_qr",
     "names": [
       "generate_qr.css"
@@ -103,7 +103,7 @@
     ]
   },
   "resources/css/my_vehicle.css": {
-    "file": "assets/my_vehicle-BwxKF7OH.css",
+    "file": "assets/my_vehicle-CHTFFc8L.css",
     "name": "my_vehicle",
     "names": [
       "my_vehicle.css"
@@ -124,7 +124,7 @@
     "isEntry": true
   },
   "resources/css/renewal.css": {
-    "file": "assets/renewal-CoeVWy7Z.css",
+    "file": "assets/renewal-CKAWjBPd.css",
     "name": "renewal",
     "names": [
       "renewal.css"
@@ -145,7 +145,7 @@
     "isEntry": true
   },
   "resources/css/student_dashboard.css": {
-    "file": "assets/student_dashboard-C6X4aw9c.css",
+    "file": "assets/student_dashboard-BCMomtV2.css",
     "name": "student_dashboard",
     "names": [
       "student_dashboard.css"
@@ -166,7 +166,7 @@
     "isEntry": true
   },
   "resources/css/vehicleRegistration.css": {
-    "file": "assets/vehicleRegistration-CrEgFc22.css",
+    "file": "assets/vehicleRegistration-D-DEVQXR.css",
     "name": "vehicleRegistration",
     "names": [
       "vehicleRegistration.css"
@@ -190,7 +190,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-D_ZwTcQu.js",
+    "file": "assets/app-DkIec4m5.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,

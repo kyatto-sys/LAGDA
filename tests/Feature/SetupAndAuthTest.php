@@ -109,7 +109,7 @@ test('a student whose setup is unfinished is sent back to the setup from EVERY p
     $user = User::factory()->create(['setup_completed' => false]);
     $this->actingAs($user);
 
-    foreach (['dashboard', 'vehicle.show', 'renewal.create', 'qr.generate', 'profile.edit'] as $route) {
+    foreach (['dashboard', 'vehicle.show', 'renewal.create', 'qr.generate'] as $route) {
         $this->get(route($route))->assertRedirect(route('setup.show'));
     }
 });

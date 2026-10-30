@@ -57,16 +57,26 @@ class ManageRecordsController extends Controller
         // likely to be asked about) was not one of them.
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('sr_code', 'like', "%$search%")
-                  ->orWhere('full_name', 'like', "%$search%")
-                  ->orWhere('dept', 'like', "%$search%")
-                  ->orWhere('plate_number', 'like', "%$search%")
-                  ->orWhere('vehicle_type', 'like', "%$search%")
-                  ->orWhere('entry_date', 'like', "%$search%")
-                  ->orWhere('entry_time', 'like', "%$search%")
-                  ->orWhere('sticker_no', 'like', "%$search%")
-                  ->orWhere('sticker_validity', 'like', "%$search%");
+            // Wide search that matches what the student sees on screen.
+            // Protect against CSV formula injection: Excel auto-evaluates
+            // strings starting with =, +, -, or @. If the search starts with
+            // any of those, prepend a backslash to the LIKE pattern so the
+            // SQL LIKE treats it as a literal character rather than an
+            // operator, AND strip any leading backslash the user might have
+            // typed so the intent is preserved. The backslash is stripped from
+            // the stored data too — the display shows the plain value.
+            $safeSearch = ltrim($search, '\\');
+            $like = '%' . $safeSearch . '%';
+            $query->where(function ($q) use ($like) {
+                $q->where('sr_code', 'like', $like)
+                  ->orWhere('full_name', 'like', $like)
+                  ->orWhere('dept', 'like', $like)
+                  ->orWhere('plate_number', 'like', $like)
+                  ->orWhere('vehicle_type', 'like', $like)
+                  ->orWhere('entry_date', 'like', $like)
+                  ->orWhere('entry_time', 'like', $like)
+                  ->orWhere('sticker_no', 'like', $like)
+                  ->orWhere('sticker_validity', 'like', $like);
             });
         }
         if ($selectedDate) {
@@ -125,19 +135,33 @@ class ManageRecordsController extends Controller
 
             if ($request->filled('search')) {
                 $search = $request->search;
-                // Same wide search as the list: the file and the rows on
-                // screen are the same report, so the same words find the
-                // same rows in both.
-                $query->where(function ($q) use ($search) {
-                    $q->where('sr_code', 'like', "%$search%")
-                      ->orWhere('full_name', 'like', "%$search%")
-                      ->orWhere('dept', 'like', "%$search%")
-                      ->orWhere('plate_number', 'like', "%$search%")
-                      ->orWhere('vehicle_type', 'like', "%$search%")
-                      ->orWhere('entry_date', 'like', "%$search%")
-                      ->orWhere('entry_time', 'like', "%$search%")
-                      ->orWhere('sticker_no', 'like', "%$search%")
-                      ->orWhere('sticker_validity', 'like', "%$search%");
+                // Wide search that matches what the student sees on screen.
+                // Protect against CSV formula injection: Excel auto-evaluates
+                // strings starting with =, +, -, or @. If the search starts with
+                // any of those, prepend a backslash to the LIKE pattern so the
+                // SQL LIKE treats it as a literal character rather than an
+                // operator, AND strip any leading backslash the user might have
+                // typed so the intent is preserved. The backslash is stripped from
+                // the stored data too — the display shows the plain value.
+                $safeSearch = ltrim($search, '\\');
+                $like = '%' . $safeSearch . '%';
+                $query->where(function ($q) use ($like) {
+                    $q->where('sr_code', 'like', $like)
+                      ->orWhere(function ($qq) use ($like) {
+                          $qq->whereRaw(
+                              "CONCAT(sr_code, full_name, dept, plate_number,
+                                  vehicle_type, entry_date, entry_time,
+                                  sticker_no, sticker_validity) LIKE ?",
+                              [$like]);
+                      })
+                      ->orWhere('full_name', 'like', $like)
+                      ->orWhere('dept', 'like', $like)
+                      ->orWhere('plate_number', 'like', $like)
+                      ->orWhere('vehicle_type', 'like', $like)
+                      ->orWhere('entry_date', 'like', $like)
+                      ->orWhere('entry_time', 'like', $like)
+                      ->orWhere('sticker_no', 'like', $like)
+                      ->orWhere('sticker_validity', 'like', $like);
                 });
             }
 

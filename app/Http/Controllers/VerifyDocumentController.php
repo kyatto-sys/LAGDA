@@ -377,6 +377,7 @@ class VerifyDocumentController extends Controller
         // renewal record carries no gsuite_account of its own, so even a
         // looser gate would have found no address to write to.
         $dest = $gsuite ?: $user->email;
+        $mailSent = false;
 
         if ($dest) {
             try {
@@ -412,18 +413,36 @@ class VerifyDocumentController extends Controller
                         ));
                     }
                 }
+                $mailSent = true;
             } catch (\Throwable $e) {
                 Log::error('Failed to send approval email: ' . $e->getMessage());
             }
         }
 
-        $msg = $req->type === 'renewal'
+        // Build the success message — honest about whether the mail actually went out.
+        $mailPart = $mailSent
+            ? " Credentials sent to $dest."
+            : " Credentials email failed; admin will follow up.";
+
+        $vehiclePart = $req->type === 'additional_vehicle'
+            ? "Additional vehicle approved for $fullName ($srCode). Notification sent to $dest."
+            : "";
+
+        $renewalPart = $req->type === 'renewal'
             ? "Renewal approved for " . ($fullName ?: $user->name) . " ($srCode). Renewal notice sent to $dest."
-            : ($req->type === 'additional_vehicle'
-                ? "Additional vehicle approved for $fullName ($srCode). Notification sent to $dest."
-                : ($isNewUser
-                    ? "Request approved. Account created for $fullName ($srCode). Credentials sent to $dest."
-                    : "Request approved. New vehicle added to $fullName ($srCode). Notification sent to $dest."));
+            : "";
+
+        $newUserPart = $isNewUser
+            ? "Request approved. Account created for $fullName ($srCode)." . $mailPart
+            : "";
+
+        $newVehiclePart = !$isNewUser && $req->type !== 'renewal' && $req->type !== 'additional_vehicle'
+            ? "Request approved. New vehicle added to $fullName ($srCode)." . ($mailSent ? " Notification sent to $dest." : " Notification email failed; admin will follow up.")
+            : "";
+
+        $msg = $renewalPart
+            ? $renewalPart
+            : ($vehiclePart ? $vehiclePart : ($newUserPart ? $newUserPart : ($newVehiclePart ? $newVehiclePart : "Request approved.")));
 
         return redirect()->route('admin.manage_accounts')
             ->with('success', $msg);

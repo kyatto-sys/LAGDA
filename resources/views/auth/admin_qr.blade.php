@@ -210,19 +210,19 @@
                                     <div class="action-btns">
                                         <form method="POST" action="{{ route('admin.temp_qrcode.deactivate', $slot->id) }}" style="display:inline">
                                             @csrf
-                                            <button type="button" class="btn-deactivate" onclick="showModal('deactivate', '{{ $slot->slot_code }}', '{{ $slot->guest_name }}', this.closest('form'))">Deactivate</button>
+                                            <button type="button" class="btn-deactivate" data-action="deactivate" data-slot-code="{{ $slot->slot_code }}" data-guest-name="{{ addslashes($slot->guest_name) }}" onclick="showModalFromData(this)">Deactivate</button>
                                         </form>
                                         <form method="POST" action="{{ route('admin.temp_qrcode.delete', $slot->id) }}" style="display:inline">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="button" class="btn-return" onclick="showModal('return', '{{ $slot->slot_code }}', '{{ $slot->guest_name }}', this.closest('form'))">Return</button>
+                                            <button type="button" class="btn-return" data-action="return" data-slot-code="{{ $slot->slot_code }}" data-guest-name="{{ addslashes($slot->guest_name) }}" onclick="showModalFromData(this)">Return</button>
                                         </form>
                                     </div>
                                 @elseif($slot->status === 'DEACTIVATED')
                                     <div class="action-btns">
                                         <form method="POST" action="{{ route('admin.temp_qrcode.reactivate', $slot->id) }}" style="display:inline">
                                             @csrf
-                                            <button type="button" class="btn-activate" onclick="showModal('activate', '{{ $slot->slot_code }}', '{{ $slot->guest_name }}', this.closest('form'))">Activate</button>
+                                            <button type="button" class="btn-activate" data-action="activate" data-slot-code="{{ $slot->slot_code }}" data-guest-name="{{ addslashes($slot->guest_name) }}" onclick="showModalFromData(this)">Activate</button>
                                         </form>
                                     </div>
                                 @else
@@ -445,6 +445,13 @@
             document.getElementById('modalSubtext').textContent = subtext;
             document.getElementById('modalConfirmBtn').textContent = btnText;
             document.getElementById('confirmModal').classList.add('modal-show');
+        }
+
+        function showModalFromData(btn) {
+            var action = btn.getAttribute('data-action');
+            var slotCode = btn.getAttribute('data-slot-code');
+            var guestName = btn.getAttribute('data-guest-name') || '—';
+            showModal(action, slotCode, guestName, btn.form);
         }
         function closeModal() {
             document.getElementById('confirmModal').classList.remove('modal-show');

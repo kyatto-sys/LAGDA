@@ -77,7 +77,12 @@ class StickerExpiryReminders extends Command
 
             $payload = $this->buildPayload($user, $daysLeft, $soonest, $group);
 
-            Mail::to($user->email)->send(new StickerExpiryReminderMail(...$payload));
+            try {
+                Mail::to($user->email)->send(new StickerExpiryReminderMail(...$payload));
+            } catch (\Throwable $e) {
+                // One student's mail failure should not stop the whole reminder run.
+                $this->warn("Failed to send reminder to {$user->email}: " . $e->getMessage());
+            }
 
             foreach ($group as $vehicle) {
                 $vehicle->sticker_reminder_sent_at = now();

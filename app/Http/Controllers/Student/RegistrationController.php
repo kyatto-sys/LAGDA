@@ -85,14 +85,11 @@ class RegistrationController extends Controller
             }
         }
 
-        // The submitted files (OR, CR, license, etc.) are stored on the
-        // public disk, and their paths are saved in the `documents` array.
+        // The submitted files (OR, CR, license, etc.) are ID DOCUMENTS: they
+        // are stored on the PRIVATE disk (storage/app/private) and are only
+        // ever handed back through an admin-authenticated download route.
+        // On the public disk they sat at a URL anybody could open.
         $documents = [];
-
-        $docsDir = storage_path('app/public/registration_docs');
-        if (!is_dir($docsDir)) {
-            mkdir($docsDir, 0755, true);
-        }
 
         $fileFields = [
             'guardian_authorization_letter'  => 'Authorization Letter',
@@ -105,7 +102,7 @@ class RegistrationController extends Controller
         foreach ($fileFields as $field => $label) {
             if ($request->hasFile($field)) {
                 try {
-                    $path = $request->file($field)->store('registration_docs', 'public');
+                    $path = $request->file($field)->store('registration_docs', 'local');
                     $documents[] = ['label' => $label, 'path' => $path, 'type' => $field];
                 } catch (\Throwable $e) {
                     return redirect()->back()->withErrors(["Failed to upload $label. Please try again."])->withInput();
@@ -231,11 +228,6 @@ class RegistrationController extends Controller
 
         $documents = [];
 
-        $docsDir = storage_path('app/public/registration_docs');
-        if (!is_dir($docsDir)) {
-            mkdir($docsDir, 0755, true);
-        }
-
         $fileFields = [
             'vehicle_official_receipt'       => 'Official Receipt',
             'vehicle_certificate_registration' => 'Certificate of Registration',
@@ -254,7 +246,7 @@ class RegistrationController extends Controller
                     return redirect()->back()->withErrors(["$label exceeds the 10MB file size limit."])->withInput();
                 }
                 try {
-                    $path = $file->store('registration_docs', 'public');
+                    $path = $file->store('registration_docs', 'local');
                     $documents[] = ['label' => $label, 'path' => $path, 'type' => $field];
                 } catch (\Throwable $e) {
                     return redirect()->back()->withErrors(["Failed to upload $label. Please try again."])->withInput();
@@ -394,11 +386,6 @@ class RegistrationController extends Controller
 
         $documents = [];
 
-        $docsDir = storage_path('app/public/registration_docs');
-        if (!is_dir($docsDir)) {
-            mkdir($docsDir, 0755, true);
-        }
-
         $fileFields = [
             'guardian_authorization_letter'  => 'Authorization Letter',
             'guardian_valid_id'              => 'Guardian Valid ID',
@@ -410,7 +397,7 @@ class RegistrationController extends Controller
         foreach ($fileFields as $field => $label) {
             if ($request->hasFile($field)) {
                 try {
-                    $path = $request->file($field)->store('registration_docs', 'public');
+                    $path = $request->file($field)->store('registration_docs', 'local');
                     $documents[] = ['label' => $label, 'path' => $path, 'type' => $field];
                 } catch (\Throwable $e) {
                     return redirect()->back()->withErrors(["Failed to upload $label. Please try again."])->withInput();
@@ -445,11 +432,17 @@ class RegistrationController extends Controller
     {
         foreach (($req->documents ?? []) as $doc) {
             if (! empty($doc['path'])) {
-                try {
-                    Storage::disk('public')->delete($doc['path']);
-                } catch (\Throwable $e) {
-                    // A file that cannot be deleted is no reason to refuse
-                    // the application.
+                foreach (['local', 'public'] as $disk) {
+                    try {
+                        // 'local' is where documents are stored now; 'public'
+                        // is where files filed before the move still are.
+                        // Deleting from both means no orphan is left behind
+                        // on whichever disk the file happens to live on.
+                        Storage::disk($disk)->delete($doc['path']);
+                    } catch (\Throwable $e) {
+                        // A file that cannot be deleted is no reason to refuse
+                        // the application.
+                    }
                 }
             }
         }
@@ -481,12 +474,37 @@ class RegistrationController extends Controller
     ): RegistrationRequest {
         $query = RegistrationRequest::where('status', 'pending')->where('type', $type);
 
+        // WHO MAY REFRESH A PENDING APPLICATION.
+        //
+        // A logged-in student is matched on their own user_id, which the
+        // session already proves. A FIRST-TIME applicant has no account yet,
+        // so the match is by sr_code alone — and sr_code is not a secret
+        // (it is printed on the student ID), which meant anyone who knew one
+        // could POST over somebody else's pending application, throwing away
+        // the documents the real student had uploaded and replacing them with
+        // their own before the admin ever looked.
+        //
+        // So an account-less filing carries a FILING TOKEN: a random string
+        // kept in this browser's session AND stamped on the row it created.
+        // Only the browser that filed an application may refresh or collapse
+        // it. Rows with no token yet (filed before this rule, or inserted
+        // directly) stay claimable once, so the pile-up collapse still works;
+        // from the first claimed filing on, the row belongs to one browser.
+        $claimable = null;
+
         if ($user) {
             $query->where('user_id', $user->id);
+            $claimable = fn (RegistrationRequest $r) => true;
         } elseif ($srCode) {
             $query->whereNull('user_id')->where('form_data->sr_code', $srCode);
-        } else {
-            $query = null;
+
+            $sessionKey = "filing_token:{$type}:{$srCode}";
+            $sessionToken = (string) session()->get($sessionKey, '');
+            $claimable = function (RegistrationRequest $r) use ($sessionToken): bool {
+                $token = (string) ($r->filing_token ?? '');
+
+                return $token === '' || ($sessionToken !== '' && hash_equals($token, $sessionToken));
+            };
         }
 
         $pending = null;
@@ -500,13 +518,18 @@ class RegistrationController extends Controller
                 $matches = $matches->filter(fn ($r) => ($r->form_data['plate_number'] ?? null) === $plate);
             }
 
+            // Only rows this filing may touch are candidates; a pending
+            // application another browser filed is left completely alone —
+            // not overwritten, not deleted.
+            $mine = $matches->filter($claimable);
+
             // The newest filing wins — its documents are the freshest — and
             // the pile-up from before this rule existed goes with it: the
             // same filing, filed over and over, left several identical rows
             // and they are ONE application.
-            $pending = $matches->last();
+            $pending = $mine->last();
 
-            foreach ($matches->except($pending?->id) as $extra) {
+            foreach ($mine->except($pending?->id) as $extra) {
                 $this->discardDocuments($extra);
                 $extra->delete();
             }
@@ -524,12 +547,22 @@ class RegistrationController extends Controller
             return $pending->fresh();
         }
 
-        return RegistrationRequest::create([
+        $request = new RegistrationRequest([
             'user_id'   => $user?->id,
             'type'      => $type,
             'status'    => 'pending',
             'documents' => $documents,
             'form_data' => $formData,
         ]);
+
+        if (! $user && $srCode) {
+            $token = \Illuminate\Support\Str::random(40);
+            $request->filing_token = $token;
+            session()->put("filing_token:{$type}:{$srCode}", $token);
+        }
+
+        $request->save();
+
+        return $request;
     }
 }

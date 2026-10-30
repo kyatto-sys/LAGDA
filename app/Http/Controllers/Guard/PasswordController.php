@@ -59,6 +59,8 @@ class PasswordController extends Controller
             // A guard must not stay signed in on a password somebody else
             // now knows, so the change drops the other sessions.
             $guard->update(['password' => Hash::make($request->new_password)]);
+            auth('guard')->logout();
+            auth('guard')->login($guard);
         }
 
         if ($changingName) {

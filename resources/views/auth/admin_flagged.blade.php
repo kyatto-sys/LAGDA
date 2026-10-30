@@ -18,7 +18,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LAGDA - Flagged Entries</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    @vite(['resources/css/admin_main.css', 'resources/css/header_sidebar.css', 'resources/js/auto_refresh.js', 'resources/js/live_search.js'])
+    @vite(['resources/css/admin_main.css', 'resources/css/header_sidebar.css', 'resources/js/live_search.js'])
 </head>
 <body>
 

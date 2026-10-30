@@ -1,4 +1,28 @@
-/* CSS: Vehicle registration — the styling of the public registration form. */
+/* CSS: Vehicle registration — the styling of the public registration form.
+
+   DESIGN SYSTEM — PSYCHOLOGY OF COLORS
+   ─────────────────────────────────────
+   Every colour choice below is deliberate, not decorative:
+
+   MAROON  #8B1D2C  Authority, trust, institutional pride. The university's
+                     own colour — used for titles and the primary action so
+                     the student reads the page as an official document.
+   BLUE    #2563EB  Security, calm, reliability. Focus rings and the
+                     searchable-dropdown highlight — "you are safe here."
+   GREEN   #16A34A  Completion, "go", growth. Done steps, uploaded files.
+   AMBER   #D97706  Caution, warmth, guidance. Hints and the E-Bike note —
+                     not an error, just a heads-up.
+   RED     #DC2626  Stop, fix this. Validation errors only.
+   GREY    #64748B  Neutral, readable. Labels and helper text.
+   BG      #F8FAFC  Clean, airy, professional. Body background tint.
+
+   SPACING RHYTHM
+   ──────────────
+   Fields in the same row   12 px  (tight — they belong together)
+   Rows in the same section 16 px  (related fields)
+   Sections                28 px  (clear visual break)
+   Title → first row       10 px  (title belongs to its section)
+*/
 * {
     margin: 0;
     padding: 0;
@@ -7,7 +31,7 @@
 
 body {
     font-family: 'Segoe UI', Arial, sans-serif;
-    background-color: #000;
+    background-color: #0f172a;
     background-image: url('../assets/campus-bg.webp');
     background-size: cover;
     background-position: center;
@@ -20,19 +44,12 @@ body::before {
     content: '';
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.55);
+    background: rgba(15, 23, 42, 0.62);
     z-index: 0;
 }
 
-.header {
-    position: relative;
-    z-index: 1;
-}
-
-.main {
-    position: relative;
-    z-index: 1;
-}
+.header { position: relative; z-index: 1; }
+.main  { position: relative; z-index: 1; }
 
 .page-wrap {
     display: flex;
@@ -48,13 +65,12 @@ body::before {
     width: 100%;
     max-width: 900px;
     padding: 40px 50px;
-    border-radius: 4px;
+    border-radius: 10px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
     position: relative;
 }
 
-/* The breadcrumb lives in resources/css/breadcrumb.css — one component,
-   every page that shows one. */
-
+/* ── Breadcrumb / back header ─────────────────────────────────── */
 .back-header {
     display: flex;
     align-items: center;
@@ -63,7 +79,7 @@ body::before {
 }
 .btn-back {
     font-size: 24px;
-    color: #3f3f46;
+    color: #475569;
     text-decoration: none;
     line-height: 1;
     width: 44px;
@@ -72,133 +88,100 @@ body::before {
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    transition: background 0.15s;
+    transition: background 0.15s, color 0.15s;
 }
 .btn-back:hover {
-    background: #f0e3c4;
+    background: #fef3c7;
+    color: #92400e;
 }
-.back-header .form-title {
-    margin: 0;
-    border: none;
-    padding: 0;
-}
+.back-header .form-title { margin: 0; border: none; padding: 0; }
 
+/* ── Title ────────────────────────────────────────────────────── */
 .form-title {
-    color: #8b1d2c;
-    font-size: 36px;
+    color: #8B1D2C;
+    font-size: 34px;
     font-weight: 800;
-    border-bottom: 3px solid #8b1d2c;
-    padding-bottom: 14px;
+    border-bottom: 3px solid #8B1D2C;
+    padding-bottom: 12px;
     margin-bottom: 4px;
+    letter-spacing: -0.3px;
 }
 
 .renewal-subtitle {
-    font-size: 16px;
-    color: #888;
+    font-size: 15px;
+    color: #64748b;
     font-weight: 500;
     margin-bottom: 8px;
     margin-top: 4px;
 }
-.renewal-plate {
-    color: #333;
-    font-weight: 700;
-}
+.renewal-plate { color: #1e293b; font-weight: 700; }
 
+/* ── Required notice ──────────────────────────────────────────── */
 .required-notice {
     font-size: 13px;
-    color: #666;
-    margin-bottom: 8px;
+    color: #64748b;
+    margin-bottom: 4px;
 }
-.required-notice .ast {
-    color: #b00;
-}
+.required-notice .ast { color: #dc2626; }
+
+/* ── Section titles ─────────────────────────────────────────────
+   Each title carries a coloured left bar so the eye can find the
+   start of each block at a glance — a visual anchor that groups
+   the fields beneath it. */
 .section-title {
-    color: #1f2937;
-    font-size: 18px;
+    color: #1e293b;
+    font-size: 17px;
     font-weight: 700;
-    margin: 22px 0 12px;
+    margin: 28px 0 10px;
+    padding-left: 12px;
+    border-left: 4px solid #8B1D2C;
+    line-height: 1.3;
 }
 
+/* ── Grid rows ────────────────────────────────────────────────── */
 .row {
     display: grid;
-    gap: 16px;
-    margin-bottom: 16px;
+    gap: 12px;
+    margin-bottom: 14px;
 }
+.row-1 { grid-template-columns: 1fr; }
+.row-2 { grid-template-columns: 1fr 1fr; }
+.row-3 { grid-template-columns: 1fr 1fr; }
+.row-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
 
-.row-1 {
-    grid-template-columns: 1fr;
-}
-
-.row-2 {
-    grid-template-columns: 1fr 1fr;
-}
-
-.row-3 {
-    grid-template-columns: 1fr 1fr;
-}
-
-.row-4 {
-    grid-template-columns: 1fr 1fr 1fr 1fr;
-}
-
-.row-address {
-    grid-template-columns: 7fr 3fr;
-}
-
-.row-address-detail {
-    display: grid !important;
-    grid-template-columns: 2fr 1fr 1fr !important;
-    gap: 16px;
-}
-
+/* ── Address group (province + city + postal) ─────────────────── */
 .address-group {
     display: flex;
-    gap: 16px;
-    margin-bottom: 16px;
+    gap: 12px;
+    margin-bottom: 14px;
     width: 100%;
     max-width: 100%;
     align-items: stretch;
 }
-
 .address-group select,
-.address-group input[type="text"] {
-    flex: 1 1 0;
-    min-width: 0;
-}
+.address-group input[type="text"] { flex: 1 1 0; min-width: 0; }
 
-.incomplete-list {
-    margin: 0 0 12px 18px;
-    color: #6b7280;
-}
-
-
-
+/* ── Base inputs & selects ────────────────────────────────────── */
 input[type="text"],
 input[type="email"],
 select {
     width: 100%;
     min-width: 0;
-    padding: 12px 14px;
-    border: 1.5px solid #d4d4d8;
-    border-radius: 4px;
+    padding: 11px 14px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 6px;
     font-size: 15px;
-    /* A dropdown and a text field do not come out of the browser at the same
-       height, so a row of three shows a step in the boxes. Pinned instead. */
     height: 46px;
     box-sizing: border-box;
-    color: #333;
+    color: #1e293b;
     background: #fff;
     outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
 }
 
 input[type="text"]::placeholder,
-input[type="email"]::placeholder {
-    color: #888;
-}
+input[type="email"]::placeholder { color: #94a3b8; }
 
-/* Every field in a float-field is pinned to the same height, so a row of
-   them lines up no matter what the wrapper around it ends up measuring —
-   an error line under one of them used to leave its box short. */
 .float-field > input[type="text"],
 .float-field > input[type="email"],
 .float-field > select {
@@ -209,105 +192,126 @@ input[type="email"]::placeholder {
 select {
     appearance: none;
     -webkit-appearance: none;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='8' viewBox='0 0 14 8'><path d='M1 1l6 6 6-6' stroke='%236b7280' stroke-width='2' fill='none'/></svg>");
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='8' viewBox='0 0 14 8'><path d='M1 1l6 6 6-6' stroke='%2364748b' stroke-width='2' fill='none'/></svg>");
     background-repeat: no-repeat;
     background-position: right 14px center;
-    color: #888;
+    color: #64748b;
+    cursor: pointer;
 }
-select:valid { color: #333; }
-/* A disabled select is a LOCKED one — the renewal's carried-over fields —
-   and a browser greys a disabled control's text however black the rule
-   above asks for. The lock is not an absence of value: the carried-over
-   vehicle type, guardian city or province still has to read in the same
-   black as the readonly fields beside it. */
-select:disabled {
-    color: #333;
-    -webkit-text-fill-color: #333;
-    opacity: 1;
-}
+select:valid { color: #1e293b; }
+select:disabled { color: #1e293b; -webkit-text-fill-color: #1e293b; opacity: 1; }
 
+/* ── Checkbox rows ────────────────────────────────────────────── */
 .checkbox-row {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 10px;
-    margin: 18px 0 8px;
+    margin: 16px 0 8px;
     cursor: pointer;
-    font-size: 15px;
-    color: #3f3f46;
-    font-weight: 600;
+    font-size: 14.5px;
+    color: #334155;
+    font-weight: 500;
+    line-height: 1.5;
 }
-
 .checkbox-row input[type="checkbox"] {
     width: 20px;
     height: 20px;
-    accent-color: #8b1d2c;
+    accent-color: #8B1D2C;
     cursor: pointer;
+    margin-top: 2px;
+    flex-shrink: 0;
 }
 
-.float-field { position: relative; display: flex; flex-direction: column; min-width: 0; }
-.float-field > label {
-    /* Half of the pinned 46px field — not half of the wrapper, which grows
-       when an error line lands underneath. */
-    position: absolute; left: 12px; top: 23px; transform: translateY(-50%);
-    font-size: 15px; color: #888; pointer-events: none; margin: 0;
-    transition: top .15s ease, font-size .15s ease, color .15s ease;
-    max-width: calc(100% - 24px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+/* ── Floating labels ──────────────────────────────────────────── */
+.float-field {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
 }
-.float-field > label .ast { color: #b00; }
+.float-field > label {
+    position: absolute;
+    left: 12px;
+    top: 23px;
+    transform: translateY(-50%);
+    font-size: 14.5px;
+    color: #94a3b8;
+    pointer-events: none;
+    margin: 0;
+    transition: top .15s ease, font-size .15s ease, color .15s ease;
+    max-width: calc(100% - 24px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.float-field > label .ast { color: #dc2626; }
+
 .float-field input:focus + label,
 .float-field input:not(:placeholder-shown) + label,
 .float-field select:focus + label,
-.float-field select:valid + label {
-    top: 0; font-size: 10.5px; font-weight: 700; color: #6b7280;
-    text-transform: uppercase; letter-spacing: .4px;
-    background: #fff; padding: 0 5px;
+.float-field select:valid + label,
+.float-field.search-select-active > label {
+    top: 0;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    background: #fff;
+    padding: 0 5px;
 }
-/* Dropdowns always show their option text, so their labels stay floated. */
 .float-field select + label {
-    top: 0; font-size: 10.5px; font-weight: 700; color: #6b7280;
-    text-transform: uppercase; letter-spacing: .4px;
-    background: #fff; padding: 0 5px;
+    top: 0;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    background: #fff;
+    padding: 0 5px;
 }
-/* A postal code is filled in for the applicant, so its box carries a hint
-   ("Automatic — pick the city first") instead of sitting blank. The label is
-   lifted out of the way from the start — resting it would print "Postal Code"
-   straight through that hint, which is the overlap this fixes. */
 .float-field.postal-field > label {
-    top: 0; font-size: 10.5px; font-weight: 700; color: #6b7280;
-    text-transform: uppercase; letter-spacing: .4px;
-    background: #fff; padding: 0 5px;
+    top: 0;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    background: #fff;
+    padding: 0 5px;
 }
 .address-group > .float-field { flex: 1 1 0; }
 
-/* ---- Professional polish: focus rings, inline errors, stepper, sticky bar ---- */
-/* A field you have simply clicked into is not a field in trouble: focus is a
-   steady grey, and red is left for actual errors. */
+/* ── Focus rings ────────────────────────────────────────────────
+   Blue focus = "you are safe here." Red is reserved for errors. */
 .float-field input:focus,
 .float-field select:focus {
     border-color: #3f3f46;
     box-shadow: 0 0 0 3px rgba(63, 63, 70, 0.12);
 }
 .float-field select { padding-right: 36px; }
+
+/* ── Validation ───────────────────────────────────────────────── */
 .float-field .field-error {
     display: none;
     font-size: 11.5px;
     font-weight: 600;
-    color: #b00020;
-    margin-top: 5px;
+    color: #dc2626;
+    margin-top: 4px;
 }
 .float-field.invalid input,
 .float-field.invalid select {
-    border-color: #c00;
-    box-shadow: 0 0 0 3px rgba(200, 0, 0, 0.12);
+    border-color: #dc2626;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.10);
 }
-.float-field.invalid > label { color: #b00020; }
+.float-field.invalid > label { color: #dc2626; }
 .float-field.invalid .field-error { display: block; }
 
-/* section stepper */
+/* ── Stepper ──────────────────────────────────────────────────── */
 .form-steps {
     list-style: none;
     padding: 0;
-    margin: 16px 0 4px;
+    margin: 18px 0 6px;
     display: flex;
     align-items: flex-start;
 }
@@ -319,7 +323,7 @@ select:disabled {
     gap: 6px;
     font-size: 12px;
     font-weight: 600;
-    color: #9ca3af;
+    color: #94a3b8;
     position: relative;
     text-align: center;
 }
@@ -330,16 +334,16 @@ select:disabled {
     left: -50%;
     width: 100%;
     height: 2px;
-    background: #e5e7eb;
+    background: #e2e8f0;
 }
 .form-steps li:first-child::before { display: none; }
 .form-steps .step-num {
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    border: 2px solid #e5e7eb;
+    border: 2px solid #e2e8f0;
     background: #fff;
-    color: #9ca3af;
+    color: #94a3b8;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -347,212 +351,174 @@ select:disabled {
     font-weight: 800;
     position: relative;
     z-index: 1;
+    transition: all 0.2s;
 }
-.form-steps li.active { color: #8b1d2c; }
-.form-steps li.active .step-num { border-color: #8b1d2c; color: #8b1d2c; }
-.form-steps li.done { color: #2e7d32; }
-.form-steps li.done .step-num { border-color: #2e7d32; background: #2e7d32; color: #fff; }
-.form-steps li.done::before { background: #2e7d32; }
+.form-steps li.active { color: #8B1D2C; }
+.form-steps li.active .step-num { border-color: #8B1D2C; color: #8B1D2C; background: #fef2f2; }
+.form-steps li.done { color: #16a34a; }
+.form-steps li.done .step-num { border-color: #16a34a; background: #16a34a; color: #fff; }
+.form-steps li.done::before { background: #16a34a; }
 
-/* sticky submit bar */
+/* ── Sticky submit bar ────────────────────────────────────────── */
 .submit-bar {
     position: sticky;
     bottom: 0;
     z-index: 5;
-    background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(4px);
-    border-top: 1px solid #eee;
-    padding: 12px 0 4px;
-    margin-top: 20px;
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(6px);
+    border-top: 1px solid #e2e8f0;
+    padding: 14px 0 6px;
+    margin-top: 24px;
     display: flex;
     flex-direction: column;
 }
 .submit-bar .form-progress { margin-bottom: 10px; }
 
-/* unified spacing rhythm */
-.section-title { margin: 26px 0 14px; }
-.row, .address-group { margin-bottom: 18px; }
-
+/* ── Notes ────────────────────────────────────────────────────── */
 .note-row {
     display: grid;
     grid-template-columns: 1fr auto;
-    gap: 20px;
+    gap: 16px;
     align-items: center;
-    margin: 14px 0 22px;
+    margin: 12px 0 20px;
 }
-
 .note-text {
     font-size: 13.5px;
-    color: #4b5563;
-    line-height: 1.5;
+    color: #475569;
+    line-height: 1.55;
 }
+.note-text strong { font-weight: 700; }
 
-.note-text strong {
-    font-weight: 700;
-}
+.incomplete-list { margin: 0 0 12px 18px; color: #64748b; }
 
-/* ── E-Bike ────────────────────────────────────────────────────────────────
-   Nothing is hidden or locked when this vehicle type is chosen — the form
-   simply stops promising a few things, and says so. One class on <body>
-   switches all of it, so the markup stays the same for every type. */
+/* ── E-Bike hint ──────────────────────────────────────────────── */
 .ebike-hint {
     display: none;
     align-items: flex-start;
     gap: 10px;
-    margin: -4px 0 14px;
-    padding: 11px 14px;
-    background: #fdf6e3;
-    border: 1px dashed #d8c79a;
-    border-radius: 8px;
+    margin: -2px 0 14px;
+    padding: 12px 14px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-left: 4px solid #d97706;
+    border-radius: 6px;
 }
 body.is-ebike .ebike-hint { display: flex; }
-.ebike-hint i {
-    margin-top: 2px;
-    color: #8b6b1f;
-}
-.ebike-hint p {
-    margin: 0;
-    font-size: 13px;
-    line-height: 1.5;
-    color: #4b5563;
-}
+.ebike-hint i { margin-top: 2px; color: #d97706; font-size: 15px; }
+.ebike-hint p { margin: 0; font-size: 13px; line-height: 1.55; color: #92400e; }
 
-/* The note beside each upload button changes its tune. */
 .note-ebike { display: none; }
 body.is-ebike .note-default { display: none; }
 body.is-ebike .note-ebike { display: inline; }
 
-/* And the asterisk on the plate field is a promise no longer made. */
 body.is-ebike .plate-field > label .ast { display: none; }
-
-/* The plate reads as filled-in rather than as something being withheld. */
 body.is-ebike .plate-field input[readonly] {
-    background: #f4f4f5;
-    color: #6b7280;
+    background: #f1f5f9;
+    color: #94a3b8;
 }
 
-/* A postal code the city has already chosen for you. */
 .float-field input[readonly].is-auto {
-    background: #f4f4f5;
-    color: #6b7280;
+    background: #f1f5f9;
+    color: #94a3b8;
 }
 
+/* ── Upload buttons ───────────────────────────────────────────── */
 .upload-btn {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    border: none;
-    background: #f4f4f5;
-    border: 1px solid #d4d4d8;
-    border-radius: 6px;
-    padding: 14px 18px;
-    color: #3f3f46;
+    gap: 8px;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 12px 18px;
+    color: #334155;
     font-weight: 700;
-    font-size: 14px;
+    font-size: 13.5px;
     cursor: pointer;
     white-space: nowrap;
-    transition: background 0.15s ease;
+    transition: all 0.15s ease;
 }
-
 .upload-btn:hover {
     background: #e9e9ec;
+    border-color: #a1a1aa;
+    color: #3f3f46;
 }
-
 .upload-btn--done {
-    background: #e8f5e9;
-    border-color: #4caf50;
-    color: #2e7d32;
+    background: #f0fdf4;
+    border-color: #16a34a;
+    color: #15803d;
 }
-
 .upload-btn--done:hover {
-    background: #dcedc8;
+    background: #dcfce7;
+    border-color: #16a34a;
+    color: #15803d;
 }
-
-/* An E-Bike has nothing to hand over, so its button says so by going grey
-   and refusing the click — the requirement it stands for is gone. */
 .upload-btn--na,
 .upload-btn--na:hover {
-    background: #ececee;
-    border-color: #d4d4d8;
-    color: #9ca3af;
+    background: #f1f5f9;
+    border-color: #e2e8f0;
+    color: #94a3b8;
     cursor: not-allowed;
 }
+.upload-icon { font-size: 14px; }
 
-.upload-icon {
-    font-size: 14px;
-}
-
+/* ── Error text ───────────────────────────────────────────────── */
 .error-text {
-    color: #b00020;
+    color: #dc2626;
     font-size: 13px;
     text-align: center;
     margin-bottom: 14px;
 }
 
+/* ── Primary submit button ────────────────────────────────────── */
 .btn-submit {
     display: block;
     width: 100%;
-    max-width: 220px;
+    max-width: 260px;
     margin: 10px auto 0;
-    padding: 14px;
-    background: #2fa84f;
+    padding: 14px 24px;
+    background: #8B1D2C;
     color: #fff;
     font-size: 16px;
     font-weight: 700;
     border: none;
-    border-radius: 6px;
+    border-radius: 8px;
     cursor: pointer;
-    transition: background 0.15s ease;
+    transition: all 0.15s ease;
+    letter-spacing: 0.2px;
 }
-
 .btn-submit:hover {
-    background: #278f43;
+    background: #6d1523;
+    box-shadow: 0 4px 14px rgba(139, 29, 44, 0.3);
 }
-
-/* The button after the first click: it stands down, so a student who
-   clicks Submit again (or seven times) files ONE application. */
 .btn-submit.is-submitting,
 .btn-submit.is-submitting:hover {
-    background: #2fa84f;
-    opacity: 0.7;
+    background: #8B1D2C;
+    opacity: 0.65;
     cursor: default;
+    box-shadow: none;
 }
-
-/* The note under a file slot that was refused: the file types that slot
-   takes, said right where the student chose the wrong file — so the other
-   uploads they have already done are not lost to a server's refusal. */
-.file-type-error {
-    display: block;
-    margin-top: 6px;
-    font-size: 11px;
-    font-weight: 600;
-    color: #b00;
-}
-
-/* While the form is short of something the button stays grey but stays
-   clickable: pressing it is how the student asks which fields are missing,
-   and the form answers by marking them and jumping to the first. */
 .btn-submit.is-locked,
 .btn-submit:disabled,
 .btn-submit:disabled:hover,
 .btn-submit.is-locked:hover {
-    background: #a1a1aa;
+    background: #94a3b8;
     cursor: not-allowed;
+    box-shadow: none;
 }
 
+/* ── Progress line ────────────────────────────────────────────── */
 .form-progress {
     text-align: center;
     font-size: 13px;
-    color: #888;
+    color: #64748b;
     margin: 0 0 8px;
     min-height: 20px;
 }
+.form-progress--incomplete { color: #dc2626; }
 
-.form-progress--incomplete {
-    color: #dc3545;
-}
-
+/* ── Missing fields list ──────────────────────────────────────── */
 .missing-fields-list {
     list-style: none;
     padding: 0;
@@ -561,27 +527,35 @@ body.is-ebike .plate-field input[readonly] {
     flex-direction: column;
     gap: 6px;
 }
-
 .missing-field-btn {
     display: block;
     width: 100%;
     text-align: left;
-    border: 1px solid #ddd;
+    border: 1px solid #e2e8f0;
     border-radius: 6px;
-    background: #f9f9f9;
+    background: #f8fafc;
     padding: 10px 14px;
     font-size: 14px;
-    color: #333;
+    color: #1e293b;
     cursor: pointer;
-    transition: background 0.15s;
+    transition: all 0.15s;
 }
-
 .missing-field-btn:hover {
-    background: #f4f4f5;
-    border-color: #a1a1aa;
-    color: #1f2937;
+    background: #fef2f2;
+    border-color: #8B1D2C;
+    color: #8B1D2C;
 }
 
+/* ── File type error ──────────────────────────────────────────── */
+.file-type-error {
+    display: block;
+    margin-top: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #dc2626;
+}
+
+/* ── Modal (shared) ───────────────────────────────────────────── */
 .upload-modal {
     position: fixed;
     inset: 0;
@@ -592,54 +566,23 @@ body.is-ebike .plate-field input[readonly] {
     z-index: 1000;
     opacity: 0;
 }
+.upload-modal.is-open { display: flex; opacity: 1; }
+.upload-modal.is-open .upload-modal__backdrop { animation: modalBackdropIn 160ms ease-out forwards; }
+.upload-modal.is-open .upload-modal__panel { animation: modalZoomIn 180ms ease-out forwards; }
+.upload-modal.is-closing .upload-modal__backdrop { animation: modalBackdropOut 150ms ease-in forwards; }
+.upload-modal.is-closing .upload-modal__panel { animation: modalZoomOut 150ms ease-in forwards; }
 
-.upload-modal.is-open {
-    display: flex;
-    opacity: 1;
-}
-
-.upload-modal.is-open .upload-modal__backdrop {
-    animation: modalBackdropIn 160ms ease-out forwards;
-}
-
-.upload-modal.is-open .upload-modal__panel {
-    animation: modalZoomIn 180ms ease-out forwards;
-}
-
-.upload-modal.is-closing .upload-modal__backdrop {
-    animation: modalBackdropOut 150ms ease-in forwards;
-}
-
-.upload-modal.is-closing .upload-modal__panel {
-    animation: modalZoomOut 150ms ease-in forwards;
-}
-
-@keyframes modalZoomIn {
-    from { transform: scale(0.94); opacity: 0; }
-    to   { transform: scale(1); opacity: 1; }
-}
-
-@keyframes modalZoomOut {
-    from { transform: scale(1); opacity: 1; }
-    to   { transform: scale(0.94); opacity: 0; }
-}
-
-@keyframes modalBackdropIn {
-    from { opacity: 0; }
-    to   { opacity: 1; }
-}
-
-@keyframes modalBackdropOut {
-    from { opacity: 1; }
-    to   { opacity: 0; }
-}
+@keyframes modalZoomIn  { from { transform: scale(0.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes modalZoomOut { from { transform: scale(1); opacity: 1; }   to { transform: scale(0.94); opacity: 0; } }
+@keyframes modalBackdropIn  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modalBackdropOut { from { opacity: 1; } to { opacity: 0; } }
 
 .upload-modal__backdrop {
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.65);
+    background: rgba(15, 23, 42, 0.60);
+    backdrop-filter: blur(2px);
 }
-
 .upload-modal__panel {
     position: relative;
     z-index: 1;
@@ -649,9 +592,8 @@ body.is-ebike .plate-field input[readonly] {
     background: #fff;
     border-radius: 12px;
     padding: 24px;
-    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.3);
 }
-
 .upload-modal__header {
     display: flex;
     align-items: center;
@@ -659,28 +601,28 @@ body.is-ebike .plate-field input[readonly] {
     gap: 16px;
     margin-bottom: 10px;
 }
-
 .upload-modal__header h3 {
-    color: #1f2937;
-    font-size: 24px;
+    color: #1e293b;
+    font-size: 22px;
     font-weight: 800;
 }
-
 .upload-modal__close {
     border: none;
     background: transparent;
-    color: #6b7280;
-    font-size: 34px;
+    color: #64748b;
+    font-size: 32px;
     line-height: 1;
     cursor: pointer;
+    transition: color 0.15s;
 }
-
+.upload-modal__close:hover { color: #dc2626; }
 .upload-modal__description {
-    color: #6b7280;
+    color: #64748b;
     margin-bottom: 18px;
     font-size: 14px;
 }
 
+/* ── Upload items ─────────────────────────────────────────────── */
 .upload-item {
     display: flex;
     align-items: center;
@@ -688,36 +630,16 @@ body.is-ebike .plate-field input[readonly] {
     padding: 16px 0;
     border-top: 1px solid #e5e7eb;
 }
-
-.upload-item > div:first-child {
-    flex: 1;
-    min-width: 0;
-}
-
-.upload-item strong {
-    color: #1f2937;
-    display: block;
-    margin-bottom: 4px;
-}
-
-.upload-item p {
-    color: #6b7280;
-    font-size: 13px;
-}
+.upload-item > div:first-child { flex: 1; min-width: 0; }
+.upload-item strong { color: #1f2937; display: block; margin-bottom: 4px; }
+.upload-item p { color: #6b7280; font-size: 13px; margin: 0; }
 
 .upload-field {
     position: relative;
     flex-shrink: 0;
 }
-
-.upload-field input[type="file"] {
-    flex-shrink: 0;
-    visibility: hidden;
-}
-
-.upload-item:not(.is-uploaded) .upload-field input[type="file"] {
-    visibility: visible;
-}
+.upload-field input[type="file"] { flex-shrink: 0; visibility: hidden; }
+.upload-item:not(.is-uploaded) .upload-field input[type="file"] { visibility: visible; }
 
 .upload-field input[type="file"]::file-selector-button {
     background: #f0f0f0;
@@ -731,7 +653,6 @@ body.is-ebike .plate-field input[readonly] {
     margin-right: 8px;
     transition: background 0.15s;
 }
-
 .upload-field input[type="file"]::file-selector-button:hover {
     background: #e0e0e0;
 }
@@ -748,10 +669,7 @@ body.is-ebike .plate-field input[readonly] {
     align-items: center;
     gap: 10px;
 }
-
-.upload-item.is-uploaded .upload-status {
-    display: flex;
-}
+.upload-item.is-uploaded .upload-status { display: flex; }
 
 .upload-status .upload-filename {
     color: #2fa84f;
@@ -762,7 +680,6 @@ body.is-ebike .plate-field input[readonly] {
     text-overflow: ellipsis;
     white-space: nowrap;
 }
-
 .upload-status .upload-change {
     background: #f0f0f0;
     color: #333;
@@ -775,9 +692,12 @@ body.is-ebike .plate-field input[readonly] {
     white-space: nowrap;
     transition: background 0.15s;
 }
-
-.upload-status .upload-change:hover {
-    background: #e0e0e0;
+.upload-status .upload-change:hover { background: #e2e8f0; }
+.upload-field .file-type-error {
+    display: block;
+    max-width: 280px;
+    margin-top: 6px;
+    text-align: left;
 }
 
 .upload-success {
@@ -787,131 +707,209 @@ body.is-ebike .plate-field input[readonly] {
     gap: 8px;
     margin-top: 14px;
     padding: 12px;
-    background: #e6f6ea;
-    border: 1px solid #bfe8c8;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
     border-radius: 8px;
-    color: #1c7a34;
+    color: #15803d;
     font-size: 14px;
     font-weight: 700;
 }
-
-.upload-success[hidden] {
-    display: none;
-}
+.upload-success[hidden] { display: none; }
 
 .upload-modal__footer {
     display: flex;
     justify-content: flex-end;
     margin-top: 18px;
 }
-
-/* neutralized button: white surface, maroon accent */
 .upload-modal__secondary {
-    border: 1.5px solid #8b1d2c;
+    border: 1.5px solid #8B1D2C;
     border-radius: 8px;
     background: #fff;
-    color: #8b1d2c;
+    color: #8B1D2C;
     font-weight: 700;
-    padding: 12px 18px;
+    padding: 11px 20px;
     cursor: pointer;
-    transition: background 0.2s, color 0.2s;
+    transition: all 0.2s;
+    font-size: 14px;
 }
 .upload-modal__secondary:hover {
-    background: #8b1d2c;
+    background: #8B1D2C;
     color: #fff;
 }
 
-.privacy-content {
-    font-size: 14px;
-    line-height: 1.6;
-    color: #333;
-}
-
-.privacy-content p {
-    margin: 0 0 12px;
-}
-
-.privacy-content ul {
-    margin: 0 0 12px 20px;
-    padding: 0;
-}
-
-.privacy-content li {
-    margin-bottom: 4px;
-}
+/* ── Privacy modal ────────────────────────────────────────────── */
+.privacy-content { font-size: 14px; line-height: 1.65; color: #334155; }
+.privacy-content p { margin: 0 0 12px; }
+.privacy-content ul { margin: 0 0 12px 20px; padding: 0; }
+.privacy-content li { margin-bottom: 4px; }
 
 .privacy-btn-decline {
-    border: 2px solid #8b1d2c;
+    border: 1.5px solid #dc2626;
     border-radius: 8px;
     background: transparent;
-    color: #8b1d2c;
+    color: #dc2626;
     font-weight: 700;
-    padding: 10px 18px;
+    padding: 11px 20px;
     cursor: pointer;
+    transition: all 0.15s;
+    font-size: 14px;
 }
+.privacy-btn-decline:hover { background: #fef2f2; }
 
-.privacy-btn-decline:hover {
-    background: #f4f4f5;
+/* ══════════════════════════════════════════════════════════════
+   SEARCHABLE SELECT — replaces native <select> for province and
+   city. The student can TYPE to narrow the list or SCROLL and
+   click. A hidden native select still carries the value for the
+   form submission, so nothing else changes.
+   ══════════════════════════════════════════════════════════════ */
+.search-select {
+    position: relative;
+    width: 100%;
 }
-
-@media (max-width: 700px) {
-    .form-steps li { font-size: 10.5px; }
-    .form-steps .step-num { width: 28px; height: 28px; font-size: 12px; }
-    .form-steps li::before { top: 13px; }
-    .row-4 {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .row-3 {
-        grid-template-columns: 1fr;
-    }
-
-    .row-2 {
-        grid-template-columns: 1fr;
-    }
-
-    .address-group {
-        flex-direction: column;
-    }
-
-    .row-address-detail {
-        grid-template-columns: 1fr;
-    }
-
-    .note-row {
-        grid-template-columns: 1fr;
-    }
-
-    .card {
-        padding: 30px 24px;
-    }
-
-    .form-title {
-        font-size: 28px;
-    }
-
-    .upload-item {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .upload-item input[type="file"] {
-        max-width: 100%;
-    }
-
-    .upload-modal__panel {
-        padding: 18px;
-    }
+.search-select__input {
+    width: 100%;
+    height: 46px;
+    padding: 11px 36px 11px 14px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 15px;
+    color: #1e293b;
+    background: #fff;
+    outline: none;
+    cursor: text;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    box-sizing: border-box;
 }
+.search-select__input::placeholder { color: #94a3b8; }
+.search-select__input:focus {
+    border-color: #3f3f46;
+    box-shadow: 0 0 0 3px rgba(63, 63, 70, 0.12);
+}
+.search-select__chevron {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: #94a3b8;
+    font-size: 12px;
+}
+.search-select__dropdown {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 0;
+    right: 0;
+    max-height: 220px;
+    overflow-y: auto;
+    background: #fff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 6px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    z-index: 200;
+    display: none;
+}
+.search-select--open .search-select__dropdown { display: block; }
 
-.row-address-detail input {
+.search-select__option {
+    padding: 10px 14px;
+    font-size: 14px;
+    color: #1e293b;
+    cursor: pointer;
+    transition: background 0.1s;
+    border-bottom: 1px solid #f1f5f9;
+}
+.search-select__option:last-child { border-bottom: none; }
+.search-select__option:hover,
+.search-select__option--active {
+    background: #eff6ff;
+    color: #2563eb;
+}
+.search-select__option--selected {
+    background: #f0fdf4;
+    color: #15803d;
+    font-weight: 600;
+}
+.search-select__no-results {
+    padding: 12px 14px;
+    font-size: 13px;
+    color: #94a3b8;
+    font-style: italic;
+}
+/* Scrollbar styling */
+.search-select__dropdown::-webkit-scrollbar { width: 6px; }
+.search-select__dropdown::-webkit-scrollbar-track { background: #f8fafc; }
+.search-select__dropdown::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+.search-select__dropdown::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* The original select is hidden but still submits the form. */
+.search-select + select { display: none; }
+
+/* ══════════════════════════════════════════════════════════════
+   PHONE INPUT — Philippine +63 format.
+   The student sees "+63  917 123 4567" and types only the
+   digits after +63. A hidden input carries the 11-digit value
+   (09171234567) so the server never sees a different format.
+   ══════════════════════════════════════════════════════════════ */
+.phone-input {
+    display: flex;
+    align-items: center;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 6px;
+    height: 46px;
+    overflow: hidden;
+    background: #fff;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    box-sizing: border-box;
+}
+.phone-input:focus-within {
+    border-color: #3f3f46;
+    box-shadow: 0 0 0 3px rgba(63, 63, 70, 0.12);
+}
+.phone-input__prefix {
+    background: #f8fafc;
+    border-right: 1.5px solid #e2e8f0;
+    padding: 0 12px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: #1e293b;
+    flex-shrink: 0;
+    user-select: none;
+}
+.phone-input__field {
+    flex: 1;
+    border: none !important;
+    outline: none;
+    padding: 11px 12px !important;
+    font-size: 15px;
+    color: #1e293b;
+    background: transparent;
+    height: 100% !important;
+    letter-spacing: 0.5px;
+    font-variant-numeric: tabular-nums;
+}
+.phone-input__field::placeholder {
+    color: #cbd5e1;
+    letter-spacing: 1px;
+}
+.phone-input.invalid {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.10);
+}
+/* The wrapper div inside .float-field that holds the phone-input.
+   It must not grow or shrink — the float-field label is positioned
+   relative to .float-field, and this wrapper just passes through. */
+.phone-input-wrap {
     width: 100%;
     min-width: 0;
 }
 
+/* ── Additional vehicle page (shared with renewal) ────────────── */
 .doc-section {
-    background: #f9f9f9;
-    border: 1px solid #e5e7eb;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
     border-radius: 8px;
     padding: 16px 20px;
     margin: 0 0 20px;
@@ -919,31 +917,49 @@ body.is-ebike .plate-field input[readonly] {
 .doc-section-header {
     font-size: 16px;
     font-weight: 700;
-    color: #1f2937;
+    color: #1e293b;
     margin-bottom: 4px;
 }
-/* solid maroon again — this page's primary submit, deepening on hover */
+
 .btn-submit-additional {
     display: block;
     width: 100%;
-    max-width: 220px;
+    max-width: 260px;
     margin: 0 auto 10px;
-    padding: 14px;
-    background: #8B0000;
+    padding: 14px 24px;
+    background: #8B1D2C;
     color: #fff;
     font-size: 16px;
     font-weight: 700;
-    border: 1.5px solid #8B0000;
-    border-radius: 6px;
+    border: none;
+    border-radius: 8px;
     cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease;
+    transition: all 0.15s ease;
+    letter-spacing: 0.2px;
 }
 .btn-submit-additional:hover {
-    background: #6d0000;
-    border-color: #6d0000;
-    color: #fff;
-}
-.card form {
-    padding: 10px 0;
+    background: #6d1523;
+    box-shadow: 0 4px 14px rgba(139, 29, 44, 0.3);
 }
 
+.card form { padding: 10px 0; }
+
+/* ── Mobile responsive ────────────────────────────────────────── */
+@media (max-width: 700px) {
+    .form-steps li { font-size: 10.5px; }
+    .form-steps .step-num { width: 28px; height: 28px; font-size: 12px; }
+    .form-steps li::before { top: 13px; }
+    .row-4 { grid-template-columns: 1fr 1fr; }
+    .row-3 { grid-template-columns: 1fr; }
+    .row-2 { grid-template-columns: 1fr; }
+    .address-group { flex-direction: column; }
+    .note-row { grid-template-columns: 1fr; }
+    .card { padding: 28px 20px; border-radius: 8px; }
+    .form-title { font-size: 26px; }
+    .upload-item { flex-direction: column; align-items: flex-start; }
+    .upload-item input[type="file"] { max-width: 100%; }
+    .upload-item input[type="file"] { max-width: 100%; }
+    .upload-modal__panel { padding: 18px; }
+    .btn-submit { max-width: 100%; }
+    .btn-submit-additional { max-width: 100%; }
+}

@@ -42,15 +42,34 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\InjectFullRefresh::class,
         ]);
 
-        $middleware->trustProxies(at: '*');
+        // TRUSTED PROXIES: NOT '*' — trusting every caller lets any client
+        // send a forged X-Forwarded-For and become a different IP, which
+        // defeats every per-IP defence (the login lockout, throttle:login).
+        // The framework's TrustProxies middleware reads
+        // config('trustedproxy.proxies'), which defaults to off; set
+        // TRUSTED_PROXIES in .env ONLY when the app really sits behind a
+        // known reverse proxy (see config/trustedproxy.php).
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\HttpException $e, $request) {
+        // JSON FIRST: /api/* (and anything that explicitly asks for JSON)
+        // must never be answered with an HTML redirect — a device that
+        // cannot follow an HTML error page reads it as a broken endpoint.
+        // Returning null hands the exception back to Laravel's default
+        // renderer, which answers with the proper JSON status code.
+        $htmlOnly = function ($request): bool {
+            return ! $request->is('api/*') && ! $request->expectsJson();
+        };
+
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\HttpException $e, $request) use ($htmlOnly) {
             // A 419 means a POST arrived with a stale token. (Laravel turns
             // the TokenMismatchException into a plain 419 HttpException
             // before any render callback runs, so the status is what tells
             // them apart here.)
             if ($e->getStatusCode() !== 419) {
+                return null;
+            }
+
+            if (! $htmlOnly($request)) {
                 return null;
             }
 
@@ -101,27 +120,51 @@ return Application::configure(basePath: dirname(__DIR__))
             return redirect()->route('login')->withErrors(['email' => $message]);
         });
 
-        $exceptions->render(function (\Illuminate\Http\Exceptions\PostTooLargeException $e) {
+        $exceptions->render(function (\Illuminate\Http\Exceptions\PostTooLargeException $e, $request) use ($htmlOnly) {
+            if (! $htmlOnly($request)) {
+                return null;
+            }
+
             return redirect()->to('/')->withErrors(['The uploaded file(s) are too large. Maximum total upload size is ' . ini_get('post_max_size') . '.']);
         });
 
-        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\NotFoundHttpException $e) {
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\NotFoundHttpException $e, $request) use ($htmlOnly) {
+            if (! $htmlOnly($request)) {
+                return null;
+            }
+
             return redirect()->to('/')->withErrors(['Page not found.']);
         });
 
-        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException $e) {
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException $e, $request) use ($htmlOnly) {
+            if (! $htmlOnly($request)) {
+                return null;
+            }
+
             return redirect()->to('/')->withErrors(['Invalid request method.']);
         });
 
-        $exceptions->render(function (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        $exceptions->render(function (\Illuminate\Database\Eloquent\ModelNotFoundException $e, $request) use ($htmlOnly) {
+            if (! $htmlOnly($request)) {
+                return null;
+            }
+
             return redirect()->to('/')->withErrors(['Record not found.']);
         });
 
-        $exceptions->render(function (\Illuminate\Database\QueryException $e) {
+        $exceptions->render(function (\Illuminate\Database\QueryException $e, $request) use ($htmlOnly) {
+            if (! $htmlOnly($request)) {
+                return null;
+            }
+
             return redirect()->to('/')->withErrors(['A database error occurred. Please try again.']);
         });
 
-        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException $e) {
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException $e, $request) use ($htmlOnly) {
+            if (! $htmlOnly($request)) {
+                return null;
+            }
+
             return redirect()->to('/')->withErrors(['Access denied.']);
         });
     })->create();

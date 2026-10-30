@@ -12,7 +12,7 @@ test('password can be updated', function () {
 
     $response = $this
         ->actingAs($user)
-        ->from('/profile')
+        ->from('/dashboard')
         ->put('/password', [
             'current_password' => 'password',
             'password' => 'N3w-Password!',
@@ -21,7 +21,7 @@ test('password can be updated', function () {
 
     $response
         ->assertSessionHasNoErrors()
-        ->assertRedirect('/profile');
+        ->assertRedirect('/dashboard');
 
     $this->assertTrue(Hash::check('N3w-Password!', $user->refresh()->password));
 });
@@ -31,7 +31,7 @@ test('correct password must be provided to update password', function () {
 
     $response = $this
         ->actingAs($user)
-        ->from('/profile')
+        ->from('/dashboard')
         ->put('/password', [
             'current_password' => 'wrong-password',
             'password' => 'N3w-Password!',
@@ -40,5 +40,5 @@ test('correct password must be provided to update password', function () {
 
     $response
         ->assertSessionHasErrorsIn('updatePassword', 'current_password')
-        ->assertRedirect('/profile');
+        ->assertRedirect('/dashboard');
 });
