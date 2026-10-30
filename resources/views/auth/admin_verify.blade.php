@@ -307,11 +307,11 @@
                     link.href = doc.path;
                     link.target = '_blank';
                     link.className = 'modal-doc-item';
-                    link.innerHTML = \`
+                    link.innerHTML = `
                         <span class="doc-icon">${icon}</span>
                         <span class="doc-label">${doc.label}</span>
                         <span class="doc-type">${doc.type?.toUpperCase() ?? 'FILE'}</span>
-                    \`;
+                    `;
                     container.appendChild(link);
                 });
             }
