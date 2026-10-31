@@ -160,6 +160,52 @@ test('additional vehicle request submits when user has 1 vehicle', function () {
     expect($req->form_data['plate_number'])->toBe('ADD-7777');
 });
 
+test('the additional vehicle form shows the middle name the account carries', function () {
+    $user = User::factory()->create([
+        'sr_code' => '23-51515',
+        'name'    => 'Maria Dela Santos',
+    ]);
+    Vehicle::factory()->create(['user_id' => $user->id]);
+
+    // The original filing never wrote a middle name down.
+    RegistrationRequest::create([
+        'user_id'   => $user->id,
+        'type'      => 'registration',
+        'status'    => 'approved',
+        'form_data' => [
+            'sr_code'      => '23-51515',
+            'gsuite_account' => 'maria@test.com',
+            'first_name'   => 'Maria',
+            'last_name'    => 'Santos',
+        ],
+    ]);
+
+    $this->actingAs($user);
+
+    // The read-only personal block draws the middle name from the account.
+    $this->get(route('vehicle.additional'))
+        ->assertOk()
+        ->assertSee('value="Dela"', false);
+
+    // And the filing itself keeps it too.
+    $this->post(route('vehicle.additional.post'), [
+        'plate_number'  => 'MID-4242',
+        'vehicle_color' => 'Blue',
+        'vehicle_model' => 'Vios',
+        'vehicle_type'  => 'Car',
+        'own_vehicle'   => 'on',
+        'certify'       => 'on',
+        'vehicle_official_receipt' => UploadedFile::fake()->create('or.pdf', 100),
+        'vehicle_certificate_registration' => UploadedFile::fake()->create('cr.pdf', 100),
+        'vehicle_drivers_license' => UploadedFile::fake()->image('dl.jpg'),
+    ])->assertRedirect(route('dashboard'));
+
+    $req = RegistrationRequest::where('type', 'additional_vehicle')->first();
+    expect($req->form_data['middle_name'])->toBe('Dela');
+    expect($req->form_data['first_name'])->toBe('Maria');
+    expect($req->form_data['last_name'])->toBe('Santos');
+});
+
 test('registration requires the certification checkbox', function () {
     $response = $this->post(route('vehicle.register.post'), [
         'sr_code'        => '23-99991',

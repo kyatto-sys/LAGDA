@@ -150,7 +150,13 @@ class RegistrationController extends Controller
             ->where('status', 'approved')
             ->latest()
             ->first();
-        $data = $req->form_data ?? [];
+
+        // The personal block here is read-only, so it is filled the same way
+        // the admin screens fill it: this application, then every earlier
+        // approved one, then the account itself. That is what puts a middle
+        // name on screen when the account carries one but the original
+        // filing left the field blank.
+        $data = \App\Helpers\RegistrationFormBackfill::fill($req->form_data ?? [], $user, $req, floor: false);
 
         return view('auth.additional_vehicle', compact('data'));
     }
@@ -186,12 +192,14 @@ class RegistrationController extends Controller
             'certify'                        => 'accepted',
         ]);
 
-        // Carry over full personal info from original registration
+        // Carry over full personal info from original registration. The same
+        // fill as the form above, so a middle name the account knows is not
+        // dropped from the filing either.
         $origReq = \App\Models\RegistrationRequest::where('user_id', $user->id)
             ->where('status', 'approved')
             ->latest()
             ->first();
-        $origData = $origReq->form_data ?? [];
+        $origData = \App\Helpers\RegistrationFormBackfill::fill($origReq->form_data ?? [], $user, $origReq, floor: false);
 
         $formData = [
             'sr_code'              => $origData['sr_code'] ?? $user->sr_code,
