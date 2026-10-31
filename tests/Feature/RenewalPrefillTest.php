@@ -4,7 +4,8 @@
 // TEST: RENEWAL PREFILL — the renewal is a carry-over, not a
 // re-typing. The form arrives filled from the last approved
 // registration and the registered vehicle, every field locked
-// except the address, and the one document it asks for anew is
+// except the contact number and the address (the two blocks the
+// student may rewrite), and the one document it asks for anew is
 // the renewed Official Receipt (an E-Bike files nothing).
 // ============================================================
 
@@ -28,7 +29,7 @@ function renewalInputTag(string $html, string $name): string
     return $matches[0] ?? '';
 }
 
-test('the renewal form carries the old registration and vehicle over, locked, and frees only the address', function () {
+test('the renewal form carries the old registration and vehicle over, locked, and frees only the contact number and the address', function () {
     $user = User::factory()->create(['sr_code' => '23-55511']);
     Vehicle::factory()->create([
         'user_id'      => $user->id,
@@ -67,7 +68,9 @@ test('the renewal form carries the old registration and vehicle over, locked, an
     expect(renewalInputTag($html, 'plate_number'))->toContain('value="ABC-1234"')->toContain('readonly');
     expect(renewalInputTag($html, 'vehicle_color'))->toContain('value="Red"')->toContain('readonly');
     expect(renewalInputTag($html, 'vehicle_model'))->toContain('value="TMX 125"')->toContain('readonly');
-    // ...and the address is the one block the student may rewrite.
+    // ...and the contact number and the address are the two blocks the
+    // student may rewrite.
+    expect(renewalInputTag($html, 'contact_number'))->toContain('value="09170001111"')->not->toContain('readonly');
     $street = renewalInputTag($html, 'full_address_street');
     expect($street)->toContain('value="123 P. Burgos St"')->not->toContain('readonly');
     expect(renewalInputTag($html, 'postal_code'))->toContain('value="4200"')->not->toContain('readonly');
@@ -144,6 +147,35 @@ test('a submitted renewal carries the old record over and files the new OR', fun
     // Exactly one document was filed: the new OR.
     expect($renewal->documents)->toHaveCount(1);
     expect($renewal->documents[0]['type'])->toBe('vehicle_official_receipt');
+});
+
+test('a renewal changes the contact number and the address the student typed', function () {
+    $user = User::factory()->create(['sr_code' => '23-55516']);
+    Vehicle::factory()->create(['user_id' => $user->id, 'vehicle_type' => 'Motorcycle']);
+    RegistrationRequest::create([
+        'user_id' => $user->id, 'type' => 'registration', 'status' => 'approved',
+        'documents' => [],
+        'form_data' => [
+            'first_name' => 'Jose', 'last_name' => 'Reyes',
+            'contact_number' => '09181234567',
+            'full_address_street' => 'Old St', 'full_address_province' => 'Batangas',
+            'full_address_city' => 'Batangas City', 'postal_code' => '4200',
+        ],
+    ]);
+    $this->actingAs($user);
+
+    $this->post(route('vehicle.renewal.post'), [
+        'contact_number' => '09170009999',
+        'full_address_street' => '456 Rizal Ave', 'full_address_province' => 'Laguna',
+        'full_address_city' => 'Santa Rosa', 'postal_code' => '4026',
+        'vehicle_official_receipt' => UploadedFile::fake()->create('or.pdf', 100, 'application/pdf'),
+        'certify' => 'on',
+    ])->assertSessionHasNoErrors()->assertRedirect(route('dashboard'));
+
+    $renewal = RegistrationRequest::where('type', 'renewal')->first();
+    expect($renewal->form_data['contact_number'])->toBe('09170009999');
+    expect($renewal->form_data['full_address_street'])->toBe('456 Rizal Ave');
+    expect($renewal->form_data['postal_code'])->toBe('4026');
 });
 
 test('an E-Bike renewal files no official receipt at all', function () {

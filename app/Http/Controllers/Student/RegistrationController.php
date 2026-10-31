@@ -178,6 +178,14 @@ class RegistrationController extends Controller
             'vehicle_model' => 'required|string|max:255',
             'vehicle_type'  => 'required|string|max:50',
             'own_vehicle'   => 'nullable|string',
+            // The two blocks the form lets the student rewrite. An empty
+            // field falls back to the last registration below, so a student
+            // who changes nothing files exactly what was on file.
+            'contact_number'          => ['nullable', new PhoneNumber],
+            'full_address_street'     => 'nullable|string|max:255',
+            'full_address_province'   => 'nullable|string|max:255',
+            'full_address_city'       => 'nullable|string|max:255',
+            'postal_code'             => 'nullable|string|max:4',
             'guardian_name'         => 'nullable|string|max:255',
             'guardian_contact'      => ['nullable', new PhoneNumber],
             'guardian_address_street'     => 'nullable|string|max:255',
@@ -207,11 +215,14 @@ class RegistrationController extends Controller
             'first_name'           => $origData['first_name'] ?? $user->name,
             'middle_name'          => $origData['middle_name'] ?? null,
             'last_name'            => $origData['last_name'] ?? null,
-            'contact_number'       => $origData['contact_number'] ?? null,
-            'full_address_street'  => $origData['full_address_street'] ?? null,
-            'full_address_province'=> $origData['full_address_province'] ?? null,
-            'full_address_city'    => $origData['full_address_city'] ?? null,
-            'postal_code'          => $origData['postal_code'] ?? null,
+            // Posted value first, the last registration second: the student
+            // may rewrite these two blocks, and typing over nothing keeps
+            // what was already on file.
+            'contact_number'       => $request->contact_number ?: ($origData['contact_number'] ?? null),
+            'full_address_street'  => $request->full_address_street ?: ($origData['full_address_street'] ?? null),
+            'full_address_province'=> $request->full_address_province ?: ($origData['full_address_province'] ?? null),
+            'full_address_city'    => $request->full_address_city ?: ($origData['full_address_city'] ?? null),
+            'postal_code'          => $request->postal_code ?: ($origData['postal_code'] ?? null),
             'own_vehicle'          => $request->own_vehicle,
             'plate_number'         => $validated['plate_number'] ?? $request->input('plate_number'),
             'vehicle_color'        => $validated['vehicle_color'],
@@ -308,8 +319,8 @@ class RegistrationController extends Controller
         // A renewal is a carry-over, not a re-typing. The form arrives filled
         // and locked from the student's last approved registration and their
         // registered vehicle, and it is the record — never the posted copies —
-        // that fills those fields back in here. Only the address and a new
-        // Official Receipt are the student's to give.
+        // that fills those fields back in here. Only the contact number, the
+        // address and a new Official Receipt are the student's to give.
         $previous = RegistrationRequest::where('user_id', auth()->id())
             ->where('status', 'approved')
             ->latest()
@@ -326,7 +337,7 @@ class RegistrationController extends Controller
             'middle_name'    => 'nullable|string',
             'last_name'      => ($previous ? 'nullable' : 'required') . '|string',
             'contact_number' => [($previous ? 'nullable' : 'required'), new PhoneNumber],
-            // The one block a renewal lets the student rewrite.
+            // The two blocks a renewal lets the student rewrite.
             'full_address_street'   => 'required|string|max:255',
             'full_address_province' => 'required|string|max:255',
             'full_address_city'     => 'required|string|max:255',

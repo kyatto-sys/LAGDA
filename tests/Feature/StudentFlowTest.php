@@ -206,6 +206,60 @@ test('the additional vehicle form shows the middle name the account carries', fu
     expect($req->form_data['last_name'])->toBe('Santos');
 });
 
+test('the additional vehicle form lets the student change the contact number and address', function () {
+    $user = User::factory()->create(['sr_code' => '23-61616']);
+    Vehicle::factory()->create(['user_id' => $user->id]);
+
+    RegistrationRequest::create([
+        'user_id'   => $user->id,
+        'type'      => 'registration',
+        'status'    => 'approved',
+        'form_data' => [
+            'sr_code'      => '23-61616',
+            'first_name'   => 'Jose',
+            'last_name'    => 'Reyes',
+            'contact_number' => '09181234567',
+            'full_address_street' => 'Old St',
+            'full_address_province' => 'Batangas',
+            'full_address_city' => 'Batangas City',
+            'postal_code' => '4200',
+        ],
+    ]);
+
+    $this->actingAs($user);
+
+    // Arrives prefilled and open for typing — not locked like the names.
+    $html = $this->get(route('vehicle.additional'))->assertOk()->getContent();
+    preg_match('/<input[^>]*name="contact_number"[^>]*>/', $html, $contact);
+    preg_match('/<input[^>]*name="full_address_street"[^>]*>/', $html, $street);
+    expect($contact[0] ?? '')->toContain('value="09181234567"')->not->toContain('readonly');
+    expect($street[0] ?? '')->toContain('value="Old St"')->not->toContain('readonly');
+
+    // Whatever is typed is what the filing keeps.
+    $this->post(route('vehicle.additional.post'), [
+        'contact_number'   => '09170008888',
+        'full_address_street' => '789 New St',
+        'full_address_province' => 'Laguna',
+        'full_address_city' => 'Santa Rosa',
+        'postal_code'      => '4026',
+        'plate_number'  => 'CHG-1212',
+        'vehicle_color' => 'Silver',
+        'vehicle_model' => 'City',
+        'vehicle_type'  => 'Car',
+        'own_vehicle'   => 'on',
+        'certify'       => 'on',
+        'vehicle_official_receipt' => UploadedFile::fake()->create('or.pdf', 100),
+        'vehicle_certificate_registration' => UploadedFile::fake()->create('cr.pdf', 100),
+        'vehicle_drivers_license' => UploadedFile::fake()->image('dl.jpg'),
+    ])->assertSessionHasNoErrors()->assertRedirect(route('dashboard'));
+
+    $req = RegistrationRequest::where('type', 'additional_vehicle')->first();
+    expect($req->form_data['contact_number'])->toBe('09170008888');
+    expect($req->form_data['full_address_street'])->toBe('789 New St');
+    expect($req->form_data['full_address_city'])->toBe('Santa Rosa');
+    expect($req->form_data['postal_code'])->toBe('4026');
+});
+
 test('registration requires the certification checkbox', function () {
     $response = $this->post(route('vehicle.register.post'), [
         'sr_code'        => '23-99991',

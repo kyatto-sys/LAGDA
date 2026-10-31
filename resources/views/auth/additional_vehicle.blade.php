@@ -53,17 +53,20 @@
 
                 <div class="row row-2">
                     <div class="float-field"><input type="email" value="{{ $data['gsuite_account'] ?? '' }}" readonly placeholder=" "><label>GSuite Account</label></div>
-                    <div class="float-field"><input type="text" value="{{ $data['contact_number'] ?? '' }}" readonly placeholder=" "><label>Contact Number</label></div>
+                    {{-- Contact number and address are the two blocks a
+                         student with an account may rewrite — they arrive
+                         filled from the last registration. --}}
+                    <div class="float-field"><input type="text" name="contact_number" value="{{ old('contact_number', $data['contact_number'] ?? '') }}" inputmode="numeric" pattern="\d{11}" maxlength="11" title="Exactly 11 digits (e.g. 09171234567)" oninput="this.setCustomValidity(''); this.value=this.value.replace(/\D/g,'').slice(0,11)" oninvalid="this.setCustomValidity('Contact number must be exactly 11 digits (e.g. 09171234567).')" placeholder=" "><label>Contact Number <span class="ast">*</span></label></div>
                 </div>
 
                 <div class="row row-1">
-                    <div class="float-field"><input type="text" value="{{ $data['full_address_street'] ?? '' }}" readonly placeholder=" "><label>Street Address</label></div>
+                    <div class="float-field"><input type="text" name="full_address_street" value="{{ old('full_address_street', $data['full_address_street'] ?? '') }}" data-titlecase placeholder=" "><label>Street Address <span class="ast">*</span></label></div>
                 </div>
 
                 <div class="address-group">
-                    <div class="float-field"><input type="text" value="{{ $data['full_address_province'] ?? '' }}" readonly placeholder=" "><label>Province</label></div>
-                    <div class="float-field"><input type="text" value="{{ $data['full_address_city'] ?? '' }}" readonly placeholder=" "><label>City / Municipality</label></div>
-                    <div class="float-field"><input type="text" value="{{ $data['postal_code'] ?? '' }}" readonly placeholder=" "><label>Postal Code</label></div>
+                    <div class="float-field"><input type="text" name="full_address_province" value="{{ old('full_address_province', $data['full_address_province'] ?? '') }}" placeholder=" "><label>Province <span class="ast">*</span></label></div>
+                    <div class="float-field"><input type="text" name="full_address_city" value="{{ old('full_address_city', $data['full_address_city'] ?? '') }}" data-titlecase placeholder=" "><label>City / Municipality <span class="ast">*</span></label></div>
+                    <div class="float-field postal-field"><input type="text" name="postal_code" value="{{ old('postal_code', $data['postal_code'] ?? '') }}" placeholder=" " inputmode="numeric" pattern="\d{4}" maxlength="4" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)"><label>Postal Code <span class="ast">*</span></label></div>
                 </div>
 
                 <label class="checkbox-row">
@@ -646,6 +649,11 @@
 
         function requiredFieldNames() {
             const list = [];
+            // The two blocks this form lets the student rewrite: contact
+            // number and address. Prefilled off the last registration, but
+            // a hole there still holds Submit down.
+            list.push('contact_number', 'full_address_street',
+                'full_address_province', 'full_address_city', 'postal_code');
             if (!isEBike()) list.push('plate_number');
             list.push('vehicle_color', 'vehicle_model', 'vehicle_type');
             if (guardianSection.style.display !== 'none') {

@@ -69,12 +69,12 @@
 
                 <div class="row row-2">
                     <div class="float-field"><input type="email" name="gsuite_account" value="{{ $data['gsuite_account'] ?? '' }}" readonly placeholder=" "><label>GSuite Account</label></div>
-                    <div class="float-field"><input type="text" value="{{ $data['contact_number'] ?? '' }}" readonly placeholder=" "><label>Contact Number</label></div>
+                    <div class="float-field"><input type="text" name="contact_number" value="{{ old('contact_number', $data['contact_number'] ?? '') }}" inputmode="numeric" pattern="\d{11}" maxlength="11" title="Exactly 11 digits (e.g. 09171234567)" oninput="this.setCustomValidity(''); this.value=this.value.replace(/\D/g,'').slice(0,11)" oninvalid="this.setCustomValidity('Contact number must be exactly 11 digits (e.g. 09171234567).')" placeholder=" "><label>Contact Number <span class="ast">*</span></label></div>
                 </div>
 
-                {{-- The one block a renewal lets the student rewrite: the
-                     address, prefilled from the last registration. Everything
-                     above and below it arrives locked. --}}
+                {{-- The contact number above and the address here are the two
+                     blocks a renewal lets the student rewrite, prefilled from
+                     the last registration. Everything else arrives locked. --}}
                 <div class="row row-1">
                     <div class="float-field"><input type="text" name="full_address_street" value="{{ old('full_address_street', $data['full_address_street'] ?? '') }}" data-titlecase placeholder=" "><label>Street Address <span class="ast">*</span></label></div>
                 </div>
@@ -642,9 +642,9 @@
         let showErrors = false;
 
         function requiredFieldNames() {
-            // The renewal asks for one block only — the address. Everything
-            // else in the form is a locked carry-over.
-            return ['full_address_street', 'full_address_province', 'full_address_city', 'postal_code'];
+            // The renewal asks for two blocks only — the contact number and
+            // the address. Everything else in the form is a locked carry-over.
+            return ['contact_number', 'full_address_street', 'full_address_province', 'full_address_city', 'postal_code'];
         }
 
         function validateForm() {
