@@ -64,8 +64,9 @@ test('filing a registration tells the admin', function () {
             && $mail->plateNumber === 'XYZ-8899';
     });
 
-    // ...and so does the admin account.
-    Mail::assertQueued(AdminRequestMail::class, fn (AdminRequestMail $mail) => $mail->hasTo('admin@lagda.edu'));
+    // The team inbox hears it. The stored admin account does NOT — it is
+    // for logging in only, so it never gets a duplicate copy.
+    Mail::assertNotQueued(AdminRequestMail::class, fn (AdminRequestMail $mail) => $mail->hasTo('admin@lagda.edu'));
     Mail::assertQueued(AdminRequestMail::class, fn (AdminRequestMail $mail) => $mail->hasTo('lagda.tneu2026@gmail.com'));
 
     // ...and the student walked away with a receipt of their own — it went

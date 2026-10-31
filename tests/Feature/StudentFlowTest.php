@@ -3,7 +3,7 @@
 // ============================================================
 // TEST: STUDENT FLOW — the student's entire flow.
 // Tests: submitting a registration (new student, no
-// account), rejecting a duplicate sr_code with 2 vehicles,
+// account), sending an existing student to the login page,
 // submitting a renewal, and submitting an additional vehicle.
 // ============================================================
 
@@ -43,7 +43,7 @@ test('student can submit a vehicle registration request', function () {
     expect($req->form_data['plate_number'])->toBe('XYZ-8899');
 });
 
-test('registration rejects duplicate sr code with 2 vehicles', function () {
+test('register vehicle sends an existing student to the login page', function () {
     $user = User::factory()->create(['sr_code' => '23-44556']);
     Vehicle::factory()->count(2)->create(['user_id' => $user->id]);
 
@@ -60,7 +60,10 @@ test('registration rejects duplicate sr code with 2 vehicles', function () {
         'certify'        => 'on',
     ]);
 
-    $response->assertSessionHasErrors('sr_code');
+    // Register Vehicle is for new students only — an existing account is
+    // told to log in and ask for the extra vehicle from there.
+    $response->assertRedirect(route('login'));
+    $response->assertSessionHas('success');
     expect(RegistrationRequest::count())->toBe(0);
 });
 
