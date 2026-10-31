@@ -81,8 +81,11 @@ class AdminRequestNotifier
     }
 
     /**
-     * Where the notification goes: the configured inbox first, then every
-     * admin account that has an address.
+     * Where the notification goes: the configured inbox and the verify-document
+     * inbox.  Admin accounts are deliberately excluded from the notification
+     * list so that a stored `admin@lagda.edu` address does not receive
+     * duplicate copies.  The admin can still log in via the admin@lagda.edu
+     * account; it just won't be mailed notifications.
      *
      * @return \Illuminate\Support\Collection<int, string>
      */
@@ -91,10 +94,7 @@ class AdminRequestNotifier
         $configured = array_filter(array_map('trim', explode(',', (string) config('mail.admin_notification_address'))));
         $verifyInbox = trim((string) config('mail.verify_document_notification_address'));
 
-        $admins = Admin::query()->pluck('email')->filter()
-            ->map(fn ($address) => trim($address))->all();
-
-        return collect([$verifyInbox])->filter()->merge($configured)->merge($admins)->unique()->values();
+        return collect([$verifyInbox, ...$configured])->unique()->values();
     }
 
     /**
