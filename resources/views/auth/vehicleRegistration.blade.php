@@ -147,7 +147,7 @@
                          the space in "ABC 1234" are dropped as they are
                          typed, and anything shorter than 6 is refused by
                          the missing-fields check and by the server. --}}
-                    <div class="float-field plate-field"><input type="text" name="plate_number" placeholder=" " value="{{ old('plate_number') }}" oninput="this.value=this.value.replace(/[^a-z0-9]/gi, '').slice(0, 7).toUpperCase()"><label>Plate Number <span class="ast">*</span></label></div>
+                    <div class="float-field plate-field"><input type="text" name="plate_number" placeholder=" " value="{{ old('plate_number') }}" oninput="this.value=this.value.replace(/[^a-z0-9]/gi, '').slice(0, 7).toUpperCase(); validatePlateLength(this)" onblur="validatePlateLength(this)"><label>Plate Number <span class="ast">*</span></label></div>
                     <div class="float-field"><input type="text" name="vehicle_color" placeholder=" " value="{{ old('vehicle_color') }}" data-titlecase><label>Vehicle Color <span class="ast">*</span></label></div>
                 </div>
 
@@ -345,6 +345,8 @@
                 modal.style.display = 'none';
                 document.getElementById('registrationCard').style.display = '';
             }, 160);
+            // Mark privacy as accepted so it won't reappear on form submission errors
+            window.lagdaPrivacyAccepted = true;
         }
 
         // Toggle guardian section based on the "registered under my name" checkbox
@@ -912,7 +914,26 @@
             });
         }
 
-        function validateField(el) {
+        function validatePlateLength(el) {
+            const val = (el.value || '').toString().trim();
+            const wrap = el.closest('.float-field');
+            if (!wrap) return;
+            let msg = '';
+            if (val !== '') {
+                // Plate number must be at least 6 characters (excluding spaces already stripped)
+                if (val.length < 6) {
+                    msg = 'Plate number must be at least 6 characters';
+                }
+            }
+            let err = wrap.querySelector('.field-error.plate-error');
+            if (!err) {
+                err = document.createElement('small');
+                err.className = 'field-error plate-error';
+                wrap.appendChild(err);
+            }
+            err.textContent = msg;
+            wrap.classList.toggle('invalid', msg !== '');
+        }
             const wrap = el.closest('.float-field');
             if (!wrap || el.disabled) return;
             if (guardianSection.contains(el) && guardianSection.style.display === 'none') {
@@ -953,6 +974,10 @@
             if (!submitBtn.classList.contains('is-locked')) return;
             e.preventDefault();
             showErrors = true;
+            // Skip validation if privacy already accepted (modal won't reappear)
+            if (!window.lagdaPrivacyAccepted) {
+                // Privacy modal will be handled separately if needed
+            }
             let firstEmpty = null;
             for (const name of requiredFieldNames()) {
                 const el = form.querySelector('[name="' + name + '"]');

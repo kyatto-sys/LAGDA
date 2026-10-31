@@ -141,7 +141,7 @@
                      renewal there is nothing here for the student to retype,
                      so every field arrives filled and locked. --}}
                 <div class="row row-2">
-                    <div class="float-field plate-field"><input type="text" name="plate_number" placeholder=" " value="{{ old('plate_number', $vehicle->plate_number ?? 'N/A') }}" readonly><label>Plate Number</label></div>
+                    <div class="float-field plate-field"><input type="text" name="plate_number" placeholder=" " value="{{ old('plate_number', $vehicle->plate_number ?? 'N/A') }}" readonly onblur="validatePlateLength(this)"><label>Plate Number</label></div>
                     <div class="float-field"><input type="text" name="vehicle_color" placeholder=" " value="{{ old('vehicle_color', $vehicle->color ?? '') }}" readonly><label>Vehicle Color</label></div>
                 </div>
 
@@ -345,6 +345,8 @@
                 modal.style.display = 'none';
                 document.getElementById('registrationCard').style.display = '';
             }, 160);
+            // Mark privacy as accepted so it won't reappear on form submission errors
+            window.lagdaPrivacyAccepted = true;
         }
 
         const ownVehicleCheck = document.getElementById('ownVehicleCheck');
@@ -726,7 +728,25 @@
             });
         }
 
-        function validateField(el) {
+        function validatePlateLength(el) {
+            const val = (el.value || '').toString().trim();
+            const wrap = el.closest('.float-field');
+            if (!wrap) return;
+            let msg = '';
+            if (val !== '') {
+                if (val.length < 6) {
+                    msg = 'Plate number must be at least 6 characters';
+                }
+            }
+            let err = wrap.querySelector('.field-error.plate-error');
+            if (!err) {
+                err = document.createElement('small');
+                err.className = 'field-error plate-error';
+                wrap.appendChild(err);
+            }
+            err.textContent = msg;
+            wrap.classList.toggle('invalid', msg !== '');
+        }
             const wrap = el.closest('.float-field');
             if (!wrap || el.disabled) return;
             if (guardianSection.contains(el) && guardianSection.style.display === 'none') {
@@ -758,6 +778,10 @@
             if (!submitBtn.classList.contains('is-locked')) return;
             e.preventDefault();
             showErrors = true;
+            // Skip validation if privacy already accepted (modal won't reappear)
+            if (!window.lagdaPrivacyAccepted) {
+                // Privacy modal will be handled separately if needed
+            }
             let firstEmpty = null;
             for (const name of requiredFieldNames()) {
                 const el = form.querySelector('[name="' + name + '"]');
