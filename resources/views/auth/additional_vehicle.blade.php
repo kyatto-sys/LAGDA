@@ -287,7 +287,10 @@
         </div>
     </div>
 
-    <div class="upload-modal is-open" id="privacyModal" aria-hidden="false">
+    @php
+        $alreadySubmitted = old() !== [] || $errors->any();
+    @endphp
+    <div class="upload-modal {{ $alreadySubmitted ? '' : 'is-open' }}" id="privacyModal" aria-hidden="{{ $alreadySubmitted ? 'true' : 'false' }}">
         <div class="upload-modal__backdrop"></div>
         <div class="upload-modal__panel" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
             <div class="upload-modal__header">
@@ -662,6 +665,8 @@
                 const el = form.querySelector('[name="' + name + '"]');
                 if (!el) continue;
                 const val = (el.value || '').toString().trim();
+                // A plate number only counts when it is at least 6 characters.
+                if (name === 'plate_number' && val !== '' && val.length < 6) continue;
                 if (val !== '') filled++;
             }
 

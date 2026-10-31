@@ -13,7 +13,7 @@
 <body>
 
     <div class="page-wrap">
-        <div class="card" id="registrationCard" style="display:none;">
+        <div class="card" id="registrationCard" style="display:{{ $alreadySubmitted ? 'block' : 'none' }};">
             <div class="back-header">
                 <a href="{{ route('login') }}" class="btn-back"><i class="fa-solid fa-arrow-left"></i></a>
                 <h1 class="form-title">Vehicle Registration</h1>
@@ -314,7 +314,13 @@
         </div>
     </div>
 
-    <div class="upload-modal is-open" id="privacyModal" aria-hidden="false">
+    @php
+        // The privacy modal only shows on the FIRST visit. If old() has values
+        // or there are server errors, the form was already submitted and bounced
+        // back — the student already accepted the privacy notice once.
+        $alreadySubmitted = old() !== [] || $errors->any();
+    @endphp
+    <div class="upload-modal {{ $alreadySubmitted ? '' : 'is-open' }}" id="privacyModal" aria-hidden="{{ $alreadySubmitted ? 'true' : 'false' }}">
         <div class="upload-modal__backdrop"></div>
         <div class="upload-modal__panel" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
             <div class="upload-modal__header">
@@ -828,6 +834,9 @@
                 const el = form.querySelector('[name="' + name + '"]');
                 if (!el) continue;
                 const val = (el.value || '').toString().trim();
+                // A plate number only counts when it is at least 6 characters —
+                // a shorter one is an incomplete plate, not a filled field.
+                if (name === 'plate_number' && val !== '' && val.length < 6) continue;
                 if (val !== '') filled++;
             }
 
