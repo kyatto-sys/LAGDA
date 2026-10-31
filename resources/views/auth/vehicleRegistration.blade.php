@@ -934,6 +934,8 @@
             err.textContent = msg;
             wrap.classList.toggle('invalid', msg !== '');
         }
+
+        function validateField(el) {
             const wrap = el.closest('.float-field');
             if (!wrap || el.disabled) return;
             if (guardianSection.contains(el) && guardianSection.style.display === 'none') {
