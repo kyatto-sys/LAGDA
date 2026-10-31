@@ -12,8 +12,11 @@
 </head>
 <body>
 
+    @php
+        $alreadySubmitted = old() !== [] || $errors->any();
+    @endphp
     <div class="page-wrap">
-        <div class="card" id="registrationCard" style="display:none;">
+        <div class="card" id="registrationCard" style="display:{{ $alreadySubmitted ? 'block' : 'none' }};">
             <div class="back-header">
                 <a href="{{ route('vehicle.show') }}" class="btn-back"><i class="fa-solid fa-arrow-left"></i></a>
                 <h1 class="form-title">Application for Additional Vehicle</h1>
@@ -287,9 +290,6 @@
         </div>
     </div>
 
-    @php
-        $alreadySubmitted = old() !== [] || $errors->any();
-    @endphp
     <div class="upload-modal {{ $alreadySubmitted ? '' : 'is-open' }}" id="privacyModal" aria-hidden="{{ $alreadySubmitted ? 'true' : 'false' }}">
         <div class="upload-modal__backdrop"></div>
         <div class="upload-modal__panel" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">

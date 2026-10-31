@@ -12,6 +12,12 @@
 </head>
 <body>
 
+    @php
+        // The privacy modal only shows on the FIRST visit. If old() has values
+        // or there are server errors, the form was already submitted and bounced
+        // back — the student already accepted the privacy notice once.
+        $alreadySubmitted = old() !== [] || $errors->any();
+    @endphp
     <div class="page-wrap">
         <div class="card" id="registrationCard" style="display:{{ $alreadySubmitted ? 'block' : 'none' }};">
             <div class="back-header">
@@ -314,12 +320,6 @@
         </div>
     </div>
 
-    @php
-        // The privacy modal only shows on the FIRST visit. If old() has values
-        // or there are server errors, the form was already submitted and bounced
-        // back — the student already accepted the privacy notice once.
-        $alreadySubmitted = old() !== [] || $errors->any();
-    @endphp
     <div class="upload-modal {{ $alreadySubmitted ? '' : 'is-open' }}" id="privacyModal" aria-hidden="{{ $alreadySubmitted ? 'true' : 'false' }}">
         <div class="upload-modal__backdrop"></div>
         <div class="upload-modal__panel" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
