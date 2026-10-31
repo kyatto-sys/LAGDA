@@ -237,6 +237,19 @@ body {
     border: 1px solid #afa;
 }
 
+/* Amber notice: "this account already exists — log in instead".
+   Deliberately not the green success, so it reads as a redirect, not a win. */
+.notice-msg {
+    color: #8a5300;
+    text-align: center;
+    font-size: 13px;
+    margin-bottom: 10px;
+    background: #fff8e6;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid #f5d38a;
+}
+
 .info-msg {
     color: #555;
     text-align: center;

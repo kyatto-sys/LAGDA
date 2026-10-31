@@ -63,7 +63,7 @@ test('register vehicle sends an existing student to the login page', function ()
     // Register Vehicle is for new students only — an existing account is
     // told to log in and ask for the extra vehicle from there.
     $response->assertRedirect(route('login'));
-    $response->assertSessionHas('success');
+    $response->assertSessionHas('notice');
     expect(RegistrationRequest::count())->toBe(0);
 });
 

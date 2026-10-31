@@ -61,7 +61,7 @@ class RegistrationController extends Controller
 
         if ($existingUser) {
             return redirect()->route('login')
-                ->with('success', 'This account has already been registered. Please log in to your account to request an additional vehicle.');
+                ->with('notice', 'This account has already been registered. Please log in to your account to request an additional vehicle.');
         }
 
         $requestType = 'registration';

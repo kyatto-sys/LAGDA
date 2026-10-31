@@ -35,6 +35,10 @@
                 <h2>Login</h2>
             </div>
 
+            @if (session('notice'))
+                <p class="notice-msg">{{ session('notice') }}</p>
+            @endif
+
             @if (session('success'))
                 <p class="success-msg">{{ session('success') }}</p>
             @endif
