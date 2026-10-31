@@ -54,12 +54,20 @@ class RegistrationController extends Controller
             'certify'                          => 'accepted',
         ]);
 
-    // GUARD: registering more than 2 vehicles per SR code is not allowed.
-    // (The student is not registered yet, so there is no user_id — form only for now.)
+    // GUARD: how many vehicles this SR code already has.
+    // 0 → normal registration. 1 → the filing becomes an additional vehicle.
+    // 2 → the student is already fully registered; they must log in instead.
     $existingUser = \App\Models\User::where('sr_code', $validated['sr_code'])->first();
-        if ($existingUser && $existingUser->vehicles()->count() >= 2) {
-            return redirect()->back()->withErrors(['sr_code' => 'This SR code already has 2 registered vehicles. No more vehicles can be added.'])->withInput();
-        }
+    $vehicleCount = $existingUser ? $existingUser->vehicles()->count() : 0;
+
+    if ($vehicleCount >= 2) {
+        return redirect()->route('login')
+            ->with('success', 'Your account has already been registered with two vehicles. Please log in to manage your vehicles.');
+    }
+
+    // A student who already has one vehicle files the same form, but the
+    // request is recorded as an additional vehicle — not a first registration.
+    $requestType = $vehicleCount === 1 ? 'additional_vehicle' : 'registration';
 
         $formData = $request->only([
             'sr_code', 'first_name', 'middle_name', 'last_name',
@@ -112,7 +120,7 @@ class RegistrationController extends Controller
 
         try {
             $registration = $this->fileOnce(
-                'registration',
+                $requestType,
                 null,
                 $formData['sr_code'] ?? null,
                 null,
