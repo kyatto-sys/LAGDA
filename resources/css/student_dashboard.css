@@ -436,7 +436,18 @@ body {
     transition: color 0.15s, border-color 0.15s;
 }
 .logs-reset:hover { color: #8B0000; border-color: #8B0000; }
-.logs-table { width: 100%; border-collapse: collapse; }
+/* EQUAL COLUMNS ON EVERY SCREEN. The table used to lay itself out by its
+   content, so the columns measured themselves against whatever text a row
+   happened to carry and came out different at every window width — the
+   date wide here, the sticker wide there. Fixed layout takes the widths
+   from the header row alone and gives nothing to the body: the # keeps
+   its narrow measure, and Date, Time, Vehicle and Sticker No. split the
+   rest four ways at every device dimension. The min-width is the floor
+   below which the nowrap cells would no longer fit their own text — the
+   scroll window under it takes over, rather than the type being cut. 520px
+   is the floor: 44 for the row number plus four columns wide enough for the
+   longest cell ("October 17, 2026") with its padding. */
+.logs-table { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 520px; }
 /* Five log rows at a time — the rest scroll under a header that stays put,
    the same window every other table in the app is read through, sized down
    to five so the card does not swallow the dashboard. */
@@ -462,7 +473,12 @@ body {
 .logs-table tbody tr:hover { background: #faf4f4; }
 .logs-table tbody td { font-size: 11px; color: #333; padding: 8px 12px; white-space: nowrap; }
 .logs-table thead th { white-space: nowrap; }
-/* The row number: the first column, as on every table in the admin panel. */
+/* The row number: the first column, as on every table in the admin panel.
+   In fixed layout the BODY widths are ignored — only the header row
+   counts — so the narrow measure has to be declared on the th as well.
+   The other four columns carry no width at all, which is what makes them
+   share the rest of the table equally. */
+.logs-table thead th.row-num { width: 44px; }
 .logs-table td.row-num {
     width: 44px;
     color: #8a8a8a;
