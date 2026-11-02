@@ -184,6 +184,37 @@ test('the registration validity box follows the selected vehicle', function () {
     expect($html)->toContain('"effective_status":"pending"');
 });
 
+// My Vehicle wears the same ids. Its switcher used to hunt for
+// ".info-box:first-child", which never matches (the sticker box is this
+// column's first child), so the box kept showing vehicle 1 — an expired
+// vehicle still read "Registered" with its sibling's date.
+test('the my vehicle and renewal validity boxes follow the selected vehicle', function () {
+    $user = User::factory()->create(['sr_code' => '23-99998']);
+    Vehicle::factory()->create([
+        'user_id' => $user->id, 'sticker_number' => 'S26-014',
+        'status' => 'approved', 'valid_until' => '2027-10-20',
+    ]);
+    Vehicle::factory()->create([
+        'user_id' => $user->id, 'sticker_number' => 'S26-010',
+        'status' => 'approved', 'valid_until' => '2026-10-03', // already past
+    ]);
+
+    foreach (['/my-vehicle', '/renewal'] as $page) {
+        $html = $this->actingAs($user)->get($page)->assertOk()->getContent();
+
+        // The box is addressable by id — that is what the switcher rewrites.
+        expect($html)->toContain('id="regValidityStatus"');
+        expect($html)->toContain('id="regValidUntil"');
+        expect($html)->toContain("document.getElementById('regValidityStatus')");
+        // Each vehicle carries its own status and validity in the JSON: the
+        // expired one says so, and that is what the box must show once picked.
+        expect($html)->toContain('"effective_status":"approved"');
+        expect($html)->toContain('"effective_status":"expired"');
+        expect($html)->toContain('"valid":"October 20, 2027"');
+        expect($html)->toContain('"valid":"October 03, 2026"');
+    }
+});
+
 // THE TWO SMALL FILTERS IN THE LOGS HEADER actually filter — the box matches
 // what a row shows, the chip picks exactly one day, and neither can reach
 // another student's logs. The header keeps its box through an in-place search,
