@@ -295,14 +295,25 @@ body {
 }
 
 /* ── Content Row ── */
+/* THE TWO COLUMNS END ON THE SAME LINE. flex-start let each column take
+   its own natural height, so the Recent Entry Logs card and the Last
+   Entry box finished wherever their own content happened to stop — one
+   hanging below the other at every width. Stretched, both columns share
+   the height of the taller one, and the LAST box in each column grows to
+   reach that shared bottom: the logs card bottom and the Last Entry box
+   bottom are flush at every device dimension. */
 .content-row {
     display: flex;
     gap: 16px;
     padding: 16px 24px;
-    align-items: flex-start;
+    align-items: stretch;
 }
 .left-col  { flex: 1; display: flex; flex-direction: column; gap: 16px; }
 .right-col { width: 220px; display: flex; flex-direction: column; gap: 12px; flex-shrink: 0; }
+/* The two boxes that carry each column's bottom — they grow into whatever
+   room the taller column leaves, so neither stops short of the other. */
+.left-col  > .logs-section { flex: 1; }
+.right-col > .info-box:last-child { flex: 1; }
 
 /* Action Cards */
 .action-cards { display: flex; gap: 12px; }
