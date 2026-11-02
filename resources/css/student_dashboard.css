@@ -338,7 +338,18 @@ body {
 .renewal-icon { font-size: 28px; color: #8B0000; }
 
 /* Entry Logs */
-.logs-section { background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+/* The card is a column: a fixed title, and a scroll window that grows
+   into whatever height the row leaves it — so the table always reaches
+   the card's bottom edge instead of stopping a row short and leaving a
+   white strip under itself. */
+.logs-section {
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    display: flex;
+    flex-direction: column;
+}
 /* The title sits on the card's own white surface — the same calm idiom as
    the info-box titles beside it (dark text, hairline divider). The theme is
    carried by a small maroon accent tick instead of a second beige band, so
@@ -459,12 +470,20 @@ body {
    is the floor: 44 for the row number plus four columns wide enough for the
    longest cell ("October 17, 2026") with its padding. */
 .logs-table { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 520px; }
-/* Five log rows at a time — the rest scroll under a header that stays put,
-   the same window every other table in the app is read through, sized down
-   to five so the card does not swallow the dashboard. */
+/* The window fills the card instead of stopping at a fixed five: the card
+   now stretches to the right column's height (flex:1 above), and a hard
+   five-row cap left that last strip of white showing under the table. flex:1
+   lets the scroll take every pixel the card hands it — the rows flow into
+   the space that used to be empty, one more row at least. The max-height is
+   kept ONLY as a brake for the other direction, when MANY logs would
+   otherwise stretch the card and swallow the dashboard: the cap sits above
+   the right column's full height, so it never clips the filled card — it
+   only bounds the row count when the logs are what make the card tall. */
+.logs-header { flex-shrink: 0; }
 .logs-scroll {
     overflow: auto;
-    max-height: calc(31px * 5 + 32px);   /* five rows, plus the header */
+    flex: 1;
+    max-height: calc(31px * 10 + 32px);   /* ten rows, plus the header — the brake, not the view */
 }
 .logs-table thead tr { background: #e5e0da; }
 .logs-table thead th {
