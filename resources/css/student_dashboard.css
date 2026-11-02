@@ -299,9 +299,16 @@ body {
    its own natural height, so the Recent Entry Logs card and the Last
    Entry box finished wherever their own content happened to stop — one
    hanging below the other at every width. Stretched, both columns share
-   the height of the taller one, and the LAST box in each column grows to
-   reach that shared bottom: the logs card bottom and the Last Entry box
-   bottom are flush at every device dimension. */
+   the height of the taller one, so the logs card bottom and the Last
+   Entry box bottom are flush at every device dimension.
+   THE SLACK GOES TO THE GAPS, NOT INTO THE LAST BOX. The shorter column
+   (the right) always has room to give away: the card's scroll window
+   absorbs it as rows (flex:1 below), and the right column spreads its
+   leftover evenly between its boxes with space-between — the SR-code box
+   stays pinned to the top, the Last Entry box to the shared bottom, and
+   each box keeps only its own content. flex:1 on the last box used to
+   push the whole slack INTO the Last Entry box, leaving a hundred-pixel
+   void under its two lines. */
 .content-row {
     display: flex;
     gap: 16px;
@@ -309,11 +316,8 @@ body {
     align-items: stretch;
 }
 .left-col  { flex: 1; display: flex; flex-direction: column; gap: 16px; }
-.right-col { width: 220px; display: flex; flex-direction: column; gap: 12px; flex-shrink: 0; }
-/* The two boxes that carry each column's bottom — they grow into whatever
-   room the taller column leaves, so neither stops short of the other. */
+.right-col { width: 220px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; flex-shrink: 0; }
 .left-col  > .logs-section { flex: 1; }
-.right-col > .info-box:last-child { flex: 1; }
 
 /* Action Cards */
 .action-cards { display: flex; gap: 12px; }
@@ -470,20 +474,23 @@ body {
    is the floor: 44 for the row number plus four columns wide enough for the
    longest cell ("October 17, 2026") with its padding. */
 .logs-table { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 520px; }
-/* The window fills the card instead of stopping at a fixed five: the card
-   now stretches to the right column's height (flex:1 above), and a hard
-   five-row cap left that last strip of white showing under the table. flex:1
-   lets the scroll take every pixel the card hands it — the rows flow into
-   the space that used to be empty, one more row at least. The max-height is
-   kept ONLY as a brake for the other direction, when MANY logs would
-   otherwise stretch the card and swallow the dashboard: the cap sits above
-   the right column's full height, so it never clips the filled card — it
-   only bounds the row count when the logs are what make the card tall. */
+/* The window fills the card: flex:1 gives the scroll every pixel the card
+   hands it, so the rows run to the card's bottom edge instead of stopping
+   short and leaving a white strip. The max-height is the brake that keeps
+   MANY logs from stretching the card and swallowing the dashboard. It also
+   sets how tall the card stands against the right column: the card's fixed
+   parts (action row 70 + gap 16 + title 51 = 137) plus this cap, against
+   the right column's natural 371 (142 + 12 + 99 + 12 + 106). Seven rows
+   (249) puts the card 137 + 249 = 386 against 371 — the card is the taller
+   one by ~15px, so the right column's leftover spreads as slightly wider
+   gaps (space-between above) instead of pooling as white inside a box.
+   A shorter cap would make the right column taller, and the card's spare
+   height would pool as a white strip under the table instead. */
 .logs-header { flex-shrink: 0; }
 .logs-scroll {
     overflow: auto;
     flex: 1;
-    max-height: calc(31px * 10 + 32px);   /* ten rows, plus the header — the brake, not the view */
+    max-height: calc(31px * 7 + 32px);   /* seven rows + header: the least that still clears the right column */
 }
 .logs-table thead tr { background: #e5e0da; }
 .logs-table thead th {
