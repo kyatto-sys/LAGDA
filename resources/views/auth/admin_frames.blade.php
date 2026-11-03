@@ -263,10 +263,16 @@
     <div class="modal-overlay" id="bulkDeleteModal">
         <div class="img-modal-box" style="background:#fff; border:1px solid #e5e7eb;">
             <h3 style="color:#8B0000;">Delete Captured Frames</h3>
-            <p id="bulkDeleteMsg" class="delete-confirm-text">Are you sure you want to delete the selected frames? This action cannot be undone.</p>
-            <div class="modal-actions">
-                <button type="button" class="btn-cancel" onclick="closeBulkDeleteModal()">Cancel</button>
-                <button type="button" class="btn-danger" onclick="confirmBulkDelete()">Delete</button>
+            <p id="bulkDeleteMsg" class="delete-confirm-text">Are you sure you want to delete the selected frames? This action permanently removes the files and database rows.</p>
+            <div class="modal-actions" style="margin-top:16px; display:flex; flex-direction:column; gap:12px; align-items:stretch;">
+                <label for="deleteConfirmInput" style="font-size:13px; font-weight:600; color:#374151;">
+                    Type DELETE to confirm
+                </label>
+                <input id="deleteConfirmInput" type="text" autocomplete="off" spellcheck="false" placeholder="DELETE" style="width:100%; padding:10px 12px; border:1px solid #d1d5db; border-radius:8px; font-size:14px;">
+                <div style="display:flex; gap:8px; justify-content:flex-end;">
+                    <button type="button" class="btn-cancel" onclick="closeBulkDeleteModal()">Cancel</button>
+                    <button type="button" class="btn-danger" onclick="confirmBulkDelete()">Delete</button>
+                </div>
             </div>
         </div>
     </div>
@@ -275,6 +281,7 @@
     <form id="bulkDeleteForm" method="POST" action="{{ route('admin.captured_frames.bulk_destroy') }}" style="display:none;">
         @csrf
         @method('DELETE')
+        <input type="hidden" name="confirm" value="">
     </form>
 
     @php
@@ -512,24 +519,42 @@
             var unique = Array.from(new Set(ids));
             if (unique.length === 0) return;
             document.getElementById('bulkDeleteMsg').textContent =
-                'Are you sure you want to delete ' + unique.length + ' selected frame(s)? This action cannot be undone.';
-            document.getElementById('bulkDeleteModal').classList.add('active');
+               'Are you sure you want to delete ' + unique.length + ' selected frame(s)? This action permanently removes the files and database rows.';
+           var input = document.getElementById('deleteConfirmInput');
+           if (input) {
+               input.value = '';
+               input.focus();
+           }
+           document.getElementById('bulkDeleteModal').classList.add('active');
         }
         function closeBulkDeleteModal() {
-            document.getElementById('bulkDeleteModal').classList.remove('active');
+           document.getElementById('bulkDeleteModal').classList.remove('active');
+           var input = document.getElementById('deleteConfirmInput');
+           if (input) input.value = '';
         }
         function confirmBulkDelete() {
-            var ids = Array.from(new Set(getSelectedIds()));
-            if (ids.length === 0) return;
-            var form = document.getElementById('bulkDeleteForm');
-            // clear old inputs
-            form.querySelectorAll('input[name="ids[]"]').forEach(function(el){ el.remove(); });
-            ids.forEach(function(id){
-                var inp = document.createElement('input');
-                inp.type = 'hidden'; inp.name = 'ids[]'; inp.value = id;
-                form.appendChild(inp);
-            });
-            form.submit();
+           var ids = Array.from(new Set(getSelectedIds()));
+           if (ids.length === 0) return;
+           var input = document.getElementById('deleteConfirmInput');
+           if (!input || input.value.trim() !== 'DELETE') {
+               if (input) {
+                   input.focus();
+                   input.select();
+               }
+               alert('Type DELETE to confirm permanent frame deletion.');
+               return;
+           }
+           var form = document.getElementById('bulkDeleteForm');
+           var confirmField = form.querySelector('input[name="confirm"]');
+           if (confirmField) confirmField.value = 'DELETE';
+           // clear old inputs
+           form.querySelectorAll('input[name="ids[]"]').forEach(function(el){ el.remove(); });
+           ids.forEach(function(id){
+               var inp = document.createElement('input');
+               inp.type = 'hidden'; inp.name = 'ids[]'; inp.value = id;
+               form.appendChild(inp);
+           });
+           form.submit();
         }
         document.getElementById('bulkDeleteModal').addEventListener('click', function(e) {
             if (e.target === this) closeBulkDeleteModal();

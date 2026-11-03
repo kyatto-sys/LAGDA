@@ -78,7 +78,7 @@ test('the orphaned single-delete popup and its handler are gone', function () {
 test('a single frame can be deleted through the selection toolbar', function () {
     $frame = ($this->makeFrame)('only');
 
-    $this->delete(route('admin.captured_frames.bulk_destroy'), ['ids' => [$frame->id]])
+    $this->delete(route('admin.captured_frames.bulk_destroy'), ['ids' => [$frame->id], 'confirm' => 'DELETE'])
         ->assertRedirect(route('admin.captured_frames'))
         ->assertSessionHas('success');
 
@@ -95,6 +95,7 @@ test('deleting a selection leaves the frames that were not selected alone', func
 
     $this->delete(route('admin.captured_frames.bulk_destroy'), [
         'ids' => [$dropA->id, $dropB->id],
+        'confirm' => 'DELETE',
     ])->assertRedirect(route('admin.captured_frames'));
 
     $this->assertDatabaseMissing('captured_frames', ['id' => $dropA->id]);
@@ -109,7 +110,7 @@ test('deleting a selection leaves the frames that were not selected alone', func
 test('an empty selection deletes nothing', function () {
     $frame = ($this->makeFrame)('untouched');
 
-    $this->delete(route('admin.captured_frames.bulk_destroy'), ['ids' => []])
+    $this->delete(route('admin.captured_frames.bulk_destroy'), ['ids' => [], 'confirm' => 'DELETE'])
         ->assertSessionHasErrors('ids');
 
     $this->assertDatabaseHas('captured_frames', ['id' => $frame->id]);
@@ -119,7 +120,7 @@ test('an empty selection deletes nothing', function () {
 test('a selection naming a frame that is not there changes nothing', function () {
     $frame = ($this->makeFrame)('safe');
 
-    $this->delete(route('admin.captured_frames.bulk_destroy'), ['ids' => [$frame->id, 999999]])
+    $this->delete(route('admin.captured_frames.bulk_destroy'), ['ids' => [$frame->id, 999999], 'confirm' => 'DELETE'])
         ->assertSessionHasErrors('ids.1');
 
     $this->assertDatabaseHas('captured_frames', ['id' => $frame->id]);
@@ -129,8 +130,28 @@ test('a guest cannot delete frames through the toolbar', function () {
     auth('admin')->logout();
     $frame = ($this->makeFrame)('guarded');
 
-    $this->delete(route('admin.captured_frames.bulk_destroy'), ['ids' => [$frame->id]])
+    $this->delete(route('admin.captured_frames.bulk_destroy'), ['ids' => [$frame->id], 'confirm' => 'DELETE'])
         ->assertRedirect();
 
     $this->assertDatabaseHas('captured_frames', ['id' => $frame->id]);
+});
+
+test('bulk delete requires explicit confirmation text', function () {
+    $frame = ($this->makeFrame)('needs-confirm');
+
+    $this->delete(route('admin.captured_frames.bulk_destroy'), ['ids' => [$frame->id]])
+        ->assertSessionHasErrors('confirm');
+
+    $this->assertDatabaseHas('captured_frames', ['id' => $frame->id]);
+});
+
+test('cleanup command previews without deleting unless forced', function () {
+    $frame = ($this->makeFrame)('stale');
+    $frame->created_at = now()->subDays(60);
+    $frame->save();
+
+    $this->artisan('cleanup:frames')->assertSuccessful();
+    $this->assertDatabaseHas('captured_frames', ['id' => $frame->id]);
+
+    Storage::disk('public')->assertExists($frame->image_path);
 });

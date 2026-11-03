@@ -19,6 +19,7 @@ Artisan::command('inspire', function () {
 // per student, until the sticker is renewed.
 Schedule::command('sticker:remind')->dailyAt('08:00');
 
-// Schedule: cleanup old captured frames (30-day retention) — protects against
-// storage bloat on Hostinger where symlinks are disabled and files pile up.
-Schedule::command('cleanup:frames')->dailyAt('02:00');
+// Schedule: cleanup old captured frames (30-day retention) — explicit FORCE is
+// required before any file or row is removed, so a typo in the command line
+// cannot silently erase evidence.
+Schedule::command('cleanup:frames --force --days=30')->dailyAt('02:00');

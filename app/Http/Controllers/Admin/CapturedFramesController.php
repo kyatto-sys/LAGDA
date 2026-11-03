@@ -208,8 +208,12 @@ class CapturedFramesController extends Controller
     // longer offers this from the picture itself — it is reached by selecting
     // the frame and using the toolbar, or via bulkDestroy — but the endpoint
     // stays, since deleting one frame is a thing an admin may want to script.
-    public function destroy(CapturedFrame $frame)
+    public function destroy(Request $request, CapturedFrame $frame)
     {
+        $request->validate([
+            'confirm' => 'required|string|in:DELETE',
+        ]);
+
         if ($frame->image_path) {
             Storage::disk('public')->delete($frame->image_path);
         }
@@ -227,6 +231,7 @@ class CapturedFramesController extends Controller
         $request->validate([
             'ids' => 'required|array|min:1',
             'ids.*' => 'integer|exists:captured_frames,id',
+            'confirm' => 'required|string|in:DELETE',
         ]);
 
         $frames = CapturedFrame::whereIn('id', $request->ids)->get();
