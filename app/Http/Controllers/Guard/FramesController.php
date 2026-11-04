@@ -149,21 +149,29 @@ class FramesController extends Controller
     }
 
     /**
-     * Newest first, with the id as a tiebreak.
+     * Newest capture first, with the id as a tiebreak.
      *
-     * `latest()` orders by created_at alone, and these frames routinely share
-     * a timestamp — several captures land in the same second. Where there are
-     * ties MySQL may return those rows in any order, so two queries over the
-     * same rows can disagree about the sequence. The poller reads any
-     * disagreement as "the list changed" and would rebuild the gallery every
-     * three seconds for as long as the page stayed open.
+     * The page is a timeline of WHEN the photo was taken, so it orders by the
+     * capture moment — captured_date, then captured_time — not by created_at.
+     * created_at is when the row reached the server: frames synced from the
+     * Pi in a batch all carry the upload time, so ordering by it scrambled
+     * the timeline (an older capture uploaded later sat above a newer one).
+     *
+     * The id stays as the final tiebreak because several captures routinely
+     * land in the same second: without it MySQL may return tied rows in any
+     * order, two queries over the same rows can disagree, and the poller
+     * reads any disagreement as "the list changed" — rebuilding the gallery
+     * every three seconds for as long as the page stayed open.
      *
      * @param  \Illuminate\Database\Eloquent\Builder<CapturedFrame>  $query
      * @return \Illuminate\Database\Eloquent\Builder<CapturedFrame>
      */
     private function newestFirst($query)
     {
-        return $query->orderByDesc('created_at')->orderByDesc('id');
+        return $query
+            ->orderByDesc('captured_date')
+            ->orderByDesc('captured_time')
+            ->orderByDesc('id');
     }
 
     /**
