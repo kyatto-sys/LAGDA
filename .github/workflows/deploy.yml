@@ -98,6 +98,7 @@ jobs:
             # admin out" whenever the new SQL failed). `set -e` above means a
             # failed migration fails the deploy loudly instead of silently.
             cd $APP && php artisan migrate --force
+            cd $APP && php artisan frames:backfill || true
             cd $APP && php artisan config:clear && php artisan route:clear && php artisan view:clear
             # Fail the run if the site is not actually serving: curl -f turns
             # any 4xx/5xx (like the autoload fatal) into a non-zero exit so the
