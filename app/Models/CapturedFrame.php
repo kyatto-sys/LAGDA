@@ -15,7 +15,7 @@ class CapturedFrame extends Model
 {
     protected $fillable = [
         'camera_name', 'image_path', 'captured_date', 'captured_time',
-        'flagged_at', 'flagged_by',
+        'flagged_at', 'flagged_by', 'client_id',
     ];
 
     protected $casts = [

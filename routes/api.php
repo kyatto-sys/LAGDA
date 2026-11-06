@@ -46,6 +46,9 @@ Route::middleware('yolo.token')->group(function () {
     // POST /api/sync/touch                — "touch all records so the Pi re-downloads them"
     Route::post('/sync/touch', [SyncController::class, 'touch']);
 
+    // POST /api/sync/frames               — "upload captured frames from the Pi"
+    Route::post('/sync/frames', [SyncController::class, 'storeFrames']);
+
     // GET  /api/sync/health               — "are you online?" (connectivity check)
     Route::get('/sync/health', [SyncController::class, 'health']);
 });

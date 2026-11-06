@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Helpers\DeniedScan;
 use App\Helpers\EntryFlag;
+use App\Models\CapturedFrame;
 use App\Models\DeniedEntry;
 use App\Models\EntryRecord;
 use App\Models\EntryLog;
@@ -356,6 +357,88 @@ class SyncController extends Controller
                     'error'     => $e->getMessage(),
                 ]);
                 $rejected[] = ['client_id' => $entry['client_id'] ?? null, 'reason' => 'server_error'];
+            }
+        }
+
+        // Return the result — the Pi will delete from its queue
+        // the ones that were accepted.
+        return response()->json([
+            'status'   => 'ok',
+            'accepted' => $accepted,
+            'rejected' => $rejected,
+        ]);
+    }
+
+    /**
+     * Upload captured frames from the Pi kiosk.
+     * POST /api/sync/frames
+     *
+     * The Pi sends up to 500 frames per request. Each frame has:
+     *   - camera_name: which camera took the picture
+     *   - captured_date: date the frame was captured (Y-m-d)
+     *   - captured_time: time the frame was captured (H:i:s)
+     *   - image_path: path where the image is stored on the Pi (relative to Pi's public dir)
+     *   - client_id: unique ID for dedupe
+     *
+ * This mirrors the pattern of /api/sync/entries — bulk upload with dedupe.
+     */
+    public function storeFrames(Request $request)
+    {
+        // Validate the format of the whole request before processing.
+        $request->validate([
+            'frames'       => 'required|array|max:500',
+            'frames.*.camera_name'      => 'required|string',
+            'frames.*.captured_date'    => 'required|date',
+            'frames.*.captured_time'    => 'required|string',
+            'frames.*.image_data'       => 'required|string', // base64-encoded image data
+            'frames.*.client_id'        => 'required|string',
+        ]);
+
+        $accepted = [];   // accepted client_ids
+        $rejected = [];   // rejected client_ids (with a reason)
+
+        // Process each frame one by one.
+        foreach ($request->frames as $frame) {
+            try {
+                // DEDUPE: is there already an entry with this client_id?
+                // If yes, skip it (we have received it before — no need to repeat).
+                $exists = CapturedFrame::where('client_id', $frame['client_id'])->exists();
+                if ($exists) {
+                    continue;
+                }
+
+                // The Pi sends the image as base64-encoded data.
+                // Decode it and save to disk.
+                $imageData = base64_decode($frame['image_data']);
+                if ($imageData === false || empty($imageData)) {
+                    throw new \Exception("Could not decode base64 image data");
+                }
+
+                // Create a unique filename to avoid collisions.
+                $filename = $frame['client_id'] . '_' . $frame['captured_date'] . '_' . $frame['captured_time'] . '.jpg';
+                $path = 'frames/' . $filename;
+
+                // Use Storage facade to store the file
+                \Storage::disk('public')->put($path, $imageData);
+
+                // Create the CapturedFrame record
+                CapturedFrame::create([
+                    'camera_name'   => $frame['camera_name'],
+                    'image_path'    => $path,
+                    'captured_date' => $frame['captured_date'],
+                    'captured_time' => $frame['captured_time'],
+                    'client_id'     => $frame['client_id'],
+                ]);
+
+                $accepted[] = $frame['client_id'];
+            } catch (\Throwable $e) {
+                // Any error on this frame — do not crash the whole request.
+                // Just log it and report it as rejected.
+                \Log::error('Sync frame failed', [
+                    'client_id' => $frame['client_id'] ?? null,
+                    'error'     => $e->getMessage(),
+                ]);
+                $rejected[] = ['client_id' => $frame['client_id'] ?? null, 'reason' => 'server_error'];
             }
         }
 
