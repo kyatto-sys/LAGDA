@@ -260,15 +260,18 @@ def main():
     parser = argparse.ArgumentParser(description='Upload captured frames from Raspberry Pi to LAGDA website')
     parser.add_argument('--date', default='2026-11-03', help='Date in YYYY-MM-DD format (default: 2026-11-03)')
     parser.add_argument('--dry-run', action='store_true', help='Preview frames without uploading')
-    parser.add_argument('--website-url', default=WEBSITE_URL, help='Website URL (default: http://127.0.0.1:8000)')
+    parser.add_argument('--website-url', default=WEBSITE_URL, help='Website URL (default: https://bsumalvar-lagda.com)')
     parser.add_argument('--token', default=YOLO_TOKEN, help='YOLO API token')
+    parser.add_argument('--dir', default=None, help='Specific directory to search for frames (overrides default search paths)')
     
     args = parser.parse_args()
     
     # Override global config with arguments
-    global WEBSITE_URL, YOLO_TOKEN
+    global WEBSITE_URL, YOLO_TOKEN, FRAME_SEARCH_PATHS
     WEBSITE_URL = args.website_url
     YOLO_TOKEN = args.token
+    if args.dir:
+        FRAME_SEARCH_PATHS = [args.dir]
     
     # Find frames for the specified date
     frames = find_frames_for_date(args.date)
