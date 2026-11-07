@@ -70,25 +70,40 @@
 
                         <p class="card-label">Guest Information</p>
 
-                        <label class="field-label" for="guestName">Guest Full Name</label>
+                        <label class="field-label" for="guestFirstName">Guest First Name</label>
                         <input
                             type="text"
-                            id="guestName"
-                            name="guest_name"
-                            class="guest-input @error('guest_name') is-invalid @enderror"
-                            placeholder="Enter guest full name"
-                            value="{{ old('guest_name', session('assigned_name', '')) }}"
+                            id="guestFirstName"
+                            name="first_name"
+                            class="guest-input @error('first_name') is-invalid @enderror"
+                            placeholder="Enter guest first name"
+                            value="{{ old('first_name', session('assigned_first_name', '')) }}"
                             data-titlecase
                             required
                         >
-                        @error('guest_name')
+                        @error('first_name')
+                            <p class="error-msg">{{ $message }}</p>
+                        @enderror
+
+                        <label class="field-label" for="guestLastName">Guest Last Name</label>
+                        <input
+                            type="text"
+                            id="guestLastName"
+                            name="last_name"
+                            class="guest-input @error('last_name') is-invalid @enderror"
+                            placeholder="Enter guest last name"
+                            value="{{ old('last_name', session('assigned_last_name', '')) }}"
+                            data-titlecase
+                            required
+                        >
+                        @error('last_name')
                             <p class="error-msg">{{ $message }}</p>
                         @enderror
 
                         {{-- The visitor's vehicle — same field design as the
-                             name above it. Required exactly like the name:
-                             the guard matches this plate against the vehicle
-                             at the gate, so a pass without one is useless. --}}
+                             name fields above it. Required exactly like the
+                             name: the guard matches this plate against the
+                             vehicle at the gate, so a pass without one is useless. --}}
                         <label class="field-label" for="guestPlate">Vehicle Plate Number</label>
                         <input
                             type="text"
@@ -97,10 +112,9 @@
                             class="guest-input @error('plate_number') is-invalid @enderror"
                             placeholder="Enter vehicle plate number"
                             value="{{ strtoupper(old('plate_number', session('assigned_plate', ''))) }}"
-                            {{-- A plate is at most 7 alphanumerics (5 or 6 are
-                                 fine). Separators such as the space in
-                                 "ABC 1234" are dropped as they are typed. --}}
-                            oninput="this.value=this.value.replace(/[^a-z0-9]/gi, '').slice(0, 7).toUpperCase()"
+                            {{-- A plate is 8 to 68 characters. Separators such as
+                                 the space in "ABC 1234" are dropped as they are typed. --}}
+                            oninput="this.value=this.value.replace(/[^a-z0-9]/gi, '').slice(0, 68).toUpperCase()"
                             required
                         >
                         @error('plate_number')
@@ -234,7 +248,7 @@
                                          was already clear — a button that did nothing, which is why it
                                          was taken out. --}}
                                     <div class="action-btns">
-                                        <button type="button" class="btn-select" onclick="document.getElementById('guestName').focus()">Assign</button>
+                                        <button type="button" class="btn-select" onclick="document.getElementById('guestFirstName').focus()">Assign</button>
                                     </div>
                                 @endif
                             </td>
@@ -347,13 +361,21 @@
                 document.getElementById('selectedSlotCode').textContent = slotCode;
                 document.getElementById('selectedSlotInfo').style.display = 'block';
 
-                const nameInput = document.getElementById('guestName');
+                const firstNameInput = document.getElementById('guestFirstName');
+                const lastNameInput  = document.getElementById('guestLastName');
                 const plateInput = document.getElementById('guestPlate');
                 const assignBtn = document.querySelector('.btn-assign');
 
+                // Split the stored "first last" into the two inputs.
+                const nameParts = guestName.trim().split(/\s+/);
+                const firstName = nameParts[0] || '';
+                const lastName  = nameParts.slice(1).join(' ') || '';
+
                 if (status === 'OCCUPIED') {
-                    nameInput.value = guestName;
-                    nameInput.readOnly = true;
+                    firstNameInput.value = firstName;
+                    firstNameInput.readOnly = true;
+                    lastNameInput.value  = lastName;
+                    lastNameInput.readOnly  = true;
                     // The assigned plate rides along locked, exactly like the
                     // name — a slot's vehicle is edited by returning the slot
                     // and assigning it afresh.
@@ -362,8 +384,10 @@
                     assignBtn.disabled = true;
                     assignBtn.classList.add('is-assigned');
                 } else {
-                    nameInput.value = '';
-                    nameInput.readOnly = false;
+                    firstNameInput.value = '';
+                    firstNameInput.readOnly = false;
+                    lastNameInput.value  = '';
+                    lastNameInput.readOnly  = false;
                     if (plateInput) { plateInput.value = ''; plateInput.readOnly = false; }
                     assignBtn.textContent = 'Assign to Selected Slot';
                     assignBtn.disabled = false;
@@ -407,15 +431,16 @@
         });
 
         document.getElementById('assignForm').addEventListener('submit', function(e) {
-            const name = document.getElementById('guestName').value.trim();
+            const firstName = document.getElementById('guestFirstName').value.trim();
+            const lastName  = document.getElementById('guestLastName').value.trim();
             if (!selectedSlotId) {
                 e.preventDefault();
                 showAlertModal('No Slot Selected', 'Please select a slot from the table first.');
                 return;
             }
-            if (!name) {
+            if (!firstName || !lastName) {
                 e.preventDefault();
-                showAlertModal('Missing Guest Name', 'Please fill out the guest name first.');
+                showAlertModal('Missing Guest Name', 'Please fill out both the guest first name and last name.');
                 return;
             }
         });

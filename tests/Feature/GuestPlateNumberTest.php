@@ -33,7 +33,8 @@ test('assigning a guest requires the plate number and stores it uppercased', fun
 
     // Without a plate the assignment is refused — same as a missing name.
     $this->post(route('admin.temp_qrcode.assign'), [
-        'guest_name' => 'Juan Dela Cruz',
+        'first_name' => 'Juan',
+        'last_name'  => 'Dela Cruz',
         'slot_id'    => $this->slot->id,
     ])->assertSessionHasErrors('plate_number');
 
@@ -42,35 +43,37 @@ test('assigning a guest requires the plate number and stores it uppercased', fun
     // With a plate it assigns, and the case is normalized so one vehicle
     // never reads as two.
     $this->post(route('admin.temp_qrcode.assign'), [
-        'guest_name'   => 'Juan Dela Cruz',
-        'plate_number' => 'abc-123',
+        'first_name'   => 'Juan',
+        'last_name'    => 'Dela Cruz',
+        'plate_number' => 'abc-1234',
         'slot_id'      => $this->slot->id,
-    ])->assertSessionHas('assigned_plate', 'ABC-123');
+    ])->assertSessionHas('assigned_plate', 'ABC-1234');
 
     $slot = $this->slot->fresh();
     expect($slot->status)->toBe('OCCUPIED');
-    expect($slot->plate_number)->toBe('ABC-123');
+    expect($slot->plate_number)->toBe('ABC-1234');
 });
 
 test('the guest table shows the plate column and the form keeps it after assign', function () {
     $this->actingAs($this->admin, 'admin');
 
     $this->post(route('admin.temp_qrcode.assign'), [
-        'guest_name'   => 'Juan Dela Cruz',
-        'plate_number' => 'ABC-123',
+        'first_name'   => 'Juan',
+        'last_name'    => 'Dela Cruz',
+        'plate_number' => 'ABC-1234',
         'slot_id'      => $this->slot->id,
     ]);
 
     // The table carries the new column, with the plate on the occupied row.
     $page = $this->get(route('admin.temp_qrcode'))->assertOk();
     $page->assertSee('Vehicle Plate Number');
-    $page->assertSee('ABC-123');
+    $page->assertSee('ABC-1234');
 
     // The form repopulates with the assigned plate, like the name.
-    $page->assertSee('value="ABC-123"', false);
+    $page->assertSee('value="ABC-1234"', false);
 
     // And the slot is findable BY ITS PLATE through the page's search.
-    $this->get(route('admin.temp_qrcode', ['search' => 'ABC-123']))
+    $this->get(route('admin.temp_qrcode', ['search' => 'ABC-1234']))
         ->assertOk()
         ->assertSee('Juan Dela Cruz');
 });
@@ -78,7 +81,7 @@ test('the guest table shows the plate column and the form keeps it after assign'
 test('returning or deactivating a slot clears the plate with the name', function () {
     $this->slot->update([
         'guest_name'   => 'Juan Dela Cruz',
-        'plate_number' => 'ABC-123',
+        'plate_number' => 'ABC-1234',
         'status'       => 'OCCUPIED',
     ]);
 
@@ -92,7 +95,7 @@ test('returning or deactivating a slot clears the plate with the name', function
 
     // Same clearing on deactivation — a deactivated pass must not keep
     // showing the last visitor's vehicle anywhere.
-    $slot->update(['guest_name' => 'Maria Clara', 'plate_number' => 'XYZ-789', 'status' => 'OCCUPIED']);
+    $slot->update(['guest_name' => 'Maria Clara', 'plate_number' => 'XYZ-7890', 'status' => 'OCCUPIED']);
     $this->post(route('admin.temp_qrcode.deactivate', $slot->id))->assertSessionHas('success');
 
     $slot->refresh();
@@ -103,7 +106,7 @@ test('returning or deactivating a slot clears the plate with the name', function
 test('the guard scan card answer carries the plate under the guest name', function () {
     $this->slot->update([
         'guest_name'   => 'Juan Dela Cruz',
-        'plate_number' => 'ABC-123',
+        'plate_number' => 'ABC-1234',
         'status'       => 'OCCUPIED',
     ]);
 
@@ -119,7 +122,7 @@ test('the guard scan card answer carries the plate under the guest name', functi
             'status'       => 'GRANTED',
             'type'         => 'guest',
             'full_name'    => 'Juan Dela Cruz',
-            'plate_number' => 'ABC-123',
+            'plate_number' => 'ABC-1234',
             'slot_code'    => 'GUEST-001',
         ]);
 });
@@ -127,7 +130,7 @@ test('the guard scan card answer carries the plate under the guest name', functi
 test('the kiosk online fallback and the offline sync payload carry the plate', function () {
     $this->slot->update([
         'guest_name'   => 'Juan Dela Cruz',
-        'plate_number' => 'ABC-123',
+        'plate_number' => 'ABC-1234',
         'status'       => 'OCCUPIED',
     ]);
 
@@ -139,7 +142,7 @@ test('the kiosk online fallback and the offline sync payload carry the plate', f
         ->assertOk()->assertJson([
             'status'       => 'GRANTED',
             'type'         => 'guest',
-            'plate_number' => 'ABC-123',
+            'plate_number' => 'ABC-1234',
         ]);
 
     // 2) The sync payload the Pi caches for OFFLINE guest verification —
@@ -147,7 +150,7 @@ test('the kiosk online fallback and the offline sync payload carry the plate', f
     $this->getJson('/api/sync/data?token=' . config('app.yolo_api_token'))
         ->assertOk()
         ->assertJsonPath('guest_slots.0.slot_code', 'GUEST-001')
-        ->assertJsonPath('guest_slots.0.plate_number', 'ABC-123');
+        ->assertJsonPath('guest_slots.0.plate_number', 'ABC-1234');
 });
 
 test('the assign nudges use the panel popup instead of the browser alert', function () {

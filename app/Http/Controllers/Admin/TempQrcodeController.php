@@ -44,8 +44,9 @@ class TempQrcodeController extends Controller
     public function assign(Request $request)
     {
         $request->validate([
-            'guest_name'   => 'required|string|max:255',
-            'plate_number' => 'required|string|max:255',
+            'first_name'   => 'required|string|max:255',
+            'last_name'    => 'required|string|max:255',
+            'plate_number' => 'required|string|min:8|max:68',
             'slot_id'      => 'required|exists:guest_slots,id',
         ]);
 
@@ -55,8 +56,12 @@ class TempQrcodeController extends Controller
             return back()->with('error', 'Selected slot is already occupied.');
         }
 
+        $fullName = trim($request->first_name . ' ' . $request->last_name);
+
         $slot->update([
-            'guest_name'   => $request->guest_name,
+            'first_name'   => $request->first_name,
+            'last_name'    => $request->last_name,
+            'guest_name'   => $fullName,        // kept so Pi/guard logic ($slot->guest_name as full_name) is unchanged
             'plate_number' => strtoupper(trim($request->plate_number)),
             'status'       => 'OCCUPIED',
         ]);
@@ -66,10 +71,12 @@ class TempQrcodeController extends Controller
             : null;
 
         return back()->with([
-            'assigned_slot'  => $slot->slot_code,
-            'assigned_qr'    => $dataUri,
-            'assigned_name'  => $request->guest_name,
-            'assigned_plate' => $slot->plate_number,
+            'assigned_slot'     => $slot->slot_code,
+            'assigned_qr'       => $dataUri,
+            'assigned_name'     => $fullName,
+            'assigned_first_name' => $request->first_name,
+            'assigned_last_name'  => $request->last_name,
+            'assigned_plate'    => $slot->plate_number,
         ]);
     }
 

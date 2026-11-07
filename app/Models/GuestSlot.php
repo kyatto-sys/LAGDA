@@ -12,5 +12,5 @@ use Illuminate\Database\Eloquent\Model;
 // the guard matches the plate against the vehicle at the gate.
 class GuestSlot extends Model
 {
-    protected $fillable = ['slot_code', 'guest_name', 'plate_number', 'status', 'qr_code'];
+    protected $fillable = ['slot_code', 'first_name', 'last_name', 'guest_name', 'plate_number', 'status', 'qr_code'];
 }

@@ -397,7 +397,8 @@ test('admin can manage guest slots', function () {
 
     // assign
     $this->post(route('admin.temp_qrcode.assign'), [
-        'guest_name'   => 'Guest Person',
+        'first_name'   => 'Guest',
+        'last_name'    => 'Person',
         'plate_number' => 'GUEST-PLATE-1',
         'slot_id'      => $slot->id,
     ])->assertSessionHas('assigned_slot');
@@ -415,7 +416,8 @@ test('admin can manage guest slots', function () {
 
     // can now re-assign to a new visitor cleanly
     $this->post(route('admin.temp_qrcode.assign'), [
-        'guest_name'   => 'New Visitor',
+        'first_name'   => 'New',
+        'last_name'    => 'Visitor',
         'plate_number' => 'GUEST-PLATE-2',
         'slot_id'      => $slot->id,
     ])->assertSessionHas('assigned_slot');
