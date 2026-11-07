@@ -44,8 +44,8 @@ class TempQrcodeController extends Controller
     public function assign(Request $request)
     {
         $request->validate([
-            'first_name'   => 'required|string|max:255',
-            'last_name'    => 'required|string|max:255',
+            'first_name'   => 'required|string|max:255|regex:/^[a-zA-Z\s]+$/',
+            'last_name'    => 'required|string|max:255|regex:/^[a-zA-Z\s]+$/',
             'plate_number' => 'required|string|min:6|max:7',
             'slot_id'      => 'required|exists:guest_slots,id',
         ]);

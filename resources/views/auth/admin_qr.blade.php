@@ -82,6 +82,7 @@
                                     placeholder="First name"
                                     value="{{ old('first_name', session('assigned_first_name', '')) }}"
                                     data-titlecase
+                                    oninput="this.value=this.value.replace(/[^a-zA-Z\s]/g, '')"
                                     required
                                 >
                                 @error('first_name')
@@ -99,6 +100,7 @@
                                     placeholder="Last name"
                                     value="{{ old('last_name', session('assigned_last_name', '')) }}"
                                     data-titlecase
+                                    oninput="this.value=this.value.replace(/[^a-zA-Z\s]/g, '')"
                                     required
                                 >
                                 @error('last_name')
