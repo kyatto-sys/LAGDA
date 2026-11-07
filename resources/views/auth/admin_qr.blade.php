@@ -72,35 +72,39 @@
 
                         {{-- First and last name sit side by side on one row --}}
                         <div class="name-row">
-                            <label class="field-label" for="guestFirstName">First Name</label>
-                            <input
-                                type="text"
-                                id="guestFirstName"
-                                name="first_name"
-                                class="guest-input @error('first_name') is-invalid @enderror"
-                                placeholder="First name"
-                                value="{{ old('first_name', session('assigned_first_name', '')) }}"
-                                data-titlecase
-                                required
-                            >
-                            @error('first_name')
-                                <p class="error-msg">{{ $message }}</p>
-                            @enderror
+                            <div class="name-field">
+                                <label class="field-label" for="guestFirstName">First Name</label>
+                                <input
+                                    type="text"
+                                    id="guestFirstName"
+                                    name="first_name"
+                                    class="guest-input @error('first_name') is-invalid @enderror"
+                                    placeholder="First name"
+                                    value="{{ old('first_name', session('assigned_first_name', '')) }}"
+                                    data-titlecase
+                                    required
+                                >
+                                @error('first_name')
+                                    <p class="error-msg">{{ $message }}</p>
+                                @enderror
+                            </div>
 
-                            <label class="field-label" for="guestLastName">Last Name</label>
-                            <input
-                                type="text"
-                                id="guestLastName"
-                                name="last_name"
-                                class="guest-input @error('last_name') is-invalid @enderror"
-                                placeholder="Last name"
-                                value="{{ old('last_name', session('assigned_last_name', '')) }}"
-                                data-titlecase
-                                required
-                            >
-                            @error('last_name')
-                                <p class="error-msg">{{ $message }}</p>
-                            @enderror
+                            <div class="name-field">
+                                <label class="field-label" for="guestLastName">Last Name</label>
+                                <input
+                                    type="text"
+                                    id="guestLastName"
+                                    name="last_name"
+                                    class="guest-input @error('last_name') is-invalid @enderror"
+                                    placeholder="Last name"
+                                    value="{{ old('last_name', session('assigned_last_name', '')) }}"
+                                    data-titlecase
+                                    required
+                                >
+                                @error('last_name')
+                                    <p class="error-msg">{{ $message }}</p>
+                                @enderror
+                            </div>
                         </div>
 
                         {{-- The visitor's vehicle — same field design as the
