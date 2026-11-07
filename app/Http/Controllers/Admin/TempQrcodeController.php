@@ -46,7 +46,7 @@ class TempQrcodeController extends Controller
         $request->validate([
             'first_name'   => 'required|string|max:255',
             'last_name'    => 'required|string|max:255',
-            'plate_number' => 'required|string|min:8|max:68',
+            'plate_number' => 'required|string|min:6|max:7',
             'slot_id'      => 'required|exists:guest_slots,id',
         ]);
 

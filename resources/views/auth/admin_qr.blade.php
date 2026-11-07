@@ -119,9 +119,9 @@
                             class="guest-input @error('plate_number') is-invalid @enderror"
                             placeholder="Enter vehicle plate number"
                             value="{{ strtoupper(old('plate_number', session('assigned_plate', ''))) }}"
-                            {{-- A plate is 8 to 68 characters. Separators such as
+                            {{-- A plate is 6 to 7 characters. Separators such as
                                  the space in "ABC 1234" are dropped as they are typed. --}}
-                            oninput="this.value=this.value.replace(/[^a-z0-9]/gi, '').slice(0, 68).toUpperCase()"
+                            oninput="this.value=this.value.replace(/[^a-z0-9]/gi, '').slice(0, 7).toUpperCase()"
                             required
                         >
                         @error('plate_number')
