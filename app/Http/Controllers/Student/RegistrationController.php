@@ -305,15 +305,9 @@ class RegistrationController extends Controller
     {
         // A renewal already with the admin is one the student cannot file
         // again — the door reopens only once the admin has reviewed it, and
-        // only a REJECTION lets a new form through.
-        if (RegistrationRequest::where('user_id', auth()->id())
-            ->where('type', 'renewal')
-            ->where('status', 'pending')
-            ->exists()) {
-            return redirect()->route('renewal.create')
-                ->with('error', 'Your renewal has already been submitted and is being checked by the admin. You can submit again only if it gets rejected.');
-        }
-
+        // only a REJECTION lets a new form through. The block is per
+        // VEHICLE: a student may renew Vehicle 2 even while Vehicle 1's
+        // renewal is pending — each vehicle has its own door.
         $request->merge(['sr_code' => auth()->user()->sr_code]);
 
         // A renewal is a carry-over, not a re-typing. The form arrives filled
@@ -335,6 +329,38 @@ class RegistrationController extends Controller
             ? $user->vehicles()->find($vehicleId)
             : $user->vehicles()->oldest()->first();
         $vehicleType = $vehicle->vehicle_type ?? $request->input('vehicle_type');
+
+        // Pending renewals, mapped to plates so each vehicle is checked
+        // independently — a pending renewal for Vehicle 1 does not block
+        // Vehicle 2's renewal. Plate normalized the same way VehicleController
+        // does: uppercased, trimmed, blank/N/A folded to null.
+        $normPlate = fn(?string $p) => ($x = strtoupper(trim((string) $p))) === '' || $x === 'N/A' ? null : $x;
+        $pendingRenewals = RegistrationRequest::where('user_id', auth()->id())
+            ->where('type', 'renewal')
+            ->where('status', 'pending')
+            ->get();
+
+        // If any pending renewal carries no plate number, we cannot tell which
+        // vehicle it is for — block every new filing to be safe.
+        $plateLessPending = $pendingRenewals->contains(fn ($r) => $normPlate($r->form_data['plate_number'] ?? null) === null);
+
+        if ($plateLessPending) {
+            return redirect()->route('renewal.create')
+                ->with('error', 'Your renewal has already been submitted and is being checked by the admin. You can submit again only if it gets rejected.');
+        }
+
+        $pendingRenewalPlates = $pendingRenewals
+            ->map(fn ($r) => $normPlate($r->form_data['plate_number'] ?? null))
+            ->unique()
+            ->values()
+            ->all();
+
+        // Only block per-vehicle when we actually have a vehicle to check.
+        // A user with no vehicles at all has nothing to match against.
+        if ($vehicle && in_array($normPlate($vehicle->plate_number), $pendingRenewalPlates, true)) {
+            return redirect()->route('renewal.create')
+                ->with('error', 'Your renewal for this vehicle has already been submitted and is being checked by the admin. You can submit again only if it gets rejected.');
+        }
 
         $request->validate([
             'sr_code'        => 'required|string|max:8',
