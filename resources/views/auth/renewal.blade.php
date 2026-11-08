@@ -160,7 +160,7 @@
                                 <button class="btn-submitted" disabled>Renewal Submitted — Awaiting Review</button>
                                 <div class="rc-submitted-note">Your renewal is being checked by the admin. You can submit again only if it gets rejected.</div>
                             @elseif($canRenew || $expired)
-                                <a href="{{ route('vehicle.renewal') }}" class="btn-renew">Renew Registration</a>
+                                <a href="{{ route('vehicle.renewal') . '?vehicle_id=' . $v->id }}" class="btn-renew">Renew Registration</a>
                                 @if($daysLeft !== null && $daysLeft >= 0)
                                     <div class="rc-expires">Expires in {{ $hoursLeft < 24 ? number_format($hoursLeft, 2) . ' hours' : $daysLeft . ' days' }}</div>
                                 @endif

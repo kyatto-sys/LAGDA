@@ -40,7 +40,11 @@ Route::redirect('/vehicle/renewal', '/vehiclerenewal');
 Route::get('/vehiclerenewal', function () {
     $user = auth()->user();
     $vehicles = $user->vehicles()->oldest()->get();
-    $vehicle = $vehicles->first();
+    // The student picks which vehicle to renew on the renewal page; that
+    // choice rides in ?vehicle_id=. Without it we fall back to Vehicle 1
+    // (the oldest), the same as before.
+    $vehicleId = request('vehicle_id');
+    $vehicle = $vehicleId ? $vehicles->firstWhere('id', (int) $vehicleId) : $vehicles->first();
 
     return view('auth.vehicleRenewal', compact('user', 'vehicle', 'vehicles'));
 })->middleware('auth')->name('vehicle.renewal');

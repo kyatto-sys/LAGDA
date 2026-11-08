@@ -326,7 +326,14 @@ class RegistrationController extends Controller
             ->latest()
             ->first();
         $previous = $previous ? $previous->form_data : [];
-        $vehicle = auth()->user()->vehicles()->oldest()->first();
+        $user = auth()->user();
+        // The student picks which vehicle to renew; that choice rides in
+        // vehicle_id (a hidden input on the renewal form). Without it we fall
+        // back to Vehicle 1 (the oldest), the same as before.
+        $vehicleId = $request->input('vehicle_id');
+        $vehicle = $vehicleId
+            ? $user->vehicles()->find($vehicleId)
+            : $user->vehicles()->oldest()->first();
         $vehicleType = $vehicle->vehicle_type ?? $request->input('vehicle_type');
 
         $request->validate([

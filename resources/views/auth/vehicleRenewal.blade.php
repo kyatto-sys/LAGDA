@@ -27,6 +27,7 @@
 
             <form id="vehicleRegistrationForm" method="POST" action="{{ route('vehicle.renewal.post') }}" enctype="multipart/form-data" novalidate>
                 @csrf
+                <input type="hidden" name="vehicle_id" value="{{ $vehicle->id }}">
 
                 <p class="required-notice">Fields marked with <span class="ast">*</span> are required. Everything else is carried over from your previous registration and kept as-is — on a renewal, only your <strong>address</strong> and a <strong>new Official Receipt</strong> are yours to give.</p>
 
