@@ -94,7 +94,7 @@
                 </div>
                 @foreach($vehicles as $i => $v)
                 @php $qrSrc = $v->qr_code ? 'data:image/svg+xml;base64,' . base64_encode($v->qr_code) : ''; @endphp
-                <div class="myv-qr-content" id="myvQr{{ $i }}" style="{{ $i === 0 ? '' : 'display:none' }}">
+                <div class="myv-qr-content" id="myvQr{{ $i }}" data-refresh style="{{ $i === 0 ? '' : 'display:none' }}">
                     <div class="qr-code-box">
                         @if($v->qr_code)
                             <img src="{{ $qrSrc }}" alt="QR Code">
@@ -369,5 +369,7 @@
 
 {{-- The chosen vehicle follows the student between pages. --}}
 @include('partials.vehicle_selection', ['list' => 'myvVehicles', 'select' => 'selectVehicle'])
+
+@include('partials.live_refresh')
 </body>
 </html>
