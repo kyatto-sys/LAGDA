@@ -118,6 +118,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
     });
 });
 
+// Serve uploaded documents (OR, CR, Driver's License, Authorization Letter,
+// Guardian ID) to the admin on the verify/approval pages.
+// Storage::disk('public')->url() generates URLs like /storage/{path};
+// this route streams them from disk (public for new uploads, local for older ones).
+Route::get('/storage/{path}', [\App\Http\Controllers\Admin\DocumentController::class, 'serve'])
+    ->where('path', '.*')
+    ->middleware('auth.admin');
+
 // ---------------------------
 // GUARD ROUTES (prefix: /guard)
 // The guard's pages at the gate: scan page, records, and frames.
