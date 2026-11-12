@@ -668,7 +668,7 @@
                         }
                         $docs = collect($req->documents ?? [])->map(function ($d) {
                             $ext = pathinfo($d['path'], PATHINFO_EXTENSION);
-                            $d['url'] = \Illuminate\Support\Facades\Storage::url($d['path']);
+                            $d['url'] = \Illuminate\Support\Facades\Storage::disk('public')->url($d['path']);
                             $d['ext'] = $ext ?: ($d['type'] ?? 'file');
                             return $d;
                         })->keyBy('label');

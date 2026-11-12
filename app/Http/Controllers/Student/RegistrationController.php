@@ -107,7 +107,7 @@ class RegistrationController extends Controller
         foreach ($fileFields as $field => $label) {
             if ($request->hasFile($field)) {
                 try {
-                    $path = $request->file($field)->store('registration_docs', 'local');
+                    $path = $request->file($field)->store('registration_docs', 'public');
                     $documents[] = ['label' => $label, 'path' => $path, 'type' => $field];
                 } catch (\Throwable $e) {
                     return redirect()->back()->withErrors(["Failed to upload $label. Please try again."])->withInput();
@@ -454,7 +454,7 @@ class RegistrationController extends Controller
         foreach ($fileFields as $field => $label) {
             if ($request->hasFile($field)) {
                 try {
-                    $path = $request->file($field)->store('registration_docs', 'local');
+                    $path = $request->file($field)->store('registration_docs', 'public');
                     $documents[] = ['label' => $label, 'path' => $path, 'type' => $field];
                 } catch (\Throwable $e) {
                     return redirect()->back()->withErrors(["Failed to upload $label. Please try again."])->withInput();

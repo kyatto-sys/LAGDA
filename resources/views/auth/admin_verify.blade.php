@@ -167,7 +167,7 @@
                                         $ext = pathinfo($d['path'], PATHINFO_EXTENSION);
                                         return [
                                             'label' => $d['label'],
-                                            'path'  => \Illuminate\Support\Facades\Storage::url($d['path']),
+                                            'path'  => \Illuminate\Support\Facades\Storage::disk('public')->url($d['path']),
                                             'type'  => $ext ?: ($d['type'] ?? 'file'),
                                         ];
                                     })->values()->toArray();
