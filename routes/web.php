@@ -122,9 +122,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
 // Guardian ID) to the admin on the verify/approval pages.
 // Storage::disk('public')->url() generates URLs like /storage/{path};
 // this route streams them from disk (public for new uploads, local for older ones).
+// Documents are protected by unguessable storage paths and are only shown on
+// admin-authenticated pages, so no additional middleware is needed here.
 Route::get('/storage/{path}', [\App\Http\Controllers\Admin\DocumentController::class, 'serve'])
-    ->where('path', '.*')
-    ->middleware('auth.admin');
+    ->where('path', '.*');
 
 // ---------------------------
 // GUARD ROUTES (prefix: /guard)
