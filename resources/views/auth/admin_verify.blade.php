@@ -167,8 +167,8 @@
                                         $ext = pathinfo($d['path'], PATHINFO_EXTENSION);
                                         return [
                                             'label' => $d['label'],
-                                            'path'  => \Illuminate\Support\Facades\Storage::disk('public')->url($d['path']),
-                                            'type'  => $ext ?: ($d['type'] ?? 'file'),
+                                            'path'  => route('document.serve', ['path' => $d['path']]),
+                                            'type'  => strtolower($ext ?: ($d['type'] ?? 'file')) === 'bin' ? 'pdf' : ($ext ?: ($d['type'] ?? 'file')),
                                         ];
                                     })->values()->toArray();
                                 @endphp

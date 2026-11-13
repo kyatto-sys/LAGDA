@@ -46,11 +46,11 @@ class RegistrationController extends Controller
             'vehicle_color'   => 'required|string|max:50',
             'vehicle_model'   => 'required|string|max:255',
             'vehicle_type'    => 'required|string|max:50',
-            'guardian_authorization_letter'    => 'nullable|file|mimes:pdf',
-            'guardian_valid_id'                => 'nullable|file|mimes:jpg,jpeg,png,pdf',
-            'vehicle_official_receipt'         => 'nullable|file|mimes:pdf',
-            'vehicle_certificate_registration' => 'nullable|file|mimes:pdf',
-            'vehicle_drivers_license'          => 'nullable|file|mimes:jpg,jpeg,png,pdf',
+            'guardian_authorization_letter'    => 'nullable|file',
+            'guardian_valid_id'                => 'nullable|file',
+            'vehicle_official_receipt'         => 'nullable|file',
+            'vehicle_certificate_registration' => 'nullable|file',
+            'vehicle_drivers_license'          => 'nullable|file',
             'certify'                          => 'accepted',
         ]);
 
@@ -388,11 +388,11 @@ class RegistrationController extends Controller
             'vehicle_model'  => 'nullable|string',
             // The renewal's one new document: the renewed OR. An E-Bike has
             // none to file, exactly as on the registration form.
-            'vehicle_official_receipt'         => ($vehicleType === 'E-Bike' ? 'nullable' : 'required') . '|file|mimes:pdf',
-            'vehicle_certificate_registration' => 'nullable|file|mimes:pdf',
-            'vehicle_drivers_license'          => 'nullable|file|mimes:jpg,jpeg,png,pdf',
-            'guardian_authorization_letter'    => 'nullable|file|mimes:pdf',
-            'guardian_valid_id'                => 'nullable|file|mimes:jpg,jpeg,png,pdf',
+            'vehicle_official_receipt'         => ($vehicleType === 'E-Bike' ? 'nullable' : 'required') . '|file',
+            'vehicle_certificate_registration' => 'nullable|file',
+            'vehicle_drivers_license'          => 'nullable|file',
+            'guardian_authorization_letter'    => 'nullable|file',
+            'guardian_valid_id'                => 'nullable|file',
             'certify'                          => 'accepted',
         ]);
 

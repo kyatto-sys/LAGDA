@@ -404,15 +404,16 @@
                         // first page to reach it claims it.
                         if (!function_exists('docIcon')) {
                             function docIcon($ext) {
-                                if (in_array($ext, ['pdf'])) return '<i class="fa-solid fa-file-pdf"></i>';
+                                 if (in_array($ext, ['pdf', 'bin'])) return '<i class="fa-solid fa-file-pdf"></i>';
                                 if (in_array($ext, ['jpg','jpeg','png'])) return '<i class="fa-solid fa-file-image"></i>';
                                 return '<i class="fa-solid fa-file"></i>';
                             }
                         }
                         $docs = collect($req->documents ?? [])->map(function ($d) {
                             $ext = pathinfo($d['path'], PATHINFO_EXTENSION);
-                            $d['url'] = \Illuminate\Support\Facades\Storage::disk('public')->url($d['path']);
-                            $d['ext'] = $ext ?: ($d['type'] ?? 'file');
+                            $d['url'] = route('document.serve', ['path' => $d['path']]);
+                             $d['ext'] = $ext ?: ($d['type'] ?? 'file');
+                             if (strtolower($d['ext']) === 'bin') $d['ext'] = 'pdf';
                             return $d;
                         })->keyBy('label');
                     @endphp

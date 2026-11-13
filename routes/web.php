@@ -120,12 +120,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
 // Serve uploaded documents (OR, CR, Driver's License, Authorization Letter,
 // Guardian ID) to the admin on the verify/approval pages.
-// Storage::disk('public')->url() generates URLs like /storage/{path};
-// this route streams them from disk (public for new uploads, local for older ones).
-// Documents are protected by unguessable storage paths and are only shown on
-// admin-authenticated pages, so no additional middleware is needed here.
-Route::get('/storage/{path}', [\App\Http\Controllers\Admin\DocumentController::class, 'serve'])
-    ->where('path', '.*');
+// PDFs are served publicly and displayed inline in the browser. .bin files
+// require admin authentication: unauthenticated requests are redirected to the
+// admin login page instead of being served or downloaded.
+Route::get('/documents/{path}', [\App\Http\Controllers\Admin\DocumentController::class, 'serve'])
+    ->where('path', '.*')
+    ->name('document.serve');
 
 // ---------------------------
 // GUARD ROUTES (prefix: /guard)
