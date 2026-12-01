@@ -956,11 +956,11 @@
             if (el.name === 'middle_name') {
                 if (val !== '' && !el.checkValidity()) msg = 'Invalid format';
             } else if (el.name === 'contact_number' || el.name === 'guardian_contact') {
-                // Phone: must have 10 digits after +63 (11 total with leading 0).
+                // Phone: must be exactly 11 digits.
                 if (val === '') {
                     msg = showErrors ? 'This field is required' : '';
                 } else if (val.length !== 11) {
-                    msg = 'Enter a complete 10-digit number after +63';
+                    msg = 'Enter a complete 11-digit number';
                 }
             } else if (val === '') {
                 // Not a mistake yet — only a Submit press says so.
