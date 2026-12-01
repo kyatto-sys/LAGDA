@@ -62,7 +62,7 @@
                          the suggestion list, not a caret, so the field read as
                          frozen while every other field accepted edits. --}}
                     <div class="float-field"><input type="email" name="gsuite_account" placeholder=" " value="{{ old('gsuite_account') }}" autocomplete="off"><label>Gsuite Account <span class="ast">*</span></label></div>
-                    <div class="float-field"><input type="text" name="contact_number" placeholder=" " value="{{ old('contact_number') }}" autocomplete="off" inputmode="numeric" pattern="\d{11}" maxlength="11" title="Exactly 11 digits (e.g. 09171234567)" oninput="this.setCustomValidity(''); this.value=this.value.replace(/\D/g,'').slice(0,11)" oninvalid="this.setCustomValidity('Contact number must be exactly 11 digits (e.g. 09171234567).')"><label>Contact Number <span class="ast">*</span></label></div>
+                    <div class="float-field"><input type="text" name="contact_number" placeholder="Enter a complete 11-digit number" value="{{ old('contact_number') }}" autocomplete="off" inputmode="numeric" pattern="\d{11}" maxlength="11" title="Exactly 11 digits (e.g. 09171234567)" oninput="this.setCustomValidity(''); this.value=this.value.replace(/\D/g,'').slice(0,11)" oninvalid="this.setCustomValidity('Contact number must be exactly 11 digits (e.g. 09171234567).')"><label>Contact Number <span class="ast">*</span></label></div>
                 </div>
 
                 <div class="row row-1">
